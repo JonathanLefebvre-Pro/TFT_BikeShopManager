@@ -1,7 +1,6 @@
 using System.Reflection;
 using BikeShopManager.AppCore.Interfaces.Dtos;
 using BikeShopManager.AppCore.Interfaces.Mappers;
-using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.WebApi.Extensions;
 

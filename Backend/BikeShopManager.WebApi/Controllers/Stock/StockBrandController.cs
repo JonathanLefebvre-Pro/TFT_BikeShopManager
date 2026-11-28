@@ -36,16 +36,20 @@ namespace BikeShopManager.WebApi.Controllers.Stock
 
         [Route("AddAsync")]
         [HttpPost]
-        public Task<IActionResult> AddAsync([FromBody] StockBrandAddDto dto)
+        public async Task<IActionResult> AddAsync([FromBody] StockBrandAddDto dto)
         {
-            throw new NotImplementedException();
+            Brand brand = _addEntityMapper.ToEntity(dto);
+
+            return await AddAsyncCore(brand);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public Task<IActionResult> UpdateAsync(int id, [FromBody] StockBrandUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockBrandUpdateDto dto)
         {
-            throw new NotImplementedException();
+            Brand brand = _updateEntityMapper.ToEntity(dto);
+
+            return await UpdateAsyncCore(id, brand);
         }
     }
 }

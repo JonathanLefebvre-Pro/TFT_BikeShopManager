@@ -18,4 +18,6 @@ public class StockArticleResponseDto : IResponseDto<Article>
     public int? MaxQuantity { get; set; }
     public string? EAN { get; set; }
     public bool IsActive { get; set; } = true;
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
 }

@@ -19,24 +19,37 @@ namespace BikeShopManager.WebApi.Controllers.Stock
             IControllerAddAsync<StockLocationAddDto>,
             IControllerUpdateAsync<StockLocationUpdateDto>
     {
+        private readonly IEntityMapper<Location, StockLocationAddDto> _addEntityMapper;
+        private readonly IEntityMapper<Location, StockLocationUpdateDto> _updateEntityMapper;
+
         public StockLocationController(
             IDispatcher Dispatcher,
+            IEntityMapper<Location, StockLocationAddDto> AddEntityMapper,
+            IEntityMapper<Location, StockLocationUpdateDto> UpdateEntityMapper,
             IDtoMapper<Location, IResponseDto<Location>> ResponseDtoMapper
         )
-            : base(Dispatcher, ResponseDtoMapper) { }
+            : base(Dispatcher, ResponseDtoMapper)
+        {
+            _addEntityMapper = AddEntityMapper;
+            _updateEntityMapper = UpdateEntityMapper;
+        }
 
         [Route("AddAsync")]
         [HttpPost]
-        public Task<IActionResult> AddAsync([FromBody] StockLocationAddDto dto)
+        public async Task<IActionResult> AddAsync([FromBody] StockLocationAddDto dto)
         {
-            throw new NotImplementedException();
+            Location location = _addEntityMapper.ToEntity(dto);
+
+            return await AddAsyncCore(location);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public Task<IActionResult> UpdateAsync(int id, [FromBody] StockLocationUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockLocationUpdateDto dto)
         {
-            throw new NotImplementedException();
+            Location location = _updateEntityMapper.ToEntity(dto);
+
+            return await UpdateAsyncCore(id, location);
         }
     }
 }

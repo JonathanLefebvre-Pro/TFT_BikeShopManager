@@ -19,24 +19,37 @@ namespace BikeShopManager.WebApi.Controllers.Stock
             IControllerAddAsync<StockBikeModelAddDto>,
             IControllerUpdateAsync<StockBikeModelUpdateDto>
     {
+        private readonly IEntityMapper<BikeModel, StockBikeModelAddDto> _addEntityMapper;
+        private readonly IEntityMapper<BikeModel, StockBikeModelUpdateDto> _updateEntityMapper;
+
         public StockBikeModelController(
             IDispatcher Dispatcher,
+            IEntityMapper<BikeModel, StockBikeModelAddDto> AddEntityMapper,
+            IEntityMapper<BikeModel, StockBikeModelUpdateDto> UpdateEntityMapper,
             IDtoMapper<BikeModel, IResponseDto<BikeModel>> ResponseDtoMapper
         )
-            : base(Dispatcher, ResponseDtoMapper) { }
+            : base(Dispatcher, ResponseDtoMapper)
+        {
+            _addEntityMapper = AddEntityMapper;
+            _updateEntityMapper = UpdateEntityMapper;
+        }
 
         [Route("AddAsync")]
         [HttpPost]
-        public Task<IActionResult> AddAsync([FromBody] StockBikeModelAddDto dto)
+        public async Task<IActionResult> AddAsync([FromBody] StockBikeModelAddDto dto)
         {
-            throw new NotImplementedException();
+            BikeModel bikeModel = _addEntityMapper.ToEntity(dto);
+
+            return await AddAsyncCore(bikeModel);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public Task<IActionResult> UpdateAsync(int id, [FromBody] StockBikeModelUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockBikeModelUpdateDto dto)
         {
-            throw new NotImplementedException();
+            BikeModel bikeModel = _updateEntityMapper.ToEntity(dto);
+
+            return await UpdateAsyncCore(id, bikeModel);
         }
     }
 }

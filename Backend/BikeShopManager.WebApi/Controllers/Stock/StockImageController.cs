@@ -19,24 +19,37 @@ namespace BikeShopManager.WebApi.Controllers.Stock
             IControllerAddAsync<StockImageAddDto>,
             IControllerUpdateAsync<StockImageUpdateDto>
     {
+        private readonly IEntityMapper<Image, StockImageAddDto> _addEntityMapper;
+        private readonly IEntityMapper<Image, StockImageUpdateDto> _updateEntityMapper;
+
         public StockImageController(
             IDispatcher Dispatcher,
+            IEntityMapper<Image, StockImageAddDto> AddEntityMapper,
+            IEntityMapper<Image, StockImageUpdateDto> UpdateEntityMapper,
             IDtoMapper<Image, IResponseDto<Image>> ResponseDtoMapper
         )
-            : base(Dispatcher, ResponseDtoMapper) { }
+            : base(Dispatcher, ResponseDtoMapper)
+        {
+            _addEntityMapper = AddEntityMapper;
+            _updateEntityMapper = UpdateEntityMapper;
+        }
 
         [Route("AddAsync")]
         [HttpPost]
-        public Task<IActionResult> AddAsync([FromBody] StockImageAddDto dto)
+        public async Task<IActionResult> AddAsync([FromBody] StockImageAddDto dto)
         {
-            throw new NotImplementedException();
+            Image image = _addEntityMapper.ToEntity(dto);
+
+            return await AddAsyncCore(image);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public Task<IActionResult> UpdateAsync(int id, [FromBody] StockImageUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockImageUpdateDto dto)
         {
-            throw new NotImplementedException();
+            Image image = _updateEntityMapper.ToEntity(dto);
+
+            return await UpdateAsyncCore(id, image);
         }
     }
 }
