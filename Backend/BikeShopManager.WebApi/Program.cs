@@ -35,6 +35,9 @@ try
     //Add Generic Mappers
     builder.Services.AddMapperServices();
 
+    //Add Dto services
+    builder.Services.AddDtoServices();
+
     //Add CORS config
     builder.Services.AddCorsConfiguration();
 
