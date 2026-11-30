@@ -16,11 +16,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
     {
         private IDispatcher _dispatcher;
 
-        public StockActivableControllerBase(
-            IDispatcher Dispatcher,
-            IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
-        )
-            : base(Dispatcher, ResponseDtoMapper)
+        public StockActivableControllerBase(IDispatcher Dispatcher)
+            : base(Dispatcher)
         {
             this._dispatcher = Dispatcher;
         }

@@ -6,6 +6,7 @@ using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
 using BikeShopManager.WebApi.Dtos.Stock;
 using BikeShopManager.WebApi.ScalarAttributes;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock
@@ -16,40 +17,35 @@ namespace BikeShopManager.WebApi.Controllers.Stock
     [Tags("Location")]
     public class StockLocationController
         : StockControllerBase<Location>,
-            IControllerAddAsync<StockLocationAddDto>,
-            IControllerUpdateAsync<StockLocationUpdateDto>
+            IControllerAddAsync<StockLocationAddDto, Location>,
+            IControllerUpdateAsync<StockLocationUpdateDto, Location>
     {
-        private readonly IEntityMapper<Location, StockLocationAddDto> _addEntityMapper;
-        private readonly IEntityMapper<Location, StockLocationUpdateDto> _updateEntityMapper;
-
-        public StockLocationController(
-            IDispatcher Dispatcher,
-            IEntityMapper<Location, StockLocationAddDto> AddEntityMapper,
-            IEntityMapper<Location, StockLocationUpdateDto> UpdateEntityMapper,
-            IDtoMapper<Location, IResponseDto<Location>> ResponseDtoMapper
-        )
-            : base(Dispatcher, ResponseDtoMapper)
-        {
-            _addEntityMapper = AddEntityMapper;
-            _updateEntityMapper = UpdateEntityMapper;
-        }
+        public StockLocationController(IDispatcher Dispatcher)
+            : base(Dispatcher) { }
 
         [Route("AddAsync")]
         [HttpPost]
-        public async Task<IActionResult> AddAsync([FromBody] StockLocationAddDto dto)
+        public async Task<IActionResult> AddAsync(
+            [FromBody] StockLocationAddDto dto,
+            [FromServices] IValidator<IAddDto<Location>> validator,
+            [FromServices] IEntityMapper<Location, IAddDto<Location>> addEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Location location = _addEntityMapper.ToEntity(dto);
-
-            return await AddAsyncCore(location);
+            return await AddAsyncCore(dto, validator, addEntityMapper, cancellationToken);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockLocationUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(
+            int id,
+            [FromBody] StockLocationUpdateDto dto,
+            [FromServices] IValidator<IUpdateDto<Location>> validator,
+            [FromServices] IEntityMapper<Location, IUpdateDto<Location>> updateEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Location location = _updateEntityMapper.ToEntity(dto);
-
-            return await UpdateAsyncCore(id, location);
+            return await UpdateAsyncCore(id, dto, validator, updateEntityMapper, cancellationToken);
         }
     }
 }

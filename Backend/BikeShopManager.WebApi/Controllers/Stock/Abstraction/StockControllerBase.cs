@@ -6,6 +6,7 @@ using BikeShopManager.AppCore.Interfaces.Dtos;
 using BikeShopManager.AppCore.Interfaces.Mappers;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Extensions.Controller;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
@@ -15,21 +16,18 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         where TEntity : StockEntityBase
     {
         private readonly IDispatcher _dispatcher;
-        private readonly IDtoMapper<TEntity, IResponseDto<TEntity>> _responseDtoMapper;
 
-        public StockControllerBase(
-            IDispatcher Dispatcher,
-            IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
-        )
+        public StockControllerBase(IDispatcher Dispatcher)
         {
             _dispatcher = Dispatcher;
-            _responseDtoMapper = ResponseDtoMapper;
         }
 
         [Route("GetAsync")]
         [HttpGet]
         //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
-        public virtual async Task<IActionResult> GetAsync()
+        public virtual async Task<IActionResult> GetAsync(
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+        )
         {
             Result<IEnumerable<TEntity>> result = await _dispatcher.SendQueryAsync<
                 GetStockQuery<TEntity>,
@@ -38,7 +36,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             if (result.IsSuccess)
             {
-                IEnumerable<IResponseDto<TEntity>> dtos = _responseDtoMapper.ToDtos(result.Data);
+                IEnumerable<IResponseDto<TEntity>> dtos = ResponseDtoMapper.ToDtos(result.Data);
                 return this.Ok(dtos);
             }
 
@@ -47,7 +45,10 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("GetByIdAsync/{id}")]
         [HttpGet]
-        public virtual async Task<IActionResult> GetByIdAsync(int id)
+        public virtual async Task<IActionResult> GetByIdAsync(
+            int id,
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+        )
         {
             Result<TEntity> result = await _dispatcher.SendQueryAsync<
                 GetStockByIdQuery<TEntity>,
@@ -56,7 +57,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             if (result.IsSuccess)
             {
-                IResponseDto<TEntity> dto = _responseDtoMapper.ToDto(result.Data);
+                IResponseDto<TEntity> dto = ResponseDtoMapper.ToDto(result.Data);
                 return this.Ok(dto);
             }
 
@@ -65,7 +66,10 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("GetByNameAsync/{name}")]
         [HttpGet]
-        public virtual async Task<IActionResult> GetByNameAsync(string name)
+        public virtual async Task<IActionResult> GetByNameAsync(
+            string name,
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+        )
         {
             Result<TEntity> result = await _dispatcher.SendQueryAsync<
                 GetStockByNameQuery<TEntity>,
@@ -74,7 +78,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             if (result.IsSuccess)
             {
-                IResponseDto<TEntity> dto = _responseDtoMapper.ToDto(result.Data);
+                IResponseDto<TEntity> dto = ResponseDtoMapper.ToDto(result.Data);
                 return this.Ok(dto);
             }
 
@@ -92,8 +96,22 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             return this.FromResult(result);
         }
 
-        protected async Task<IActionResult> AddAsyncCore(TEntity entity)
+        protected async Task<IActionResult> AddAsyncCore(
+            IAddDto<TEntity> dto,
+            IValidator<IAddDto<TEntity>> validator,
+            IEntityMapper<TEntity, IAddDto<TEntity>> AddEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
+            FluentValidation.Results.ValidationResult validationResult =
+                await validator.ValidateAsync(dto, cancellationToken);
+            if (!validationResult.IsValid)
+                return this.ValidationProblem(
+                    new ValidationProblemDetails(validationResult.ToDictionary())
+                );
+
+            TEntity entity = AddEntityMapper.ToEntity(dto);
+
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
                 new AddStockCommand<TEntity>(entity)
             );
@@ -101,8 +119,23 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             return this.FromResult(result);
         }
 
-        protected async Task<IActionResult> UpdateAsyncCore(int id, TEntity entity)
+        protected async Task<IActionResult> UpdateAsyncCore(
+            int id,
+            IUpdateDto<TEntity> dto,
+            IValidator<IUpdateDto<TEntity>> validator,
+            IEntityMapper<TEntity, IUpdateDto<TEntity>> UpdateEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
+            FluentValidation.Results.ValidationResult validationResult =
+                await validator.ValidateAsync(dto, cancellationToken);
+            if (!validationResult.IsValid)
+                return this.ValidationProblem(
+                    new ValidationProblemDetails(validationResult.ToDictionary())
+                );
+
+            TEntity entity = UpdateEntityMapper.ToEntity(dto);
+
             Result result = await _dispatcher.SendCommandAsync<UpdateStockCommand<TEntity>>(
                 new UpdateStockCommand<TEntity>(id, entity)
             );

@@ -6,6 +6,7 @@ using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
 using BikeShopManager.WebApi.Dtos.Stock;
 using BikeShopManager.WebApi.ScalarAttributes;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock
@@ -16,40 +17,35 @@ namespace BikeShopManager.WebApi.Controllers.Stock
     [Tags("Article")]
     public class StockArticleController
         : StockActivableControllerBase<Article>,
-            IControllerAddAsync<StockArticleAddDto>,
-            IControllerUpdateAsync<StockArticleUpdateDto>
+            IControllerAddAsync<StockArticleAddDto, Article>,
+            IControllerUpdateAsync<StockArticleUpdateDto, Article>
     {
-        private readonly IEntityMapper<Article, StockArticleAddDto> _addEntityMapper;
-        private readonly IEntityMapper<Article, StockArticleUpdateDto> _updateEntityMapper;
-
-        public StockArticleController(
-            IDispatcher Dispatcher,
-            IEntityMapper<Article, StockArticleAddDto> AddEntityMapper,
-            IEntityMapper<Article, StockArticleUpdateDto> UpdateEntityMapper,
-            IDtoMapper<Article, IResponseDto<Article>> ResponseDtoMapper
-        )
-            : base(Dispatcher, ResponseDtoMapper)
-        {
-            _addEntityMapper = AddEntityMapper;
-            _updateEntityMapper = UpdateEntityMapper;
-        }
+        public StockArticleController(IDispatcher Dispatcher)
+            : base(Dispatcher) { }
 
         [Route("AddAsync")]
         [HttpPost]
-        public async Task<IActionResult> AddAsync([FromBody] StockArticleAddDto dto)
+        public async Task<IActionResult> AddAsync(
+            [FromBody] StockArticleAddDto dto,
+            [FromServices] IValidator<IAddDto<Article>> validator,
+            [FromServices] IEntityMapper<Article, IAddDto<Article>> addEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Article article = _addEntityMapper.ToEntity(dto);
-
-            return await AddAsyncCore(article);
+            return await AddAsyncCore(dto, validator, addEntityMapper, cancellationToken);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockArticleUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(
+            int id,
+            [FromBody] StockArticleUpdateDto dto,
+            [FromServices] IValidator<IUpdateDto<Article>> validator,
+            [FromServices] IEntityMapper<Article, IUpdateDto<Article>> updateEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Article article = _updateEntityMapper.ToEntity(dto);
-
-            return await UpdateAsyncCore(id, article);
+            return await UpdateAsyncCore(id, dto, validator, updateEntityMapper, cancellationToken);
         }
     }
 }

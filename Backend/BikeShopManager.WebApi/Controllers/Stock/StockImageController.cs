@@ -6,6 +6,7 @@ using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
 using BikeShopManager.WebApi.Dtos.Stock;
 using BikeShopManager.WebApi.ScalarAttributes;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock
@@ -16,40 +17,35 @@ namespace BikeShopManager.WebApi.Controllers.Stock
     [Tags("Image")]
     public class StockImageController
         : StockControllerBase<Image>,
-            IControllerAddAsync<StockImageAddDto>,
-            IControllerUpdateAsync<StockImageUpdateDto>
+            IControllerAddAsync<StockImageAddDto, Image>,
+            IControllerUpdateAsync<StockImageUpdateDto, Image>
     {
-        private readonly IEntityMapper<Image, StockImageAddDto> _addEntityMapper;
-        private readonly IEntityMapper<Image, StockImageUpdateDto> _updateEntityMapper;
-
-        public StockImageController(
-            IDispatcher Dispatcher,
-            IEntityMapper<Image, StockImageAddDto> AddEntityMapper,
-            IEntityMapper<Image, StockImageUpdateDto> UpdateEntityMapper,
-            IDtoMapper<Image, IResponseDto<Image>> ResponseDtoMapper
-        )
-            : base(Dispatcher, ResponseDtoMapper)
-        {
-            _addEntityMapper = AddEntityMapper;
-            _updateEntityMapper = UpdateEntityMapper;
-        }
+        public StockImageController(IDispatcher Dispatcher)
+            : base(Dispatcher) { }
 
         [Route("AddAsync")]
         [HttpPost]
-        public async Task<IActionResult> AddAsync([FromBody] StockImageAddDto dto)
+        public async Task<IActionResult> AddAsync(
+            [FromBody] StockImageAddDto dto,
+            [FromServices] IValidator<IAddDto<Image>> validator,
+            [FromServices] IEntityMapper<Image, IAddDto<Image>> addEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Image image = _addEntityMapper.ToEntity(dto);
-
-            return await AddAsyncCore(image);
+            return await AddAsyncCore(dto, validator, addEntityMapper, cancellationToken);
         }
 
         [Route("UpdateAsync")]
         [HttpPut]
-        public async Task<IActionResult> UpdateAsync(int id, [FromBody] StockImageUpdateDto dto)
+        public async Task<IActionResult> UpdateAsync(
+            int id,
+            [FromBody] StockImageUpdateDto dto,
+            [FromServices] IValidator<IUpdateDto<Image>> validator,
+            [FromServices] IEntityMapper<Image, IUpdateDto<Image>> updateEntityMapper,
+            CancellationToken cancellationToken
+        )
         {
-            Image image = _updateEntityMapper.ToEntity(dto);
-
-            return await UpdateAsyncCore(id, image);
+            return await UpdateAsyncCore(id, dto, validator, updateEntityMapper, cancellationToken);
         }
     }
 }
