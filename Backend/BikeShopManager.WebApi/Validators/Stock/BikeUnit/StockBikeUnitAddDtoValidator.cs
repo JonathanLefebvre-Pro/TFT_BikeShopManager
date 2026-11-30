@@ -5,5 +5,17 @@ namespace BikeShopManager.WebApi.Validators.Stock.BikeUnit;
 
 public class StockBikeUnitAddDtoValidator : AbstractValidator<StockBikeUnitAddDto>
 {
-    public StockBikeUnitAddDtoValidator() { }
+    public StockBikeUnitAddDtoValidator()
+    {
+        RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
+
+        RuleFor(dto => dto.SerialNumber).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100);
+
+        RuleFor(dto => dto.LocationId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
+
+        RuleFor(dto => dto.Status)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .Must(s => s == "InStock" || s == "Reserved" || s == "Sold");
+    }
 }

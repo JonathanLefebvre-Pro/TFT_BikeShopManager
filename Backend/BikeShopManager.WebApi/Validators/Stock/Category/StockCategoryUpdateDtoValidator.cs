@@ -5,5 +5,18 @@ namespace BikeShopManager.WebApi.Validators.Stock.Category;
 
 public class StockCategoryUpdateDtoValidator : AbstractValidator<StockCategoryUpdateDto>
 {
-    public StockCategoryUpdateDtoValidator() { }
+    public StockCategoryUpdateDtoValidator()
+    {
+        RuleFor(dto => dto.Name).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(50);
+
+        RuleFor(dto => dto.Description).Cascade(CascadeMode.Stop).MaximumLength(255);
+
+        RuleFor(dto => dto.ParentCategoryId).Cascade(CascadeMode.Stop).GreaterThan(0);
+
+        RuleFor(dto => dto.Domain)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .MaximumLength(50)
+            .Must(d => d == "Article" || d == "Bike");
+    }
 }

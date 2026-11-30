@@ -5,5 +5,48 @@ namespace BikeShopManager.WebApi.Validators.Stock.Article;
 
 public class StockArticleUpdateDtoValidator : AbstractValidator<StockArticleUpdateDto>
 {
-    public StockArticleUpdateDtoValidator() { }
+    public StockArticleUpdateDtoValidator()
+    {
+        RuleFor(dto => dto.Name)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .MinimumLength(2)
+            .MaximumLength(100);
+
+        RuleFor(dto => dto.BrandId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
+
+        RuleFor(dto => dto.Description).MaximumLength(200);
+
+        RuleFor(dto => dto.CategoryId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
+
+        RuleFor(dto => dto.PurchasePriceExclVat)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .GreaterThanOrEqualTo(0);
+
+        RuleFor(dto => dto.SalePriceInclVat)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .GreaterThanOrEqualTo(0);
+
+        RuleFor(dto => dto.VatRateId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
+
+        RuleFor(dto => dto.AvailableQuantity)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .GreaterThanOrEqualTo(0);
+
+        RuleFor(dto => dto.MinQuantity)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .GreaterThanOrEqualTo(0);
+
+        RuleFor(dto => dto.MaxQuantity)
+            .Cascade(CascadeMode.Stop)
+            .InclusiveBetween(0, 9999)
+            .GreaterThan(dto => dto.MinQuantity);
+
+#warning //TODO : EAN validation
+        RuleFor(dto => dto.EAN).Cascade(CascadeMode.Stop);
+    }
 }

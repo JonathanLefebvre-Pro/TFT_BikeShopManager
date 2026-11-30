@@ -5,5 +5,12 @@ namespace BikeShopManager.WebApi.Validators.Stock.Location;
 
 public class StockLocationAddDtoValidator : AbstractValidator<StockLocationAddDto>
 {
-    public StockLocationAddDtoValidator() { }
+    public StockLocationAddDtoValidator()
+    {
+        RuleFor(dto => dto.Name)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .MinimumLength(5)
+            .MaximumLength(50);
+    }
 }
