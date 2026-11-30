@@ -7,3 +7,10 @@ public class BikeUnit : StockEntityBase
     public required int LocationId { get; set; }
     public string Status { get; set; } = "InStock"; //InStock, Reserved or Sold (For validation)
 }
+
+public enum EBikeUnitStatus
+{
+    InStock,
+    Reserved,
+    Sold,
+}

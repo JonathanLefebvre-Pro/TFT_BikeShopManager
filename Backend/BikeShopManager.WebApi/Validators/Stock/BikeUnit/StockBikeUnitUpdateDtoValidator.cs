@@ -1,3 +1,4 @@
+using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Dtos.Stock;
 using FluentValidation;
 
@@ -16,6 +17,6 @@ public class StockBikeUnitUpdateDtoValidator : AbstractValidator<StockBikeUnitUp
         RuleFor(dto => dto.Status)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .Must(s => s == "InStock" || s == "Reserved" || s == "Sold");
+            .IsEnumName(typeof(EBikeUnitStatus), false);
     }
 }

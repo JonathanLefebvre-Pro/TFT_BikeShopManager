@@ -1,3 +1,4 @@
+using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Dtos.Stock;
 using FluentValidation;
 
@@ -17,6 +18,6 @@ public class StockCategoryAddDtoValidator : AbstractValidator<StockCategoryAddDt
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .MaximumLength(50)
-            .Must(d => d == "Article" || d == "Bike");
+            .IsEnumName(typeof(ECategoryDomain), false);
     }
 }

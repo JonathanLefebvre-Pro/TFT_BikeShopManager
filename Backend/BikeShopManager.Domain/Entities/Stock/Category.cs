@@ -7,3 +7,9 @@ public class Category : StockEntityBase
     public int? ParentCategoryId { get; set; }
     public required string Domain { get; set; } = string.Empty; //Article or Bike (For validation)
 }
+
+public enum ECategoryDomain
+{
+    Article,
+    Bike,
+}
