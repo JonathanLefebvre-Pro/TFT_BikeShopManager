@@ -8,14 +8,14 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
 {
     public EmployeeAddDtoValidator()
     {
-        //TODO : Check validation
-        //TODO : Check for best practive password validation
+#warning //TODO : Check validation
+#warning //TODO : Check for best practive password validation
         RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).NotEmpty();
 
-        //TODO : Check validation
+#warning //TODO : Check validation
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();
 
-        //TODO : Check validation
+#warning //TODO : Check validation
         RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop);
 
         RuleFor(dto => dto.FirstName)

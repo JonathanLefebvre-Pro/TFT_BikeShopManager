@@ -7,7 +7,7 @@ public class AuthUserUpdatePasswordDtoValidator : AbstractValidator<AuthUserUpda
 {
     public AuthUserUpdatePasswordDtoValidator()
     {
-        //TODO : Check for best practive password validation
+#warning //TODO : Check for best practive password validation
         RuleFor(dto => dto.NewPassword)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()

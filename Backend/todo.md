@@ -6,9 +6,9 @@
 
 [x] Add stock dtos (Completed)
 
-[ ] Implement stock dto mappers
+[x] Implement stock dto mappers
 
-[ ] Check stock dtos required fields
+[x] Check stock dtos required fields
 
 [ ] Implement stock dto validators
 

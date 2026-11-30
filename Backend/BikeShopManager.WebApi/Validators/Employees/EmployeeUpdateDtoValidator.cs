@@ -8,10 +8,10 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
 {
     public EmployeeUpdateDtoValidator()
     {
-        //TODO : Check validation
+#warning //TODO : Check validation
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop);
 
-        //TODO : Check validation
+#warning //TODO : Check validation
         RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop);
 
         RuleFor(dto => dto.FirstName)
@@ -61,7 +61,7 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
             .Cascade(CascadeMode.Stop)
             .Must(ValidatorExtensions.BeValidBirthDate);
 
-        //TODO : Check validation
+#warning //TODO : Check validation
         RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty();
     }
 }
