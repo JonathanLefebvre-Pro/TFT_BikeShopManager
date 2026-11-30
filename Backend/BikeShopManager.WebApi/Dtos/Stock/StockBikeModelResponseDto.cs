@@ -5,7 +5,7 @@ namespace BikeShopManager.WebApi.Dtos.Stock;
 
 public class StockBikeModelResponseDto : IResponseDto<BikeModel>
 {
-    public virtual int Id { get; set; }
+    public required int Id { get; set; }
     public required string Name { get; set; }
     public required int BrandId { get; set; }
     public required string Model { get; set; }
