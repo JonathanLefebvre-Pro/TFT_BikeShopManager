@@ -10,7 +10,11 @@ public static class DtoExtensions
         services.Scan(scan =>
             scan.FromAssemblies(typeof(DtoExtensions).Assembly)
                 .AddClasses(classes =>
-                    classes.AssignableToAny(typeof(IAddDto<>), typeof(IUpdateDto<>))
+                    classes.AssignableToAny(
+                        typeof(IAddDto<>),
+                        typeof(IUpdateDto<>),
+                        typeof(IResponseDto<>)
+                    )
                 )
                 .UsingRegistrationStrategy(RegistrationStrategy.Skip)
                 .AsImplementedInterfaces()
