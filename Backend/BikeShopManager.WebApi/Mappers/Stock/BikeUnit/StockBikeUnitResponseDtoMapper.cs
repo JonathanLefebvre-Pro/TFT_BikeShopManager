@@ -8,7 +8,17 @@ public class StockBikeUnitResponseDtoMapper : StockDtoMapperBase<BikeUnit, Stock
 {
     public override StockBikeUnitResponseDto ToDto(BikeUnit entity)
     {
-#warning : TODO : Implement
-        throw new NotImplementedException();
+        StockBikeUnitResponseDto dto = new StockBikeUnitResponseDto()
+        {
+            Id = entity.Id,
+            BikeModelId = entity.BikeModelId,
+            SerialNumber = entity.SerialNumber,
+            LocationId = entity.LocationId,
+            Status = entity.Status,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+
+        return dto;
     }
 }

@@ -8,7 +8,16 @@ public class StockCategoryResponseDtoMapper : StockDtoMapperBase<Category, Stock
 {
     public override StockCategoryResponseDto ToDto(Category entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockCategoryResponseDto dto = new StockCategoryResponseDto()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            Description = entity.Description,
+            ParentCategoryId = entity.ParentCategoryId,
+            Domain = entity.Domain,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+        return dto;
     }
 }

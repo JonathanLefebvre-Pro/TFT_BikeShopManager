@@ -9,7 +9,23 @@ public class StockBikeModelResponseDtoMapper
 {
     public override StockBikeModelResponseDto ToDto(BikeModel entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockBikeModelResponseDto dto = new StockBikeModelResponseDto()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            BrandId = entity.BrandId,
+            Model = entity.Model,
+            Description = entity.Description,
+            CategoryId = entity.CategoryId,
+            PurchasePriceExclVat = entity.PurchasePriceExclVat,
+            SalePriceInclVat = entity.SalePriceInclVat,
+            VatRateId = entity.VatRateId,
+            EAN = entity.EAN,
+            IsActive = entity.IsActive,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+
+        return dto;
     }
 }

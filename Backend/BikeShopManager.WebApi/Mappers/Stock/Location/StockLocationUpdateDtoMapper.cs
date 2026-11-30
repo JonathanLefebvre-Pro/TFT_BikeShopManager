@@ -8,7 +8,7 @@ public class StockLocationUpdateDtoMapper : StockEntityMapperBase<Location, Stoc
 {
     public override Location ToEntity(StockLocationUpdateDto dto)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        Location entity = new Location() { Name = dto.Name };
+        return entity;
     }
 }

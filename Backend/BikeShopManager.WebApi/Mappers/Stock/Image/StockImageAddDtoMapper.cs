@@ -8,7 +8,13 @@ public class StockImageAddDtoMapper : StockEntityMapperBase<Image, StockImageAdd
 {
     public override Image ToEntity(StockImageAddDto dto)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        Image entity = new Image()
+        {
+            ArticleId = dto.ArticleId,
+            BikeModelId = dto.BikeModelId,
+            Url = dto.Url,
+            ImageName = dto.ImageName,
+        };
+        return entity;
     }
 }

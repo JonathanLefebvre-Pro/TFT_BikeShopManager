@@ -8,7 +8,13 @@ public class StockCategoryAddDtoMapper : StockEntityMapperBase<Category, StockCa
 {
     public override Category ToEntity(StockCategoryAddDto dto)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        Category entity = new Category()
+        {
+            Name = dto.Name,
+            Description = dto.Description,
+            ParentCategoryId = dto.ParentCategoryId,
+            Domain = dto.Domain,
+        };
+        return entity;
     }
 }

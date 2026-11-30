@@ -8,7 +8,13 @@ public class StockLocationResponseDtoMapper : StockDtoMapperBase<Location, Stock
 {
     public override StockLocationResponseDto ToDto(Location entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockLocationResponseDto dto = new StockLocationResponseDto()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+        return dto;
     }
 }

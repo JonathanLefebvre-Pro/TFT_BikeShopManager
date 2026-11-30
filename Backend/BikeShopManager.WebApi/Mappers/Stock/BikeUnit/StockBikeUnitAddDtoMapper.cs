@@ -8,7 +8,14 @@ public class StockBikeUnitAddDtoMapper : StockEntityMapperBase<BikeUnit, StockBi
 {
     public override BikeUnit ToEntity(StockBikeUnitAddDto dto)
     {
-#warning : TODO : Implement
-        throw new NotImplementedException();
+        BikeUnit entity = new BikeUnit()
+        {
+            BikeModelId = dto.BikeModelId,
+            SerialNumber = dto.SerialNumber,
+            LocationId = dto.LocationId,
+            Status = dto.Status,
+        };
+
+        return entity;
     }
 }

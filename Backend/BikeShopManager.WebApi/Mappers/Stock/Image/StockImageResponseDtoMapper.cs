@@ -8,7 +8,16 @@ public class StockImageResponseDtoMapper : StockDtoMapperBase<Image, StockImageR
 {
     public override StockImageResponseDto ToDto(Image entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockImageResponseDto dto = new StockImageResponseDto()
+        {
+            Id = entity.Id,
+            ArticleId = entity.ArticleId,
+            BikeModelId = entity.BikeModelId,
+            Url = entity.Url,
+            ImageName = entity.ImageName,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+        return dto;
     }
 }

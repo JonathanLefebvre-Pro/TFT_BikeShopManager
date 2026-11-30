@@ -8,7 +8,7 @@ public class StockBrandAddDtoMapper : StockEntityMapperBase<Brand, StockBrandAdd
 {
     public override Brand ToEntity(StockBrandAddDto dto)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        Brand entity = new Brand() { Name = dto.Name };
+        return entity;
     }
 }

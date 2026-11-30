@@ -8,7 +8,14 @@ public class StockVatRateResponseDtoMapper : StockDtoMapperBase<VatRate, StockVa
 {
     public override StockVatRateResponseDto ToDto(VatRate entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockVatRateResponseDto dto = new StockVatRateResponseDto()
+        {
+            Id = entity.Id,
+            Label = entity.Label,
+            Rate = entity.Rate,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+        return dto;
     }
 }

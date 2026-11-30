@@ -8,7 +8,13 @@ public class StockBrandResponseDtoMapper : StockDtoMapperBase<Brand, StockBrandR
 {
     public override StockBrandResponseDto ToDto(Brand entity)
     {
-#warning : TODO : Implement mappers
-        throw new NotImplementedException();
+        StockBrandResponseDto dto = new StockBrandResponseDto()
+        {
+            Id = entity.Id,
+            Name = entity.Name,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
+        };
+        return dto;
     }
 }
