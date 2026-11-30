@@ -19,5 +19,6 @@ public class StockCategoryAddDtoValidator : AbstractValidator<StockCategoryAddDt
             .NotEmpty()
             .MaximumLength(50)
             .IsEnumName(typeof(ECategoryDomain), false);
+        ;
     }
 }
