@@ -96,12 +96,13 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             return this.FromResult(result);
         }
 
-        protected async Task<IActionResult> AddAsyncCore(
-            IAddDto<TEntity> dto,
-            IValidator<IAddDto<TEntity>> validator,
-            IEntityMapper<TEntity, IAddDto<TEntity>> AddEntityMapper,
+        protected async Task<IActionResult> AddAsyncCore<TAddDto>(
+            TAddDto dto,
+            IValidator<TAddDto> validator,
+            IEntityMapper<TEntity, TAddDto> AddEntityMapper,
             CancellationToken cancellationToken
         )
+            where TAddDto : IAddDto<TEntity>
         {
             FluentValidation.Results.ValidationResult validationResult =
                 await validator.ValidateAsync(dto, cancellationToken);
@@ -119,13 +120,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             return this.FromResult(result);
         }
 
-        protected async Task<IActionResult> UpdateAsyncCore(
+        protected async Task<IActionResult> UpdateAsyncCore<TUpdateDto>(
             int id,
-            IUpdateDto<TEntity> dto,
-            IValidator<IUpdateDto<TEntity>> validator,
-            IEntityMapper<TEntity, IUpdateDto<TEntity>> UpdateEntityMapper,
+            TUpdateDto dto,
+            IValidator<TUpdateDto> validator,
+            IEntityMapper<TEntity, TUpdateDto> UpdateEntityMapper,
             CancellationToken cancellationToken
         )
+            where TUpdateDto : IUpdateDto<TEntity>
         {
             FluentValidation.Results.ValidationResult validationResult =
                 await validator.ValidateAsync(dto, cancellationToken);

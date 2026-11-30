@@ -13,8 +13,8 @@ public interface IControllerUpdateAsync<TUpdateDto, TEntity>
     Task<IActionResult> UpdateAsync(
         int id,
         [FromBody] TUpdateDto dto,
-        [FromServices] IValidator<IUpdateDto<TEntity>> validator,
-        [FromServices] IEntityMapper<TEntity, IUpdateDto<TEntity>> updateEntityMapper,
+        [FromServices] IValidator<TUpdateDto> validator,
+        [FromServices] IEntityMapper<TEntity, TUpdateDto> updateEntityMapper,
         CancellationToken cancellationToken
     );
 }

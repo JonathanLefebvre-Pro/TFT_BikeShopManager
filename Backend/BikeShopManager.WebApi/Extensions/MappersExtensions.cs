@@ -18,8 +18,7 @@ public static class MappersExtensions
         Assembly assembly
     )
     {
-        // Uniquement les mappers concrets : les bases abstraites et les génériques
-        // ouverts (StockDtoMapperBase<,>) ne sont pas instanciables.
+        // We get the mapper concret classes that implement IEntityMapper or IDtoMapper
         IEnumerable<Type> mappers = assembly
             .GetTypes()
             .Where(t =>
@@ -30,29 +29,28 @@ public static class MappersExtensions
 
         foreach (Type mapperType in mappers)
         {
-            // Enregistrement du type concret : c'est lui qui porte l'unique instance.
+            // Register each concrete type as singleton
             services.AddSingleton(mapperType);
 
-            // Une boucle plutôt qu'un Single : une classe peut implémenter
-            // à la fois IEntityMapper et IDtoMapper.
+            // Loop through all the IEntityMapper and IDtoMapper interfaces implemented on this concrete type
             foreach (Type mapperInterface in mapperType.GetInterfaces().Where(IsMapper))
             {
-                // Alias vers l'instance concrète, pour qu'il n'y ait pas une
-                // instance par interface.
+                // Alias to the concrete instance, so there is not one
+                // instance per interface.
                 services.AddSingleton(mapperInterface, sp => sp.GetRequiredService(mapperType));
 
-                // La covariance (out TDto) n'existe que pour IDtoMapper.
-                // IEntityMapper est résolu avec le type concret du DTO.
+                // Covariance (out TDto) only exists on IDtoMapper.
+                // IEntityMapper is resolved with the concrete DTO type.
                 if (mapperInterface.GetGenericTypeDefinition() != typeof(IDtoMapper<,>))
                     continue;
 
                 Type[] args = mapperInterface.GetGenericArguments();
                 Type dtoContract = typeof(IDto<>).MakeGenericType(args[0]);
 
-                // Le conteneur DI ne tient pas compte de la variance : il faut
-                // enregistrer explicitement chaque interface DTO (IResponseDto<Article>...)
-                // sous laquelle le mapper doit être résolu.
-                // IDto<> est exclu car c'est l'interface marqueur commune, trop générique.
+                // The DI container ignores variance: every DTO interface
+                // (IResponseDto<Article>, ...) the mapper must be resolved under
+                // has to be registered explicitly.
+                // IDto<> is excluded because it is the common marker interface, too generic.
                 IEnumerable<Type> dtoInterfaces = args[1]
                     .GetInterfaces()
                     .Where(i =>
@@ -63,9 +61,9 @@ public static class MappersExtensions
 
                 foreach (Type dtoInterface in dtoInterfaces)
                 {
-                    // Ex. : IDtoMapper<Article, IResponseDto<Article>> pointe vers
-                    // StockArticleResponseDtoMapper. Si deux mappers partagent la même
-                    // interface DTO, le dernier enregistré l'emporte.
+                    // E.g. IDtoMapper<Article, IResponseDto<Article>> points to
+                    // StockArticleResponseDtoMapper. If two mappers share the same
+                    // DTO interface, the last one registered wins.
                     services.AddSingleton(
                         typeof(IDtoMapper<,>).MakeGenericType(args[0], dtoInterface),
                         sp => sp.GetRequiredService(mapperType)

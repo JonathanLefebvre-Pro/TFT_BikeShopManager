@@ -32,11 +32,11 @@ try
             lc.ReadFrom.Configuration(builder.Configuration).ReadFrom.Services(services)
     );
 
-    //Add Generic Mappers
+    //Add generic Mappers
     builder.Services.AddMapperServices();
 
-    //Add Dto services
-    builder.Services.AddDtoServices();
+    //Add validators services
+    builder.Services.AddValidatorsServices();
 
     //Add CORS config
     builder.Services.AddCorsConfiguration();
@@ -67,7 +67,7 @@ try
     builder.Services.AddControllers();
 
     // Register FluentValidation validators
-    builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+    //builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
 
     // Register FluentValidation rules for OpenAPI
     builder.Services.AddFluentValidationRulesToOpenApi();

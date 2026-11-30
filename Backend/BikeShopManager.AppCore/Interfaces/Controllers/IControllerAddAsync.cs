@@ -12,8 +12,8 @@ public interface IControllerAddAsync<TAddDto, TEntity>
 {
     Task<IActionResult> AddAsync(
         [FromBody] TAddDto dto,
-        [FromServices] IValidator<IAddDto<TEntity>> validator,
-        [FromServices] IEntityMapper<TEntity, IAddDto<TEntity>> addEntityMapper,
+        [FromServices] IValidator<TAddDto> validator,
+        [FromServices] IEntityMapper<TEntity, TAddDto> addEntityMapper,
         CancellationToken cancellationToken
     );
 }

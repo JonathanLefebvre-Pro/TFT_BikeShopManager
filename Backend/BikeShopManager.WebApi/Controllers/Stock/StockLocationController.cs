@@ -1,6 +1,5 @@
 using BikeShopManager.AppCore.Interfaces.Controllers;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
-using BikeShopManager.AppCore.Interfaces.Dtos;
 using BikeShopManager.AppCore.Interfaces.Mappers;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
@@ -27,12 +26,17 @@ namespace BikeShopManager.WebApi.Controllers.Stock
         [HttpPost]
         public async Task<IActionResult> AddAsync(
             [FromBody] StockLocationAddDto dto,
-            [FromServices] IValidator<IAddDto<Location>> validator,
-            [FromServices] IEntityMapper<Location, IAddDto<Location>> addEntityMapper,
+            [FromServices] IValidator<StockLocationAddDto> validator,
+            [FromServices] IEntityMapper<Location, StockLocationAddDto> addEntityMapper,
             CancellationToken cancellationToken
         )
         {
-            return await AddAsyncCore(dto, validator, addEntityMapper, cancellationToken);
+            return await AddAsyncCore<StockLocationAddDto>(
+                dto,
+                validator,
+                addEntityMapper,
+                cancellationToken
+            );
         }
 
         [Route("UpdateAsync")]
@@ -40,12 +44,18 @@ namespace BikeShopManager.WebApi.Controllers.Stock
         public async Task<IActionResult> UpdateAsync(
             int id,
             [FromBody] StockLocationUpdateDto dto,
-            [FromServices] IValidator<IUpdateDto<Location>> validator,
-            [FromServices] IEntityMapper<Location, IUpdateDto<Location>> updateEntityMapper,
+            [FromServices] IValidator<StockLocationUpdateDto> validator,
+            [FromServices] IEntityMapper<Location, StockLocationUpdateDto> updateEntityMapper,
             CancellationToken cancellationToken
         )
         {
-            return await UpdateAsyncCore(id, dto, validator, updateEntityMapper, cancellationToken);
+            return await UpdateAsyncCore<StockLocationUpdateDto>(
+                id,
+                dto,
+                validator,
+                updateEntityMapper,
+                cancellationToken
+            );
         }
     }
 }

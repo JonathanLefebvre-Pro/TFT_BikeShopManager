@@ -1,6 +1,5 @@
 using BikeShopManager.AppCore.Interfaces.Controllers;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
-using BikeShopManager.AppCore.Interfaces.Dtos;
 using BikeShopManager.AppCore.Interfaces.Mappers;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
@@ -27,12 +26,17 @@ namespace BikeShopManager.WebApi.Controllers.Stock
         [HttpPost]
         public async Task<IActionResult> AddAsync(
             [FromBody] StockArticleAddDto dto,
-            [FromServices] IValidator<IAddDto<Article>> validator,
-            [FromServices] IEntityMapper<Article, IAddDto<Article>> addEntityMapper,
+            [FromServices] IValidator<StockArticleAddDto> validator,
+            [FromServices] IEntityMapper<Article, StockArticleAddDto> addEntityMapper,
             CancellationToken cancellationToken
         )
         {
-            return await AddAsyncCore(dto, validator, addEntityMapper, cancellationToken);
+            return await AddAsyncCore<StockArticleAddDto>(
+                dto,
+                validator,
+                addEntityMapper,
+                cancellationToken
+            );
         }
 
         [Route("UpdateAsync")]
@@ -40,8 +44,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock
         public async Task<IActionResult> UpdateAsync(
             int id,
             [FromBody] StockArticleUpdateDto dto,
-            [FromServices] IValidator<IUpdateDto<Article>> validator,
-            [FromServices] IEntityMapper<Article, IUpdateDto<Article>> updateEntityMapper,
+            [FromServices] IValidator<StockArticleUpdateDto> validator,
+            [FromServices] IEntityMapper<Article, StockArticleUpdateDto> updateEntityMapper,
             CancellationToken cancellationToken
         )
         {
