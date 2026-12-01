@@ -66,9 +66,6 @@ try
 
     builder.Services.AddControllers();
 
-    // Register FluentValidation validators
-    //builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
-
     // Register FluentValidation rules for OpenAPI
     builder.Services.AddFluentValidationRulesToOpenApi();
 

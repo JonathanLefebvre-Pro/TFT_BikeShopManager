@@ -1,7 +1,6 @@
 using BikeShopManager.AppCore.Interfaces.Dtos;
 using FluentValidation;
 using FluentValidation.Results;
-using Scrutor;
 
 namespace BikeShopManager.WebApi.Extensions;
 
@@ -10,16 +9,10 @@ public static class DtoExtensions
     public static IServiceCollection AddValidatorsServices(this IServiceCollection services)
     {
         //Register all concrete classes that implement IValidator<T> through AbstractValidator<T>
-        /*services.Scan(scan =>
-            scan.FromAssemblies(typeof(DtoExtensions).Assembly)
-                .AddClasses(classes => classes.AssignableToAny(typeof(IValidator<>)))
-                .UsingRegistrationStrategy(RegistrationStrategy.Skip)
-                .AsImplementedInterfaces()
-                .WithSingletonLifetime()
-        );*/
-
         IReadOnlyList<Type> validatorTypes = typeof(DtoExtensions)
+            //Get all types from the assembly
             .Assembly.GetTypes()
+            //Filter types types
             .Where(type =>
                 type
                     is {
@@ -28,25 +21,34 @@ public static class DtoExtensions
                         IsInterface: false,
                         IsGenericType: false
                     }
+                //On the interfaces implemented by the type, the interface must be generic and have only one generic argument, and the generic type definition must be IValidator<>
                 && type.GetInterfaces()
                     .Where(t => t.IsGenericType && t.GetGenericArguments().Length == 1)
                     .Any(i => i.GetGenericTypeDefinition() == typeof(IValidator<>))
             )
+            //Convert to list
             .ToList();
 
+        //Loop through all the validator types
         foreach (Type validatorType in validatorTypes)
         {
+            //Get the interface implemented by the validator type
             Type interfaceType = validatorType
                 .GetInterfaces()
                 .Single(t =>
                     t.IsGenericType && t.GetGenericTypeDefinition() == typeof(IValidator<>)
                 );
 
+            //Get the generic argument of the interface type
             Type[] args = interfaceType.GetGenericArguments();
 
+            //Register service type like IValidator<IAddDto<TEntity>>, IValidator<IUpdateDto<TEntity>>, IValidator<IResponseDto<TEntity>>
+            //And the implementation type
+            // Ex: IValidator<IAddDto<Article>> ->  StockArticleAddDtoValidator
             services.AddSingleton(typeof(IValidator<>).MakeGenericType(args[0]), validatorType);
         }
 
+        //Register all types like IValidator<IAddDto<TEntity>>, IValidator<IUpdateDto<TEntity>>, IValidator<IResponseDto<TEntity>>
         IReadOnlyList<Type> dtoInterfaces = services
             //Get all the services registered in the DI container
             .Select(descriptor => descriptor.ServiceType)
