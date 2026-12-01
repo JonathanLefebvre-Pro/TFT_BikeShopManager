@@ -40,6 +40,7 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
     public abstract Task<TEntity?> GetAsync(string name);
     public abstract Task<IEnumerable<TEntity>> GetAsync();
     public abstract Task<bool> UpdateAsync(int id, TEntity obj);
+    public abstract Task<bool> ExistsAsync(TEntity obj);
 
     protected string GetSchemaName()
     {

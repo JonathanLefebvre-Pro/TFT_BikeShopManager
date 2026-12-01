@@ -121,7 +121,12 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             TEntity entity = AddEntityMapper.ToEntity(dto);
 
-            //TODO : Add validation for the entity before sending the command
+            Result existsResult = await _dispatcher.SendCommandAsync<ExistsStockCommand<TEntity>>(
+                new ExistsStockCommand<TEntity>(entity)
+            );
+
+            if (!existsResult.IsSuccess)
+                return this.Conflict(existsResult.Error);
 
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
                 new AddStockCommand<TEntity>(entity)
@@ -147,8 +152,6 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 );
 
             TEntity entity = UpdateEntityMapper.ToEntity(dto);
-
-            //TODO : Add validation for the entity before sending the command
 
             Result result = await _dispatcher.SendCommandAsync<UpdateStockCommand<TEntity>>(
                 new UpdateStockCommand<TEntity>(id, entity)

@@ -88,4 +88,9 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(VatRate obj)
+    {
+        throw new NotImplementedException();
+    }
 }

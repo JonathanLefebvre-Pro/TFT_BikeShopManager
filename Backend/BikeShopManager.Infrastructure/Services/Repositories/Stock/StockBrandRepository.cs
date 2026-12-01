@@ -87,4 +87,9 @@ public class StockBrandRepository : StockRepositoryBase<Brand>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(Brand obj)
+    {
+        throw new NotImplementedException();
+    }
 }

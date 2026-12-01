@@ -45,7 +45,7 @@ public static class DtoExtensions
             //Register service type like IValidator<IAddDto<TEntity>>, IValidator<IUpdateDto<TEntity>>, IValidator<IResponseDto<TEntity>>
             //And the implementation type
             // Ex: IValidator<IAddDto<Article>> ->  StockArticleAddDtoValidator
-            services.AddSingleton(typeof(IValidator<>).MakeGenericType(args[0]), validatorType);
+            services.AddScoped(typeof(IValidator<>).MakeGenericType(args[0]), validatorType);
         }
 
         //Register all types like IValidator<IAddDto<TEntity>>, IValidator<IUpdateDto<TEntity>>, IValidator<IResponseDto<TEntity>>
@@ -70,7 +70,7 @@ public static class DtoExtensions
 
         foreach (Type dtoInterface in dtoInterfaces)
         {
-            services.AddSingleton(
+            services.AddScoped(
                 typeof(IValidator<>).MakeGenericType(dtoInterface),
                 typeof(RuntimeDtoValidator<>).MakeGenericType(dtoInterface)
             );

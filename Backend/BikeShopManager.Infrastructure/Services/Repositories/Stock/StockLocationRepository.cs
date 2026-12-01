@@ -87,4 +87,9 @@ public class StockLocationRepository : StockRepositoryBase<Location>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(Location obj)
+    {
+        throw new NotImplementedException();
+    }
 }

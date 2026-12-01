@@ -18,6 +18,7 @@ public class StockCategoryUpdateDtoValidator : AbstractValidator<StockCategoryUp
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .MaximumLength(50)
-            .IsEnumName(typeof(ECategoryDomain), false);
+            .IsEnumName(typeof(ECategoryDomain), false)
+            .WithMessage("Domain must be Artice | Bike.");
     }
 }

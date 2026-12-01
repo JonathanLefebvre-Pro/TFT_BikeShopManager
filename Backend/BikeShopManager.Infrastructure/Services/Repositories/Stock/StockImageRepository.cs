@@ -90,4 +90,9 @@ public class StockImageRepository : StockRepositoryBase<Image>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(Image obj)
+    {
+        throw new NotImplementedException();
+    }
 }

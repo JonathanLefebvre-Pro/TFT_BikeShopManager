@@ -97,4 +97,12 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(Article obj)
+    {
+        //TODO : Check if id is not 0 (if id is 0, it means that the object is not yet persisted in the database)
+
+        //TODO : Check if another object with the same name already exists in the database
+        throw new NotImplementedException();
+    }
 }

@@ -89,4 +89,9 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(BikeUnit obj)
+    {
+        throw new NotImplementedException();
+    }
 }

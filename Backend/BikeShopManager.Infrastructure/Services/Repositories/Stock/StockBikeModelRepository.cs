@@ -95,4 +95,9 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(BikeModel obj)
+    {
+        throw new NotImplementedException();
+    }
 }

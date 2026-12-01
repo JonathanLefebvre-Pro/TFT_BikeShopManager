@@ -11,4 +11,5 @@ public interface IStockRepository<TEntity>
     Task<int> AddAsync(TEntity obj);
     Task<bool> DeleteAsync(int id);
     Task<bool> UpdateAsync(int id, TEntity obj);
+    Task<bool> ExistsAsync(TEntity obj);
 }

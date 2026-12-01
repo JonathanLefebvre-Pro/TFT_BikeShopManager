@@ -93,4 +93,9 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
     {
         throw new NotImplementedException();
     }
+
+    public override Task<bool> ExistsAsync(Category obj)
+    {
+        throw new NotImplementedException();
+    }
 }
