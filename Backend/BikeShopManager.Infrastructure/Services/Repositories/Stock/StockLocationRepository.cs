@@ -23,12 +23,13 @@ public class StockLocationRepository : StockRepositoryBase<Location>
     public override async Task<int> AddAsync(Location obj)
     {
         string sqlQuery =
-            @$"INSERT INTO {GetTableCompleteName()} (Name)
+            @$"INSERT INTO @TableName (Name)
                 OUTPUT INSERTED.ID
                 VALUES(@Name)";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.ExecuteScalarAsync<int>(
             sqlQuery,
@@ -41,11 +42,12 @@ public class StockLocationRepository : StockRepositoryBase<Location>
     {
         string sqlQuery =
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Id=@Id";
+                FROM @TableName
+                WHERE @TableName.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Location>(
             sqlQuery,
@@ -58,11 +60,12 @@ public class StockLocationRepository : StockRepositoryBase<Location>
     {
         string sqlQuery =
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Name=@Name";
+                FROM @TableName
+                WHERE @TableName.Name=@Name";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Location>(
             sqlQuery,
@@ -75,11 +78,15 @@ public class StockLocationRepository : StockRepositoryBase<Location>
     {
         string sqlQuery =
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}";
+                FROM @TableName";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QueryAsync<Location>(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            parameters,
+            _dbSession.Transaction
         );
     }
 

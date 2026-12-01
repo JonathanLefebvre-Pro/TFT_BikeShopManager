@@ -23,11 +23,12 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
     public override async Task<int> AddAsync(BikeUnit obj)
     {
         string sqlQuery =
-            @$"INSERT INTO {GetTableCompleteName()} (BikeModelId, SerialNumber, LocationId, Status)
+            @$"INSERT INTO @TableName (BikeModelId, SerialNumber, LocationId, Status)
                 OUTPUT INSERTED.ID
                 VALUES(@BikeModelId, @SerialNumber, @LocationId, @Status)";
 
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@BikeModelId", obj.BikeModelId);
         parameters.Add("@SerialNumber", obj.SerialNumber);
         parameters.Add("@LocationId", obj.LocationId);
@@ -44,12 +45,12 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Id=@Id";
+                FROM @TableName
+                WHERE @TableName.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
-
+        parameters.Add("@TableName", GetTableCompleteName());
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<BikeUnit>(
             sqlQuery,
             parameters,
@@ -61,11 +62,12 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.SerialNumber=@SerialNumber";
+                FROM @TableName
+                WHERE @TableName.SerialNumber=@SerialNumber";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@SerialNumber", serialNumber);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<BikeUnit>(
             sqlQuery,
@@ -78,11 +80,15 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}";
+                FROM @TableName";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QueryAsync<BikeUnit>(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            parameters,
+            _dbSession.Transaction
         );
     }
 

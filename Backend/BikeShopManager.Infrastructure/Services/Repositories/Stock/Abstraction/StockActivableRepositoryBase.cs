@@ -20,8 +20,9 @@ public abstract class StockActivableRepositoryBase<TEntity>
 
     public virtual async Task<bool> Disable(int id)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} SET IsActive=@IsActive WHERE Id=@Id";
+        string sqlQuery = @$"UPDATE @TableName SET IsActive=@IsActive WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", false);
 
@@ -36,8 +37,9 @@ public abstract class StockActivableRepositoryBase<TEntity>
 
     public virtual async Task<bool> Enable(int id)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} SET IsActive=@IsActive WHERE Id=@Id";
+        string sqlQuery = @$"UPDATE @TableName SET IsActive=@IsActive WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", true);
 

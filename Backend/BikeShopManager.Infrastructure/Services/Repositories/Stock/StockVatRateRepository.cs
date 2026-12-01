@@ -23,13 +23,14 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
     public override async Task<int> AddAsync(VatRate obj)
     {
         string sqlQuery =
-            @$"INSERT INTO {GetTableCompleteName()} (Label, Rate)
+            @$"INSERT INTO @TableName (Label, Rate)
                 OUTPUT INSERTED.ID
                 VALUES(@Label, @Rate)";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Label", obj.Label);
         parameters.Add("@Rate", obj.Rate);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.ExecuteScalarAsync<int>(
             sqlQuery,
@@ -42,11 +43,12 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Id=@Id";
+                FROM @TableName
+                WHERE @TableName.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(
             sqlQuery,
@@ -59,11 +61,12 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Label=@Label";
+                FROM @TableName
+                WHERE @TableName.Label=@Label";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Label", label);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(
             sqlQuery,
@@ -76,11 +79,15 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}";
+                FROM @TableName";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QueryAsync<VatRate>(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            parameters,
+            _dbSession.Transaction
         );
     }
 

@@ -21,11 +21,11 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
 
     public virtual async Task<bool> DeleteAsync(int id)
     {
-        string sqlQuery =
-            @$"DELETE FROM {GetTableCompleteName()} WHERE {GetTableCompleteName()}.Id=@Id";
+        string sqlQuery = @$"DELETE FROM @TableName WHERE @TableName.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         int rows = await _dbSession.Connection.ExecuteAsync(
             sqlQuery,

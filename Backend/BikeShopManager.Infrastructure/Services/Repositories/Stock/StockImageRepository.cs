@@ -23,11 +23,12 @@ public class StockImageRepository : StockRepositoryBase<Image>
     public override async Task<int> AddAsync(Image obj)
     {
         string sqlQuery =
-            @$"INSERT INTO {GetTableCompleteName()} (ArticleId, BikeModelId, Url, ImageName)
+            @$"INSERT INTO @TableName (ArticleId, BikeModelId, Url, ImageName)
                 OUTPUT INSERTED.ID
                 VALUES(@ArticleId, @BikeModelId, @Url, @ImageName)";
 
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@ArticleId", obj.ArticleId);
         parameters.Add("@BikeModelId", obj.BikeModelId);
         parameters.Add("@Url", obj.Url);
@@ -44,11 +45,12 @@ public class StockImageRepository : StockRepositoryBase<Image>
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Id=@Id";
+                FROM @TableName
+                WHERE @TableName.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(
             sqlQuery,
@@ -61,11 +63,12 @@ public class StockImageRepository : StockRepositoryBase<Image>
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.ImageName=@ImageName";
+                FROM @TableName
+                WHERE @TableName.ImageName=@ImageName";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@ImageName", imageName);
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(
             sqlQuery,
@@ -78,11 +81,15 @@ public class StockImageRepository : StockRepositoryBase<Image>
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
-                FROM {GetTableCompleteName()}";
+                FROM @TableName";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QueryAsync<Image>(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            parameters,
+            _dbSession.Transaction
         );
     }
 

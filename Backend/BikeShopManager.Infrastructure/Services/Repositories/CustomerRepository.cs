@@ -12,10 +12,11 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     public async Task<int> CreateCustomer(int userId, string? vatNumber)
     {
         string insertCustomerSqlQuery =
-            @$"INSERT INTO {_tableName} (UserId, VatNumber) 
+            @$"INSERT INTO @TableName (UserId, VatNumber) 
                     OUTPUT INSERTED.ID 
                     VALUES (@UserId, @VatNumber)";
         DynamicParameters insertCustomerParameters = new DynamicParameters();
+        insertCustomerParameters.Add("@TableName", _tableName);
         insertCustomerParameters.Add("@UserId", userId);
         insertCustomerParameters.Add("@VatNumber", vatNumber);
 
@@ -29,11 +30,12 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     public async Task<bool> DisableCustomer(int id)
     {
         string sqlQuery =
-            @$"UPDATE {_tableName} 
+            @$"UPDATE @TableName 
                 SET IsActive=@IsActive, UpdatedAt=@UpdatedAt
-                WHERE {_tableName}.Id = @Id
-                AND {_tableName}.IsActive='true'";
+                WHERE @TableName.Id = @Id
+                AND @TableName.IsActive='true'";
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", false);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
@@ -50,11 +52,12 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     public async Task<bool> EnableCustomer(int id)
     {
         string sqlQuery =
-            @$"UPDATE {_tableName} 
+            @$"UPDATE @TableName 
                 SET IsActive=@IsActive, UpdatedAt=@UpdatedAt
-                WHERE {_tableName}.Id = @Id 
-                AND {_tableName}.IsActive='false'";
+                WHERE @TableName.Id = @Id 
+                AND @TableName.IsActive='false'";
         DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", true);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
@@ -72,10 +75,11 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
-                FROM {_tableName} 
-                WHERE {_tableName}.Id=@Id";
+                FROM @TableName 
+                WHERE @TableName.Id=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(
@@ -89,10 +93,11 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
-                FROM {_tableName} 
-                WHERE {_tableName}.UserId=@Id";
+                FROM @TableName 
+                WHERE @TableName.UserId=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(
@@ -106,11 +111,12 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
-                FROM {_tableName}
+                FROM @TableName
                 ORDER BY Id
                 OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY";
 
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Offset", offset);
         customerParameters.Add("@Limit", limit);
 
@@ -123,19 +129,22 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
 
     public async Task<int> GetCustomersCount()
     {
-        string customerSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
+        string customerSqlQuery = @$"SELECT COUNT(*) FROM @TableName";
+        DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         return await DbSession.Connection.ExecuteScalarAsync<int>(
             customerSqlQuery,
-            null,
+            customerParameters,
             DbSession.Transaction
         );
     }
 
     public async Task<int> GetCustomerUserId(int id)
     {
-        string customerSqlQuery = @$"SELECT UserId FROM {_tableName} WHERE {_tableName}.Id=@Id";
+        string customerSqlQuery = @$"SELECT UserId FROM @TableName WHERE @TableName.Id=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
@@ -147,9 +156,10 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
 
     public async Task<bool> IsCustomerExist(int id)
     {
-        string customerSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id=@Id";
+        string customerSqlQuery = @$"SELECT Id FROM @TableName WHERE @TableName.Id=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Id", id);
 
         int customerId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
@@ -164,10 +174,11 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
     public async Task<bool> UpdateCustomer(int id, string? vatNumber)
     {
         string customerSqlQuery =
-            @$"UPDATE {_tableName} 
+            @$"UPDATE @TableName 
                 SET VatNumber=@VatNumber, UpdatedAt=@UpdatedAt 
-                WHERE {_tableName}.Id=@Id";
+                WHERE @TableName.Id=@Id";
         DynamicParameters customerParameters = new DynamicParameters();
+        customerParameters.Add("@TableName", _tableName);
         customerParameters.Add("@Id", id);
         customerParameters.Add("@VatNumber", vatNumber);
         customerParameters.Add("@UpdatedAt", DateTime.UtcNow);
