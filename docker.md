@@ -1,26 +1,34 @@
 # 🐳 BikeShopManager : Docker
 
+![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?logo=docker&logoColor=white)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
+![SQL Server](https://img.shields.io/badge/SQL%20Server-CC2927?logo=microsoftsqlserver&logoColor=white)
+![OpenBao](https://img.shields.io/badge/OpenBao-F5A800?logo=vault&logoColor=white)
+![Dev Containers](https://img.shields.io/badge/Dev%20Containers-007ACC?logo=visualstudiocode&logoColor=white)
+
 Environnement Docker Compose composé de :
  
-- un conteneur **ASP.NET Web API**
-- un conteneur **SQL Server** (base de données)
-- un conteneur d'**initialisation SQL** (création du schéma)
-- un conteneur **OpenBao** (gestion des secrets)
+- 🌐 un conteneur **ASP.NET Web API**
+- 🗄️ un conteneur **SQL Server** (base de données)
+- 🛠️ un conteneur d'**initialisation SQL** (création du schéma)
+- 🔑 un conteneur **OpenBao** (gestion des secrets)
   
-> ℹ️ Projet de formation : les clés, tokens et identifiants ci-dessous ne servent qu'au développement local.
->
-> 🔁 Si vous réutilisez ce projet, initialisez votre propre instance OpenBao : les clés, le root token, le `role_id` et le `secret_id` seront différents. Mettez à jour les valeurs dans votre configuration et ne les ajoutez pas aux fichiers de documentation.
+> [!NOTE]
+> Projet de formation : les clés, tokens et identifiants ci-dessous ne servent qu'au développement local.
+
+> [!IMPORTANT]
+> Si vous réutilisez ce projet, initialisez votre propre instance OpenBao : les clés, le root token, le `role_id` et le `secret_id` seront différents. Mettez à jour les valeurs dans votre configuration et ne les ajoutez pas aux fichiers de documentation.
 
 ## Sommaire
  
-- [Docker Compose](#docker-compose)
-- [Générer les certificats](#générer-les-certificats)
-- [OpenBao](#openbao)
-- [Travailler avec un DevContainer](#travailler-avec-un-devcontainer)
-- [Importer une sauvegarde du volume OpenBao](#importer-une-sauvegarde-du-volume-openbao-powershell)
-- [Paramètres utilisateur VS Code](#paramètres-utilisateur-vs-code)
+- [🚀 Docker Compose](#-docker-compose)
+- [🔐 Générer les certificats](#-générer-les-certificats)
+- [🔑 OpenBao](#-openbao)
+- [💻 Travailler avec un DevContainer](#-travailler-avec-un-devcontainer)
+- [💾 Importer une sauvegarde du volume OpenBao](#-importer-une-sauvegarde-du-volume-openbao-powershell)
+- [🔧 Paramètres utilisateur VS Code](#-paramètres-utilisateur-vs-code)
 
-## Docker Compose
+## 🚀 Docker Compose
 ```bash
 # Construire et démarrer les conteneurs
 docker compose up --build -d
@@ -35,15 +43,15 @@ docker compose ps
 docker compose config
 ```
 
-## Générer les certificats
+## 🔐 Générer les certificats
 ```bash
 dotnet dev-certs https -ep ./certs/aspnetapp.pfx -p <Password>
 dotnet dev-certs https --trust
 ```
 
-## OpenBao
+## 🔐 OpenBao
 
-### 1. Initialiser et desceller (unseal)
+### 🔓 1. Initialiser et desceller (unseal)
 
 ```bash
 docker compose exec bikeshopmanager-vault bao operator init
@@ -66,19 +74,19 @@ docker compose exec bikeshopmanager-vault bao operator unseal GJz6OrXwceyYxRFhYZ
 docker compose exec bikeshopmanager-vault bao operator unseal 70mBF3Rj9+frOnF06SdihkY77IvgKsPPTktgaHWC95/8
 ```
 
-### 2. Activer le moteur KV
+### 🗃️ 2. Activer le moteur KV
 
 ```bash
 docker compose exec -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault \
   bao secrets enable -path=secret kv-v2
 ```
 
-### 3. Créer la policy
+### 📜 3. Créer la policy
 ```bash
 docker compose exec -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault bao secrets enable -path=secret kv-v2
 ```
 
-### 4. Configurer AppRole
+### 🤖 4. Configurer AppRole
 ```bash
 docker compose exec -T -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault bao policy write bikeshopmanager-vault-read - < ./openbao/policies/bikeshopmanager-vault-read.hcl
 
@@ -98,7 +106,7 @@ La sortie fournit les valeurs à configurer dans la Web API :
 | `secret_id_num_uses` | `0`                                    |
 | `secret_id_ttl`      | `0s`                                   |
 
-## Travailler avec un DevContainer
+## 💻 Travailler avec un DevContainer
 
 1. Dans VS Code, lancez **Reopen in Container** (ou **Rebuild and Reopen in Container**).
 2. Démarrez ensuite l'application :
@@ -107,7 +115,7 @@ La sortie fournit les valeurs à configurer dans la Web API :
 dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
 ```
 
-## Importer une sauvegarde du volume OpenBao (PowerShell)
+## 💾 Importer une sauvegarde du volume OpenBao (PowerShell)
 
 1. Placez le fichier de sauvegarde `bikeshopmanager-vault-data.tar.gz` dans `C:\Temp`.
 2. Créez le volume puis restaurez la sauvegarde :
@@ -121,7 +129,7 @@ docker run --rm `
   alpine tar xzf /backup/bikeshopmanager-vault-data.tar.gz -C /data
 ```
 
-## Paramètres utilisateur VS Code
+## 🔧 Paramètres utilisateur VS Code
 
 ```json
 {
