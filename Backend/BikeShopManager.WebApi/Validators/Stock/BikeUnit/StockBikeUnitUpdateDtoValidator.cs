@@ -17,6 +17,7 @@ public class StockBikeUnitUpdateDtoValidator : AbstractValidator<StockBikeUnitUp
         RuleFor(dto => dto.Status)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .IsEnumName(typeof(EBikeUnitStatus), false);
+            .MaximumLength(50)
+            .IsEnumName(typeof(EBikeUnitStatus), true);
     }
 }
