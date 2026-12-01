@@ -11,9 +11,8 @@ public class EmployeeRoleRepository(IDbSession DbSession) : IEmployeeRoleReposit
     public async Task<bool> CreateEmployeeRole(int employeeId, int roleId)
     {
         string sqlQuery =
-            @$"INSERT INTO @TableName (EmployeeId, RoleId) VALUES (@EmployeeId, @RoleId)";
+            @$"INSERT INTO {_tableName} (EmployeeId, RoleId) VALUES (@EmployeeId, @RoleId)";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@EmployeeId", employeeId);
         parameters.Add("@RoleId", roleId);
 
@@ -28,9 +27,8 @@ public class EmployeeRoleRepository(IDbSession DbSession) : IEmployeeRoleReposit
 
     public async Task<int> GetEmployeeRole(int employeeId)
     {
-        string sqlQuery = @$"SELECT RoleId FROM @TableName WHERE EmployeeId=@EmployeeId";
+        string sqlQuery = @$"SELECT RoleId FROM {_tableName} WHERE EmployeeId=@EmployeeId";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@EmployeeId", employeeId);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(sqlQuery, parameters);
@@ -38,9 +36,8 @@ public class EmployeeRoleRepository(IDbSession DbSession) : IEmployeeRoleReposit
 
     public async Task<IEnumerable<int>> GetEmployeesByRole(int roleId)
     {
-        string sqlQuery = @$"SELECT EmployeeId FROM @TableName WHERE RoleId=@RoleId";
+        string sqlQuery = @$"SELECT EmployeeId FROM {_tableName} WHERE RoleId=@RoleId";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@RoleId", roleId);
 
         return await DbSession.Connection.QueryAsync<int>(sqlQuery, parameters);
@@ -48,9 +45,8 @@ public class EmployeeRoleRepository(IDbSession DbSession) : IEmployeeRoleReposit
 
     public async Task<bool> UpdateEmployeeRole(int employeeId, int roleId)
     {
-        string sqlQuery = @$"UPDATE @TableName SET RoleId=@RoleId WHERE EmployeeId=@EmployeeId";
+        string sqlQuery = @$"UPDATE {_tableName} SET RoleId=@RoleId WHERE EmployeeId=@EmployeeId";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@RoleId", roleId);
         parameters.Add("@EmployeeId", employeeId);
 

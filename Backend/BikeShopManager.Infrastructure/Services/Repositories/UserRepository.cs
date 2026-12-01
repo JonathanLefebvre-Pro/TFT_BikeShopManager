@@ -12,11 +12,10 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
     public async Task<int> CreateUser(User user)
     {
         string insertUserSqlQuery =
-            @$"INSERT INTO @TableName (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate, AllowMarketing) 
+            @$"INSERT INTO {_tableName} (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate, AllowMarketing) 
                     OUTPUT INSERTED.ID
                     VALUES (@FirstName, @LastName, @Email, @PhoneNumber, @Address, @City, @ZipCode, @Country, @BirthDate, @AllowMarketing)";
         DynamicParameters insertUserParameters = new DynamicParameters();
-        insertUserParameters.Add("@TableName", _tableName);
         insertUserParameters.Add("@FirstName", user.FirstName);
         insertUserParameters.Add("@LastName", user.LastName);
         insertUserParameters.Add("@Email", user.Email);
@@ -39,9 +38,8 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
     {
         string userSqlQuery =
             @$"SELECT Id, FirstName, LastName , Email , PhoneNumber , Address , City , ZipCode , Country , BirthDate , AllowMarketing, CreatedAt, UpdatedAt
-                FROM @TableName WHERE @TableName.Id = @UserId";
+                FROM {_tableName} WHERE {_tableName}.Id = @UserId";
         DynamicParameters userParameters = new DynamicParameters();
-        userParameters.Add("@TableName", _tableName);
         userParameters.Add("@UserId", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<User>(
@@ -58,10 +56,9 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
 
         string getUserSqlQuery =
             @$"SELECT Id, FirstName, LastName, Email, BirthDate 
-                    FROM @TableName
+                    FROM {_tableName}
                     WHERE Email=@Email";
         DynamicParameters getUserParameters = new DynamicParameters();
-        getUserParameters.Add("@TableName", _tableName);
         getUserParameters.Add("@Email", email);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<ExistingUser>(
@@ -92,7 +89,7 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
 
         getUserSqlQuery +=
             @$"AllowMarketing, CreatedAt, UpdatedAt 
-                FROM @TableName";
+                FROM {_tableName}";
 
         if (keywords != null && keywords.Length > 0)
         {
@@ -124,7 +121,6 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
             OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY";
 
         DynamicParameters getUserParameters = new DynamicParameters();
-        getUserParameters.Add("@TableName", _tableName);
         getUserParameters.Add("@Offset", offset);
         getUserParameters.Add("@Limit", limit);
 
@@ -162,7 +158,7 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         ];
 
         getUserSqlQuery +=
-            @$"FROM @TableName
+            @$"FROM {_tableName}
                 WHERE (";
 
         for (int k = 0; k < keywords.Length; k++)
@@ -186,7 +182,6 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         }
 
         DynamicParameters getUserParameters = new DynamicParameters();
-        getUserParameters.Add("@TableName", _tableName);
         for (int k = 0; k < keywords.Length; k++)
             getUserParameters.Add(@$"@Keyword{k}", "%" + keywords[k] + "%");
 
@@ -199,23 +194,18 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
 
     public async Task<int> GetUsersCount()
     {
-        string getUserSqlQuery = @$"SELECT COUNT(*) FROM @TableName";
-        DynamicParameters getUserParameters = new DynamicParameters();
-        getUserParameters.Add("@TableName", _tableName);
-
+        string getUserSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
         return await DbSession.Connection.ExecuteScalarAsync<int>(
             getUserSqlQuery,
-            getUserParameters,
-            DbSession.Transaction
+            transaction: DbSession.Transaction
         );
     }
 
     public async Task<bool> IsUserExist(int id)
     {
-        string userSqlQuery = @$"SELECT Id FROM @TableName WHERE @TableName.Id = @UserId";
+        string userSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id = @UserId";
         DynamicParameters userParameters = new DynamicParameters();
         userParameters.Add("@UserId", id);
-        userParameters.Add("@TableName", _tableName);
 
         int userId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
             userSqlQuery,
@@ -229,7 +219,7 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
     public async Task<bool> UpdateUser(int id, User user)
     {
         string userSqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET FirstName=@FirstName, 
                 LastName=@LastName, 
                 Email=@Email, 
@@ -241,10 +231,9 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
                 BirthDate=@BirthDate, 
                 AllowMarketing=@AllowMarketing, 
                 UpdatedAt=@UpdatedAt 
-                WHERE @TableName.Id = @Id";
+                WHERE {_tableName}.Id = @Id";
 
         DynamicParameters userParameters = new DynamicParameters();
-        userParameters.Add("@TableName", _tableName);
         userParameters.Add("@Id", id);
         userParameters.Add("@FirstName", user.FirstName);
         userParameters.Add("@LastName", user.LastName);

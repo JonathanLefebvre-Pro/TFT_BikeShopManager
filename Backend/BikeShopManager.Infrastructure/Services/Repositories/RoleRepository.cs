@@ -13,10 +13,9 @@ public class RoleRepository(IDbSession DbSession) : IRoleRepository
     {
         string sqlQuery =
             @$"SELECT Id, Name, NormalizedName, CreatedAt, UpdatedAt 
-                FROM @TableName
+                FROM {_tableName}
                 WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<Role>(
@@ -30,23 +29,18 @@ public class RoleRepository(IDbSession DbSession) : IRoleRepository
     {
         string sqlQuery =
             @$"SELECT Id, Name, NormalizedName, CreatedAt, UpdatedAt 
-                FROM @TableName";
-
-        DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
+                FROM {_tableName}";
 
         return await DbSession.Connection.QueryAsync<Role>(
             sqlQuery,
-            parameters,
-            DbSession.Transaction
+            transaction: DbSession.Transaction
         );
     }
 
     public async Task<bool> IsRoleExist(int id)
     {
-        string sqlQuery = @$"SELECT Id FROM @TableName WHERE Id=@Id";
+        string sqlQuery = @$"SELECT Id FROM {_tableName} WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
 
         int roleId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(

@@ -23,12 +23,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
     public override async Task<int> AddAsync(Article obj)
     {
         string sqlQuery =
-            @$"INSERT INTO @TableName (Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN)
+            @$"INSERT INTO {GetTableCompleteName()} (Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN)
                 OUTPUT INSERTED.ID
                 VALUES(@Name, @BrandId, @Description, @CategoryId, @PurchasePriceExclVat, @SalePriceInclVat, @VatRateId, @AvailableQuantity, @MinQuantity, @MaxQuantity, @EAN)";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@Name", obj.Name);
         parameters.Add("@BrandId", obj.BrandId);
         parameters.Add("@Description", obj.Description);
@@ -52,12 +51,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
-                FROM @TableName
-                WHERE @TableName.Id=@Id";
+                FROM {GetTableCompleteName()}
+                WHERE {GetTableCompleteName()}.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
-        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Article>(
             sqlQuery,
@@ -70,12 +68,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
-                FROM @TableName
-                WHERE @TableName.Name=@Name";
+                FROM {GetTableCompleteName()}
+                WHERE {GetTableCompleteName()}.Name=@Name";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
-        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Article>(
             sqlQuery,
@@ -88,15 +85,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
-                FROM @TableName";
-
-        DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", GetTableCompleteName());
+                FROM {GetTableCompleteName()}";
 
         return await _dbSession.Connection.QueryAsync<Article>(
             sqlQuery,
-            parameters,
-            _dbSession.Transaction
+            transaction: _dbSession.Transaction
         );
     }
 

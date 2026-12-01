@@ -12,11 +12,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<int> CreateEmployee(int userId, Employee employee)
     {
         string EmployeeSqlQuery =
-            @$"INSERT INTO @TableName (UserId, PasswordHash, SecurityStamp, HiredAt, ContractEndAt) 
+            @$"INSERT INTO {_tableName} (UserId, PasswordHash, SecurityStamp, HiredAt, ContractEndAt) 
                     OUTPUT INSERTED.ID 
                     VALUES (@UserId, @PasswordHash, @SecurityStamp, @HiredAt, @ContractEndAt)";
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@UserId", userId);
         employeeParameters.Add("@PasswordHash", employee.PasswordHash);
         employeeParameters.Add("@SecurityStamp", employee.SecurityStamp);
@@ -33,12 +32,11 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<bool> DisableEmployee(int id)
     {
         string sqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET IsActive=@IsActive, UpdatedAt=@UpdatedAt
-                WHERE @TableName.Id = @Id
-                AND @TableName.IsActive='true'";
+                WHERE {_tableName}.Id = @Id
+                AND {_tableName}.IsActive='true'";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", false);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
@@ -55,12 +53,11 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<bool> EnableEmployee(int id)
     {
         string sqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET IsActive=@IsActive, UpdatedAt=@UpdatedAt
-                WHERE @TableName.Id = @Id 
-                AND @TableName.IsActive='false'";
+                WHERE {_tableName}.Id = @Id 
+                AND {_tableName}.IsActive='false'";
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", _tableName);
         parameters.Add("@Id", id);
         parameters.Add("@IsActive", true);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
@@ -76,10 +73,9 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
 
     public async Task<int> GetEmployeeUserId(int id)
     {
-        string employeeSqlQuery = @$"SELECT UserId FROM @TableName WHERE @TableName.Id=@Id";
+        string employeeSqlQuery = @$"SELECT UserId FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
@@ -93,11 +89,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     {
         string employeeSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt
-                FROM @TableName 
-                WHERE @TableName.Id=@Id";
+                FROM {_tableName} 
+                WHERE {_tableName}.Id=@Id";
 
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(
@@ -111,11 +106,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     {
         string employeesSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt 
-                FROM @TableName 
-                WHERE @TableName.UserId=@Id";
+                FROM {_tableName} 
+                WHERE {_tableName}.UserId=@Id";
 
         DynamicParameters employeesParameters = new DynamicParameters();
-        employeesParameters.Add("@TableName", _tableName);
         employeesParameters.Add("@Id", id);
 
         return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(
@@ -129,12 +123,11 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     {
         string employeesSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt  
-                FROM @TableName
+                FROM {_tableName}
                 ORDER BY Id
                 OFFSET @Offset ROWS FETCH NEXT @Limit ROWS ONLY";
 
         DynamicParameters employeesParameters = new DynamicParameters();
-        employeesParameters.Add("@TableName", _tableName);
         employeesParameters.Add("@Offset", offset);
         employeesParameters.Add("@Limit", limit);
 
@@ -147,22 +140,18 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
 
     public async Task<int> GetEmployeesCount()
     {
-        string employeesSqlQuery = @$"SELECT COUNT(*) FROM @TableName";
-        DynamicParameters employeesParameters = new DynamicParameters();
-        employeesParameters.Add("@TableName", _tableName);
+        string employeesSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
         return await DbSession.Connection.ExecuteScalarAsync<int>(
             employeesSqlQuery,
-            employeesParameters,
-            DbSession.Transaction
+            transaction: DbSession.Transaction
         );
     }
 
     public async Task<bool> IsEmployeeExist(int id)
     {
-        string employeeSqlQuery = @$"SELECT Id FROM @TableName WHERE @TableName.Id=@Id";
+        string employeeSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
 
         int employeeId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
@@ -177,11 +166,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<bool> UpdateEmployee(int id, Employee employee)
     {
         string employeeSqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET HiredAt=@HiredAt, ContractEndAt=@ContractEndAt, UpdatedAt=@UpdatedAt
-                WHERE @TableName.Id=@Id";
+                WHERE {_tableName}.Id=@Id";
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
         employeeParameters.Add("@HiredAt", employee.HiredAt);
         employeeParameters.Add("@ContractEndAt", employee.ContractEndAt);
@@ -203,11 +191,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     )
     {
         string employeeSqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET PasswordHash=@PasswordHash, SecurityStamp=@SecurityStamp, UpdatedAt=@UpdatedAt
-                WHERE @TableName.Id=@Id";
+                WHERE {_tableName}.Id=@Id";
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
         employeeParameters.Add("@PasswordHash", passwordHash);
         employeeParameters.Add("@SecurityStamp", securityStamp);
@@ -225,11 +212,10 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<bool> UpdateEmployeeSecurityStamp(int id, string securityStamp)
     {
         string employeeSqlQuery =
-            @$"UPDATE @TableName 
+            @$"UPDATE {_tableName} 
                 SET SecurityStamp=@SecurityStamp, UpdatedAt=@UpdatedAt
-                WHERE @TableName.Id=@Id";
+                WHERE {_tableName}.Id=@Id";
         DynamicParameters employeeParameters = new DynamicParameters();
-        employeeParameters.Add("@TableName", _tableName);
         employeeParameters.Add("@Id", id);
         employeeParameters.Add("@SecurityStamp", securityStamp);
         employeeParameters.Add("@UpdatedAt", DateTime.UtcNow);

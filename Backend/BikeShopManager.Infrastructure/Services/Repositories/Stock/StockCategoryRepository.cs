@@ -23,12 +23,11 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
     public override async Task<int> AddAsync(Category obj)
     {
         string sqlQuery =
-            @$"INSERT INTO @TableName (Name, Description, ParentCategoryId, Domain)
+            @$"INSERT INTO {GetTableCompleteName()} (Name, Description, ParentCategoryId, Domain)
                 OUTPUT INSERTED.ID
                 VALUES(@Name, @Description, @ParentCategoryId, @Domain)";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", GetTableCompleteName());
         parameters.Add("@Name", obj.Name);
         parameters.Add("@Description", obj.Description);
         parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
@@ -45,12 +44,11 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
-                FROM @TableName
-                WHERE @TableName.Id=@Id";
+                FROM {GetTableCompleteName()}
+                WHERE {GetTableCompleteName()}.Id=@Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
-        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(
             sqlQuery,
@@ -63,12 +61,11 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
-                FROM @TableName
-                WHERE @TableName.Name=@Name";
+                FROM {GetTableCompleteName()}
+                WHERE {GetTableCompleteName()}.Name=@Name";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
-        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(
             sqlQuery,
@@ -81,10 +78,9 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
-                FROM @TableName";
+                FROM {GetTableCompleteName()}";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@TableName", GetTableCompleteName());
 
         return await _dbSession.Connection.QueryAsync<Category>(
             sqlQuery,
