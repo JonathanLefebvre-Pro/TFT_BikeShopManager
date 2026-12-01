@@ -10,7 +10,7 @@ public abstract class StockActivableRepositoryBase<TEntity>
         IStockActivableRepository<TEntity>
     where TEntity : StockEntityBase
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     protected StockActivableRepositoryBase(IDbSession dbSession)
         : base(dbSession)

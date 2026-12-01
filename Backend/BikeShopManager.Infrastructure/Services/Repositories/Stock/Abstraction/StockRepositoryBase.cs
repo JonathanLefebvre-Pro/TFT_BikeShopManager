@@ -8,7 +8,7 @@ namespace BikeShopManager.Infrastructure.Services.Repositories.Stock.Abstract;
 public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
     where TEntity : StockEntityBase
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     protected StockRepositoryBase(IDbSession dbSession)
     {
@@ -41,15 +41,15 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
     public abstract Task<IEnumerable<TEntity>> GetAsync();
     public abstract Task<bool> UpdateAsync(int id, TEntity obj);
 
-    public string GetSchemaName()
+    protected string GetSchemaName()
     {
         return _schemaName;
     }
 
-    public string GetTableCompleteName()
+    protected string GetTableCompleteName()
     {
         return $"{_schemaName}.{GetTableName()}";
     }
 
-    public abstract string GetTableName();
+    protected abstract string GetTableName();
 }

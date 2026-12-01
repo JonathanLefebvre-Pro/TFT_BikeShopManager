@@ -7,7 +7,7 @@ namespace BikeShopManager.Infrastructure.Services.Repositories.Stock;
 
 public class StockCategoryRepository : StockRepositoryBase<Category>
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     public StockCategoryRepository(IDbSession dbSession)
         : base(dbSession)
@@ -15,7 +15,7 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         _dbSession = dbSession;
     }
 
-    public override string GetTableName()
+    protected override string GetTableName()
     {
         return "Categories";
     }

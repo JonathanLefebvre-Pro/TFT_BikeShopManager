@@ -7,7 +7,7 @@ namespace BikeShopManager.Infrastructure.Services.Repositories.Stock;
 
 public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     public StockBikeUnitRepository(IDbSession dbSession)
         : base(dbSession)
@@ -15,7 +15,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         _dbSession = dbSession;
     }
 
-    public override string GetTableName()
+    protected override string GetTableName()
     {
         return "BikeUnits";
     }

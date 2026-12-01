@@ -89,6 +89,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [HttpDelete]
         public virtual async Task<IActionResult> DeleteAsync(int id)
         {
+            Result<TEntity> existing = await _dispatcher.SendQueryAsync<
+                GetStockByIdQuery<TEntity>,
+                TEntity
+            >(new GetStockByIdQuery<TEntity>(id));
+
+            if (!existing.IsSuccess)
+                return this.NotFound(existing.Error);
+
             Result result = await _dispatcher.SendCommandAsync<DeleteStockCommand<TEntity>>(
                 new DeleteStockCommand<TEntity>(id)
             );
@@ -112,6 +120,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 );
 
             TEntity entity = AddEntityMapper.ToEntity(dto);
+
+            //TODO : Add validation for the entity before sending the command
 
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
                 new AddStockCommand<TEntity>(entity)
@@ -137,6 +147,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 );
 
             TEntity entity = UpdateEntityMapper.ToEntity(dto);
+
+            //TODO : Add validation for the entity before sending the command
 
             Result result = await _dispatcher.SendCommandAsync<UpdateStockCommand<TEntity>>(
                 new UpdateStockCommand<TEntity>(id, entity)

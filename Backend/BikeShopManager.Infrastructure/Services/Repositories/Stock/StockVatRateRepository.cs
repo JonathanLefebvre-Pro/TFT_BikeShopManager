@@ -7,7 +7,7 @@ namespace BikeShopManager.Infrastructure.Services.Repositories.Stock;
 
 public class StockVatRateRepository : StockRepositoryBase<VatRate>
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     public StockVatRateRepository(IDbSession dbSession)
         : base(dbSession)
@@ -15,7 +15,7 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         _dbSession = dbSession;
     }
 
-    public override string GetTableName()
+    protected override string GetTableName()
     {
         return "VatRates";
     }

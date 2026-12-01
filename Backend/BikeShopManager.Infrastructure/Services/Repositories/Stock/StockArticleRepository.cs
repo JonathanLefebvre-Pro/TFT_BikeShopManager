@@ -7,7 +7,7 @@ namespace BikeShopManager.Infrastructure.Services.Repositories.Stock;
 
 public class StockArticleRepository : StockActivableRepositoryBase<Article>
 {
-    private IDbSession _dbSession;
+    private readonly IDbSession _dbSession;
 
     public StockArticleRepository(IDbSession dbSession)
         : base(dbSession)
@@ -15,7 +15,7 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         _dbSession = dbSession;
     }
 
-    public override string GetTableName()
+    protected override string GetTableName()
     {
         return "Articles";
     }
