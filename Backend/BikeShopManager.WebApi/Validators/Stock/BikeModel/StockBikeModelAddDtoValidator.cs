@@ -21,12 +21,14 @@ public class StockBikeModelAddDtoValidator : AbstractValidator<StockBikeModelAdd
         RuleFor(dto => dto.PurchasePriceExclVat)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .GreaterThanOrEqualTo(0);
+            .GreaterThanOrEqualTo(0)
+            .PrecisionScale(10, 2, true);
 
         RuleFor(dto => dto.SalePriceInclVat)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .GreaterThanOrEqualTo(0);
+            .GreaterThanOrEqualTo(0)
+            .PrecisionScale(10, 2, true);
 
         RuleFor(dto => dto.VatRateId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
 

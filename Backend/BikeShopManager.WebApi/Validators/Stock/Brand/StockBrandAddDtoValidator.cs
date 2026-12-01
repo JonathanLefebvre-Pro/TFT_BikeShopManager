@@ -10,7 +10,7 @@ public class StockBrandAddDtoValidator : AbstractValidator<StockBrandAddDto>
         RuleFor(dto => dto.Name)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .MinimumLength(5)
+            .MinimumLength(2)
             .MaximumLength(50);
     }
 }

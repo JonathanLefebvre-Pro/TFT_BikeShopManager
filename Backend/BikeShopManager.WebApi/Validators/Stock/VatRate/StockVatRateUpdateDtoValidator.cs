@@ -13,6 +13,11 @@ public class StockVatRateUpdateDtoValidator : AbstractValidator<StockVatRateUpda
             .MinimumLength(5)
             .MaximumLength(50);
 
-        RuleFor(dto => dto.Rate).Cascade(CascadeMode.Stop).NotEmpty().InclusiveBetween(0, 100);
+        RuleFor(dto => dto.Rate)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .InclusiveBetween(0, 100)
+            .PrecisionScale(5, 2, true);
+        ;
     }
 }
