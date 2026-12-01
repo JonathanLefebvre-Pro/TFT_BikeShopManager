@@ -16,4 +16,10 @@ public static class StockError<T>
         new Error($"Stock{typeof(T).Name}Error.NotDeleted", $"{typeof(T).Name} not deleted !");
     public static Error Empty =>
         new Error($"Stock{typeof(T).Name}Error.TableIsEmpty", $"{typeof(T).Name} table is empty !");
+
+    public static Error AlreadyExists =>
+        new Error(
+            $"Stock{typeof(T).Name}Error.AlreadyExists",
+            $"{typeof(T).Name} already exists !"
+        );
 }

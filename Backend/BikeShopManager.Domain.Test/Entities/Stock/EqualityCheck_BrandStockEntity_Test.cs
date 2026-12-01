@@ -1,0 +1,59 @@
+﻿using BikeShopManager.Domain.Entities.Stock;
+
+namespace BikeShopManager.Domain.Test;
+
+public class Domain_Entities_Equality
+{
+    [Fact]
+    public void EqualityCheck_BrandStockEntity_True()
+    {
+        DateTime now = DateTime.UtcNow;
+        //Arrange
+        Brand brand1 = new Brand()
+        {
+            Id = 1,
+            Name = "Brand1",
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+        Brand brand2 = new Brand()
+        {
+            Id = 1,
+            Name = "Brand1",
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        //Act
+        bool areEqual = brand1.Equals(brand2);
+
+        //Assert
+        Assert.True(areEqual);
+    }
+
+    [Fact]
+    public void EqualityCheck_BrandStockEntity_False()
+    {
+        //Arrange
+        Brand brand1 = new Brand()
+        {
+            Id = 1,
+            Name = "Brand1",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = new DateTimeOffset(DateTime.UtcNow.AddMinutes(5)).UtcDateTime,
+        };
+        Brand brand2 = new Brand()
+        {
+            Id = 2,
+            Name = "Brand2",
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = new DateTimeOffset(DateTime.UtcNow.AddMinutes(10)).UtcDateTime,
+        };
+
+        //Act
+        bool areEqual = brand1.Equals(brand2);
+
+        //Assert
+        Assert.False(areEqual);
+    }
+}

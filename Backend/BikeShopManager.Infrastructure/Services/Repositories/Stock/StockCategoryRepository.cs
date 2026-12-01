@@ -94,8 +94,29 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         throw new NotImplementedException();
     }
 
-    public override Task<bool> ExistsAsync(Category obj)
+    public override async Task<bool> ExistsAsync(Category obj)
     {
-        throw new NotImplementedException();
+        //Check id (if id is 0, it means that the object is not an object from the database)
+        if (obj.Id != 0)
+        {
+            Category? category = await GetAsync(obj.Id);
+            return obj.Equals(category);
+        }
+
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery =
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Name", obj.Name);
+        parameters.Add("@Domain", obj.Domain);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return value is not 0;
     }
 }

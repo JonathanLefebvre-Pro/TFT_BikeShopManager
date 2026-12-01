@@ -1,4 +1,5 @@
 using BikeShopManager.AppCore.Features.Commands.Stock;
+using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Queries.Stock;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
@@ -125,8 +126,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 new ExistsStockCommand<TEntity>(entity)
             );
 
-            if (!existsResult.IsSuccess)
-                return this.Conflict(existsResult.Error);
+            if (existsResult.IsSuccess)
+                return this.Conflict(StockError<TEntity>.AlreadyExists);
 
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
                 new AddStockCommand<TEntity>(entity)

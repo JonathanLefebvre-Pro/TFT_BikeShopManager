@@ -1,4 +1,3 @@
-using System.Transactions;
 using BikeShopManager.AppCore.Interfaces.Connection;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.Infrastructure.Services.Repositories.Stock.Abstract;
@@ -96,8 +95,28 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         throw new NotImplementedException();
     }
 
-    public override Task<bool> ExistsAsync(BikeModel obj)
+    public override async Task<bool> ExistsAsync(BikeModel obj)
     {
-        throw new NotImplementedException();
+        //Check id (if id is 0, it means that the object is not an object from the database)
+        if (obj.Id != 0)
+        {
+            BikeModel? bikeModel = await GetAsync(obj.Id);
+            return obj.Equals(bikeModel);
+        }
+
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND EAN=@EAN";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Name", obj.Name);
+        parameters.Add("@EAN", obj.EAN);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return value is not 0;
     }
 }

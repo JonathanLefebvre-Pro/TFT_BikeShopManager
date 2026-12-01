@@ -89,8 +89,29 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         throw new NotImplementedException();
     }
 
-    public override Task<bool> ExistsAsync(VatRate obj)
+    public override async Task<bool> ExistsAsync(VatRate obj)
     {
-        throw new NotImplementedException();
+        //Check id (if id is 0, it means that the object is not an object from the database)
+        if (obj.Id != 0)
+        {
+            VatRate? vatRate = await GetAsync(obj.Id);
+            return obj.Equals(vatRate);
+        }
+
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery =
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Label=@Label AND Rate=@Rate";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Label", obj.Label);
+        parameters.Add("@Rate", obj.Rate);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return value is not 0;
     }
 }

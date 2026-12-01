@@ -88,8 +88,27 @@ public class StockBrandRepository : StockRepositoryBase<Brand>
         throw new NotImplementedException();
     }
 
-    public override Task<bool> ExistsAsync(Brand obj)
+    public override async Task<bool> ExistsAsync(Brand obj)
     {
-        throw new NotImplementedException();
+        //Check id (if id is 0, it means that the object is not an object from the database)
+        if (obj.Id != 0)
+        {
+            Brand? brand = await GetAsync(obj.Id);
+            return obj.Equals(brand);
+        }
+
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Name", obj.Name);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return value is not 0;
     }
 }
