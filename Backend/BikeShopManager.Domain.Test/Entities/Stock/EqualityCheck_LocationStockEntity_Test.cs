@@ -5,7 +5,7 @@ namespace BikeShopManager.Domain.Test.Entities.Stock;
 public class Domain_Stock_Location_Equality_Test
 {
     [Fact]
-    public void EqualityCheck_LocationStockEntity_True()
+    public void EqualityCheck_LocationStockEntity_ReturnTrue()
     {
         DateTime now = DateTime.UtcNow;
         //Arrange
@@ -32,7 +32,7 @@ public class Domain_Stock_Location_Equality_Test
     }
 
     [Fact]
-    public void EqualityCheck_LocationStockEntity_False()
+    public void EqualityCheck_LocationStockEntity_ReturnFalse()
     {
         DateTime now = DateTime.UtcNow;
         //Arrange

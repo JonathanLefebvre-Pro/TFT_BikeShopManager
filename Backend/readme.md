@@ -35,8 +35,14 @@ dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
 ```
 4. API : https://localhost:7105/scalar
 
+## Test project naming conventions
+
+```
+[MethodName]_[Scenario]_[ExpectedBehavior]
+```
 
 ## Save appSettings.Development.json
+```
 "JwtSettings": {
     "Secret": "2141ce53a8880b92984a4d2496f3c2bcff5354757e30b3a4566cda137558d25a",
     "Issuer": "JwtApp",
@@ -49,3 +55,4 @@ dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
     "TechnofuturConnection" : "Data Source=GOS-VDI406\\TFTIC;Initial Catalog=TFT_BikeShopManager_WebApi;Integrated Security=True;Trust Server Certificate=True",
     "DockerConnection" : "Server=bikeshopmanager-db;Database=BikeShopManagerWebApp;User Id=sa;Password=Test1234=;Trust Server Certificate=True"
   },
+```

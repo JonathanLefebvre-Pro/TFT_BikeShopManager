@@ -4,8 +4,9 @@ namespace BikeShopManager.Domain.Test;
 
 public class Domain_Entities_Equality
 {
+    //[MethodName]_[Scenario]_[ExpectedBehavior]
     [Fact]
-    public void EqualityCheck_BrandStockEntity_True()
+    public void EqualityCheck_BrandStockEntity_ReturnTrue()
     {
         DateTime now = DateTime.UtcNow;
         //Arrange
@@ -32,7 +33,7 @@ public class Domain_Entities_Equality
     }
 
     [Fact]
-    public void EqualityCheck_BrandStockEntity_False()
+    public void EqualityCheck_BrandStockEntity_ReturnFalse()
     {
         //Arrange
         Brand brand1 = new Brand()
