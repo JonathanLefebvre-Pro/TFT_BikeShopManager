@@ -1,8 +1,8 @@
 ﻿using BikeShopManager.Domain.Entities.Stock;
 
-namespace BikeShopManager.Domain.Test;
+namespace BikeShopManager.Domain.Test.Entities.Stock;
 
-public class Domain_Entities_Equality
+public class EqualityCheck_BrandStockEntity_Test
 {
     //[MethodName]_[Scenario]_[ExpectedBehavior]
     [Fact]

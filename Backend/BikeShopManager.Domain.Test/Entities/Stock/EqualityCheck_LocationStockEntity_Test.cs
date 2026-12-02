@@ -2,7 +2,7 @@ using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.Domain.Test.Entities.Stock;
 
-public class Domain_Stock_Location_Equality_Test
+public class EqualityCheck_LocationStockEntity_Test
 {
     [Fact]
     public void EqualityCheck_LocationStockEntity_ReturnTrue()
