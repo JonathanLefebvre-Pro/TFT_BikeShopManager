@@ -1,4 +1,3 @@
-using System;
 using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.Domain.Test.Entities.Stock;
