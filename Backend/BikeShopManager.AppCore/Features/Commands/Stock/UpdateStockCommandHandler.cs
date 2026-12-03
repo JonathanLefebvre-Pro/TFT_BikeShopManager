@@ -14,7 +14,17 @@ public class UpdateStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
     {
         try
         {
-            return await Repository.UpdateAsync(command.Id, command.stockEntity)
+            //Check existance by id first
+            TEntity? entity = await Repository.GetAsync(command.Id);
+            if (entity is null)
+                return StockError<TEntity>.NotFound;
+
+            //Check existance by unique fields
+            bool exist = await Repository.ExistsAsync(command.Entity);
+            if (exist)
+                return StockError<TEntity>.AlreadyExists;
+
+            return await Repository.UpdateAsync(command.Id, command.Entity)
                 ? Result.Success()
                 : Result.Failure(StockError<TEntity>.NotUpdated);
         }

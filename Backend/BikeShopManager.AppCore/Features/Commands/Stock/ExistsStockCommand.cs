@@ -3,5 +3,5 @@ using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.AppCore.Features.Commands.Stock;
 
-public record ExistsStockCommand<TEntity>(TEntity entity) : ICommandDefinition
+public record ExistsStockCommand<TEntity>(TEntity Entity) : ICommandDefinition
     where TEntity : StockEntityBase;

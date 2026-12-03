@@ -7,9 +7,23 @@ public class StockImageAddDtoValidator : AbstractValidator<StockImageAddDto>
 {
     public StockImageAddDtoValidator()
     {
-        RuleFor(dto => dto.ArticleId).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(0);
+        When(dto => dto.ArticleId is null && dto.BikeModelId is null, () =>
+        {
+            RuleFor(dto => dto.ArticleId).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("ArticleId cannot be null or empty");
+            RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).NotEmpty().WithMessage("BikeModelId cannot be null or empty");
+        });
 
-        RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(0);
+        When(dto => dto.ArticleId is not null, () =>
+        {
+            RuleFor(dto => dto.ArticleId).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(0);
+            RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).Empty();
+        });
+
+        When(dto => dto.BikeModelId is not null, () =>
+        {
+            RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(0);
+            RuleFor(dto => dto.ArticleId).Cascade(CascadeMode.Stop).Empty();
+        });
 
 #warning //TODO : Implement url custom validator
         RuleFor(dto => dto.Url)

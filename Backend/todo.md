@@ -12,4 +12,4 @@
 
 [x] Implement stock dto validators
 
-[ ] Implement udpate stock repositories
+[x] Implement udpate stock repositories

@@ -113,6 +113,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         )
             where TAddDto : IAddDto<TEntity>
         {
+            //Validation
             FluentValidation.Results.ValidationResult validationResult =
                 await validator.ValidateAsync(dto, cancellationToken);
             if (!validationResult.IsValid)
@@ -120,19 +121,15 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                     new ValidationProblemDetails(validationResult.ToDictionary())
                 );
 
+            //Convert dto to entity
             TEntity entity = AddEntityMapper.ToEntity(dto);
 
-            Result existsResult = await _dispatcher.SendCommandAsync<ExistsStockCommand<TEntity>>(
-                new ExistsStockCommand<TEntity>(entity)
-            );
-
-            if (existsResult.IsSuccess)
-                return this.Conflict(StockError<TEntity>.AlreadyExists);
-
+            //Execute command
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
                 new AddStockCommand<TEntity>(entity)
             );
 
+            //Parse result from add command
             return this.FromResult(result);
         }
 
@@ -145,6 +142,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         )
             where TUpdateDto : IUpdateDto<TEntity>
         {
+            //Validation
             FluentValidation.Results.ValidationResult validationResult =
                 await validator.ValidateAsync(dto, cancellationToken);
             if (!validationResult.IsValid)
@@ -152,12 +150,15 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                     new ValidationProblemDetails(validationResult.ToDictionary())
                 );
 
+            //Convert dto to entity
             TEntity entity = UpdateEntityMapper.ToEntity(dto);
 
+            //Execute command
             Result result = await _dispatcher.SendCommandAsync<UpdateStockCommand<TEntity>>(
                 new UpdateStockCommand<TEntity>(id, entity)
             );
 
+            //Parse result from update command
             return this.FromResult(result);
         }
     }

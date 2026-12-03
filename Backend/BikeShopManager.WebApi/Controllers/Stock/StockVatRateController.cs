@@ -39,7 +39,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock
             );
         }
 
-        [Route("UpdateAsync")]
+        [Route("UpdateAsync/{id}")]
         [HttpPut]
         public async Task<IActionResult> UpdateAsync(
             int id,

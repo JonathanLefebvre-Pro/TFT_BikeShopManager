@@ -14,7 +14,7 @@ public class ExistsStockCommandHandler<TEntity>(IStockRepository<TEntity> reposi
     {
         try
         {
-            bool exists = await repository.ExistsAsync(command.entity);
+            bool exists = await repository.ExistsAsync(command.Entity);
             return exists ? Result.Success() : Result.Failure(StockError<TEntity>.NotFound);
         }
         catch (Exception ex)

@@ -10,7 +10,7 @@ public class StockVatRateUpdateDtoValidator : AbstractValidator<StockVatRateUpda
         RuleFor(dto => dto.Label)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
-            .MinimumLength(5)
+            .MinimumLength(2)
             .MaximumLength(50);
 
         RuleFor(dto => dto.Rate)
