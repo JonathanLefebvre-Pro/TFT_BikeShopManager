@@ -96,7 +96,35 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
 
     public override async Task<bool> UpdateAsync(int id, Article obj)
     {
-        throw new NotImplementedException();
+        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+                            SET Name=@Name, BrandId=@BrandId, Description=@Description, CategoryId=@CategoryId, 
+                            PurchasePriceExclVat=@PurchasePriceExclVat, SalePriceInclVat=@SalePriceInclVat, 
+                            VatRateId=@VatRateId, AvailableQuantity=@AvailableQuantity, MinQuantity=@MinQuantity,
+                            MaxQuantity=@MaxQuantity, EAN=@EAN, UpdatedAt=@UpdatedAt
+                            WHERE {GetTableCompleteName()}.Id=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+        parameters.Add("@Name", obj.Name);
+        parameters.Add("@BrandId", obj.BrandId);
+        parameters.Add("@Description", obj.Description);
+        parameters.Add("@CategoryId", obj.CategoryId);
+        parameters.Add("@PurchasePriceExclVat", obj.PurchasePriceExclVat);
+        parameters.Add("@SalePriceInclVat", obj.SalePriceInclVat);
+        parameters.Add("@VatRateId", obj.VatRateId);
+        parameters.Add("@AvailableQuantity", obj.AvailableQuantity);
+        parameters.Add("@MinQuantity", obj.MinQuantity);
+        parameters.Add("@MaxQuantity", obj.MaxQuantity);
+        parameters.Add("@EAN", obj.EAN);
+        parameters.Add("@UpdatedAt", DateTime.UtcNow);
+
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return rows is not 0;
     }
 
     public override async Task<bool> ExistsAsync(Article obj)

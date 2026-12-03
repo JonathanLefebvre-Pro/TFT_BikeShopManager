@@ -88,7 +88,25 @@ public class StockImageRepository : StockRepositoryBase<Image>
 
     public override async Task<bool> UpdateAsync(int id, Image obj)
     {
-        throw new NotImplementedException();
+        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+                            SET ArticleId=@ArticleId, BikeModelId=@BikeModelId, Url=@Url, ImageName=@ImageName, UpdatedAt=@UpdatedAt
+                            WHERE {GetTableCompleteName()}.Id=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+        parameters.Add("@ArticleId", obj.ArticleId);
+        parameters.Add("@BikeModelId", obj.BikeModelId);
+        parameters.Add("@Url", obj.Url);
+        parameters.Add("@ImageName", obj.ImageName);
+        parameters.Add("@UpdatedAt", DateTime.UtcNow);
+
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return rows is not 0;
     }
 
     public override async Task<bool> ExistsAsync(Image obj)

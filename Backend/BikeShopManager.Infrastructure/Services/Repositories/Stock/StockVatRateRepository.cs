@@ -86,7 +86,23 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
 
     public override async Task<bool> UpdateAsync(int id, VatRate obj)
     {
-        throw new NotImplementedException();
+        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+                            SET Label=@Label, Rate=@Rate, UpdatedAt=@UpdatedAt
+                            WHERE {GetTableCompleteName()}.Id=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+        parameters.Add("@Label", obj.Label);
+        parameters.Add("@Rate", obj.Rate);
+        parameters.Add("@UpdatedAt", DateTime.UtcNow);
+
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return rows is not 0;
     }
 
     public override async Task<bool> ExistsAsync(VatRate obj)

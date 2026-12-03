@@ -85,7 +85,22 @@ public class StockLocationRepository : StockRepositoryBase<Location>
 
     public override async Task<bool> UpdateAsync(int id, Location obj)
     {
-        throw new NotImplementedException();
+        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+                            SET Name=@Name, UpdatedAt=@UpdatedAt
+                            WHERE {GetTableCompleteName()}.Id=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+        parameters.Add("@Name", obj.Name);
+        parameters.Add("@UpdatedAt", DateTime.UtcNow);
+
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return rows is not 0;
     }
 
     public override async Task<bool> ExistsAsync(Location obj)
