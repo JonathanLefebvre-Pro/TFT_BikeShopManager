@@ -3,7 +3,7 @@ using BikeShopManager.WebApi.Validators.Stock.Article;
 
 namespace BikeShopManager.WebApi.Test;
 
-public class UnitTest1
+public class StockArticleAddDtoValidatorTest
 {
     private readonly StockArticleAddDtoValidator _validator = new();
 
@@ -24,34 +24,35 @@ public class UnitTest1
 
         Assert.False(result.IsValid);
     }
+}
 
-    public static class StockArticleAddDtoFactory
+public static class StockArticleAddDtoFactory
+{
+    public static StockArticleAddDto Valid(Action<StockArticleAddDto>? customize = null)
     {
-        public static StockArticleAddDto Valid(Action<StockArticleAddDto>? customize = null)
+        var dto = new StockArticleAddDto
         {
-            var dto = new StockArticleAddDto
-            {
-                Name = "Chambre à air 700x25",
-                BrandId = 1,
-                Description = "Chambre à air valve Presta 60 mm",
-                CategoryId = 1,
-                PurchasePriceExclVat = 4.50m,
-                SalePriceInclVat = 9.90m,
-                VatRateId = 1,
-                AvailableQuantity = 20,
-                MinQuantity = 5,
-                MaxQuantity = 50,
-                EAN = "4006381333931"
-            };
+            Name = "Chambre à air 700x25",
+            BrandId = 1,
+            Description = "Chambre à air valve Presta 60 mm",
+            CategoryId = 1,
+            PurchasePriceExclVat = 4.50m,
+            SalePriceInclVat = 9.90m,
+            VatRateId = 1,
+            AvailableQuantity = 20,
+            MinQuantity = 5,
+            MaxQuantity = 50,
+            EAN = "4006381333931"
+        };
 
-            customize?.Invoke(dto);
-            return dto;
-        }
+        customize?.Invoke(dto);
+        return dto;
     }
+}
 
-    public static class StockArticleAddDtoTestData
-    {
-        public static TheoryData<string, StockArticleAddDto> ValidCases => new()
+public static class StockArticleAddDtoTestData
+{
+    public static TheoryData<string, StockArticleAddDto> ValidCases => new()
     {
         { "DTO complet", StockArticleAddDtoFactory.Valid() },
         { "Sans description", StockArticleAddDtoFactory.Valid(d => d.Description = null) },
@@ -65,7 +66,7 @@ public class UnitTest1
         { "Prix avec 2 décimales", StockArticleAddDtoFactory.Valid(d => d.PurchasePriceExclVat = 0.01m) }
     };
 
-        public static TheoryData<string, StockArticleAddDto> InvalidCases => new()
+    public static TheoryData<string, StockArticleAddDto> InvalidCases => new()
     {
         { "Name vide", StockArticleAddDtoFactory.Valid(d => d.Name = "") },
         { "Name espaces", StockArticleAddDtoFactory.Valid(d => d.Name = "   ") },
@@ -96,5 +97,4 @@ public class UnitTest1
         { "EAN avec mauvaise clé de contrôle", StockArticleAddDtoFactory.Valid(d => d.EAN = "4006381333932") },
         { "EAN vide", StockArticleAddDtoFactory.Valid(d => d.EAN = "") }
     };
-    }
 }
