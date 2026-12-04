@@ -67,7 +67,8 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(
+#warning //Temporary fix : Because we could have two categories with the same name
+        return await _dbSession.Connection.QueryFirstOrDefaultAsync<Category>(
             sqlQuery,
             parameters,
             _dbSession.Transaction

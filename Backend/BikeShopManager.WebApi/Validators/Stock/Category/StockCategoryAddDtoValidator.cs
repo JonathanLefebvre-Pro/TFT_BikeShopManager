@@ -19,6 +19,6 @@ public class StockCategoryAddDtoValidator : AbstractValidator<StockCategoryAddDt
             .NotEmpty()
             .MaximumLength(50)
             .IsEnumName(typeof(ECategoryDomain), false)
-            .WithMessage("Domain must be Artice | Bike.");
+            .WithMessage("Domain must be Article | Bike.");
     }
 }

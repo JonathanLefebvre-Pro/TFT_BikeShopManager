@@ -23,3 +23,17 @@
 [x] Async validation for id's on dto's (Contact db to check if Id exist) 
 
 [ ] Validation for Categories : CHECK (ParentCategoryId IS NULL OR ParentCategoryId <> Id))
+
+[ ] Problem with Add category that already exist (Ex : vtt with bike or article categories already exist => unique key violation)
+{
+  "name": "vtt",
+  "description": null,
+  "parentCategoryId": null,
+  "domain": "bike"
+}
+
+[ ] Problem with getting category by name if we have two categories with the same name
+
+[ ] Problem with updating category that already exist with the same name, parent id and domain name properties
+
+[ ] Test Image, BikeModel, BikeUnit and Article with Scalar
