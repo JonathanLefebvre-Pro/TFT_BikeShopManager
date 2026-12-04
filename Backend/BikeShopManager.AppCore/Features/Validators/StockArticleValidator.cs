@@ -1,0 +1,56 @@
+using BikeShopManager.AppCore.Interfaces.Repositories;
+using BikeShopManager.Domain.Entities.Stock;
+using FluentValidation;
+
+namespace BikeShopManager.AppCore.Features.Validators;
+
+public class StockArticleValidator : AbstractValidator<Article>
+{
+    private readonly IStockRepository<Brand> _stockBrandRepository;
+    private readonly IStockRepository<Category> _stockCategoryRepository;
+    private readonly IStockRepository<VatRate> _stockVatRateRepository;
+
+    public StockArticleValidator(
+        IStockRepository<Brand> stockBrandRepository,
+        IStockRepository<Category> stockCategoryRepository,
+        IStockRepository<VatRate> stockVatRateRepository
+    )
+    {
+        _stockBrandRepository = stockBrandRepository;
+        _stockCategoryRepository = stockCategoryRepository;
+        _stockVatRateRepository = stockVatRateRepository;
+
+        RuleFor(entity => entity.BrandId)
+            .Cascade(CascadeMode.Stop)
+            .MustAsync(
+                async (id, cancellationToken) =>
+                {
+                    bool exist = await _stockBrandRepository.ExistAsync(id);
+                    return exist;
+                }
+            )
+            .WithMessage("Brand id does not exists.");
+
+        RuleFor(entity => entity.CategoryId)
+            .Cascade(CascadeMode.Stop)
+            .MustAsync(
+                async (id, cancellationToken) =>
+                {
+                    bool exist = await _stockCategoryRepository.ExistAsync(id);
+                    return exist;
+                }
+            )
+            .WithMessage("Category id does not exists.");
+
+        RuleFor(entity => entity.VatRateId)
+            .Cascade(CascadeMode.Stop)
+            .MustAsync(
+                async (id, cancellationToken) =>
+                {
+                    bool exist = await _stockVatRateRepository.ExistAsync(id);
+                    return exist;
+                }
+            )
+            .WithMessage("VatRate id does not exists.");
+    }
+}

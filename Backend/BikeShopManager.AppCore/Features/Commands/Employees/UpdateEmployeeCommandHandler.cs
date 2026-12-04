@@ -62,8 +62,8 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         }
 
         //Check if the role to add exist in the role table
-        Role? role = await _roleRepository.GetRoleById(command.RoleId);
-        if (role is null)
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId);
+        if (!isRoleExist)
             return Result.Failure(RoleError.NotFound);
 
         //Update the role id
