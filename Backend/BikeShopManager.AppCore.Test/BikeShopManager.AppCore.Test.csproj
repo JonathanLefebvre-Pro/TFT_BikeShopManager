@@ -18,4 +18,8 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\BikeShopManager.AppCore\BikeShopManager.AppCore.csproj" />
+  </ItemGroup>
+
 </Project>
