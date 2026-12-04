@@ -29,7 +29,6 @@ public class StockBikeModelUpdateDtoValidator : AbstractValidator<StockBikeModel
 
         RuleFor(dto => dto.VatRateId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
 
-#warning //TODO : Implement custom validation for EAN
-        RuleFor(dto => dto.EAN).Cascade(CascadeMode.Stop).MaximumLength(13);
+        RuleFor(dto => dto.EAN).Cascade(CascadeMode.Stop).MaximumLength(13).Matches(@"^[0-9]{13}$");
     }
 }

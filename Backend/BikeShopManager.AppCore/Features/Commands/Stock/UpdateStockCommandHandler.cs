@@ -15,13 +15,13 @@ public class UpdateStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
         try
         {
             //Check existance by id first
-            TEntity? entity = await Repository.GetAsync(command.Id);
-            if (entity is null)
+            bool exist = await Repository.ExistAsync(command.Id);
+            if (!exist)
                 return StockError<TEntity>.NotFound;
 
             //Check existance by unique fields
-            bool exist = await Repository.ExistsAsync(command.Entity);
-            if (exist)
+            bool existAndDif = await Repository.ExistAndDifAsync(command.Id, command.Entity);
+            if (existAndDif)
                 return StockError<TEntity>.AlreadyExists;
 
             return await Repository.UpdateAsync(command.Id, command.Entity)

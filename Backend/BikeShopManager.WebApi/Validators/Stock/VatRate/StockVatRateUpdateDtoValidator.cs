@@ -18,6 +18,5 @@ public class StockVatRateUpdateDtoValidator : AbstractValidator<StockVatRateUpda
             .NotEmpty()
             .InclusiveBetween(0, 100)
             .PrecisionScale(5, 2, true);
-        ;
     }
 }

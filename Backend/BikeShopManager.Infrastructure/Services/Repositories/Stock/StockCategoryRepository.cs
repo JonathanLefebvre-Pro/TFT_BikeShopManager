@@ -91,7 +91,8 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
 
     public override async Task<bool> UpdateAsync(int id, Category obj)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+        string sqlQuery =
+            @$"UPDATE {GetTableCompleteName()} 
                             SET Name=@Name, Description=@Description, ParentCategoryId=@ParentCategoryId, Domain=@Domain, UpdatedAt=@UpdatedAt
                             WHERE {GetTableCompleteName()}.Id=@Id";
 
@@ -112,22 +113,23 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistsAsync(Category obj)
+    public override async Task<bool> ExistAsync(Category obj)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
-        if (obj.Id != 0)
+        /*if (obj.Id != 0)
         {
             Category? category = await GetAsync(obj.Id);
             return obj.Equals(category);
-        }
+        }*/
 
         //Check if another object with the same name and same EAN already exists in the database
         string sqlQuery =
-            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain";
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain AND ParentCategoryId=@ParentCategoryId";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
         parameters.Add("@Domain", obj.Domain);
+        parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
 
         int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
             sqlQuery,
@@ -136,5 +138,28 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         );
 
         return value is not 0;
+    }
+
+    public override async Task<bool> ExistAndDifAsync(int id, Category obj)
+    {
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery =
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain AND ParentCategoryId=@ParentCategoryId";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Name", obj.Name);
+        parameters.Add("@Domain", obj.Domain);
+        parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        if (value is not 0 && value != id)
+            return true;
+
+        return false;
     }
 }

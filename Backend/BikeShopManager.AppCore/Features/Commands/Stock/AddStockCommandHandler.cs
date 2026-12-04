@@ -15,15 +15,13 @@ public class AddStockCommandHandler<TEntity>(IStockRepository<TEntity> Repositor
         try
         {
             //Check existance by unique fields
-            bool exist = await Repository.ExistsAsync(command.Entity);
+            bool exist = await Repository.ExistAsync(command.Entity);
             if (exist)
                 return StockError<TEntity>.AlreadyExists;
 
             //Send data
             int newArticleId = await Repository.AddAsync(command.Entity);
-            return (newArticleId is not 0)
-                ? newArticleId
-                : StockError<TEntity>.NotInserted;
+            return (newArticleId is not 0) ? newArticleId : StockError<TEntity>.NotInserted;
         }
         catch (Exception ex)
         {

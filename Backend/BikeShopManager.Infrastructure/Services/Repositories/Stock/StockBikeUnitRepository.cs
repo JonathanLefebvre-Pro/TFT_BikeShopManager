@@ -87,7 +87,8 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
 
     public override async Task<bool> UpdateAsync(int id, BikeUnit obj)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+        string sqlQuery =
+            @$"UPDATE {GetTableCompleteName()} 
                             SET BikeModelId=@BikeModelId, SerialNumber=@SerialNumber, LocationId=@LocationId, Status=@Status, UpdatedAt=@UpdatedAt
                             WHERE {GetTableCompleteName()}.Id=@Id";
 
@@ -108,21 +109,20 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistsAsync(BikeUnit obj)
+    public override async Task<bool> ExistAsync(BikeUnit obj)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
-        if (obj.Id != 0)
+        /*if (obj.Id != 0)
         {
             BikeUnit? bikeUnit = await GetAsync(obj.Id);
             return obj.Equals(bikeUnit);
-        }
+        }*/
 
-        //Check if another object with the same name and same EAN already exists in the database
+        //Check if another object with the same serial number already exists in the database
         string sqlQuery =
-            @$"SELECT Id FROM {GetTableCompleteName()} WHERE BikeModelId=@BikeModelId AND SerialNumber=@SerialNumber";
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE SerialNumber=@SerialNumber";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@BikeModelId", obj.BikeModelId);
         parameters.Add("@SerialNumber", obj.SerialNumber);
 
         int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
@@ -132,5 +132,26 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
 
         return value is not 0;
+    }
+
+    public override async Task<bool> ExistAndDifAsync(int id, BikeUnit obj)
+    {
+        //Check if another object with the same serial number already exists in the database
+        string sqlQuery =
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE SerialNumber=@SerialNumber";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@SerialNumber", obj.SerialNumber);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        if (value is not 0 && value != id)
+            return true;
+
+        return false;
     }
 }

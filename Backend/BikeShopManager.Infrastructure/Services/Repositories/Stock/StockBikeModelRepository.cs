@@ -92,7 +92,8 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
 
     public override async Task<bool> UpdateAsync(int id, BikeModel obj)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+        string sqlQuery =
+            @$"UPDATE {GetTableCompleteName()} 
                             SET Name=@Name, BrandId=@BrandId, Model=@Model, Description=@Description, CategoryId=@CategoryId, PurchasePriceExclVat=@PurchasePriceExclVat, SalePriceInclVat=@SalePriceInclVat, VatRateId=@VatRateId, EAN=@EAN, UpdatedAt=@UpdatedAt
                             WHERE {GetTableCompleteName()}.Id=@Id";
 
@@ -118,20 +119,19 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistsAsync(BikeModel obj)
+    public override async Task<bool> ExistAsync(BikeModel obj)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
-        if (obj.Id != 0)
+        /*if (obj.Id != 0)
         {
             BikeModel? bikeModel = await GetAsync(obj.Id);
             return obj.Equals(bikeModel);
-        }
+        }*/
 
-        //Check if another object with the same name and same EAN already exists in the database
-        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND EAN=@EAN";
+        //Check if another object with the same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@Name", obj.Name);
         parameters.Add("@EAN", obj.EAN);
 
         int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
@@ -141,5 +141,25 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         );
 
         return value is not 0;
+    }
+
+    public override async Task<bool> ExistAndDifAsync(int id, BikeModel obj)
+    {
+        //Check if another object with the same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@EAN", obj.EAN);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        if (value is not 0 && value != id)
+            return true;
+
+        return false;
     }
 }

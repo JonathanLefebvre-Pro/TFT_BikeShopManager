@@ -16,7 +16,7 @@ public class LoginRequestDtoValidator : AbstractValidator<LoginRequestDto>
             .MaximumLength(254)
             .Matches(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$");
 
-#warning //TODO : Check for best practive password validation
+#warning //TODO : Check for best practice password validation
         RuleFor(dto => dto.Password)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()

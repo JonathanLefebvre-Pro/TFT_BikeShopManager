@@ -85,7 +85,8 @@ public class StockBrandRepository : StockRepositoryBase<Brand>
 
     public override async Task<bool> UpdateAsync(int id, Brand obj)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+        string sqlQuery =
+            @$"UPDATE {GetTableCompleteName()} 
                             SET Name=@Name, UpdatedAt=@UpdatedAt
                             WHERE {GetTableCompleteName()}.Id=@Id";
 
@@ -103,14 +104,14 @@ public class StockBrandRepository : StockRepositoryBase<Brand>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistsAsync(Brand obj)
+    public override async Task<bool> ExistAsync(Brand obj)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
-        if (obj.Id != 0)
+        /*if (obj.Id != 0)
         {
             Brand? brand = await GetAsync(obj.Id);
             return obj.Equals(brand);
-        }
+        }*/
 
         //Check if another object with the same name and same EAN already exists in the database
         string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name";
@@ -125,5 +126,25 @@ public class StockBrandRepository : StockRepositoryBase<Brand>
         );
 
         return value is not 0;
+    }
+
+    public override async Task<bool> ExistAndDifAsync(int id, Brand obj)
+    {
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Name", obj.Name);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        if (value is not 0 && value != id)
+            return true;
+
+        return false;
     }
 }

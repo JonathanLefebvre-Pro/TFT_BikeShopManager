@@ -8,14 +8,13 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
 {
     public EmployeeAddDtoValidator()
     {
-#warning //TODO : Check validation
-#warning //TODO : Check for best practive password validation
+#warning //TODO : Check for best practice password validation
         RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).NotEmpty();
 
-#warning //TODO : Check validation
+#warning //TODO : Check HiredAt validation
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();
 
-#warning //TODO : Check validation
+#warning //TODO : Check ContractEndAt validation
         RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop);
 
         RuleFor(dto => dto.FirstName)
@@ -65,7 +64,7 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
             .Cascade(CascadeMode.Stop)
             .Must(ValidatorExtensions.BeValidBirthDate);
 
-        //TODO : Check validation
+#warning //TODO : Check RoleId async validation
         RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty();
     }
 }

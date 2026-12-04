@@ -15,7 +15,7 @@ public class StockArticleUpdateDtoValidator : AbstractValidator<StockArticleUpda
 
         RuleFor(dto => dto.BrandId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
 
-        RuleFor(dto => dto.Description).MaximumLength(200);
+        RuleFor(dto => dto.Description).MaximumLength(255);
 
         RuleFor(dto => dto.CategoryId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
 
@@ -48,7 +48,11 @@ public class StockArticleUpdateDtoValidator : AbstractValidator<StockArticleUpda
             .InclusiveBetween(0, 9999)
             .GreaterThan(dto => dto.MinQuantity);
 
-#warning //TODO : EAN validation
-        RuleFor(dto => dto.EAN).Cascade(CascadeMode.Stop);
+        RuleFor(dto => new { dto.MinQuantity, dto.MaxQuantity })
+            .Cascade(CascadeMode.Stop)
+            .Must(q => q.MaxQuantity >= q.MinQuantity)
+            .WithMessage("MaxQuantity must be greater than or equal to MinQuantity");
+
+        RuleFor(dto => dto.EAN).Cascade(CascadeMode.Stop).MaximumLength(13).Matches(@"^[0-9]{13}$");
     }
 }

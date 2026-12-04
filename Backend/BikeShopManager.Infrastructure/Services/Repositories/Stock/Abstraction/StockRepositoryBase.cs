@@ -36,11 +36,29 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         return rows is not 0;
     }
 
+    public virtual async Task<bool> ExistAsync(int id)
+    {
+        string sqlQuery =
+            @$"SELECT Id FROM {GetTableCompleteName()} WHERE {GetTableCompleteName()}.Id=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        return value is not 0;
+    }
+
     public abstract Task<TEntity?> GetAsync(int id);
     public abstract Task<TEntity?> GetAsync(string name);
     public abstract Task<IEnumerable<TEntity>> GetAsync();
     public abstract Task<bool> UpdateAsync(int id, TEntity obj);
-    public abstract Task<bool> ExistsAsync(TEntity obj);
+    public abstract Task<bool> ExistAsync(TEntity obj);
+    public abstract Task<bool> ExistAndDifAsync(int id, TEntity obj);
 
     protected string GetSchemaName()
     {

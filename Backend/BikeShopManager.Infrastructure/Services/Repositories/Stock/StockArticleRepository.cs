@@ -96,7 +96,8 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
 
     public override async Task<bool> UpdateAsync(int id, Article obj)
     {
-        string sqlQuery = @$"UPDATE {GetTableCompleteName()} 
+        string sqlQuery =
+            @$"UPDATE {GetTableCompleteName()} 
                             SET Name=@Name, BrandId=@BrandId, Description=@Description, CategoryId=@CategoryId, 
                             PurchasePriceExclVat=@PurchasePriceExclVat, SalePriceInclVat=@SalePriceInclVat, 
                             VatRateId=@VatRateId, AvailableQuantity=@AvailableQuantity, MinQuantity=@MinQuantity,
@@ -127,7 +128,7 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistsAsync(Article obj)
+    public override async Task<bool> ExistAsync(Article obj)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
         if (obj.Id != 0)
@@ -137,10 +138,9 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         }
 
         //Check if another object with the same name and same EAN already exists in the database
-        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND EAN=@EAN";
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";
 
         DynamicParameters parameters = new DynamicParameters();
-        parameters.Add("@Name", obj.Name);
         parameters.Add("@EAN", obj.EAN);
 
         int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
