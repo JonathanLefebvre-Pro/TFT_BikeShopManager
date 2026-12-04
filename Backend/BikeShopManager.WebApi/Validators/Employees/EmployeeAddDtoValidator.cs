@@ -1,3 +1,6 @@
+using BikeShopManager.AppCore.Features.Commands.Stock;
+using BikeShopManager.AppCore.Interfaces.Commands;
+using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.WebApi.Dtos;
 using BikeShopManager.WebApi.Extensions;
 using FluentValidation;
@@ -6,16 +9,18 @@ namespace BikeShopManager.WebApi.Validators.Employees;
 
 public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
 {
-    public EmployeeAddDtoValidator()
+    private readonly IDispatcher _dispatcher;
+
+    public EmployeeAddDtoValidator(IDispatcher dispatcher)
     {
+        _dispatcher = dispatcher;
+
 #warning //TODO : Check for best practice password validation
         RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).NotEmpty();
 
-#warning //TODO : Check HiredAt validation
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();
 
-#warning //TODO : Check ContractEndAt validation
-        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop);
+        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop).GreaterThan(dto => dto.HiredAt);
 
         RuleFor(dto => dto.FirstName)
             .Cascade(CascadeMode.Stop)
@@ -64,7 +69,6 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
             .Cascade(CascadeMode.Stop)
             .Must(ValidatorExtensions.BeValidBirthDate);
 
-#warning //TODO : Check RoleId async validation
-        RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty();
+        RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
     }
 }

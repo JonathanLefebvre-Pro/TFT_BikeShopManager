@@ -13,16 +13,19 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRoleRepository _employeeRoleRepository;
+    private readonly IRoleRepository _roleRepository;
 
     public AddEmployeeCommandHandler(
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
-        IEmployeeRoleRepository employeeRoleRepository
+        IEmployeeRoleRepository employeeRoleRepository,
+        IRoleRepository roleRepository
     )
     {
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _employeeRoleRepository = employeeRoleRepository;
+        _roleRepository = roleRepository;
     }
 
     public async Task<Result<int>> HandleAsync(AddEmployeeCommand command)
@@ -81,6 +84,11 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         {
             return ex;
         }
+
+        //Check if the role to add exist in the role table
+        Role? role = await _roleRepository.GetRoleById(command.RoleId);
+        if (role is null)
+            return Result<int>.Failure(RoleError.NotFound);
 
         //Insert a row on the Persons.EmployeeRoles table
         bool result = await _employeeRoleRepository.CreateEmployeeRole(

@@ -18,7 +18,7 @@
 
 [x] Validation for url
 
-[ ] Validation for Customer HiredAt and ContractEndAt dates
+[x] Validation for Customer HiredAt and ContractEndAt dates
 
 [ ] Async validation for id's on dto's (Contact db to check if Id exist) 
 

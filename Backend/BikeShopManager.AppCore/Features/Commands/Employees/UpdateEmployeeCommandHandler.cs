@@ -2,6 +2,7 @@ using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
+using BikeShopManager.Domain.Entities;
 
 namespace BikeShopManager.AppCore.Features.Commands.Employees;
 
@@ -10,16 +11,19 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRoleRepository _employeeRoleRepository;
+    private readonly IRoleRepository _roleRepository;
 
     public UpdateEmployeeCommandHandler(
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
-        IEmployeeRoleRepository employeeRoleRepository
+        IEmployeeRoleRepository employeeRoleRepository,
+        IRoleRepository roleRepository
     )
     {
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _employeeRoleRepository = employeeRoleRepository;
+        _roleRepository = roleRepository;
     }
 
     public async Task<Result> HandleAsync(UpdateEmployeeCommand command)
@@ -56,6 +60,11 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         {
             return ex;
         }
+
+        //Check if the role to add exist in the role table
+        Role? role = await _roleRepository.GetRoleById(command.RoleId);
+        if (role is null)
+            return Result.Failure(RoleError.NotFound);
 
         //Update the role id
         try

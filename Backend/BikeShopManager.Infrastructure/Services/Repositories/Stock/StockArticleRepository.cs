@@ -2,7 +2,6 @@ using BikeShopManager.AppCore.Interfaces.Connection;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.Infrastructure.Services.Repositories.Stock.Abstract;
 using Dapper;
-using Microsoft.Extensions.Logging;
 
 namespace BikeShopManager.Infrastructure.Services.Repositories.Stock;
 
@@ -150,5 +149,25 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         );
 
         return value is not 0;
+    }
+
+    public override async Task<bool> ExistAndDifAsync(int id, Article obj)
+    {
+        //Check if another object with the same name and same EAN already exists in the database
+        string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@EAN", obj.EAN);
+
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            sqlQuery,
+            parameters,
+            _dbSession.Transaction
+        );
+
+        if (value is not 0 && value != id)
+            return true;
+
+        return false;
     }
 }
