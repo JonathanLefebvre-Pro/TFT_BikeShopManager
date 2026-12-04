@@ -10,7 +10,10 @@ public class GetStockByNameQueryHandler<TEntity>(IStockRepository<TEntity> Repos
     : IQueryHandlerAsync<GetStockByNameQuery<TEntity>, TEntity>
     where TEntity : StockEntityBase
 {
-    public async Task<Result<TEntity>> HandleAsync(GetStockByNameQuery<TEntity> query)
+    public async Task<Result<TEntity>> HandleAsync(
+        GetStockByNameQuery<TEntity> query,
+        CancellationToken cancellationToken
+    )
     {
         TEntity? obj = await Repository.GetAsync(query.Name);
         if (obj is null)

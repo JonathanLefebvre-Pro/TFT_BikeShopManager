@@ -3,14 +3,20 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities.Stock;
+using FluentValidation;
 
 namespace BikeShopManager.AppCore.Features.Commands.Stock;
 
-public class UpdateStockCommandHandler<TEntity>(IStockRepository<TEntity> Repository)
-    : ICommandHandlerAsync<UpdateStockCommand<TEntity>>
+public class UpdateStockCommandHandler<TEntity>(
+    IStockRepository<TEntity> Repository,
+    IValidator<TEntity>? EntityValidator
+) : ICommandHandlerAsync<UpdateStockCommand<TEntity>>
     where TEntity : StockEntityBase
 {
-    public async Task<Result> HandleAsync(UpdateStockCommand<TEntity> command)
+    public async Task<Result> HandleAsync(
+        UpdateStockCommand<TEntity> command,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
@@ -23,6 +29,15 @@ public class UpdateStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
             bool existAndDif = await Repository.ExistAndDifAsync(command.Id, command.Entity);
             if (existAndDif)
                 return StockError<TEntity>.AlreadyExists;
+
+            //Validate entity dependency id's
+            if (EntityValidator is not null)
+            {
+                FluentValidation.Results.ValidationResult validationResult =
+                    await EntityValidator.ValidateAsync(command.Entity, cancellationToken);
+                if (!validationResult.IsValid)
+                    return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
+            }
 
             return await Repository.UpdateAsync(command.Id, command.Entity)
                 ? Result.Success()

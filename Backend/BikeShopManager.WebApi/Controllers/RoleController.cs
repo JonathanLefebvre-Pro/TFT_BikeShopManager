@@ -19,12 +19,12 @@ namespace BikeShopManager.WebApi.Controllers
         [Route("GetAsync")]
         [HttpGet]
         [Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
-        public async Task<IActionResult> GetAsync()
+        public async Task<IActionResult> GetAsync(CancellationToken cancellationToken)
         {
             Result<IEnumerable<Role>> result = await Dispatcher.SendQueryAsync<
                 GetRolesQuery,
                 IEnumerable<Role>
-            >(new GetRolesQuery());
+            >(new GetRolesQuery(), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -41,10 +41,11 @@ namespace BikeShopManager.WebApi.Controllers
         [Route("GetByIdAsync/{id}")]
         [HttpGet]
         [Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
-        public async Task<IActionResult> GetByIdAsync(int id)
+        public async Task<IActionResult> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             Result<Role> result = await Dispatcher.SendQueryAsync<GetRoleByIdQuery, Role>(
-                new GetRoleByIdQuery(id)
+                new GetRoleByIdQuery(id),
+                cancellationToken
             );
 
             if (result.IsSuccess)
@@ -56,10 +57,14 @@ namespace BikeShopManager.WebApi.Controllers
         [Route("GetByEmployeeIdAsync/{id}")]
         [Authorize(Roles = ("Admin, Manager"))]
         [HttpGet]
-        public async Task<IActionResult> GetByEmployeeIdAsync(int id)
+        public async Task<IActionResult> GetByEmployeeIdAsync(
+            int id,
+            CancellationToken cancellationToken
+        )
         {
             Result<Role> result = await Dispatcher.SendQueryAsync<GetRoleByEmployeeIdQuery, Role>(
-                new GetRoleByEmployeeIdQuery(id)
+                new GetRoleByEmployeeIdQuery(id),
+                cancellationToken
             );
 
             if (result.IsSuccess)

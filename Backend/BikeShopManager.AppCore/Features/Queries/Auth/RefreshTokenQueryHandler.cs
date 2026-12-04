@@ -17,7 +17,10 @@ public class RefreshTokenQueryHandler(
     IRoleRepository RoleRepository
 ) : IQueryHandlerAsync<RefreshTokenQuery, AuthUser>
 {
-    public async Task<Result<AuthUser>> HandleAsync(RefreshTokenQuery query)
+    public async Task<Result<AuthUser>> HandleAsync(
+        RefreshTokenQuery query,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

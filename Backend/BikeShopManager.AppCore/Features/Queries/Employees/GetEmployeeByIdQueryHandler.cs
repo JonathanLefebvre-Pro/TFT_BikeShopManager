@@ -26,7 +26,10 @@ public class GetEmployeeByIdQueryHandler : IQueryHandlerAsync<GetEmployeeByIdQue
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result<Employee>> HandleAsync(GetEmployeeByIdQuery query)
+    public async Task<Result<Employee>> HandleAsync(
+        GetEmployeeByIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
         Employee? employee = await _employeeRepository.GetEmployeeById(query.Id);
 

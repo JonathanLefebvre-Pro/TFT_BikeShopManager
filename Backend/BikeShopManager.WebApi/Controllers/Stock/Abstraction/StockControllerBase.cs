@@ -27,13 +27,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [HttpGet]
         //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
         public virtual async Task<IActionResult> GetAsync(
-            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
+            CancellationToken cancellationToken
         )
         {
             Result<IEnumerable<TEntity>> result = await _dispatcher.SendQueryAsync<
                 GetStockQuery<TEntity>,
                 IEnumerable<TEntity>
-            >(new GetStockQuery<TEntity>());
+            >(new GetStockQuery<TEntity>(), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -48,13 +49,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [HttpGet]
         public virtual async Task<IActionResult> GetByIdAsync(
             int id,
-            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
+            CancellationToken cancellationToken
         )
         {
             Result<TEntity> result = await _dispatcher.SendQueryAsync<
                 GetStockByIdQuery<TEntity>,
                 TEntity
-            >(new GetStockByIdQuery<TEntity>(id));
+            >(new GetStockByIdQuery<TEntity>(id), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -69,13 +71,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [HttpGet]
         public virtual async Task<IActionResult> GetByNameAsync(
             string name,
-            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper
+            [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
+            CancellationToken cancellationToken
         )
         {
             Result<TEntity> result = await _dispatcher.SendQueryAsync<
                 GetStockByNameQuery<TEntity>,
                 TEntity
-            >(new GetStockByNameQuery<TEntity>(name));
+            >(new GetStockByNameQuery<TEntity>(name), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -88,18 +91,22 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("DeleteAsync/{id}")]
         [HttpDelete]
-        public virtual async Task<IActionResult> DeleteAsync(int id)
+        public virtual async Task<IActionResult> DeleteAsync(
+            int id,
+            CancellationToken cancellationToken
+        )
         {
             Result<TEntity> existing = await _dispatcher.SendQueryAsync<
                 GetStockByIdQuery<TEntity>,
                 TEntity
-            >(new GetStockByIdQuery<TEntity>(id));
+            >(new GetStockByIdQuery<TEntity>(id), cancellationToken);
 
             if (!existing.IsSuccess)
                 return this.NotFound(existing.Error);
 
             Result result = await _dispatcher.SendCommandAsync<DeleteStockCommand<TEntity>>(
-                new DeleteStockCommand<TEntity>(id)
+                new DeleteStockCommand<TEntity>(id),
+                cancellationToken
             );
 
             return this.FromResult(result);
@@ -126,7 +133,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             //Execute command
             Result<int> result = await _dispatcher.SendCommandAsync<AddStockCommand<TEntity>, int>(
-                new AddStockCommand<TEntity>(entity)
+                new AddStockCommand<TEntity>(entity),
+                cancellationToken
             );
 
             //Parse result from add command
@@ -155,7 +163,8 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
             //Execute command
             Result result = await _dispatcher.SendCommandAsync<UpdateStockCommand<TEntity>>(
-                new UpdateStockCommand<TEntity>(id, entity)
+                new UpdateStockCommand<TEntity>(id, entity),
+                cancellationToken
             );
 
             //Parse result from update command

@@ -33,7 +33,8 @@ namespace BikeShopManager.WebApi.Controllers
                 );
 
             Result<AuthUser> result = await Dispatcher.SendQueryAsync<LoginQuery, AuthUser>(
-                new LoginQuery(dto.Login, dto.Password)
+                new LoginQuery(dto.Login, dto.Password),
+                cancellationToken
             );
 
             if (result.IsFailure)
@@ -57,14 +58,15 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("RefreshAsync")]
         [HttpPost]
-        public async Task<IActionResult> RefreshToken()
+        public async Task<IActionResult> RefreshToken(CancellationToken cancellationToken)
         {
             string? refreshToken = Request.Cookies["refreshToken"];
             if (string.IsNullOrWhiteSpace(refreshToken))
                 return Unauthorized();
 
             Result<AuthUser> result = await Dispatcher.SendQueryAsync<RefreshTokenQuery, AuthUser>(
-                new RefreshTokenQuery(refreshToken)
+                new RefreshTokenQuery(refreshToken),
+                cancellationToken
             );
 
             if (result.IsFailure)
@@ -88,7 +90,7 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("LogoutAsync")]
         [HttpPost]
-        public async Task<IActionResult> Logout()
+        public async Task<IActionResult> Logout(CancellationToken cancellationToken)
         {
             string? refreshToken = Request.Cookies["refreshToken"];
             if (string.IsNullOrWhiteSpace(refreshToken))
@@ -96,7 +98,10 @@ namespace BikeShopManager.WebApi.Controllers
 
             this.DeleteRefreshToken();
 
-            Result result = await Dispatcher.SendCommandAsync(new LogoutUserCommand(refreshToken));
+            Result result = await Dispatcher.SendCommandAsync(
+                new LogoutUserCommand(refreshToken),
+                cancellationToken
+            );
 
             if (result.IsFailure)
                 return this.Unauthorized(new { message = "Invalid refresh token" });

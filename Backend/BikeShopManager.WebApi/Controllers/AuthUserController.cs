@@ -28,7 +28,7 @@ namespace BikeShopManager.WebApi.Controllers
     {
         [Route("GetUserAsync")]
         [HttpGet]
-        public async Task<IActionResult> GetUserAsync()
+        public async Task<IActionResult> GetUserAsync(CancellationToken cancellationToken)
         {
             //Get the employee id from the JWT claims
             int id = JwtUtilities.GetClaimSub(User);
@@ -37,7 +37,7 @@ namespace BikeShopManager.WebApi.Controllers
             Result<Employee> result = await Dispatcher.SendQueryAsync<
                 GetEmployeeByIdQuery,
                 Employee
-            >(new GetEmployeeByIdQuery(id));
+            >(new GetEmployeeByIdQuery(id), cancellationToken);
 
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToEmployeeResponseDto());
@@ -63,7 +63,8 @@ namespace BikeShopManager.WebApi.Controllers
             int id = JwtUtilities.GetClaimSub(User);
 
             Result result = await Dispatcher.SendCommandAsync<UpdateEmployeePasswordCommand>(
-                new UpdateEmployeePasswordCommand(id, dto.OldPassword, dto.NewPassword)
+                new UpdateEmployeePasswordCommand(id, dto.OldPassword, dto.NewPassword),
+                cancellationToken
             );
 
             return this.FromResult(result);
@@ -71,13 +72,14 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("GetRoleAsync")]
         [HttpGet]
-        public async Task<IActionResult> GetRoleAsync()
+        public async Task<IActionResult> GetRoleAsync(CancellationToken cancellationToken)
         {
             //Get the employee id from the JWT claims
             int id = JwtUtilities.GetClaimSub(User);
 
             Result<Role> result = await Dispatcher.SendQueryAsync<GetRoleByEmployeeIdQuery, Role>(
-                new GetRoleByEmployeeIdQuery(id)
+                new GetRoleByEmployeeIdQuery(id),
+                cancellationToken
             );
 
             if (result.IsSuccess)

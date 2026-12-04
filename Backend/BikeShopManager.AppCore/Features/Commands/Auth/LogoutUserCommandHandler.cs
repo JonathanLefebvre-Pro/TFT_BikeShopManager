@@ -10,7 +10,10 @@ namespace BikeShopManager.AppCore.Features.Commands.Auth;
 public class LogoutUserCommandHandler(IAuthRepository AuthRepository, IJwtProvider JwtProvider)
     : ICommandHandlerAsync<LogoutUserCommand>
 {
-    public async Task<Result> HandleAsync(LogoutUserCommand command)
+    public async Task<Result> HandleAsync(
+        LogoutUserCommand command,
+        CancellationToken cancellationToken
+    )
     {
         if (string.IsNullOrWhiteSpace(command.RefreshToken))
             return Result.Failure(AuthError.NotValidToken);

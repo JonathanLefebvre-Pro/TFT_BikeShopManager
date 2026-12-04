@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace BikeShopManager.AppCore.Features.Errors;
 
 public static class StockError<T>
@@ -16,6 +18,32 @@ public static class StockError<T>
         new Error($"Stock{typeof(T).Name}Error.NotDeleted", $"{typeof(T).Name} not deleted !");
     public static Error Empty =>
         new Error($"Stock{typeof(T).Name}Error.TableIsEmpty", $"{typeof(T).Name} table is empty !");
+
+    public static Error ValidationError =>
+        new Error(
+            $"Stock{typeof(T).Name}Error.ValidationEror",
+            $"{typeof(T).Name} entity validation failed !"
+        );
+
+    public static Error FromValidation(IDictionary<string, string[]> errors)
+    {
+        StringBuilder builder = new StringBuilder();
+        foreach (KeyValuePair<string, string[]> keyValue in errors)
+        {
+            builder.AppendLine(keyValue.Key);
+            builder.AppendLine("{");
+
+            foreach (string s in keyValue.Value)
+            {
+                builder.AppendLine("    " + s);
+            }
+
+            builder.Append("}");
+            builder.AppendLine();
+        }
+
+        return new Error($"Stock{typeof(T).Name}Error.ValidationEror", builder.ToString());
+    }
 
     public static Error AlreadyExists =>
         new Error(

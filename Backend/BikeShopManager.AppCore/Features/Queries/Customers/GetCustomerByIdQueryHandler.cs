@@ -20,7 +20,10 @@ public class GetCustomerByIdQueryHandler : IQueryHandlerAsync<GetCustomerByIdQue
         _userRepository = userRepository;
     }
 
-    public async Task<Result<Customer>> HandleAsync(GetCustomerByIdQuery query)
+    public async Task<Result<Customer>> HandleAsync(
+        GetCustomerByIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
         Customer? customer = await _customerRepository.GetCustomerById(query.Id);
 

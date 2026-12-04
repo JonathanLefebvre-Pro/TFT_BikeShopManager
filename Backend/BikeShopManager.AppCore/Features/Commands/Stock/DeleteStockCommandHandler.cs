@@ -10,7 +10,10 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
     : ICommandHandlerAsync<DeleteStockCommand<TEntity>>
     where TEntity : StockEntityBase
 {
-    public async Task<Result> HandleAsync(DeleteStockCommand<TEntity> command)
+    public async Task<Result> HandleAsync(
+        DeleteStockCommand<TEntity> command,
+        CancellationToken cancellationToken
+    )
     {
         return await Repository.DeleteAsync(command.Id)
             ? Result.Success()

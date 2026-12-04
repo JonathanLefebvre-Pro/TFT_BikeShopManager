@@ -38,7 +38,8 @@ public sealed class AdminSeederHostedService(
         };
 
         Result<int> result = await dispatcher.SendCommandAsync<AddEmployeeCommand, int>(
-            new AddEmployeeCommand(employee, user, seed.RoleId)
+            new AddEmployeeCommand(employee, user, seed.RoleId),
+            cancellationToken
         );
     }
 

@@ -15,7 +15,10 @@ public class GetRolesQueryHandler : IQueryHandlerAsync<GetRolesQuery, IEnumerabl
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result<IEnumerable<Role>>> HandleAsync(GetRolesQuery query)
+    public async Task<Result<IEnumerable<Role>>> HandleAsync(
+        GetRolesQuery query,
+        CancellationToken cancellationToken
+    )
     {
         IEnumerable<Role> roles = await _roleRepository.GetRoles();
 

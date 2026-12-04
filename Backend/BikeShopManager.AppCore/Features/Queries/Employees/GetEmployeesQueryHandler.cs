@@ -28,7 +28,10 @@ public class GetEmployeesQueryHandler
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result<PageResponse<Employee>>> HandleAsync(GetEmployeesQuery query)
+    public async Task<Result<PageResponse<Employee>>> HandleAsync(
+        GetEmployeesQuery query,
+        CancellationToken cancellationToken
+    )
     {
         int pageNumber = Math.Max(1, query.PageNumber);
         int pageSize = Math.Clamp(query.PageSize, 1, 50);

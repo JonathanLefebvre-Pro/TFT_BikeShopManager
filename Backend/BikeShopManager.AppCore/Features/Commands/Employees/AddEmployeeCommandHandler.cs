@@ -1,5 +1,4 @@
-using BikeShopManager.AppCore.Extensions.Argon2;
-using BikeShopManager.AppCore.Extensions.Users;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
@@ -28,7 +27,10 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result<int>> HandleAsync(AddEmployeeCommand command)
+    public async Task<Result<int>> HandleAsync(
+        AddEmployeeCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Check if user already exist or not
         //If the user exist -> check values with the values inputed by the user

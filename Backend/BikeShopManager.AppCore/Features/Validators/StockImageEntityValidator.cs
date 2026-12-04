@@ -4,12 +4,12 @@ using FluentValidation;
 
 namespace BikeShopManager.AppCore.Features.Validators;
 
-public class StockImageValidator : AbstractValidator<Image>
+public class StockImageEntityValidator : AbstractValidator<Image>
 {
     private readonly IStockRepository<Article> _stockArticleRepository;
     private readonly IStockRepository<BikeModel> _stockBikeModelRepository;
 
-    public StockImageValidator(
+    public StockImageEntityValidator(
         IStockRepository<Article> stockArticleRepository,
         IStockRepository<BikeModel> stockBikeModelRepository
     )

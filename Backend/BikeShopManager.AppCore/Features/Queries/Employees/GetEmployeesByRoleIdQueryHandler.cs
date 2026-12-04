@@ -13,7 +13,10 @@ public class GetEmployeesByRoleIdQueryHandler(
     IRoleRepository RoleRepository
 ) : IQueryHandlerAsync<GetEmployeesByRoleIdQuery, IEnumerable<Employee>>
 {
-    public async Task<Result<IEnumerable<Employee>>> HandleAsync(GetEmployeesByRoleIdQuery query)
+    public async Task<Result<IEnumerable<Employee>>> HandleAsync(
+        GetEmployeesByRoleIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
         //Check if the role exist
         bool isRoleExist = await RoleRepository.IsRoleExist(query.Id);

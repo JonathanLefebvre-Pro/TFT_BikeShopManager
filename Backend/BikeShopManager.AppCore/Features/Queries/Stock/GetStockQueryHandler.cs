@@ -10,7 +10,10 @@ public class GetStockQueryHandler<TEntity>(IStockRepository<TEntity> Repository)
     : IQueryHandlerAsync<GetStockQuery<TEntity>, IEnumerable<TEntity>>
     where TEntity : StockEntityBase
 {
-    public async Task<Result<IEnumerable<TEntity>>> HandleAsync(GetStockQuery<TEntity> query)
+    public async Task<Result<IEnumerable<TEntity>>> HandleAsync(
+        GetStockQuery<TEntity> query,
+        CancellationToken cancellationToken
+    )
     {
         IEnumerable<TEntity> objs = await Repository.GetAsync();
         if (objs is null || objs.Count() is 0)

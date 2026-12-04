@@ -1,5 +1,4 @@
 using BikeShopManager.AppCore.Extensions;
-using BikeShopManager.AppCore.Extensions.Argon2;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
@@ -13,7 +12,10 @@ public class UpdateEmployeePasswordCommandHandler(
     IAuthRepository AuthRepository
 ) : ICommandHandlerAsync<UpdateEmployeePasswordCommand>
 {
-    public async Task<Result> HandleAsync(UpdateEmployeePasswordCommand command)
+    public async Task<Result> HandleAsync(
+        UpdateEmployeePasswordCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Get the employee from the employee id
         Employee? employee = await EmployeeRepository.GetEmployeeById(command.Id);

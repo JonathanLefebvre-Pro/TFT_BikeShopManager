@@ -27,20 +27,26 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
         );
     }
 
-    public async Task<Result> SendCommandAsync<TCommand>(TCommand command)
+    public async Task<Result> SendCommandAsync<TCommand>(
+        TCommand command,
+        CancellationToken cancellationToken
+    )
         where TCommand : ICommandDefinition
     {
         return await DbSession.ExecuteInTransactionAsync(
-            () => InnerDispatcher.SendCommandAsync(command),
+            () => InnerDispatcher.SendCommandAsync(command, cancellationToken),
             result => result.IsSuccess
         );
     }
 
-    public async Task<Result<TResult>> SendCommandAsync<TCommand, TResult>(TCommand command)
+    public async Task<Result<TResult>> SendCommandAsync<TCommand, TResult>(
+        TCommand command,
+        CancellationToken cancellationToken
+    )
         where TCommand : ICommandDefinition<TResult>
     {
         return await DbSession.ExecuteInTransactionAsync(
-            () => InnerDispatcher.SendCommandAsync<TCommand, TResult>(command),
+            () => InnerDispatcher.SendCommandAsync<TCommand, TResult>(command, cancellationToken),
             result => result.IsSuccess
         );
     }
@@ -51,9 +57,12 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
         return InnerDispatcher.SendQuery<TQuery, TResult>(query);
     }
 
-    public async Task<Result<TResult>> SendQueryAsync<TQuery, TResult>(TQuery query)
+    public async Task<Result<TResult>> SendQueryAsync<TQuery, TResult>(
+        TQuery query,
+        CancellationToken cancellationToken
+    )
         where TQuery : IQueryDefinition<TResult>
     {
-        return await InnerDispatcher.SendQueryAsync<TQuery, TResult>(query);
+        return await InnerDispatcher.SendQueryAsync<TQuery, TResult>(query, cancellationToken);
     }
 }

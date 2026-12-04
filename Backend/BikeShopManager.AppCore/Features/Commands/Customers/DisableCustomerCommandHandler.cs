@@ -14,7 +14,10 @@ public class DisableCustomerCommandHandler : ICommandHandlerAsync<DisableCustome
         _customerRepository = customerRepository;
     }
 
-    public async Task<Result> HandleAsync(DisableCustomerCommand command)
+    public async Task<Result> HandleAsync(
+        DisableCustomerCommand command,
+        CancellationToken cancellationToken
+    )
     {
         bool isCustomerExist = await _customerRepository.IsCustomerExist(command.Id);
         if (!isCustomerExist)

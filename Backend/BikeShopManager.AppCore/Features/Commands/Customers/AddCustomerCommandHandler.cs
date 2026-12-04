@@ -1,4 +1,4 @@
-using BikeShopManager.AppCore.Extensions.Users;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
@@ -21,7 +21,10 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
         _userRepository = userRepository;
     }
 
-    public async Task<Result<int>> HandleAsync(AddCustomerCommand command)
+    public async Task<Result<int>> HandleAsync(
+        AddCustomerCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Check if user already exist or not
         //If the user exist -> check values with the values inputed by the user

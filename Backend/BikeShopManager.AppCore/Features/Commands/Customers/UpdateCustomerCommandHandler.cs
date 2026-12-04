@@ -20,7 +20,10 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
         _userRepository = userRepository;
     }
 
-    public async Task<Result> HandleAsync(UpdateCustomerCommand command)
+    public async Task<Result> HandleAsync(
+        UpdateCustomerCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Get the customer userId from the customer id
         int userId = await _customerRepository.GetCustomerUserId(command.Id);

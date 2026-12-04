@@ -22,20 +22,26 @@ public class Dispatcher(IServiceProvider ServiceProvider) : IDispatcher
             .Handle(command);
     }
 
-    public async Task<Result> SendCommandAsync<TCommand>(TCommand command)
+    public async Task<Result> SendCommandAsync<TCommand>(
+        TCommand command,
+        CancellationToken cancellationToken
+    )
         where TCommand : ICommandDefinition
     {
         return await ServiceProvider
             .GetRequiredService<ICommandHandlerAsync<TCommand>>()
-            .HandleAsync(command);
+            .HandleAsync(command, cancellationToken);
     }
 
-    public async Task<Result<TResult>> SendCommandAsync<TCommand, TResult>(TCommand command)
+    public async Task<Result<TResult>> SendCommandAsync<TCommand, TResult>(
+        TCommand command,
+        CancellationToken cancellationToken
+    )
         where TCommand : ICommandDefinition<TResult>
     {
         return await ServiceProvider
             .GetRequiredService<ICommandHandlerAsync<TCommand, TResult>>()
-            .HandleAsync(command);
+            .HandleAsync(command, cancellationToken);
     }
 
     public Result<TResult> SendQuery<TQuery, TResult>(TQuery query)
@@ -44,11 +50,14 @@ public class Dispatcher(IServiceProvider ServiceProvider) : IDispatcher
         return ServiceProvider.GetRequiredService<IQueryHandler<TQuery, TResult>>().Handle(query);
     }
 
-    public async Task<Result<TResult>> SendQueryAsync<TQuery, TResult>(TQuery query)
+    public async Task<Result<TResult>> SendQueryAsync<TQuery, TResult>(
+        TQuery query,
+        CancellationToken cancellationToken
+    )
         where TQuery : IQueryDefinition<TResult>
     {
         return await ServiceProvider
             .GetRequiredService<IQueryHandlerAsync<TQuery, TResult>>()
-            .HandleAsync(query);
+            .HandleAsync(query, cancellationToken);
     }
 }

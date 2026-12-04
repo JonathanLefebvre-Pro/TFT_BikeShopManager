@@ -1,4 +1,4 @@
-using BikeShopManager.AppCore.Extensions.Argon2;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
@@ -20,7 +20,10 @@ public class LoginQueryHandler(
     ILogger<LoginQueryHandler> Logger
 ) : IQueryHandlerAsync<LoginQuery, AuthUser>
 {
-    public async Task<Result<AuthUser>> HandleAsync(LoginQuery query)
+    public async Task<Result<AuthUser>> HandleAsync(
+        LoginQuery query,
+        CancellationToken cancellationToken
+    )
     {
         Logger.LogInformation("Entering login query");
         try

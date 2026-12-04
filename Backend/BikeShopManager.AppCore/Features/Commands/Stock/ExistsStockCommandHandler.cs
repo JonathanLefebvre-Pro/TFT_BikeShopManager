@@ -10,7 +10,10 @@ public class ExistsStockCommandHandler<TEntity>(IStockRepository<TEntity> reposi
     : ICommandHandlerAsync<ExistsStockCommand<TEntity>>
     where TEntity : StockEntityBase
 {
-    public async Task<Result> HandleAsync(ExistsStockCommand<TEntity> command)
+    public async Task<Result> HandleAsync(
+        ExistsStockCommand<TEntity> command,
+        CancellationToken cancellationToken
+    )
     {
         try
         {

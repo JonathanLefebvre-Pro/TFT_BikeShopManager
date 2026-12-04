@@ -4,12 +4,12 @@ using FluentValidation.Results;
 
 namespace BikeShopManager.WebApi.Extensions;
 
-public static class DtoExtensions
+public static class DtoValidatorExtensions
 {
-    public static IServiceCollection AddValidatorsServices(this IServiceCollection services)
+    public static IServiceCollection AddDtoValidatorServices(this IServiceCollection services)
     {
         //Register all concrete classes that implement IValidator<T> through AbstractValidator<T>
-        IReadOnlyList<Type> validatorTypes = typeof(DtoExtensions)
+        IReadOnlyList<Type> validatorTypes = typeof(DtoValidatorExtensions)
             //Get all types from the assembly
             .Assembly.GetTypes()
             //Filter types types

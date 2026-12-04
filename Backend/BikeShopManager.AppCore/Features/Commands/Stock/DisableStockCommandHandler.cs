@@ -11,7 +11,10 @@ public class DisableStockCommandHandler<TEntity>(IStockActivableRepository<TEnti
     : ICommandHandlerAsync<DisableStockCommand<TEntity>>
     where TEntity : StockEntityBase, IActivable
 {
-    public async Task<Result> HandleAsync(DisableStockCommand<TEntity> command)
+    public async Task<Result> HandleAsync(
+        DisableStockCommand<TEntity> command,
+        CancellationToken cancellationToken
+    )
     {
         return await Repository.Disable(command.Id)
             ? Result.Success()

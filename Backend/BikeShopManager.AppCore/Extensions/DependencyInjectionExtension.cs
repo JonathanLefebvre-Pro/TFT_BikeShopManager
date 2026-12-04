@@ -8,10 +8,11 @@ using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities.Stock;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Scrutor;
 
-namespace BikeShopManager.AppCore.Extensions.DependencyInjection;
+namespace BikeShopManager.AppCore.Extensions;
 
 public static class DependencyInjectionExtension
 {

@@ -25,10 +25,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [Route("EnableAsync/{id}")]
         [HttpPatch]
         //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
-        public virtual async Task<IActionResult> EnableAsync(int id)
+        public virtual async Task<IActionResult> EnableAsync(
+            int id,
+            CancellationToken cancellationToken
+        )
         {
             Result result = await _dispatcher.SendCommandAsync<EnableStockCommand<TEntity>>(
-                new EnableStockCommand<TEntity>(id)
+                new EnableStockCommand<TEntity>(id),
+                cancellationToken
             );
 
             return this.FromResult(result);
@@ -37,10 +41,14 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
         [Route("DisableAsync/{id}")]
         [HttpPatch]
         //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
-        public virtual async Task<IActionResult> DisableAsync(int id)
+        public virtual async Task<IActionResult> DisableAsync(
+            int id,
+            CancellationToken cancellationToken
+        )
         {
             Result result = await _dispatcher.SendCommandAsync<DisableStockCommand<TEntity>>(
-                new DisableStockCommand<TEntity>(id)
+                new DisableStockCommand<TEntity>(id),
+                cancellationToken
             );
 
             return this.FromResult(result);

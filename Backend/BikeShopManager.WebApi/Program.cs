@@ -1,11 +1,10 @@
-using BikeShopManager.AppCore.Extensions.DependencyInjection;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.Infrastructure.Extensions;
 using BikeShopManager.WebApi.Extensions;
 using BikeShopManager.WebApi.Extensions.Connection;
 using BikeShopManager.WebApi.Extensions.Cors;
 using BikeShopManager.WebApi.Extensions.Jwt;
 using BikeShopManager.WebApi.Extensions.Seeding;
-using FluentValidation;
 using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Scalar.AspNetCore;
 using Serilog;
@@ -35,8 +34,11 @@ try
     //Add generic Mappers
     builder.Services.AddMapperServices();
 
-    //Add validators services
-    builder.Services.AddValidatorsServices();
+    //Add dto validator services
+    builder.Services.AddDtoValidatorServices();
+
+    //Add entity validator services
+    builder.Services.AddEntityValidatorServices();
 
     //Add CORS config
     builder.Services.AddCorsConfiguration();

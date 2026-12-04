@@ -11,7 +11,10 @@ public class DisableEmployeeCommandHandler(
     IAuthRepository AuthRepository
 ) : ICommandHandlerAsync<DisableEmployeeCommand>
 {
-    public async Task<Result> HandleAsync(DisableEmployeeCommand command)
+    public async Task<Result> HandleAsync(
+        DisableEmployeeCommand command,
+        CancellationToken cancellationToken
+    )
     {
         bool isEmployeeExist = await EmployeeRepository.IsEmployeeExist(command.Id);
         if (!isEmployeeExist)

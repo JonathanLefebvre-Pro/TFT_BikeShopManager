@@ -26,7 +26,10 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result> HandleAsync(UpdateEmployeeCommand command)
+    public async Task<Result> HandleAsync(
+        UpdateEmployeeCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Get the employee userId from the employee id
         int userId = await _employeeRepository.GetEmployeeUserId(command.Id);

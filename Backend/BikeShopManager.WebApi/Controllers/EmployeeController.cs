@@ -24,6 +24,7 @@ namespace BikeShopManager.WebApi.Controllers
         [Route("GetAsync")]
         [HttpGet]
         public async Task<IActionResult> GetAsync(
+            CancellationToken cancellationToken,
             [FromQuery] string? keywords,
             [FromQuery] int pageNumber = 1,
             [FromQuery] int pageSize = 10
@@ -32,7 +33,7 @@ namespace BikeShopManager.WebApi.Controllers
             Result<PageResponse<Employee>> result = await Dispatcher.SendQueryAsync<
                 GetEmployeesQuery,
                 PageResponse<Employee>
-            >(new GetEmployeesQuery(pageNumber, pageSize, keywords));
+            >(new GetEmployeesQuery(pageNumber, pageSize, keywords), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -54,12 +55,15 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("GetByRoleIdAsync/{id}")]
         [HttpGet]
-        public async Task<IActionResult> GetByRoleIdAsync(int id)
+        public async Task<IActionResult> GetByRoleIdAsync(
+            int id,
+            CancellationToken cancellationToken
+        )
         {
             Result<IEnumerable<Employee>> result = await Dispatcher.SendQueryAsync<
                 GetEmployeesByRoleIdQuery,
                 IEnumerable<Employee>
-            >(new GetEmployeesByRoleIdQuery(id));
+            >(new GetEmployeesByRoleIdQuery(id), cancellationToken);
 
             if (result.IsSuccess)
             {
@@ -75,10 +79,11 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("GetCountAsync")]
         [HttpGet]
-        public async Task<IActionResult> GetCountAsync()
+        public async Task<IActionResult> GetCountAsync(CancellationToken cancellationToken)
         {
             Result<int> result = await Dispatcher.SendQueryAsync<GetEmployeesCountQuery, int>(
-                new GetEmployeesCountQuery()
+                new GetEmployeesCountQuery(),
+                cancellationToken
             );
 
             return this.FromResult(result);
@@ -86,12 +91,12 @@ namespace BikeShopManager.WebApi.Controllers
 
         [Route("GetAsync/{id}")]
         [HttpGet]
-        public async Task<IActionResult> GetByIdAsync(int id)
+        public async Task<IActionResult> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             Result<Employee> result = await Dispatcher.SendQueryAsync<
                 GetEmployeeByIdQuery,
                 Employee
-            >(new GetEmployeeByIdQuery(id));
+            >(new GetEmployeeByIdQuery(id), cancellationToken);
 
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToEmployeeResponseDto());
@@ -121,7 +126,8 @@ namespace BikeShopManager.WebApi.Controllers
                     dto.ToEmployeeEntity(),
                     dto.ToUserEntity(),
                     dto.RoleId
-                )
+                ),
+                cancellationToken
             );
             return this.FromResult(result);
         }
@@ -143,14 +149,15 @@ namespace BikeShopManager.WebApi.Controllers
                 );
 
             Result result = await Dispatcher.SendCommandAsync<UpdateEmployeePasswordCommand>(
-                new UpdateEmployeePasswordCommand(id, dto.OldPassword, dto.NewPassword)
+                new UpdateEmployeePasswordCommand(id, dto.OldPassword, dto.NewPassword),
+                cancellationToken
             );
             return this.FromResult(result);
         }
 
         [Route("DisableAsync/{id}")]
         [HttpPatch]
-        public async Task<IActionResult> DisableAsync(int id)
+        public async Task<IActionResult> DisableAsync(int id, CancellationToken cancellationToken)
         {
             //Get the employee id from the JWT claims
             int authUserId = JwtUtilities.GetClaimSub(User);
@@ -159,14 +166,15 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Forbid();
 
             Result result = await Dispatcher.SendCommandAsync<DisableEmployeeCommand>(
-                new DisableEmployeeCommand(id)
+                new DisableEmployeeCommand(id),
+                cancellationToken
             );
             return this.FromResult(result);
         }
 
         [Route("EnableAsync/{id}")]
         [HttpPatch]
-        public async Task<IActionResult> EnableAsync(int id)
+        public async Task<IActionResult> EnableAsync(int id, CancellationToken cancellationToken)
         {
             //Get the employee id from the JWT claims
             int authUserId = JwtUtilities.GetClaimSub(User);
@@ -175,7 +183,8 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Forbid();
 
             Result result = await Dispatcher.SendCommandAsync<EnableEmployeeCommand>(
-                new EnableEmployeeCommand(id)
+                new EnableEmployeeCommand(id),
+                cancellationToken
             );
             return this.FromResult(result);
         }
@@ -196,7 +205,8 @@ namespace BikeShopManager.WebApi.Controllers
                 );
 
             Result<int> result = await Dispatcher.SendCommandAsync<AddEmployeeCommand, int>(
-                new AddEmployeeCommand(dto.ToEmployeeEntity(), dto.ToUserEntity(), dto.RoleId)
+                new AddEmployeeCommand(dto.ToEmployeeEntity(), dto.ToUserEntity(), dto.RoleId),
+                cancellationToken
             );
 
             return this.FromResult(result);

@@ -22,7 +22,10 @@ public class GetCustomersQueryHandler
         _userRepository = userRepository;
     }
 
-    public async Task<Result<PageResponse<Customer>>> HandleAsync(GetCustomersQuery query)
+    public async Task<Result<PageResponse<Customer>>> HandleAsync(
+        GetCustomersQuery query,
+        CancellationToken cancellationToken
+    )
     {
         int pageNumber = Math.Max(1, query.PageNumber);
         int pageSize = Math.Clamp(query.PageSize, 1, 50);
