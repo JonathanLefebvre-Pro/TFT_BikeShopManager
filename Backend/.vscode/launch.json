@@ -14,17 +14,14 @@
             "name": "C#: BikeShopManager Backend Debug",
             "type": "coreclr",
             "request": "launch",
+            "launchSettingsProfile": null,
             "preLaunchTask": "build",
             "program": "${workspaceFolder}/BikeShopManager.WebApi/bin/Debug/net10.0/BikeShopManager.WebApi.dll",
             "cwd": "${workspaceFolder}/BikeShopManager.WebApi",
-            "env": {
-                "ASPNETCORE_ENVIRONMENT": "Development",
-                "ASPNETCORE_URLS": "https://localhost:7105"
-            },
             "serverReadyAction": {
                 "action": "openExternally",
-                "pattern": "\\bNow listening on:\\s+(https?://\\S+)",
-                "uriFormat": "%s/scalar"
+                "pattern": "\\bNow listening on:\\s+https://\\S+:(\\d+)",
+                "uriFormat": "https://localhost:%s/scalar"
             }
         }
     ]

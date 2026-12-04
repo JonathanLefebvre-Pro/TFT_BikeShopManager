@@ -9,7 +9,7 @@ namespace BikeShopManager.AppCore.Features.Commands.Stock;
 
 public class UpdateStockCommandHandler<TEntity>(
     IStockRepository<TEntity> Repository,
-    IValidator<TEntity>? EntityValidator
+    IValidator<TEntity> EntityValidator
 ) : ICommandHandlerAsync<UpdateStockCommand<TEntity>>
     where TEntity : StockEntityBase
 {
@@ -31,13 +31,10 @@ public class UpdateStockCommandHandler<TEntity>(
                 return StockError<TEntity>.AlreadyExists;
 
             //Validate entity dependency id's
-            if (EntityValidator is not null)
-            {
-                FluentValidation.Results.ValidationResult validationResult =
-                    await EntityValidator.ValidateAsync(command.Entity, cancellationToken);
-                if (!validationResult.IsValid)
-                    return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
-            }
+            FluentValidation.Results.ValidationResult validationResult =
+                await EntityValidator.ValidateAsync(command.Entity, cancellationToken);
+            if (!validationResult.IsValid)
+                return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
 
             return await Repository.UpdateAsync(command.Id, command.Entity)
                 ? Result.Success()
