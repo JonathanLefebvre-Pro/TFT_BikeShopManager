@@ -25,7 +25,7 @@ public class LogoutUserCommandHandler(IAuthRepository AuthRepository, IJwtProvid
         //AuthRepository.RevokeAllActiveTokensAsync(employee.Id);
 
         string refreshTokenHash = JwtProvider.HashRefreshToken(command.RefreshToken);
-        bool result = await AuthRepository.RevokeRefreshTokenAsync(refreshTokenHash);
+        bool result = await AuthRepository.RevokeRefreshTokenAsync(refreshTokenHash, cancellationToken);
         return result ? Result.Success() : Result.Failure(AuthError.NotValidToken);
     }
 }

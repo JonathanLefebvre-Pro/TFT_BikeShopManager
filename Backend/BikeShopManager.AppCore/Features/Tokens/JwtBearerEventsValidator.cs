@@ -36,7 +36,7 @@ public class JwtBearerEventsValidator : JwtBearerEvents
         IEmployeeRepository employeeRepository =
             context.HttpContext.RequestServices.GetRequiredService<IEmployeeRepository>();
         //Get the employee from the employee id
-        Employee? employee = await employeeRepository.GetEmployeeById(int.Parse(employeeId));
+        Employee? employee = await employeeRepository.GetEmployeeById(int.Parse(employeeId), default);
 
         //Fail if the employee is null, not active or the security stamp does not match
         if (employee is null || !employee.IsActive || employee.SecurityStamp != securityStamp)

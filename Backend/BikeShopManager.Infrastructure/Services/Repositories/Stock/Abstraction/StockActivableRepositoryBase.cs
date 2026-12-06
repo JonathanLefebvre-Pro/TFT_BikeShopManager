@@ -18,7 +18,7 @@ public abstract class StockActivableRepositoryBase<TEntity>
         _dbSession = dbSession;
     }
 
-    public virtual async Task<bool> Disable(int id)
+    public virtual async Task<bool> Disable(int id, CancellationToken cancellationToken)
     {
         string sqlQuery = @$"UPDATE {GetTableCompleteName()} SET IsActive=@IsActive WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();
@@ -34,7 +34,7 @@ public abstract class StockActivableRepositoryBase<TEntity>
         return rows is not 0;
     }
 
-    public virtual async Task<bool> Enable(int id)
+    public virtual async Task<bool> Enable(int id, CancellationToken cancellationToken)
     {
         string sqlQuery = @$"UPDATE {GetTableCompleteName()} SET IsActive=@IsActive WHERE Id=@Id";
         DynamicParameters parameters = new DynamicParameters();

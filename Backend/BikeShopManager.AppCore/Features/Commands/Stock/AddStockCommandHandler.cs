@@ -21,7 +21,7 @@ public class AddStockCommandHandler<TEntity>(
         try
         {
             //Check existance by unique fields
-            bool exist = await Repository.ExistAsync(command.Entity);
+            bool exist = await Repository.ExistAsync(command.Entity, cancellationToken);
             if (exist)
                 return StockError<TEntity>.AlreadyExists;
 
@@ -32,7 +32,7 @@ public class AddStockCommandHandler<TEntity>(
                 return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
 
             //Send data
-            int newArticleId = await Repository.AddAsync(command.Entity);
+            int newArticleId = await Repository.AddAsync(command.Entity, cancellationToken);
             return (newArticleId is not 0) ? newArticleId : StockError<TEntity>.NotInserted;
         }
         catch (Exception ex)

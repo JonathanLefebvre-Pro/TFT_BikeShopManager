@@ -22,7 +22,7 @@ public class StockBikeUnitEntityValidator : AbstractValidator<BikeUnit>
             .MustAsync(
                 async (id, cancellationToken) =>
                 {
-                    bool exist = await _stockBikeModelRepository.ExistAsync(id);
+                    bool exist = await _stockBikeModelRepository.ExistAsync(id, cancellationToken);
                     return exist;
                 }
             )
@@ -33,7 +33,7 @@ public class StockBikeUnitEntityValidator : AbstractValidator<BikeUnit>
             .MustAsync(
                 async (id, cancellationToken) =>
                 {
-                    bool exist = await _stockLocationRepository.ExistAsync(id);
+                    bool exist = await _stockLocationRepository.ExistAsync(id, cancellationToken);
                     return exist;
                 }
             )

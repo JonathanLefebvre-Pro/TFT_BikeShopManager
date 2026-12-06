@@ -21,7 +21,7 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                     .MustAsync(
                         async (id, cancellationToken) =>
                         {
-                            bool exist = await _stockCategoryRepository.ExistAsync(id!.Value);
+                            bool exist = await _stockCategoryRepository.ExistAsync(id!.Value, cancellationToken);
                             return exist;
                         }
                     )

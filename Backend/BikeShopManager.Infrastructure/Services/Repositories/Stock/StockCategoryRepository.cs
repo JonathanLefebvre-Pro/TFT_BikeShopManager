@@ -20,7 +20,7 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         return "Categories";
     }
 
-    public override async Task<int> AddAsync(Category obj)
+    public override async Task<int> AddAsync(Category obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"INSERT INTO {GetTableCompleteName()} (Name, Description, ParentCategoryId, Domain)
@@ -33,14 +33,15 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
         parameters.Add("@Domain", obj.Domain);
 
-        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<Category?> GetAsync(int id)
+    public override async Task<Category?> GetAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
@@ -50,14 +51,15 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<Category?> GetAsync(string name)
+    public override async Task<Category?> GetAsync(string name, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
@@ -68,14 +70,15 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@Name", name);
 
 #warning //Temporary fix : Because we could have two categories with the same name
-        return await _dbSession.Connection.QueryFirstOrDefaultAsync<Category>(
+        return await _dbSession.Connection.QueryFirstOrDefaultAsync<Category>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<IEnumerable<Category>> GetAsync()
+    public override async Task<IEnumerable<Category>> GetAsync(CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
@@ -83,14 +86,15 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
 
         DynamicParameters parameters = new DynamicParameters();
 
-        return await _dbSession.Connection.QueryAsync<Category>(
+        return await _dbSession.Connection.QueryAsync<Category>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, Category obj)
+    public override async Task<bool> UpdateAsync(int id, Category obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -105,16 +109,17 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@Domain", obj.Domain);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await _dbSession.Connection.ExecuteAsync(
+        int rows = await _dbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistAsync(Category obj)
+    public override async Task<bool> ExistAsync(Category obj, CancellationToken cancellationToken)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
         /*if (obj.Id != 0)
@@ -132,16 +137,17 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@Domain", obj.Domain);
         parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, Category obj)
+    public override async Task<bool> ExistAndDifAsync(int id, Category obj, CancellationToken cancellationToken)
     {
         //Check if another object with the same name and same EAN already exists in the database
         string sqlQuery =
@@ -152,10 +158,11 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@Domain", obj.Domain);
         parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         if (value is not 0 && value != id)

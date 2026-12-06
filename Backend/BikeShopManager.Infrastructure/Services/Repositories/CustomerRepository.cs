@@ -9,7 +9,7 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
 {
     private const string _tableName = @"Persons.Customers";
 
-    public async Task<int> CreateCustomer(int userId, string? vatNumber)
+    public async Task<int> CreateCustomer(int userId, string? vatNumber, CancellationToken cancellationToken)
     {
         string insertCustomerSqlQuery =
             @$"INSERT INTO {_tableName} (UserId, VatNumber) 
@@ -19,14 +19,15 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         insertCustomerParameters.Add("@UserId", userId);
         insertCustomerParameters.Add("@VatNumber", vatNumber);
 
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             insertCustomerSqlQuery,
             insertCustomerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<bool> DisableCustomer(int id)
+    public async Task<bool> DisableCustomer(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} 
@@ -38,16 +39,17 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         parameters.Add("@IsActive", false);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int row = await DbSession.Connection.ExecuteAsync(
+        int row = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return row is not 0;
     }
 
-    public async Task<bool> EnableCustomer(int id)
+    public async Task<bool> EnableCustomer(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} 
@@ -59,16 +61,17 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         parameters.Add("@IsActive", true);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int row = await DbSession.Connection.ExecuteAsync(
+        int row = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return row is not 0;
     }
 
-    public async Task<Customer?> GetCustomerById(int id)
+    public async Task<Customer?> GetCustomerById(int id, CancellationToken cancellationToken)
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
@@ -78,14 +81,15 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         DynamicParameters customerParameters = new DynamicParameters();
         customerParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<Customer?> GetCustomerByUserId(int id)
+    public async Task<Customer?> GetCustomerByUserId(int id, CancellationToken cancellationToken)
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
@@ -95,14 +99,15 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         DynamicParameters customerParameters = new DynamicParameters();
         customerParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<Customer>(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<IEnumerable<Customer>> GetCustomers(int offset, int limit)
+    public async Task<IEnumerable<Customer>> GetCustomers(int offset, int limit, CancellationToken cancellationToken)
     {
         string customerSqlQuery =
             @$"SELECT Id, UserId, VatNumber, IsActive, CreatedAt, UpdatedAt 
@@ -114,53 +119,57 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         customerParameters.Add("@Offset", offset);
         customerParameters.Add("@Limit", limit);
 
-        return await DbSession.Connection.QueryAsync<Customer>(
+        return await DbSession.Connection.QueryAsync<Customer>(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<int> GetCustomersCount()
+    public async Task<int> GetCustomersCount(CancellationToken cancellationToken)
     {
         string customerSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             customerSqlQuery,
-            transaction: DbSession.Transaction
+            transaction: DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<int> GetCustomerUserId(int id)
+    public async Task<int> GetCustomerUserId(int id, CancellationToken cancellationToken)
     {
         string customerSqlQuery = @$"SELECT UserId FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
         customerParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<bool> IsCustomerExist(int id)
+    public async Task<bool> IsCustomerExist(int id, CancellationToken cancellationToken)
     {
         string customerSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters customerParameters = new DynamicParameters();
         customerParameters.Add("@Id", id);
 
-        int customerId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
+        int customerId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return customerId is not 0;
     }
 
-    public async Task<bool> UpdateCustomer(int id, string? vatNumber)
+    public async Task<bool> UpdateCustomer(int id, string? vatNumber, CancellationToken cancellationToken)
     {
         string customerSqlQuery =
             @$"UPDATE {_tableName} 
@@ -171,10 +180,11 @@ public class CustomerRepository(IDbSession DbSession) : ICustomerRepository
         customerParameters.Add("@VatNumber", vatNumber);
         customerParameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             customerSqlQuery,
             customerParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;

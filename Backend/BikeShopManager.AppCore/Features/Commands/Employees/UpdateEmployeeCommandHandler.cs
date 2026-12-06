@@ -32,7 +32,7 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
     )
     {
         //Get the employee userId from the employee id
-        int userId = await _employeeRepository.GetEmployeeUserId(command.Id);
+        int userId = await _employeeRepository.GetEmployeeUserId(command.Id, cancellationToken);
 
         if (userId is 0)
             return Result.Failure(EmployeeError.NotFound);
@@ -40,7 +40,7 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         //Update the user row
         try
         {
-            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User);
+            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User, cancellationToken);
             if (!isUserUpdated)
                 return Result.Failure(UserError.NotUpdated);
         }
@@ -54,7 +54,8 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         {
             bool isEmployeeUpdated = await _employeeRepository.UpdateEmployee(
                 command.Id,
-                command.Employee
+                command.Employee,
+                cancellationToken
             );
             if (!isEmployeeUpdated)
                 return Result.Failure(EmployeeError.NotUpdated);
@@ -65,7 +66,7 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         }
 
         //Check if the role to add exist in the role table
-        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId);
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
         if (!isRoleExist)
             return Result.Failure(RoleError.NotFound);
 
@@ -74,7 +75,8 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         {
             bool isRoleUpdated = await _employeeRoleRepository.UpdateEmployeeRole(
                 command.Id,
-                command.RoleId
+                command.RoleId,
+                cancellationToken
             );
             if (!isRoleUpdated)
                 return Result.Failure(RoleError.NotUpdated);

@@ -20,7 +20,7 @@ public class StockImageRepository : StockRepositoryBase<Image>
         return "Images";
     }
 
-    public override async Task<int> AddAsync(Image obj)
+    public override async Task<int> AddAsync(Image obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"INSERT INTO {GetTableCompleteName()} (ArticleId, BikeModelId, Url, ImageName)
@@ -33,14 +33,15 @@ public class StockImageRepository : StockRepositoryBase<Image>
         parameters.Add("@Url", obj.Url);
         parameters.Add("@ImageName", obj.ImageName);
 
-        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<Image?> GetAsync(int id)
+    public override async Task<Image?> GetAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
@@ -50,14 +51,15 @@ public class StockImageRepository : StockRepositoryBase<Image>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<Image?> GetAsync(string imageName)
+    public override async Task<Image?> GetAsync(string imageName, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
@@ -67,26 +69,28 @@ public class StockImageRepository : StockRepositoryBase<Image>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@ImageName", imageName);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Image>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<IEnumerable<Image>> GetAsync()
+    public override async Task<IEnumerable<Image>> GetAsync(CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, ArticleId, BikeModelId, Url, ImageName, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}";
 
-        return await _dbSession.Connection.QueryAsync<Image>(
+        return await _dbSession.Connection.QueryAsync<Image>(new CommandDefinition(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            transaction: _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, Image obj)
+    public override async Task<bool> UpdateAsync(int id, Image obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -101,16 +105,17 @@ public class StockImageRepository : StockRepositoryBase<Image>
         parameters.Add("@ImageName", obj.ImageName);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await _dbSession.Connection.ExecuteAsync(
+        int rows = await _dbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistAsync(Image obj)
+    public override async Task<bool> ExistAsync(Image obj, CancellationToken cancellationToken)
     {
         /*
         //Check id (if id is 0, it means that the object is not an object from the database)
@@ -126,7 +131,7 @@ public class StockImageRepository : StockRepositoryBase<Image>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@ImageName", obj.ImageName);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
             _dbSession.Transaction
@@ -137,7 +142,7 @@ public class StockImageRepository : StockRepositoryBase<Image>
         return false;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, Image obj)
+    public override async Task<bool> ExistAndDifAsync(int id, Image obj, CancellationToken cancellationToken)
     {
         /*
         //Check if another object with the same name and same EAN already exists in the database
@@ -146,7 +151,7 @@ public class StockImageRepository : StockRepositoryBase<Image>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@ImageName", obj.ImageName);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
             _dbSession.Transaction

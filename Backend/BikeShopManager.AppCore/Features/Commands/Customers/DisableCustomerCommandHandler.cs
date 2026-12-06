@@ -19,11 +19,11 @@ public class DisableCustomerCommandHandler : ICommandHandlerAsync<DisableCustome
         CancellationToken cancellationToken
     )
     {
-        bool isCustomerExist = await _customerRepository.IsCustomerExist(command.Id);
+        bool isCustomerExist = await _customerRepository.IsCustomerExist(command.Id, cancellationToken);
         if (!isCustomerExist)
             return Result.Failure(CustomerError.NotFound);
 
-        bool result = await _customerRepository.DisableCustomer(command.Id);
+        bool result = await _customerRepository.DisableCustomer(command.Id, cancellationToken);
 
         return result ? Result.Success() : Result.Failure(CustomerError.NotDisabled);
     }

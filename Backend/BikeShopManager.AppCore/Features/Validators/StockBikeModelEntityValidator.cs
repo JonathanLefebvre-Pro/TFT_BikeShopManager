@@ -25,7 +25,7 @@ public class StockBikeModelEntityValidator : AbstractValidator<BikeModel>
             .MustAsync(
                 async (id, cancellationToken) =>
                 {
-                    bool exist = await _stockBrandRepository.ExistAsync(id);
+                    bool exist = await _stockBrandRepository.ExistAsync(id, cancellationToken);
                     return exist;
                 }
             )
@@ -36,7 +36,7 @@ public class StockBikeModelEntityValidator : AbstractValidator<BikeModel>
             .MustAsync(
                 async (id, cancellationToken) =>
                 {
-                    bool exist = await _stockCategoryRepository.ExistAsync(id);
+                    bool exist = await _stockCategoryRepository.ExistAsync(id, cancellationToken);
                     return exist;
                 }
             )
@@ -47,7 +47,7 @@ public class StockBikeModelEntityValidator : AbstractValidator<BikeModel>
             .MustAsync(
                 async (id, cancellationToken) =>
                 {
-                    bool exist = await _stockVatRateRepository.ExistAsync(id);
+                    bool exist = await _stockVatRateRepository.ExistAsync(id, cancellationToken);
                     return exist;
                 }
             )

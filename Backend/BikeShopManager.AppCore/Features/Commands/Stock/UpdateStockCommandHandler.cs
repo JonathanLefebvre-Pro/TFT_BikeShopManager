@@ -21,12 +21,12 @@ public class UpdateStockCommandHandler<TEntity>(
         try
         {
             //Check existance by id first
-            bool exist = await Repository.ExistAsync(command.Id);
+            bool exist = await Repository.ExistAsync(command.Id, cancellationToken);
             if (!exist)
                 return StockError<TEntity>.NotFound;
 
             //Check existance by unique fields
-            bool existAndDif = await Repository.ExistAndDifAsync(command.Id, command.Entity);
+            bool existAndDif = await Repository.ExistAndDifAsync(command.Id, command.Entity, cancellationToken);
             if (existAndDif)
                 return StockError<TEntity>.AlreadyExists;
 
@@ -36,7 +36,7 @@ public class UpdateStockCommandHandler<TEntity>(
             if (!validationResult.IsValid)
                 return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
 
-            return await Repository.UpdateAsync(command.Id, command.Entity)
+            return await Repository.UpdateAsync(command.Id, command.Entity, cancellationToken)
                 ? Result.Success()
                 : Result.Failure(StockError<TEntity>.NotUpdated);
         }

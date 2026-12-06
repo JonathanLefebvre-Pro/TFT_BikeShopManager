@@ -24,10 +24,10 @@ namespace BikeShopManager.WebApi.Controllers
         [Route("GetAsync")]
         [HttpGet]
         public async Task<IActionResult> GetAsync(
-            CancellationToken cancellationToken,
             [FromQuery] string? keywords,
             [FromQuery] int pageNumber = 1,
-            [FromQuery] int pageSize = 10
+            [FromQuery] int pageSize = 10,
+            CancellationToken cancellationToken = default
         )
         {
             Result<PageResponse<Employee>> result = await Dispatcher.SendQueryAsync<

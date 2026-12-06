@@ -26,7 +26,7 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
     )
     {
         //Get the customer userId from the customer id
-        int userId = await _customerRepository.GetCustomerUserId(command.Id);
+        int userId = await _customerRepository.GetCustomerUserId(command.Id, cancellationToken);
 
         if (userId is 0)
             return Result.Failure(CustomerError.NotFound);
@@ -34,7 +34,7 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
         //Update the user row
         try
         {
-            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User);
+            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User, cancellationToken);
             if (!isUserUpdated)
                 return Result.Failure(UserError.NotUpdated);
         }
@@ -48,7 +48,8 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
         {
             bool isCustomerUpdated = await _customerRepository.UpdateCustomer(
                 command.Id,
-                command.Customer.VatNumber
+                command.Customer.VatNumber,
+                cancellationToken
             );
             if (!isCustomerUpdated)
                 return Result.Failure(CustomerError.NotUpdated);

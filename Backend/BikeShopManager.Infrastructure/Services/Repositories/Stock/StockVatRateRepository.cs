@@ -20,7 +20,7 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         return "VatRates";
     }
 
-    public override async Task<int> AddAsync(VatRate obj)
+    public override async Task<int> AddAsync(VatRate obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"INSERT INTO {GetTableCompleteName()} (Label, Rate)
@@ -31,14 +31,15 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         parameters.Add("@Label", obj.Label);
         parameters.Add("@Rate", obj.Rate);
 
-        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<VatRate?> GetAsync(int id)
+    public override async Task<VatRate?> GetAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
@@ -48,14 +49,15 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<VatRate?> GetAsync(string label)
+    public override async Task<VatRate?> GetAsync(string label, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
@@ -65,26 +67,28 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Label", label);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<VatRate>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<IEnumerable<VatRate>> GetAsync()
+    public override async Task<IEnumerable<VatRate>> GetAsync(CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Label, Rate, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}";
 
-        return await _dbSession.Connection.QueryAsync<VatRate>(
+        return await _dbSession.Connection.QueryAsync<VatRate>(new CommandDefinition(
             sqlQuery,
-            transaction: _dbSession.Transaction
+            transaction: _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, VatRate obj)
+    public override async Task<bool> UpdateAsync(int id, VatRate obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -97,16 +101,17 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         parameters.Add("@Rate", obj.Rate);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await _dbSession.Connection.ExecuteAsync(
+        int rows = await _dbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistAsync(VatRate obj)
+    public override async Task<bool> ExistAsync(VatRate obj, CancellationToken cancellationToken)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
         /*if (obj.Id != 0)
@@ -121,16 +126,17 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Label", obj.Label);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, VatRate obj)
+    public override async Task<bool> ExistAndDifAsync(int id, VatRate obj, CancellationToken cancellationToken)
     {
         //Check if another object with the same Label already exists in the database
         string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Label=@Label";
@@ -138,10 +144,11 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Label", obj.Label);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            _dbSession.Transaction
+            _dbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         if (value is not 0 && value != id)

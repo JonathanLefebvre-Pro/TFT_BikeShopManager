@@ -15,7 +15,7 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
         CancellationToken cancellationToken
     )
     {
-        return await Repository.DeleteAsync(command.Id)
+        return await Repository.DeleteAsync(command.Id, cancellationToken)
             ? Result.Success()
             : Result.Failure(StockError<TEntity>.NotDeleted);
     }

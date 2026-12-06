@@ -16,7 +16,7 @@ public class DisableStockCommandHandler<TEntity>(IStockActivableRepository<TEnti
         CancellationToken cancellationToken
     )
     {
-        return await Repository.Disable(command.Id)
+        return await Repository.Disable(command.Id, cancellationToken)
             ? Result.Success()
             : Result.Failure(StockError<TEntity>.NotDisabled);
     }

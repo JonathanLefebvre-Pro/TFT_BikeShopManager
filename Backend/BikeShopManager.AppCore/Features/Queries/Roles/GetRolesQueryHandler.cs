@@ -20,7 +20,7 @@ public class GetRolesQueryHandler : IQueryHandlerAsync<GetRolesQuery, IEnumerabl
         CancellationToken cancellationToken
     )
     {
-        IEnumerable<Role> roles = await _roleRepository.GetRoles();
+        IEnumerable<Role> roles = await _roleRepository.GetRoles(cancellationToken);
 
         if (roles is null || roles.Count() is 0)
             return RoleError.Empty;

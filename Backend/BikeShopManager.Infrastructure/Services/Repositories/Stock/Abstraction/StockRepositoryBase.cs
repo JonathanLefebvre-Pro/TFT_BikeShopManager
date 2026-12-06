@@ -17,9 +17,9 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
 
     private const string _schemaName = @"Stock";
 
-    public abstract Task<int> AddAsync(TEntity obj);
+    public abstract Task<int> AddAsync(TEntity obj, CancellationToken cancellationToken);
 
-    public virtual async Task<bool> DeleteAsync(int id)
+    public virtual async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"DELETE FROM {GetTableCompleteName()} WHERE {GetTableCompleteName()}.Id=@Id";
@@ -36,7 +36,7 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         return rows is not 0;
     }
 
-    public virtual async Task<bool> ExistAsync(int id)
+    public virtual async Task<bool> ExistAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id FROM {GetTableCompleteName()} WHERE {GetTableCompleteName()}.Id=@Id";
@@ -53,12 +53,12 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         return value is not 0;
     }
 
-    public abstract Task<TEntity?> GetAsync(int id);
-    public abstract Task<TEntity?> GetAsync(string name);
-    public abstract Task<IEnumerable<TEntity>> GetAsync();
-    public abstract Task<bool> UpdateAsync(int id, TEntity obj);
-    public abstract Task<bool> ExistAsync(TEntity obj);
-    public abstract Task<bool> ExistAndDifAsync(int id, TEntity obj);
+    public abstract Task<TEntity?> GetAsync(int id, CancellationToken cancellationToken);
+    public abstract Task<TEntity?> GetAsync(string name, CancellationToken cancellationToken);
+    public abstract Task<IEnumerable<TEntity>> GetAsync(CancellationToken cancellationToken);
+    public abstract Task<bool> UpdateAsync(int id, TEntity obj, CancellationToken cancellationToken);
+    public abstract Task<bool> ExistAsync(TEntity obj, CancellationToken cancellationToken);
+    public abstract Task<bool> ExistAndDifAsync(int id, TEntity obj, CancellationToken cancellationToken);
 
     protected string GetSchemaName()
     {

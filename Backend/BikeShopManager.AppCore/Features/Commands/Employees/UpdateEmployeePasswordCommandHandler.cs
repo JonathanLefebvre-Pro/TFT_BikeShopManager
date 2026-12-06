@@ -18,7 +18,7 @@ public class UpdateEmployeePasswordCommandHandler(
     )
     {
         //Get the employee from the employee id
-        Employee? employee = await EmployeeRepository.GetEmployeeById(command.Id);
+        Employee? employee = await EmployeeRepository.GetEmployeeById(command.Id, cancellationToken);
 
         if (employee is null)
             return Result.Failure(EmployeeError.NotFound);
@@ -44,13 +44,14 @@ public class UpdateEmployeePasswordCommandHandler(
             bool isEmployeeUpdated = await EmployeeRepository.UpdateEmployeePassword(
                 command.Id,
                 newPasswordHash,
-                securityStamp
+                securityStamp,
+                cancellationToken
             );
             if (!isEmployeeUpdated)
                 return Result.Failure(EmployeeError.NotUpdated);
 
             //Revoke all refresh tokens for this employee
-            bool revoked = await AuthRepository.RevokeAllActiveTokensAsync(employee.Id);
+            bool revoked = await AuthRepository.RevokeAllActiveTokensAsync(employee.Id, cancellationToken);
             if (!revoked)
                 return Result.Failure(AuthError.NotValidToken);
         }

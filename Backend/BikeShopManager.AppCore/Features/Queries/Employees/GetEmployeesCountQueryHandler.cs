@@ -12,7 +12,7 @@ public class GetEmployeesCountQueryHandler(IEmployeeRepository EmployeeRepositor
         CancellationToken cancellationToken
     )
     {
-        int count = await EmployeeRepository.GetEmployeesCount();
+        int count = await EmployeeRepository.GetEmployeesCount(cancellationToken);
         return Result<int>.Success(count);
     }
 }

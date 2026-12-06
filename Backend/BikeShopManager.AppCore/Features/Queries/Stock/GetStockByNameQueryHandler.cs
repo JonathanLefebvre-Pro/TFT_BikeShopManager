@@ -15,7 +15,7 @@ public class GetStockByNameQueryHandler<TEntity>(IStockRepository<TEntity> Repos
         CancellationToken cancellationToken
     )
     {
-        TEntity? obj = await Repository.GetAsync(query.Name);
+        TEntity? obj = await Repository.GetAsync(query.Name, cancellationToken);
         if (obj is null)
             return Result<TEntity>.Failure(StockError<TEntity>.NotFound);
 

@@ -12,7 +12,7 @@ public class GetCustomersCountQueryHandler(ICustomerRepository CustomerRepositor
         CancellationToken cancellationToken
     )
     {
-        int count = await CustomerRepository.GetCustomersCount();
+        int count = await CustomerRepository.GetCustomersCount(cancellationToken);
         return Result<int>.Success(count);
     }
 }

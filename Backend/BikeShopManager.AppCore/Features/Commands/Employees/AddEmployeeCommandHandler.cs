@@ -37,7 +37,7 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         //  if ok -> use the existing user
         //  if nok -> create a new user
         //If not -> create a new user
-        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!);
+        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!, cancellationToken);
 
         int userRowId = 0;
         bool isSameIdentity = false;
@@ -56,7 +56,7 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
             try
             {
                 //Avoid crash if query failed (I.E : user with same email already exist !)
-                userRowId = await _userRepository.CreateUser(command.User);
+                userRowId = await _userRepository.CreateUser(command.User, cancellationToken);
                 if (userRowId is 0)
                     return Result<int>.Failure(UserError.NotInserted);
             }
@@ -78,7 +78,7 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         int employeeRowId;
         try
         {
-            employeeRowId = await _employeeRepository.CreateEmployee(userRowId, command.Employee);
+            employeeRowId = await _employeeRepository.CreateEmployee(userRowId, command.Employee, cancellationToken);
             if (employeeRowId is 0)
                 return Result<int>.Failure(EmployeeError.NotInserted);
         }
@@ -88,14 +88,15 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         }
 
         //Check if the role to add exist in the role table
-        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId);
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
         if (!isRoleExist)
             return Result<int>.Failure(RoleError.NotFound);
 
         //Insert a row on the Persons.EmployeeRoles table
         bool result = await _employeeRoleRepository.CreateEmployeeRole(
             employeeRowId,
-            command.RoleId
+            command.RoleId,
+            cancellationToken
         );
 
         return result

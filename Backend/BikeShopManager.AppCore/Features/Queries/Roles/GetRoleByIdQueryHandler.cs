@@ -20,7 +20,7 @@ public class GetRoleByIdQueryHandler : IQueryHandlerAsync<GetRoleByIdQuery, Role
         CancellationToken cancellationToken
     )
     {
-        Role? role = await _roleRepository.GetRoleById(query.Id);
+        Role? role = await _roleRepository.GetRoleById(query.Id, cancellationToken);
 
         if (role is null)
             return RoleError.NotFound;

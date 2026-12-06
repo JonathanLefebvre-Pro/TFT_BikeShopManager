@@ -26,7 +26,7 @@ public class StockImageEntityValidator : AbstractValidator<Image>
                     .MustAsync(
                         async (id, cancellationToken) =>
                         {
-                            bool exist = await _stockArticleRepository.ExistAsync(id!.Value);
+                            bool exist = await _stockArticleRepository.ExistAsync(id!.Value, cancellationToken);
                             return exist;
                         }
                     )
@@ -43,7 +43,7 @@ public class StockImageEntityValidator : AbstractValidator<Image>
                     .MustAsync(
                         async (id, cancellationToken) =>
                         {
-                            bool exist = await _stockBikeModelRepository.ExistAsync(id!.Value);
+                            bool exist = await _stockBikeModelRepository.ExistAsync(id!.Value, cancellationToken);
                             return exist;
                         }
                     )

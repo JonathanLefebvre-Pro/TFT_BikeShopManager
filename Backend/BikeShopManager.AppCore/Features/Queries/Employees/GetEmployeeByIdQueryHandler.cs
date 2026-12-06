@@ -31,12 +31,12 @@ public class GetEmployeeByIdQueryHandler : IQueryHandlerAsync<GetEmployeeByIdQue
         CancellationToken cancellationToken
     )
     {
-        Employee? employee = await _employeeRepository.GetEmployeeById(query.Id);
+        Employee? employee = await _employeeRepository.GetEmployeeById(query.Id, cancellationToken);
 
         if (employee is null)
             return Result<Employee>.Failure(EmployeeError.NotFound);
 
-        User? user = await _userRepository.GetUserById(employee.UserId);
+        User? user = await _userRepository.GetUserById(employee.UserId, cancellationToken);
 
         if (user is null)
             return Result<Employee>.Failure(UserError.NotFound);
@@ -44,11 +44,11 @@ public class GetEmployeeByIdQueryHandler : IQueryHandlerAsync<GetEmployeeByIdQue
         employee.User = user;
 
         //Get employee role
-        int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id);
+        int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
         if (roleId is 0)
             return Result<Employee>.Failure(EmployeeRoleError.NotFound);
 
-        Role? role = await _roleRepository.GetRoleById(roleId);
+        Role? role = await _roleRepository.GetRoleById(roleId, cancellationToken);
         if (role is null)
             return Result<Employee>.Failure(RoleError.NotFound);
 

@@ -20,7 +20,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         return "BikeUnits";
     }
 
-    public override async Task<int> AddAsync(BikeUnit obj)
+    public override async Task<int> AddAsync(BikeUnit obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"INSERT INTO {GetTableCompleteName()} (BikeModelId, SerialNumber, LocationId, Status)
@@ -40,7 +40,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<BikeUnit?> GetAsync(int id)
+    public override async Task<BikeUnit?> GetAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
@@ -56,7 +56,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<BikeUnit?> GetAsync(string serialNumber)
+    public override async Task<BikeUnit?> GetAsync(string serialNumber, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
@@ -73,7 +73,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<IEnumerable<BikeUnit>> GetAsync()
+    public override async Task<IEnumerable<BikeUnit>> GetAsync(CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
@@ -85,7 +85,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, BikeUnit obj)
+    public override async Task<bool> UpdateAsync(int id, BikeUnit obj, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -109,7 +109,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         return rows is not 0;
     }
 
-    public override async Task<bool> ExistAsync(BikeUnit obj)
+    public override async Task<bool> ExistAsync(BikeUnit obj, CancellationToken cancellationToken)
     {
         //Check id (if id is 0, it means that the object is not an object from the database)
         /*if (obj.Id != 0)
@@ -134,7 +134,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, BikeUnit obj)
+    public override async Task<bool> ExistAndDifAsync(int id, BikeUnit obj, CancellationToken cancellationToken)
     {
         //Check if another object with the same serial number already exists in the database
         string sqlQuery =

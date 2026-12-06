@@ -16,7 +16,7 @@ public class EnableEmployeeCommandHandler(
         CancellationToken cancellationToken
     )
     {
-        bool isEmployeeExist = await EmployeeRepository.IsEmployeeExist(command.Id);
+        bool isEmployeeExist = await EmployeeRepository.IsEmployeeExist(command.Id, cancellationToken);
         if (!isEmployeeExist)
             return Result.Failure(EmployeeError.NotFound);
 
@@ -24,15 +24,16 @@ public class EnableEmployeeCommandHandler(
         string securityStamp = SecurityStampExtension.GenerateSecurityStamp();
         bool isSecurityStampUpdated = await EmployeeRepository.UpdateEmployeeSecurityStamp(
             command.Id,
-            securityStamp
+            securityStamp,
+            cancellationToken
         );
         if (!isSecurityStampUpdated)
             Result.Failure(EmployeeError.NotEnabled);
 
         //Revoke all tokens
-        await AuthRepository.RevokeAllActiveTokensAsync(command.Id);
+        await AuthRepository.RevokeAllActiveTokensAsync(command.Id, cancellationToken);
 
-        bool result = await EmployeeRepository.EnableEmployee(command.Id);
+        bool result = await EmployeeRepository.EnableEmployee(command.Id, cancellationToken);
 
         return result ? Result.Success() : Result.Failure(EmployeeError.NotEnabled);
     }

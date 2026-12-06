@@ -15,7 +15,7 @@ public class GetStockQueryHandler<TEntity>(IStockRepository<TEntity> Repository)
         CancellationToken cancellationToken
     )
     {
-        IEnumerable<TEntity> objs = await Repository.GetAsync();
+        IEnumerable<TEntity> objs = await Repository.GetAsync(cancellationToken);
         if (objs is null || objs.Count() is 0)
             return Result<IEnumerable<TEntity>>.Failure(StockError<TEntity>.NotFound);
 

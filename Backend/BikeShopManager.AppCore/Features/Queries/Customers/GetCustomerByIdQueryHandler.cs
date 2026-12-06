@@ -25,12 +25,12 @@ public class GetCustomerByIdQueryHandler : IQueryHandlerAsync<GetCustomerByIdQue
         CancellationToken cancellationToken
     )
     {
-        Customer? customer = await _customerRepository.GetCustomerById(query.Id);
+        Customer? customer = await _customerRepository.GetCustomerById(query.Id, cancellationToken);
 
         if (customer is null)
             return Result<Customer>.Failure(CustomerError.NotFound);
 
-        User? user = await _userRepository.GetUserById(customer.UserId);
+        User? user = await _userRepository.GetUserById(customer.UserId, cancellationToken);
 
         if (user is null)
             return Result<Customer>.Failure(UserError.NotFound);

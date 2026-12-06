@@ -9,7 +9,7 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
 {
     private const string _tableName = @"Persons.Employees";
 
-    public async Task<int> CreateEmployee(int userId, Employee employee)
+    public async Task<int> CreateEmployee(int userId, Employee employee, CancellationToken cancellationToken)
     {
         string EmployeeSqlQuery =
             @$"INSERT INTO {_tableName} (UserId, PasswordHash, SecurityStamp, HiredAt, ContractEndAt) 
@@ -22,14 +22,15 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         employeeParameters.Add("@HiredAt", employee.HiredAt);
         employeeParameters.Add("@ContractEndAt", employee.ContractEndAt);
 
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             EmployeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<bool> DisableEmployee(int id)
+    public async Task<bool> DisableEmployee(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} 
@@ -41,16 +42,17 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         parameters.Add("@IsActive", false);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int row = await DbSession.Connection.ExecuteAsync(
+        int row = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return row is not 0;
     }
 
-    public async Task<bool> EnableEmployee(int id)
+    public async Task<bool> EnableEmployee(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} 
@@ -62,30 +64,32 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         parameters.Add("@IsActive", true);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int row = await DbSession.Connection.ExecuteAsync(
+        int row = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return row is not 0;
     }
 
-    public async Task<int> GetEmployeeUserId(int id)
+    public async Task<int> GetEmployeeUserId(int id, CancellationToken cancellationToken)
     {
         string employeeSqlQuery = @$"SELECT UserId FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters employeeParameters = new DynamicParameters();
         employeeParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<int>(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<Employee?> GetEmployeeById(int id)
+    public async Task<Employee?> GetEmployeeById(int id, CancellationToken cancellationToken)
     {
         string employeeSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt
@@ -95,14 +99,15 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         DynamicParameters employeeParameters = new DynamicParameters();
         employeeParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<Employee?> GetEmployeeByUserId(int id)
+    public async Task<Employee?> GetEmployeeByUserId(int id, CancellationToken cancellationToken)
     {
         string employeesSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt 
@@ -112,14 +117,15 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         DynamicParameters employeesParameters = new DynamicParameters();
         employeesParameters.Add("@Id", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<Employee>(new CommandDefinition(
             employeesSqlQuery,
             employeesParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<IEnumerable<Employee>> GetEmployees(int offset, int limit)
+    public async Task<IEnumerable<Employee>> GetEmployees(int offset, int limit, CancellationToken cancellationToken)
     {
         string employeesSqlQuery =
             @$"SELECT Id, UserId, PasswordHash, SecurityStamp, AccessFailedCount, LockoutEnd, HiredAt, ContractEndAt, IsActive, CreatedAt, UpdatedAt  
@@ -131,39 +137,42 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         employeesParameters.Add("@Offset", offset);
         employeesParameters.Add("@Limit", limit);
 
-        return await DbSession.Connection.QueryAsync<Employee>(
+        return await DbSession.Connection.QueryAsync<Employee>(new CommandDefinition(
             employeesSqlQuery,
             employeesParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<int> GetEmployeesCount()
+    public async Task<int> GetEmployeesCount(CancellationToken cancellationToken)
     {
         string employeesSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             employeesSqlQuery,
-            transaction: DbSession.Transaction
+            transaction: DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<bool> IsEmployeeExist(int id)
+    public async Task<bool> IsEmployeeExist(int id, CancellationToken cancellationToken)
     {
         string employeeSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id=@Id";
 
         DynamicParameters employeeParameters = new DynamicParameters();
         employeeParameters.Add("@Id", id);
 
-        int employeeId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
+        int employeeId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return employeeId is not 0;
     }
 
-    public async Task<bool> UpdateEmployee(int id, Employee employee)
+    public async Task<bool> UpdateEmployee(int id, Employee employee, CancellationToken cancellationToken)
     {
         string employeeSqlQuery =
             @$"UPDATE {_tableName} 
@@ -175,10 +184,11 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         employeeParameters.Add("@ContractEndAt", employee.ContractEndAt);
         employeeParameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
@@ -187,7 +197,8 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
     public async Task<bool> UpdateEmployeePassword(
         int id,
         string passwordHash,
-        string securityStamp
+        string securityStamp,
+        CancellationToken cancellationToken
     )
     {
         string employeeSqlQuery =
@@ -200,16 +211,17 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         employeeParameters.Add("@SecurityStamp", securityStamp);
         employeeParameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
     }
 
-    public async Task<bool> UpdateEmployeeSecurityStamp(int id, string securityStamp)
+    public async Task<bool> UpdateEmployeeSecurityStamp(int id, string securityStamp, CancellationToken cancellationToken)
     {
         string employeeSqlQuery =
             @$"UPDATE {_tableName} 
@@ -220,10 +232,11 @@ public class EmployeeRepository(IDbSession DbSession) : IEmployeeRepository
         employeeParameters.Add("@SecurityStamp", securityStamp);
         employeeParameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             employeeSqlQuery,
             employeeParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;

@@ -30,12 +30,12 @@ public class LoginQueryHandler(
         {
             //Try to authenticate user
             //Check if the user exist by email (login)
-            ExistingUser? existingUser = await UserRepository.GetUserByMail(query.Login);
+            ExistingUser? existingUser = await UserRepository.GetUserByMail(query.Login, cancellationToken);
             if (existingUser is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Get employee data by user id
-            Employee? employee = await EmployeeRepository.GetEmployeeByUserId(existingUser.Id);
+            Employee? employee = await EmployeeRepository.GetEmployeeByUserId(existingUser.Id, cancellationToken);
             if (employee is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -44,7 +44,7 @@ public class LoginQueryHandler(
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Get user data by id
-            User? user = await UserRepository.GetUserById(employee.UserId);
+            User? user = await UserRepository.GetUserById(employee.UserId, cancellationToken);
             if (user is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -52,8 +52,8 @@ public class LoginQueryHandler(
             employee.User = user;
 
             //Get employee role
-            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id);
-            Role? role = await RoleRepository.GetRoleById(roleId);
+            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+            Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
             if (role is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -86,7 +86,7 @@ public class LoginQueryHandler(
             };
 
             //Store the new RefreshToken object on DB
-            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken);
+            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken, cancellationToken);
             if (newRefreshTokenId is 0)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 

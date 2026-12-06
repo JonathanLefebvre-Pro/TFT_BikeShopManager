@@ -19,12 +19,12 @@ public class GetEmployeesByRoleIdQueryHandler(
     )
     {
         //Check if the role exist
-        bool isRoleExist = await RoleRepository.IsRoleExist(query.Id);
+        bool isRoleExist = await RoleRepository.IsRoleExist(query.Id, cancellationToken);
         if (!isRoleExist)
             return Result<IEnumerable<Employee>>.Failure(RoleError.NotFound);
 
         //Get all the employees from the Persons.EmployeeRoles that match the role id
-        IEnumerable<int> employeeIds = await EmployeeRoleRepository.GetEmployeesByRole(query.Id);
+        IEnumerable<int> employeeIds = await EmployeeRoleRepository.GetEmployeesByRole(query.Id, cancellationToken);
 
         if (employeeIds is null || employeeIds.Count() <= 0)
             return Result<IEnumerable<Employee>>.Failure(EmployeeError.NotFound);
@@ -33,22 +33,22 @@ public class GetEmployeesByRoleIdQueryHandler(
         List<Employee> employees = new List<Employee>();
         foreach (int id in employeeIds)
         {
-            Employee? emp = await EmployeeRepository.GetEmployeeById(id);
+            Employee? emp = await EmployeeRepository.GetEmployeeById(id, cancellationToken);
             if (emp is not null)
             {
                 //Get employee user
-                User? user = await UserRepository.GetUserById(emp.UserId);
+                User? user = await UserRepository.GetUserById(emp.UserId, cancellationToken);
                 if (user is null)
                     return Result<IEnumerable<Employee>>.Failure(UserError.NotFound);
 
                 emp.User = user;
 
                 //Get employee role
-                int roleId = await EmployeeRoleRepository.GetEmployeeRole(emp.Id);
+                int roleId = await EmployeeRoleRepository.GetEmployeeRole(emp.Id, cancellationToken);
                 if (roleId is 0)
                     return Result<IEnumerable<Employee>>.Failure(EmployeeRoleError.NotFound);
 
-                Role? role = await RoleRepository.GetRoleById(roleId);
+                Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
                 if (role is null)
                     return Result<IEnumerable<Employee>>.Failure(RoleError.NotFound);
 
