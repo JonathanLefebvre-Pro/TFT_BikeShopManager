@@ -15,7 +15,6 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
         IUserRepository userRepository
     )
     {
-        ;
         _customerRepository = customerRepository;
         _userRepository = userRepository;
     }

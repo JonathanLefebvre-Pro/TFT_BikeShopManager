@@ -18,10 +18,10 @@ public class LogoutUserCommandHandler(IAuthRepository AuthRepository, IJwtProvid
         if (string.IsNullOrWhiteSpace(command.RefreshToken))
             return Result.Failure(AuthError.NotValidToken);
 
-        //TODO : Replace SecurityStamp
+#warning //TODO : Replace SecurityStamp
         string securityStamp = SecurityStampExtension.GenerateSecurityStamp();
 
-        //TODO : Revoke all refresh tokens for this employee ?
+#warning //TODO : Revoke all refresh tokens for this employee ?
         //AuthRepository.RevokeAllActiveTokensAsync(employee.Id);
 
         string refreshTokenHash = JwtProvider.HashRefreshToken(command.RefreshToken);

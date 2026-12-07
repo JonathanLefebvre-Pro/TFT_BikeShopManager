@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **33 / 64 faits (52 %)**
+> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `███████████░░░░░░░░░` **34 / 64 faits (53 %)**
 
 ### 🧭 Légende
 
@@ -22,7 +22,7 @@
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
 | [🤝 Contrat de l'API pour le frontend](#api-contract) | 2 | 4 | 🟠 Routes supplémentaires *(à définir)* |
-| [🧹 Comportement de l'API & qualité du code](#quality) | 1 | 3 | 🟠 Décorateur de logging du dispatcher |
+| [🧹 Comportement de l'API & qualité du code](#quality) | 2 | 2 | 🟢 `#warning` de `UpdateStockCommandHandler` |
 | [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
 
 ---
@@ -34,12 +34,11 @@
 > Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
 >
 > **Ordre proposé :**
-> 1. 🟠 [Sortir le logging du `TransactionalDispatcherDecorator` dans un décorateur dédié](#quality)
-> 2. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
-> 3. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 4. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
-> 5. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 6. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+> 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 3. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
@@ -332,11 +331,6 @@
 
 ### ⬜ À faire
 
-- [ ] 🟠 **Décorateur de logging du dispatcher** — le logging des exceptions a été ajouté directement dans `TransactionalDispatcherDecorator`, qui gère donc deux responsabilités (transactions + logs) et laisse passer les requêtes uniquement pour les loguer.
-  - Créer `LoggingDispatcherDecorator` (`AppCore/Features/Dispatcher`) : les 6 méthodes de `IDispatcher` + le `LogException<TRequest>` actuel.
-  - Remettre `TransactionalDispatcherDecorator` dans son état d'origine (sans logger, requêtes transmises directement).
-  - Composer les décorateurs dans `DependencyInjectionExtension.AddApplicationServices` : `Logging` → `Transactional` → `Dispatcher` (logging à l'extérieur : log après la fin de la transaction, rollback compris, et capture des exceptions du commit / rollback).
-  - Tests unitaires avec un faux `IDispatcher` qui renvoie un `Result` en échec avec exception : le décorateur doit transmettre le résultat sans le modifier.
 - [ ] 🟢 **`#warning` dans `UpdateStockCommandHandler`** — l'id de la route est écrit dans `command.Entity.Id` seulement pour que le validateur d'entité sache qu'il s'agit d'une modification.
   - Ex : passer l'id au validateur via `ValidationContext.RootContextData`, ou donner à la commande l'entité avec son id déjà renseigné.
 - [ ] 🟢 **`cancellationToken` ignoré** — `StockArticleRepository.GetAsync` et `StockBikeModelRepository.GetAsync` appellent `QueryAsync(sql, transaction:)` sans `CommandDefinition` : utiliser `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` comme les autres requêtes.
@@ -344,6 +338,7 @@
 <details>
 <summary>✅ <b>Faits</b></summary>
 
+- [x] **Décorateur de logging du dispatcher** : le log des exceptions (`Result.Exception`) est sorti de `TransactionalDispatcherDecorator` (revenu à son seul rôle : transaction des commandes, requêtes transmises directement) dans `LoggingDispatcherDecorator`. Composition dans `AddApplicationServices` : `Logging` → `Transactional` → `Dispatcher` (log après la fin de la transaction, rollback compris). Une exception levée par le commit / rollback n'est pas attrapée par le décorateur : elle remonte à `GlobalExceptionHandler`, qui la logue (pas de double log). Tests unitaires avec `Fakes/FakeDispatcher` et `Fakes/RecordingLogger<T>` : résultat transmis sans modification, une erreur loguée avec l'exception et le nom de la requête, rien de logué en cas de succès ou d'échec sans exception.
 - [x] **Codes HTTP** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choisissent le code d'après le code d'erreur : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (validateurs d'entité), `400` InvalidPassword, `401` AuthError, `500` Exception et opérations sans effet. Utilisé par `FromResult` et par tous les contrôleurs (plus de `NotFound(error)` en dur). `Enable` / `Disable` du stock vérifient maintenant que l'id existe (`404` au lieu de `500`). Tests unitaires, dont un qui vérifie que chaque erreur des catalogues a une correspondance explicite.
 
 </details>
@@ -361,7 +356,7 @@
 <details>
 <summary>✅ <b>Faits</b></summary>
 
-- [x] **Messages d'exception bruts renvoyés au client** : une exception attrapée par un handler devient `Error.Exception` avec un message générique ; l'exception est gardée dans `Result.Exception` et écrite dans les logs (avec la pile d'appels) par `TransactionalDispatcherDecorator`. Les exceptions non gérées sont rattrapées par `GlobalExceptionHandler` (`UseExceptionHandler`) : log + `500` avec le même corps `{ code, message }` ; une requête annulée par le client n'est pas traitée comme une erreur. Tests unitaires.
+- [x] **Messages d'exception bruts renvoyés au client** : une exception attrapée par un handler devient `Error.Exception` avec un message générique ; l'exception est gardée dans `Result.Exception` et écrite dans les logs (avec la pile d'appels) par `LoggingDispatcherDecorator`. Les exceptions non gérées sont rattrapées par `GlobalExceptionHandler` (`UseExceptionHandler`) : log + `500` avec le même corps `{ code, message }` ; une requête annulée par le client n'est pas traitée comme une erreur. Tests unitaires.
 - [x] **Faille Pkcs** (`NU1903` haute — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx), `NU1902` modérée — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)) : `Microsoft.Data.SqlClient` 7.1.1 → **7.1.2** (version corrective), qui embarque `System.Security.Cryptography.Pkcs` 9.0.21 au lieu de 9.0.18. `dotnet list package --vulnerable --include-transitive` : plus aucun paquet vulnérable.
 
 </details>

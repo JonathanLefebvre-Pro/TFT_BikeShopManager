@@ -51,10 +51,11 @@ HTTP ─► Controller
          1. DTO validator (IValidator<TDto>)        → 400 ValidationProblem
          2. IEntityMapper<TEntity,TDto>.ToEntity()  (DTO → entity)
          3. IDispatcher.SendCommandAsync / SendQueryAsync
-              └─ TransactionalDispatcherDecorator : commands run in a DB transaction
-                 (commit if Result.IsSuccess, rollback otherwise); queries pass through
-                 └─ Handler : existence checks (repository) → entity validator
-                    (IValidator<TEntity>, async DB checks : ids exist, cycles…) → repository
+              └─ LoggingDispatcherDecorator : logs Result.Exception (after the transaction)
+                 └─ TransactionalDispatcherDecorator : commands run in a DB transaction
+                    (commit if Result.IsSuccess, rollback otherwise); queries pass through
+                    └─ Handler : existence checks (repository) → entity validator
+                       (IValidator<TEntity>, async DB checks : ids exist, cycles…) → repository
          4. Result / Result<T> ─► IDtoMapper.ToDto(s) ─► this.FromResult(result)
 ```
 
@@ -88,7 +89,7 @@ Dedicated repositories (`ICustomerRepository`, `IEmployeeRepository`, `IUserRepo
 | What | Where | How |
 |---|---|---|
 | Generic + concrete CQS handlers | `AppCore/Extensions/DependencyInjectionExtension.AddApplicationServices` | `AddGenericHandlers` (closes generic handlers over every `StockEntityBase`) + Scrutor scan |
-| `IDispatcher` | same | `TransactionalDispatcherDecorator` wrapping `Dispatcher` |
+| `IDispatcher` | same | `LoggingDispatcherDecorator` → `TransactionalDispatcherDecorator` → `Dispatcher` |
 | Entity validators | `AppCore/Extensions/EntityValidatorExtensions` | reflection scan of `IValidator<T>` in AppCore |
 | Repositories | `Infrastructure/Extensions/DependencyInjectionExtension` | Persons : explicit `AddScoped`; Stock : Scrutor scan of `IStockRepository<>` / `IStockActivableRepository<>` |
 | DTO validators | `WebApi/Extensions/DtoValidatorExtensions.AddDtoValidatorServices` | assembly scan |

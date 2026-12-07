@@ -23,13 +23,20 @@ public static class DependencyInjectionExtension
         services.AddScoped<IJwtUtilities, JwtUtilities>();
         services.AddScoped<IDbSession, DbSession>();
         services.AddScoped<Dispatcher>();
-        services.AddScoped<IDispatcher, TransactionalDispatcherDecorator>(s =>
-        {
-            var dispatcher = s.GetRequiredService<Dispatcher>();
-            var dbSession = s.GetRequiredService<IDbSession>();
-            var logger = s.GetRequiredService<ILogger<TransactionalDispatcherDecorator>>();
 
-            return new TransactionalDispatcherDecorator(dispatcher, dbSession, logger);
+        // Logging -> Transactional -> Dispatcher : logging outside, so the exceptions
+        // are logged once the transaction is over (rollback included)
+        services.AddScoped<IDispatcher>(s =>
+        {
+            var transactional = new TransactionalDispatcherDecorator(
+                s.GetRequiredService<Dispatcher>(),
+                s.GetRequiredService<IDbSession>()
+            );
+
+            return new LoggingDispatcherDecorator(
+                transactional,
+                s.GetRequiredService<ILogger<LoggingDispatcherDecorator>>()
+            );
         });
 
         //Add generic CQS handlers
