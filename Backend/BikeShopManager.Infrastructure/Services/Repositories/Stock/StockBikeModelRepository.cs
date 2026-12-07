@@ -45,7 +45,7 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         );
     }
 
-    public override async Task<BikeModel?> GetAsync(int id, CancellationToken cancellationToken)
+    public override async Task<BikeModel?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Model, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, EAN, IsActive, CreatedAt, UpdatedAt
@@ -61,20 +61,27 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         );
     }
 
-    public override async Task<BikeModel?> GetAsync(string name, CancellationToken cancellationToken)
+    public override async Task<IEnumerable<BikeModel>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Model, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, EAN, IsActive, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Name=@Name";
+                WHERE {GetTableCompleteName()}.Name=@Name
+                ORDER BY {GetTableCompleteName()}.Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<BikeModel>(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction
+        return await _dbSession.Connection.QueryAsync<BikeModel>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
@@ -90,7 +97,11 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, BikeModel obj, CancellationToken cancellationToken)
+    public override async Task<bool> UpdateAsync(
+        int id,
+        BikeModel obj,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -143,7 +154,11 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, BikeModel obj, CancellationToken cancellationToken)
+    public override async Task<bool> ExistAndDifAsync(
+        int id,
+        BikeModel obj,
+        CancellationToken cancellationToken
+    )
     {
         //Check if another object with the same EAN already exists in the database
         string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";

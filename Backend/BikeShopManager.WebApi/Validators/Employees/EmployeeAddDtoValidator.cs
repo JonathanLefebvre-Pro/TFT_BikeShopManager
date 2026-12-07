@@ -15,12 +15,12 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
     {
         _dispatcher = dispatcher;
 
-#warning //TODO : Check for best practice password validation
-        RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).NotEmpty();
+        RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).MustBeValidPassword();
 
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();
 
-        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop).GreaterThan(dto => dto.HiredAt);
+        // SQL : CK_Employees_Contract (ContractEndAt >= HiredAt) => a one-day contract is allowed
+        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(dto => dto.HiredAt);
 
         RuleFor(dto => dto.FirstName)
             .Cascade(CascadeMode.Stop)
@@ -36,6 +36,7 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
             .MaximumLength(100)
             .Matches(@"^(?=.{2,100}$)\p{L}+(?:[ '’-]\p{L}+)*$");
 
+        // Required : the email is the employee login
         RuleFor(dto => dto.Email)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
@@ -43,10 +44,11 @@ public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
             .MaximumLength(254)
             .Matches(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$");
 
+        // Belgian and foreign numbers (SQL : NVARCHAR(20))
         RuleFor(dto => dto.PhoneNumber)
             .Cascade(CascadeMode.Stop)
             .MaximumLength(20)
-            .Matches(@"^(?:(?:\+|00)32|0)\s?(?:[1-9]\d?)(?:[\s./-]?\d{2,3}){3,4}$");
+            .MustBeValidPhoneNumber();
 
         RuleFor(dto => dto.Address).Cascade(CascadeMode.Stop).MaximumLength(200);
 

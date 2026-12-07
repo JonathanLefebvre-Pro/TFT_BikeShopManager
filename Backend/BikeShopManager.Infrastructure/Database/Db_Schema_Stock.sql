@@ -3,17 +3,17 @@ USE TFT_BikeShopManager_WebApi;
 GO
 
 --Delete Stock schema and all its tables
-DROP TABLE IF EXISTS Stock.Images;
-DROP TABLE IF EXISTS Stock.BikeUnits;
-DROP TABLE IF EXISTS Stock.Articles;
-DROP TABLE IF EXISTS Stock.BikeModels;
-DROP TABLE IF EXISTS Stock.Categories;
-DROP TABLE IF EXISTS Stock.Locations;
-DROP TABLE IF EXISTS Stock.Brands;
-DROP TABLE IF EXISTS Stock.VatRates;
-DROP SCHEMA IF EXISTS Stock;
+-- DROP TABLE IF EXISTS Stock.Images;
+-- DROP TABLE IF EXISTS Stock.BikeUnits;
+-- DROP TABLE IF EXISTS Stock.Articles;
+-- DROP TABLE IF EXISTS Stock.BikeModels;
+-- DROP TABLE IF EXISTS Stock.Categories;
+-- DROP TABLE IF EXISTS Stock.Locations;
+-- DROP TABLE IF EXISTS Stock.Brands;
+-- DROP TABLE IF EXISTS Stock.VatRates;
+-- DROP SCHEMA IF EXISTS Stock;
 
-GO
+-- GO
 
 CREATE SCHEMA Stock;
 
@@ -199,14 +199,14 @@ VALUES
 
 GO
 
-USE TFT_BikeShopManager_WebApi;
-SELECT * FROM Stock.Images;
-SELECT * FROM Stock.BikeUnits;
-SELECT * FROM Stock.Articles;
-SELECT * FROM Stock.BikeModels;
-SELECT * FROM Stock.Categories;
-SELECT * FROM Stock.Locations;
-SELECT * FROM Stock.Brands;
-SELECT * FROM Stock.VatRates;
+-- USE TFT_BikeShopManager_WebApi;
+-- SELECT * FROM Stock.Images;
+-- SELECT * FROM Stock.BikeUnits;
+-- SELECT * FROM Stock.Articles;
+-- SELECT * FROM Stock.BikeModels;
+-- SELECT * FROM Stock.Categories;
+-- SELECT * FROM Stock.Locations;
+-- SELECT * FROM Stock.Brands;
+-- SELECT * FROM Stock.VatRates;
 
-GO
+-- GO

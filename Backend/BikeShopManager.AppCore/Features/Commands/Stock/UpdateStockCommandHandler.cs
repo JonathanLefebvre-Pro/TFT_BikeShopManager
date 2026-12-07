@@ -26,11 +26,17 @@ public class UpdateStockCommandHandler<TEntity>(
                 return StockError<TEntity>.NotFound;
 
             //Check existance by unique fields
-            bool existAndDif = await Repository.ExistAndDifAsync(command.Id, command.Entity, cancellationToken);
+            bool existAndDif = await Repository.ExistAndDifAsync(
+                command.Id,
+                command.Entity,
+                cancellationToken
+            );
             if (existAndDif)
                 return StockError<TEntity>.AlreadyExists;
 
             //Validate entity dependency id's
+#warning //TODO : Find another way to set entity id for AppLayer validation
+            command.Entity.Id = command.Id;
             FluentValidation.Results.ValidationResult validationResult =
                 await EntityValidator.ValidateAsync(command.Entity, cancellationToken);
             if (!validationResult.IsValid)

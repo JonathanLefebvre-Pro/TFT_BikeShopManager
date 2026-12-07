@@ -33,15 +33,17 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
         parameters.Add("@Domain", obj.Domain);
 
-        return await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<Category?> GetAsync(int id, CancellationToken cancellationToken)
+    public override async Task<Category?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
@@ -51,30 +53,37 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Category>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<Category?> GetAsync(string name, CancellationToken cancellationToken)
+    public override async Task<IEnumerable<Category>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"SELECT Id, Name, Description, ParentCategoryId, Domain, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Name=@Name";
+                WHERE {GetTableCompleteName()}.Name=@Name
+                ORDER BY {GetTableCompleteName()}.Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
 
-#warning //Temporary fix : Because we could have two categories with the same name
-        return await _dbSession.Connection.QueryFirstOrDefaultAsync<Category>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QueryAsync<Category>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
@@ -86,15 +95,21 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
 
         DynamicParameters parameters = new DynamicParameters();
 
-        return await _dbSession.Connection.QueryAsync<Category>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QueryAsync<Category>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, Category obj, CancellationToken cancellationToken)
+    public override async Task<bool> UpdateAsync(
+        int id,
+        Category obj,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -109,11 +124,13 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
         parameters.Add("@Domain", obj.Domain);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await _dbSession.Connection.ExecuteAsync(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return rows is not 0;
@@ -128,41 +145,55 @@ public class StockCategoryRepository : StockRepositoryBase<Category>
             return obj.Equals(category);
         }*/
 
-        //Check if another object with the same name and same EAN already exists in the database
+        //Check if another object with the same name and same domain already exists in the database
         string sqlQuery =
-            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain AND ParentCategoryId=@ParentCategoryId";
+            @$"SELECT Id FROM {GetTableCompleteName()} 
+            WHERE Name=@Name AND Domain=@Domain 
+            AND (ParentCategoryId=@ParentCategoryId
+             OR (ParentCategoryId IS NULL AND @ParentCategoryId IS NULL))";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
         parameters.Add("@Domain", obj.Domain);
-        parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
+        parameters.Add("@ParentCategoryId", obj.ParentCategoryId, System.Data.DbType.Int32);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, Category obj, CancellationToken cancellationToken)
+    public override async Task<bool> ExistAndDifAsync(
+        int id,
+        Category obj,
+        CancellationToken cancellationToken
+    )
     {
         //Check if another object with the same name and same EAN already exists in the database
         string sqlQuery =
-            @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name AND Domain=@Domain AND ParentCategoryId=@ParentCategoryId";
+            @$"SELECT Id FROM {GetTableCompleteName()} 
+            WHERE Name=@Name AND Domain=@Domain 
+            AND (ParentCategoryId=@ParentCategoryId
+             OR (ParentCategoryId IS NULL AND @ParentCategoryId IS NULL))";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
         parameters.Add("@Domain", obj.Domain);
-        parameters.Add("@ParentCategoryId", obj.ParentCategoryId);
+        parameters.Add("@ParentCategoryId", obj.ParentCategoryId, System.Data.DbType.Int32);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         if (value is not 0 && value != id)

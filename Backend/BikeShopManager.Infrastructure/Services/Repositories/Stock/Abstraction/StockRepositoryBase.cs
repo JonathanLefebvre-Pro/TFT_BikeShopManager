@@ -53,12 +53,35 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         return value is not 0;
     }
 
-    public abstract Task<TEntity?> GetAsync(int id, CancellationToken cancellationToken);
-    public abstract Task<TEntity?> GetAsync(string name, CancellationToken cancellationToken);
+    public virtual async Task<int> GetCount(CancellationToken cancellationToken)
+    {
+        string getUserSqlQuery = @$"SELECT COUNT(*) FROM {GetTableCompleteName()}";
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                getUserSqlQuery,
+                transaction: _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
+        );
+    }
+
+    public abstract Task<TEntity?> GetByIdAsync(int id, CancellationToken cancellationToken);
+    public abstract Task<IEnumerable<TEntity>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken
+    );
     public abstract Task<IEnumerable<TEntity>> GetAsync(CancellationToken cancellationToken);
-    public abstract Task<bool> UpdateAsync(int id, TEntity obj, CancellationToken cancellationToken);
+    public abstract Task<bool> UpdateAsync(
+        int id,
+        TEntity obj,
+        CancellationToken cancellationToken
+    );
     public abstract Task<bool> ExistAsync(TEntity obj, CancellationToken cancellationToken);
-    public abstract Task<bool> ExistAndDifAsync(int id, TEntity obj, CancellationToken cancellationToken);
+    public abstract Task<bool> ExistAndDifAsync(
+        int id,
+        TEntity obj,
+        CancellationToken cancellationToken
+    );
 
     protected string GetSchemaName()
     {

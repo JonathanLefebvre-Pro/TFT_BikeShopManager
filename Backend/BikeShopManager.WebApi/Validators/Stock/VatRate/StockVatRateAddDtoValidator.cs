@@ -13,9 +13,9 @@ public class StockVatRateAddDtoValidator : AbstractValidator<StockVatRateAddDto>
             .MinimumLength(2)
             .MaximumLength(50);
 
+        // SQL : CK_VatRates_Rate => 0 <= Rate <= 100 (0 is allowed, ex : 0% VAT exemption)
         RuleFor(dto => dto.Rate)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty()
             .InclusiveBetween(0, 100)
             .PrecisionScale(5, 2, true);
     }

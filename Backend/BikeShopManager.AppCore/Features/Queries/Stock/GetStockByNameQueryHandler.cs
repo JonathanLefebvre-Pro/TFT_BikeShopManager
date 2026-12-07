@@ -7,18 +7,20 @@ using BikeShopManager.Domain.Entities.Stock;
 namespace BikeShopManager.AppCore.Features.Queries.Stock;
 
 public class GetStockByNameQueryHandler<TEntity>(IStockRepository<TEntity> Repository)
-    : IQueryHandlerAsync<GetStockByNameQuery<TEntity>, TEntity>
+    : IQueryHandlerAsync<GetStockByNameQuery<TEntity>, IEnumerable<TEntity>>
     where TEntity : StockEntityBase
 {
-    public async Task<Result<TEntity>> HandleAsync(
+    // The name is not unique for every entity (ex : Image.ImageName, Article.Name, Category.Name),
+    // so the search returns every match instead of a single object
+    public async Task<Result<IEnumerable<TEntity>>> HandleAsync(
         GetStockByNameQuery<TEntity> query,
         CancellationToken cancellationToken
     )
     {
-        TEntity? obj = await Repository.GetAsync(query.Name, cancellationToken);
-        if (obj is null)
-            return Result<TEntity>.Failure(StockError<TEntity>.NotFound);
+        IEnumerable<TEntity> objs = await Repository.GetByNameAsync(query.Name, cancellationToken);
+        if (objs is null || !objs.Any())
+            return Result<IEnumerable<TEntity>>.Failure(StockError<TEntity>.NotFound);
 
-        return obj;
+        return Result<IEnumerable<TEntity>>.Success(objs);
     }
 }

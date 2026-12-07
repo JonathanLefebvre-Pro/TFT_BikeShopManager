@@ -3,15 +3,15 @@ USE TFT_BikeShopManager_WebApi;
 GO
 
 --Delete Persons schema and all its tables
-DROP TABLE IF EXISTS Persons.RefreshTokens;
-DROP TABLE IF EXISTS Persons.EmployeeRoles;
-DROP TABLE IF EXISTS Persons.Customers;
-DROP TABLE IF EXISTS Persons.Employees;
-DROP TABLE IF EXISTS Persons.Roles;
-DROP TABLE IF EXISTS Persons.Users;
-DROP SCHEMA IF EXISTS Persons;
+-- DROP TABLE IF EXISTS Persons.RefreshTokens;
+-- DROP TABLE IF EXISTS Persons.EmployeeRoles;
+-- DROP TABLE IF EXISTS Persons.Customers;
+-- DROP TABLE IF EXISTS Persons.Employees;
+-- DROP TABLE IF EXISTS Persons.Roles;
+-- DROP TABLE IF EXISTS Persons.Users;
+-- DROP SCHEMA IF EXISTS Persons;
 
-GO
+-- GO
 
 CREATE SCHEMA Persons;
 
@@ -136,12 +136,12 @@ VALUES
 
 GO
 
-USE TFT_BikeShopManager_WebApi;
-SELECT * FROM Persons.Users
-SELECT * FROM Persons.Customers
-SELECT * FROM Persons.Employees
-SELECT * FROM Persons.Roles
-SELECT * FROM Persons.EmployeeRoles
-SELECT * FROM Persons.RefreshTokens
+-- USE TFT_BikeShopManager_WebApi;
+-- SELECT * FROM Persons.Users
+-- SELECT * FROM Persons.Customers
+-- SELECT * FROM Persons.Employees
+-- SELECT * FROM Persons.Roles
+-- SELECT * FROM Persons.EmployeeRoles
+-- SELECT * FROM Persons.RefreshTokens
 
-GO
+-- GO

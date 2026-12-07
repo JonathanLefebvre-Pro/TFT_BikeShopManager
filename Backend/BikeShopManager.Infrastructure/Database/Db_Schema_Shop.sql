@@ -3,17 +3,17 @@ USE TFT_BikeShopManager_WebApi;
 GO
 
 --Delete StoShopck schema and all its tables
-DROP TABLE IF EXISTS Shop.Orders;
-DROP TABLE IF EXISTS Shop.OrderLines;
-DROP TABLE IF EXISTS Shop.DeliveryNotes;
-DROP TABLE IF EXISTS Shop.Sales;
-DROP TABLE IF EXISTS Shop.SaleLines;
-DROP TABLE IF EXISTS Shop.Invoices;
-DROP TABLE IF EXISTS Shop.Payments;
-DROP TABLE IF EXISTS Shop.AuditLogs;
-DROP SCHEMA IF EXISTS Shop;
+-- DROP TABLE IF EXISTS Shop.Orders;
+-- DROP TABLE IF EXISTS Shop.OrderLines;
+-- DROP TABLE IF EXISTS Shop.DeliveryNotes;
+-- DROP TABLE IF EXISTS Shop.Sales;
+-- DROP TABLE IF EXISTS Shop.SaleLines;
+-- DROP TABLE IF EXISTS Shop.Invoices;
+-- DROP TABLE IF EXISTS Shop.Payments;
+-- DROP TABLE IF EXISTS Shop.AuditLogs;
+-- DROP SCHEMA IF EXISTS Shop;
 
-GO
+-- GO
 
 CREATE SCHEMA Shop;
 

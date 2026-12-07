@@ -40,7 +40,7 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<BikeUnit?> GetAsync(int id, CancellationToken cancellationToken)
+    public override async Task<BikeUnit?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
@@ -56,20 +56,27 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<BikeUnit?> GetAsync(string serialNumber, CancellationToken cancellationToken)
+    public override async Task<IEnumerable<BikeUnit>> GetByNameAsync(
+        string serialNumber,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"SELECT Id, BikeModelId, SerialNumber, LocationId, Status, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.SerialNumber=@SerialNumber";
+                WHERE {GetTableCompleteName()}.SerialNumber=@SerialNumber
+                ORDER BY {GetTableCompleteName()}.Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@SerialNumber", serialNumber);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<BikeUnit>(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction
+        return await _dbSession.Connection.QueryAsync<BikeUnit>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
@@ -85,7 +92,11 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, BikeUnit obj, CancellationToken cancellationToken)
+    public override async Task<bool> UpdateAsync(
+        int id,
+        BikeUnit obj,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -134,7 +145,11 @@ public class StockBikeUnitRepository : StockRepositoryBase<BikeUnit>
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, BikeUnit obj, CancellationToken cancellationToken)
+    public override async Task<bool> ExistAndDifAsync(
+        int id,
+        BikeUnit obj,
+        CancellationToken cancellationToken
+    )
     {
         //Check if another object with the same serial number already exists in the database
         string sqlQuery =

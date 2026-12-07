@@ -60,10 +60,12 @@ public static class StockArticleAddDtoTestData
         { "Sans quantité max", StockArticleAddDtoFactory.Valid(d => d.MaxQuantity = null) },
         { "Quantité min à 0", StockArticleAddDtoFactory.Valid(d => d.MinQuantity = 0) },
         { "Quantité disponible à 0", StockArticleAddDtoFactory.Valid(d => d.AvailableQuantity = 0) },
-        { "Quantité max égale à la min", StockArticleAddDtoFactory.Valid(d => { d.MinQuantity = 5; d.MaxQuantity = 5; }) },
+        { "Quantité max égale à la min", StockArticleAddDtoFactory.Valid(d => { d.MinQuantity = 5; d.MaxQuantity = 5; d.AvailableQuantity = 5; }) },
         { "Prix de vente égal au prix d'achat TTC", StockArticleAddDtoFactory.Valid(d => { d.PurchasePriceExclVat = 10m; d.SalePriceInclVat = 10m; }) },
         { "Nom de longueur maximale plausible", StockArticleAddDtoFactory.Valid(d => d.Name = new string('a', 100)) },
-        { "Prix avec 2 décimales", StockArticleAddDtoFactory.Valid(d => d.PurchasePriceExclVat = 0.01m) }
+        { "Prix avec 2 décimales", StockArticleAddDtoFactory.Valid(d => d.PurchasePriceExclVat = 0.01m) },
+        // CK_Articles_Prices : PurchasePriceExclVat >= 0
+        { "Prix d'achat à 0", StockArticleAddDtoFactory.Valid(d => d.PurchasePriceExclVat = 0m) }
     };
 
     public static TheoryData<string, StockArticleAddDto> InvalidCases => new()

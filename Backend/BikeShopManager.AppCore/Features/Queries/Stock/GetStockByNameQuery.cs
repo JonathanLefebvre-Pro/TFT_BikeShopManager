@@ -3,5 +3,5 @@ using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.AppCore.Features.Queries.Stock;
 
-public record GetStockByNameQuery<TEntity>(string Name) : IQueryDefinition<TEntity>
+public record GetStockByNameQuery<TEntity>(string Name) : IQueryDefinition<IEnumerable<TEntity>>
     where TEntity : StockEntityBase;

@@ -47,7 +47,7 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         );
     }
 
-    public override async Task<Article?> GetAsync(int id, CancellationToken cancellationToken)
+    public override async Task<Article?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
@@ -64,20 +64,27 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         );
     }
 
-    public override async Task<Article?> GetAsync(string name, CancellationToken cancellationToken)
+    public override async Task<IEnumerable<Article>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Name=@Name";
+                WHERE {GetTableCompleteName()}.Name=@Name
+                ORDER BY {GetTableCompleteName()}.Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Article>(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction
+        return await _dbSession.Connection.QueryAsync<Article>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
@@ -93,7 +100,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, Article obj, CancellationToken cancellationToken)
+    public override async Task<bool> UpdateAsync(
+        int id,
+        Article obj,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -132,7 +143,7 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         //Check id (if id is 0, it means that the object is not an object from the database)
         if (obj.Id != 0)
         {
-            Article? article = await GetAsync(obj.Id, cancellationToken);
+            Article? article = await GetByIdAsync(obj.Id, cancellationToken);
             return obj.Equals(article);
         }
 
@@ -151,7 +162,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, Article obj, CancellationToken cancellationToken)
+    public override async Task<bool> ExistAndDifAsync(
+        int id,
+        Article obj,
+        CancellationToken cancellationToken
+    )
     {
         //Check if another object with the same name and same EAN already exists in the database
         string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE EAN=@EAN";

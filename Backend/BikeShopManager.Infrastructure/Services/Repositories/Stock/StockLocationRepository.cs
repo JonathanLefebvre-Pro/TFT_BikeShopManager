@@ -30,15 +30,17 @@ public class StockLocationRepository : StockRepositoryBase<Location>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
 
-        return await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<Location?> GetAsync(int id, CancellationToken cancellationToken)
+    public override async Task<Location?> GetByIdAsync(int id, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
@@ -48,29 +50,37 @@ public class StockLocationRepository : StockRepositoryBase<Location>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Id", id);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Location>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Location>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<Location?> GetAsync(string name, CancellationToken cancellationToken)
+    public override async Task<IEnumerable<Location>> GetByNameAsync(
+        string name,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}
-                WHERE {GetTableCompleteName()}.Name=@Name";
+                WHERE {GetTableCompleteName()}.Name=@Name
+                ORDER BY {GetTableCompleteName()}.Id";
 
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", name);
 
-        return await _dbSession.Connection.QuerySingleOrDefaultAsync<Location>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QueryAsync<Location>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
@@ -80,14 +90,20 @@ public class StockLocationRepository : StockRepositoryBase<Location>
             @$"SELECT Id, Name, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}";
 
-        return await _dbSession.Connection.QueryAsync<Location>(new CommandDefinition(
-            sqlQuery,
-            transaction: _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        return await _dbSession.Connection.QueryAsync<Location>(
+            new CommandDefinition(
+                sqlQuery,
+                transaction: _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
-    public override async Task<bool> UpdateAsync(int id, Location obj, CancellationToken cancellationToken)
+    public override async Task<bool> UpdateAsync(
+        int id,
+        Location obj,
+        CancellationToken cancellationToken
+    )
     {
         string sqlQuery =
             @$"UPDATE {GetTableCompleteName()} 
@@ -99,11 +115,13 @@ public class StockLocationRepository : StockRepositoryBase<Location>
         parameters.Add("@Name", obj.Name);
         parameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await _dbSession.Connection.ExecuteAsync(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int rows = await _dbSession.Connection.ExecuteAsync(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return rows is not 0;
@@ -124,17 +142,23 @@ public class StockLocationRepository : StockRepositoryBase<Location>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return value is not 0;
     }
 
-    public override async Task<bool> ExistAndDifAsync(int id, Location obj, CancellationToken cancellationToken)
+    public override async Task<bool> ExistAndDifAsync(
+        int id,
+        Location obj,
+        CancellationToken cancellationToken
+    )
     {
         //Check if another object with the same name already exists in the database
         string sqlQuery = @$"SELECT Id FROM {GetTableCompleteName()} WHERE Name=@Name";
@@ -142,11 +166,13 @@ public class StockLocationRepository : StockRepositoryBase<Location>
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@Name", obj.Name);
 
-        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction,
-            cancellationToken: cancellationToken)
+        int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         if (value is not 0 && value != id)

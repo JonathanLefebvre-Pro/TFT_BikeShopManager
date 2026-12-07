@@ -7,30 +7,28 @@ public class StockImageAddDtoValidator : AbstractValidator<StockImageAddDto>
 {
     public StockImageAddDtoValidator()
     {
-        When(
-            dto => dto.ArticleId is not null && dto.BikeModelId is null,
-            () =>
-            {
-                RuleFor(dto => dto.ArticleId).Cascade(CascadeMode.Stop).GreaterThan(0);
-            }
-        );
+        // SQL : CK_Images_SingleOwner => an image belongs to exactly one owner :
+        // an Article OR a BikeModel (not both, not none)
+        RuleFor(dto => dto.ArticleId)
+            .Must((dto, articleId) => (articleId is null) != (dto.BikeModelId is null))
+            .WithMessage("Exactly one of ArticleId or BikeModelId must be set.");
 
-        When(
-            dto => dto.BikeModelId is not null && dto.ArticleId is null,
-            () =>
-            {
-                RuleFor(dto => dto.BikeModelId).Cascade(CascadeMode.Stop).GreaterThan(0);
-            }
-        );
+        // Ids must be positive when set (comparison validators skip null values)
+        RuleFor(dto => dto.ArticleId).GreaterThan(0);
+
+        RuleFor(dto => dto.BikeModelId).GreaterThan(0);
 
         RuleFor(dto => dto.Url)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
             .MinimumLength(10)
             .MaximumLength(255)
-            .Matches(
-                @"^[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)$"
-            );
+            // Absolute url with an http or https scheme (ex : https://www.example.com/image.jpg)
+            .Must(url =>
+                Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            )
+            .WithMessage("Url must be a valid http(s) url.");
 
         RuleFor(dto => dto.ImageName)
             .Cascade(CascadeMode.Stop)

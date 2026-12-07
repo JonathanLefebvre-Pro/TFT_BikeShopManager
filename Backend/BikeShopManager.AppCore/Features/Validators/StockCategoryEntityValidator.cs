@@ -18,15 +18,119 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
             {
                 RuleFor(entity => entity.ParentCategoryId)
                     .Cascade(CascadeMode.Stop)
+                    // Check : CK_Categories_NotOwnParent
+                    // (Id == 0 when adding, and != 0 when updating)
+                    .Must((category, parentId) => parentId != category.Id)
+                    .WithMessage("ParentCategoryId must be different from Category Id.")
+                    // Check foreign key contraint
                     .MustAsync(
-                        async (id, cancellationToken) =>
+                        async (parentId, cancellationToken) =>
                         {
-                            bool exist = await _stockCategoryRepository.ExistAsync(id!.Value, cancellationToken);
+                            bool exist = await _stockCategoryRepository.ExistAsync(
+                                parentId!.Value,
+                                cancellationToken
+                            );
                             return exist;
                         }
                     )
-                    .WithMessage("ParentCategory id does not exists.");
+                    .WithMessage("ParentCategory id does not exists.")
+                    // Parent category must belong to the same domain
+                    .MustAsync(
+                        async (category, parentId, cancellationToken) =>
+                        {
+                            Category? parent = await _stockCategoryRepository.GetByIdAsync(
+                                parentId!.Value,
+                                cancellationToken
+                            );
+                            return parent is not null
+                                && string.Equals(
+                                    parent.Domain,
+                                    category.Domain,
+                                    StringComparison.OrdinalIgnoreCase
+                                );
+                        }
+                    )
+                    .WithMessage("ParentCategory must belong to the same domain.")
+                    // Avoid cycle loop in the hierachy
+                    .MustAsync(
+                        async (category, parentId, cancellationToken) =>
+                        {
+                            return !await CreatesCycleAsync(
+                                category.Id,
+                                parentId!.Value,
+                                cancellationToken
+                            );
+                        }
+                    )
+                    .WithMessage(
+                        "ParentCategoryId would create a cycle in the category hierarchy."
+                    );
             }
         );
+
+        // On update : the domain must stay consistent with the child categories
+        When(
+            entity => entity.Id != 0,
+            () =>
+            {
+                RuleFor(entity => entity.Domain)
+                    .MustAsync(
+                        async (category, domain, cancellationToken) =>
+                        {
+                            IEnumerable<Category> categories =
+                                await _stockCategoryRepository.GetAsync(cancellationToken);
+
+                            return categories
+                                .Where(child => child.ParentCategoryId == category.Id)
+                                .All(child =>
+                                    string.Equals(
+                                        child.Domain,
+                                        domain,
+                                        StringComparison.OrdinalIgnoreCase
+                                    )
+                                );
+                        }
+                    )
+                    .WithMessage(
+                        "Domain cannot be changed : some child categories belong to another domain."
+                    );
+            }
+        );
+    }
+
+    /// <summary>
+    /// Remonte la chaîne des parents à partir de parentId.
+    /// Retourne true si on retombe sur categoryId (cycle) ou si la hiérarchie existante boucle déjà.
+    /// </summary>
+    private async Task<bool> CreatesCycleAsync(
+        int categoryId,
+        int parentId,
+        CancellationToken cancellationToken
+    )
+    {
+        //À l'ajout, aucune catégorie ne peut encore pointer vers la nouvelle
+        if (categoryId == 0)
+            return false;
+
+        HashSet<int> visited = [];
+        int? currentId = parentId;
+
+        while (currentId is not null)
+        {
+            if (currentId == categoryId)
+                return true;
+
+            //Protection contre un cycle déjà présent en base (boucle infinie)
+            if (!visited.Add(currentId.Value))
+                return true;
+
+            Category? current = await _stockCategoryRepository.GetByIdAsync(
+                currentId.Value,
+                cancellationToken
+            );
+            currentId = current?.ParentCategoryId;
+        }
+
+        return false;
     }
 }

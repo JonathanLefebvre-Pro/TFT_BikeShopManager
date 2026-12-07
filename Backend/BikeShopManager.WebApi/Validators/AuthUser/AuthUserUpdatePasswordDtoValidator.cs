@@ -1,4 +1,5 @@
 using BikeShopManager.WebApi.Dtos;
+using BikeShopManager.WebApi.Extensions;
 using FluentValidation;
 
 namespace BikeShopManager.WebApi.Validators.AuthUser;
@@ -7,17 +8,12 @@ public class AuthUserUpdatePasswordDtoValidator : AbstractValidator<AuthUserUpda
 {
     public AuthUserUpdatePasswordDtoValidator()
     {
-#warning //TODO : Check for best practice password validation
         RuleFor(dto => dto.NewPassword)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .MinimumLength(5)
-            .MaximumLength(100);
+            .MustBeValidPassword();
 
         RuleFor(dto => dto.OldPassword)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty()
-            .MinimumLength(5)
-            .MaximumLength(100);
+            .MustBeValidPassword();
     }
 }

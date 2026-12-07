@@ -17,6 +17,12 @@ public class StockImageEntityValidator : AbstractValidator<Image>
         _stockArticleRepository = stockArticleRepository;
         _stockBikeModelRepository = stockBikeModelRepository;
 
+        // SQL : CK_Images_SingleOwner => an image belongs to exactly one owner :
+        // an Article OR a BikeModel (not both, not none)
+        RuleFor(entity => entity.ArticleId)
+            .Must((entity, articleId) => (articleId is null) != (entity.BikeModelId is null))
+            .WithMessage("Exactly one of ArticleId or BikeModelId must be set.");
+
         When(
             entity => entity.ArticleId is not null && entity.BikeModelId is null,
             () =>

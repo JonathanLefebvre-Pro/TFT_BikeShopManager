@@ -21,7 +21,7 @@ public static class StockError<T>
 
     public static Error ValidationError =>
         new Error(
-            $"Stock{typeof(T).Name}Error.ValidationEror",
+            $"Stock{typeof(T).Name}Error.ValidationError",
             $"{typeof(T).Name} entity validation failed !"
         );
 

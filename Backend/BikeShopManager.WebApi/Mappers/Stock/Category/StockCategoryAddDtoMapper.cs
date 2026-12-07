@@ -13,8 +13,13 @@ public class StockCategoryAddDtoMapper : StockEntityMapperBase<Category, StockCa
             Name = dto.Name,
             Description = dto.Description,
             ParentCategoryId = dto.ParentCategoryId,
-            Domain = dto.Domain,
+            // Normalized to the enum name ("bike" => "Bike") : the validator ignores case,
+            // the stored value must not (CK_Categories_Domain, comparisons in the front-end)
+            Domain = NormalizeDomain(dto.Domain),
         };
         return entity;
     }
+
+    private static string NormalizeDomain(string domain) =>
+        Enum.TryParse(domain, ignoreCase: true, out ECategoryDomain value) ? value.ToString() : domain;
 }

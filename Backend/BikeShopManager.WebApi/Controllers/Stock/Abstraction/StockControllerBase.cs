@@ -75,15 +75,16 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             CancellationToken cancellationToken
         )
         {
-            Result<TEntity> result = await _dispatcher.SendQueryAsync<
+            // Returns a list : the name is not unique for every entity
+            Result<IEnumerable<TEntity>> result = await _dispatcher.SendQueryAsync<
                 GetStockByNameQuery<TEntity>,
-                TEntity
+                IEnumerable<TEntity>
             >(new GetStockByNameQuery<TEntity>(name), cancellationToken);
 
             if (result.IsSuccess)
             {
-                IResponseDto<TEntity> dto = ResponseDtoMapper.ToDto(result.Data);
-                return this.Ok(dto);
+                IEnumerable<IResponseDto<TEntity>> dtos = ResponseDtoMapper.ToDtos(result.Data);
+                return this.Ok(dtos);
             }
 
             return this.FromResult(result);
