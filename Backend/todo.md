@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `███████████░░░░░░░░░` **34 / 64 faits (53 %)**
+> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **34 / 65 faits (52 %)**
 
 ### 🧭 Légende
 
@@ -17,7 +17,7 @@
 |---|:---:|:---:|---|
 | [📦 Fondations du stock](#stock) | 9 | 0 | — |
 | [🗂️ Catégories](#categories) | 3 | 3 | 🔍 Vérifier les contrôles des catégories (Scalar) |
-| [⚖️ Validateurs vs SQL](#validators-sql) | 6 | 3 | 🔴 Références avant suppression |
+| [⚖️ Validateurs vs SQL](#validators-sql) | 6 | 4 | 🔴 Seeder de l'admin : `UQ_Employees_UserId` au démarrage |
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
@@ -34,11 +34,12 @@
 > Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
 >
 > **Ordre proposé :**
-> 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
-> 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 3. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
-> 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+> 1. 🔴 [Seeder de l'admin : erreur `UQ_Employees_UserId` à chaque démarrage](#validators-sql)
+> 2. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 3. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 4. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 5. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 6. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
@@ -118,6 +119,13 @@
 
 ### ⬜ À faire
 
+- [ ] 🔴 **Seeder de l'admin : `UQ_Employees_UserId` violée à chaque démarrage** *(priorité n° 1, ajouté le 2026-12-07)* — log au lancement :
+  `[ERR] AddEmployeeCommand failed with an exception. SqlException: Violation of UNIQUE KEY constraint 'UQ_Employees_UserId'… The duplicate key value is (1).` (`EmployeeRepository.CreateEmployee`, appelé depuis `AddEmployeeCommandHandler`, ligne 81).
+  - Cause : `AdminSeederHostedService.StartAsync` envoie `AddEmployeeCommand` à **chaque** démarrage, sans vérifier si l'admin existe déjà. Le handler retrouve le `User` par email (même identité → réutilise `UserId = 1`), puis tente d'insérer un **deuxième** `Employee` pour ce même `UserId`.
+  - Pistes :
+    - seeder : ne rien faire si un employé existe déjà pour `seed.Login` (vérifier avant d'envoyer la commande) ;
+    - handler : si le `User` existant est déjà employé, renvoyer une erreur `AlreadyExists` claire (`409`) au lieu de l'exception SQL — protège aussi la route `api/Employee` ;
+    - seeder : lire le `Result` renvoyé (aujourd'hui ignoré) et loguer un message lisible en cas d'échec.
 - [ ] 🔴 **Suppression dans le stock : vérifier les références avant de supprimer** — aujourd'hui le `DELETE` est envoyé tel quel : une ligne encore utilisée est refusée par une clé étrangère SQL, et le client reçoit une `500` avec le message SQL brut. Cible : `409` avec un message clair (ex : « Cette marque est utilisée par 3 articles »).
   - Ajouter une vérification par entité (validateur de suppression ou contrôle dans le handler) :
 

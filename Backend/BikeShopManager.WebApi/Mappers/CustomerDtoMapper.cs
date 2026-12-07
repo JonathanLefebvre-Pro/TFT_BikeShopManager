@@ -26,7 +26,7 @@ public static class CustomerDtoMapper
         };
     }
 
-    public static IEnumerable<CustomerResponseDto> ToIEnumerableCustomerResponseDtos(
+    public static IEnumerable<CustomerResponseDto> ToCustomerResponseDtos(
         this IEnumerable<Customer> entities
     )
     {

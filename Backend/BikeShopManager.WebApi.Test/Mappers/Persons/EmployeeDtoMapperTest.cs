@@ -166,7 +166,7 @@ public class EmployeeDtoMapperTest
             Role = new Role { Name = "Seller", NormalizedName = "SELLER" },
         });
 
-        var dtos = employees.ToIEnumerableEmployeeResponseDtos();
+        var dtos = employees.ToEmployeeResponseDtos();
 
         Assert.Equal([3, 1, 2], dtos.Select(dto => dto.EmployeeId));
     }

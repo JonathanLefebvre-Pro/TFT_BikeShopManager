@@ -122,7 +122,7 @@ public class CustomerDtoMapperTest
             User = new User { FirstName = "Jean", LastName = "Dupont" },
         });
 
-        var dtos = customers.ToIEnumerableCustomerResponseDtos();
+        var dtos = customers.ToCustomerResponseDtos();
 
         Assert.Equal([3, 1, 2], dtos.Select(dto => dto.CustomerId));
     }

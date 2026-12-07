@@ -18,7 +18,8 @@ public class EnableStockCommandHandler<TEntity>(
         CancellationToken cancellationToken
     )
     {
-        // Without this check an unknown id ends as NotEnabled (500) instead of NotFound (404)
+        //Check existance by id
+        //Without this check an unknown id ends as NotEnabled (500) instead of NotFound (404)
         if (!await StockRepository.ExistAsync(command.Id, cancellationToken))
             return StockError<TEntity>.NotFound;
 

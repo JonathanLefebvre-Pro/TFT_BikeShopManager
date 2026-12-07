@@ -36,7 +36,7 @@ public static class EmployeeDtoMapper
         };
     }
 
-    public static IEnumerable<EmployeeResponseDto> ToIEnumerableEmployeeResponseDtos(
+    public static IEnumerable<EmployeeResponseDto> ToEmployeeResponseDtos(
         this IEnumerable<Employee> entities
     )
     {

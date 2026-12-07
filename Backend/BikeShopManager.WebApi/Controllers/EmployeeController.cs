@@ -40,7 +40,7 @@ namespace BikeShopManager.WebApi.Controllers
                 PageResponseDto<EmployeeResponseDto> responseDto =
                     new PageResponseDto<EmployeeResponseDto>()
                     {
-                        Data = result.Data.Data.ToIEnumerableEmployeeResponseDtos(),
+                        Data = result.Data.Data.ToEmployeeResponseDtos(),
                         PageSize = result.Data.PageSize,
                         PageNumber = result.Data.PageNumber,
                         TotalRecords = result.Data.TotalRecords,

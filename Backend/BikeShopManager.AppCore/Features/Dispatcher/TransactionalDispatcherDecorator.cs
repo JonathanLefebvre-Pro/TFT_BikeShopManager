@@ -18,7 +18,7 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     {
         return DbSession.ExecuteInTransaction(
             () => InnerDispatcher.SendCommand(command),
-            r => r.IsSuccess
+            result => result.IsSuccess
         );
     }
 
@@ -27,7 +27,7 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     {
         return DbSession.ExecuteInTransaction(
             () => InnerDispatcher.SendCommand<TCommand, TResult>(command),
-            r => r.IsSuccess
+            result => result.IsSuccess
         );
     }
 
@@ -39,7 +39,7 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     {
         return DbSession.ExecuteInTransactionAsync(
             () => InnerDispatcher.SendCommandAsync(command, cancellationToken),
-            r => r.IsSuccess
+            result => result.IsSuccess
         );
     }
 
@@ -51,7 +51,7 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     {
         return DbSession.ExecuteInTransactionAsync(
             () => InnerDispatcher.SendCommandAsync<TCommand, TResult>(command, cancellationToken),
-            r => r.IsSuccess
+            result => result.IsSuccess
         );
     }
 

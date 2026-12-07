@@ -28,29 +28,24 @@ public static class DependencyInjectionExtension
         // are logged once the transaction is over (rollback included)
         services.AddScoped<IDispatcher>(s =>
         {
-            var transactional = new TransactionalDispatcherDecorator(
+            IDispatcher transactionalDispatcher = new TransactionalDispatcherDecorator(
                 s.GetRequiredService<Dispatcher>(),
                 s.GetRequiredService<IDbSession>()
             );
 
             return new LoggingDispatcherDecorator(
-                transactional,
+                transactionalDispatcher,
                 s.GetRequiredService<ILogger<LoggingDispatcherDecorator>>()
             );
         });
 
         //Add generic CQS handlers
         services.AddGenericHandlers(
-            typeof(ICommandHandlerAsync<>),
-            typeof(StockEntityBase).Assembly
-        );
-        services.AddGenericHandlers(
-            typeof(ICommandHandlerAsync<,>),
-            typeof(StockEntityBase).Assembly
-        );
-        services.AddGenericHandlers(
-            typeof(IQueryHandlerAsync<,>),
-            typeof(StockEntityBase).Assembly
+            [
+                typeof(ICommandHandlerAsync<>),
+                typeof(ICommandHandlerAsync<,>),
+                typeof(IQueryHandlerAsync<,>)
+            ]
         );
 
         //Add non-generic CQS handlers
@@ -73,25 +68,28 @@ public static class DependencyInjectionExtension
 
     private static IServiceCollection AddGenericHandlers(
         this IServiceCollection services,
-        Type handlerInterface,
-        Assembly assembly
+        Type[] handlerInterfaces
     )
     {
         //Get all types that derived from StockEntityBase, that are concrete classes and not abstract classes
-        IReadOnlyList<Type> entityTypes = assembly
+        IReadOnlyList<Type> entityTypes = typeof(StockEntityBase)
+            .Assembly
             .GetTypes()
             .Where(t => t.IsClass && !t.IsAbstract && t.IsSubclassOf(typeof(StockEntityBase)))
             .ToList();
 
         //Get all handlers that are concrete classes, not abstract classes,
         // that have a generic type definition
-        IEnumerable<Type>? openHandlers = handlerInterface
-            .Assembly.GetTypes()
-            .Where(t =>
-                t is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: true }
-                && t.GetGenericArguments().Length == 1
-                && t.GetInterfaces()
-                    .Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == handlerInterface)
+        IEnumerable<Type>? openHandlers = typeof(DependencyInjectionExtension)
+            .Assembly
+            .GetTypes()
+            .Where(type =>
+                type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: true }
+                && type.GetGenericArguments().Length == 1
+                && type.GetInterfaces()
+                    .Any(type => IsValidTypes(type, handlerInterfaces)
+                    //i.IsGenericType && i.GetGenericTypeDefinition() == handlerInterface
+                    )
             );
 
         foreach (Type openType in openHandlers)
@@ -111,8 +109,8 @@ public static class DependencyInjectionExtension
                 foreach (
                     Type service in closed
                         .GetInterfaces()
-                        .Where(i =>
-                            i.IsGenericType && i.GetGenericTypeDefinition() == handlerInterface
+                        .Where(type => IsValidTypes(type, handlerInterfaces)
+                        //i.IsGenericType && i.GetGenericTypeDefinition() == handlerInterface
                         )
                 )
                 {
@@ -122,5 +120,14 @@ public static class DependencyInjectionExtension
         }
 
         return services;
+    }
+
+    private static bool IsValidTypes(Type type, Type[] types)
+    {
+        if (!type.IsGenericType)
+            return false;
+
+        Type typeDef = type.GetGenericTypeDefinition();
+        return types.Contains(typeDef);
     }
 }

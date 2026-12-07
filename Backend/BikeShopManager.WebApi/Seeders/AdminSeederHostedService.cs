@@ -37,6 +37,7 @@ public sealed class AdminSeederHostedService(
             IsActive = true,
         };
 
+#warning //TODO : Check if employee already exist first to avoid UQ contraint violation at startup
         Result<int> result = await dispatcher.SendCommandAsync<AddEmployeeCommand, int>(
             new AddEmployeeCommand(employee, user, seed.RoleId),
             cancellationToken
