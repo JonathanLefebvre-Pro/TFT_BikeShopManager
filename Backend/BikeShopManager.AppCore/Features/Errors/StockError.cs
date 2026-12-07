@@ -42,7 +42,7 @@ public static class StockError<T>
             builder.AppendLine();
         }
 
-        return new Error($"Stock{typeof(T).Name}Error.ValidationEror", builder.ToString());
+        return new Error($"Stock{typeof(T).Name}Error.ValidationError", builder.ToString());
     }
 
     public static Error AlreadyExists =>

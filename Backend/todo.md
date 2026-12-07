@@ -293,7 +293,6 @@
 - [ ] 🟠 **HTTP status codes of `FromResult`** (`ControllerBaseExtensions`) — every failure is returned as `404`.
   - Target : `404` not found, `409` already exists, `400` / `422` entity validation errors (`StockError.FromValidation`), `500` exceptions.
   - Map on the `Error.Code` (ex : suffix `.NotFound`, `.AlreadyExists`, `.ValidationError`, `Error.Exception`), then update the Scalar checklist (it expects `404` everywhere today).
-  - ⚠️ Typo to fix first : `StockError<T>.FromValidation` builds the code `Stock<T>Error.ValidationEror` (missing `r`), different from `StockError<T>.ValidationError`.
 - [ ] 🟢 **`#warning` in `UpdateStockCommandHandler`** — the route id is written into `command.Entity.Id` only so that the entity validator knows it is an update.
   - Ex : pass the id to the validator through `ValidationContext.RootContextData`, or give the command the entity with its id already set.
 - [ ] 🟢 **`cancellationToken` ignored** — `StockArticleRepository.GetAsync` and `StockBikeModelRepository.GetAsync` call `QueryAsync(sql, transaction:)` without `CommandDefinition` : use `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` like the other queries.
