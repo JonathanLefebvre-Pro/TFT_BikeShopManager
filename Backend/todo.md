@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — Backend To-Do
 
-> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **28 / 55 done (51 %)**
+> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **28 / 58 done (48 %)**
 
 ### 🧭 Legend
 
@@ -15,13 +15,14 @@
 
 | Section | Done | Open | Next step |
 |---|:---:|:---:|---|
-| [📦 Stock foundations](#stock) | 10 | 0 | — |
-| [🗂️ Categories](#categories) | 3 | 4 | 🔍 Verify duplicate / own-parent checks |
+| [📦 Stock foundations](#stock) | 9 | 0 | — |
+| [🗂️ Categories](#categories) | 3 | 3 | 🔍 Verify the category checks (Scalar) |
 | [⚖️ Validators vs SQL](#validators-sql) | 6 | 3 | 🟠 Stock deletion references |
 | [🔎 Search by name](#search) | 1 | 2 | — |
-| [🧾 DTO validation review](#dto-review) | 5 | 8 | 🔴 Check existing employee passwords |
+| [🧾 DTO validation review](#dto-review) | 6 | 8 | 🔴 Check existing employee passwords |
 | [🧪 Tests](#tests) | 3 | 8 | 🟠 Manual tests with Scalar |
-| [🔐 Security](#security) | 0 | 1 | 🔴 Pkcs vulnerability |
+| [🧹 API behaviour & code quality](#quality) | 0 | 3 | 🟠 HTTP status codes of `FromResult` |
+| [🔐 Security](#security) | 0 | 3 | 🔴 Pkcs vulnerability, stock `[Authorize]` |
 
 ---
 
@@ -30,11 +31,12 @@
 > [!IMPORTANT]
 > **Priority items, in suggested order :**
 > 1. 🔴 [Security : Pkcs vulnerability](#security)
-> 2. 🔴 [Check existing employees with a password shorter than 5 chars](#dto-review)
-> 3. 🔍 [Verify the category checks already in the code](#categories)
-> 4. 🟠 [Check existing Articles / BikeModels in a category of the wrong domain](#categories)
-> 5. 🟠 [Manual tests with Scalar (checklist)](#tests)
-> 6. 🟠 [Stock deletion : check the references before deleting](#validators-sql)
+> 2. 🔴 [Security : stock endpoints without authentication](#security)
+> 3. 🔴 [Check existing employees with a password shorter than 5 chars](#dto-review)
+> 4. 🔍 [Verify the category checks already in the code](#categories)
+> 5. 🟠 [Check existing Articles / BikeModels in a category of the wrong domain](#categories)
+> 6. 🟠 [Manual tests with Scalar (checklist)](#tests)
+> 7. 🟠 [Stock deletion : check the references before deleting](#validators-sql)
 
 ---
 
@@ -43,7 +45,7 @@
 ## 📦 Stock foundations
 
 <details>
-<summary>✅ <b>10 / 10 done</b> — click to expand</summary>
+<summary>✅ <b>9 / 9 done</b> — click to expand</summary>
 
 - [x] Implement stock controllers
 - [x] Add stock DTOs
@@ -53,8 +55,7 @@
 - [x] Implement update stock repositories
 - [x] Validation for EAN
 - [x] Validation for URL
-- [x] Validation for Employee `HiredAt` and `ContractEndAt` dates
-- [x] Async validation for Ids on DTOs (contact the DB to check if the Id exists)
+- [x] Async validation of the foreign key ids (entity validators in AppCore, checked against the DB)
 
 </details>
 
@@ -66,22 +67,10 @@
 
 ### ⬜ Open
 
-- [ ] 🔍 🔴 **Own parent check** — `CHECK (ParentCategoryId IS NULL OR ParentCategoryId <> Id)`
-  - Rule found in `StockCategoryEntityValidator` (`parentId != category.Id`), unit-tested ✔ → verify end-to-end with Scalar, then check it.
-- [ ] 🔍 🔴 **Add a category that already exists** → unique key violation
-  - Ex : `vtt` already exists in the `bike` or `article` domain.
-  - Duplicate check found in `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId) → verify with Scalar, then check it.
-
-    ```json
-    {
-      "name": "vtt",
-      "description": null,
-      "parentCategoryId": null,
-      "domain": "bike"
-    }
-    ```
-
-- [ ] 🔍 🔴 **Update a category** with the same name, parent id and domain as an existing one → verify with Scalar.
+- [ ] 🔍 🔴 **Verify the category checks already in the code** → run the [Categories group of the Scalar checklist](#tests), then tick this item :
+  - own parent : `StockCategoryEntityValidator` (`CK_Categories_NotOwnParent`), unit-tested ✔ ;
+  - duplicate on add : `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId, `UQ_Categories_Domain_ParentCategoryId_Name`) ;
+  - duplicate on update : `StockCategoryRepository.ExistAndDifAsync`.
 - [ ] 🟠 **Existing data : Articles / BikeModels in a category of the wrong domain** — since the new domain rule, such rows can no longer be updated without changing their category. Find them, then fix them (ask before touching the data) :
 
     ```sql
@@ -117,7 +106,7 @@
 ## ⚖️ Validators vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
 
 > [!TIP]
-> **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (SQL exception → `500`).
+> **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (the SQL exception reaches the client : `404` with the raw SQL message, or `500` where it is not caught).
 
 ### ⬜ Open
 
@@ -187,6 +176,9 @@
 > [!WARNING]
 > **Data impact :** a password shorter than 5 chars (allowed before by `EmployeeAddDto`) is now **rejected at login**.
 
+- [ ] 🔴 **Existing employees with a password shorter than 5 chars** — they can no longer log in.
+  - Cannot be found with SQL : only the Argon2 hash is stored (`PasswordHash`).
+  - Options : reset their password (Admin), or relax `LoginRequestDtoValidator` to `NotEmpty` + `MaximumLength` only (common practice : the password policy applies when a password is **set**, not at login).
 - [ ] 🟠 **Password best practice** (`#warning` in `ValidatorExtensions.MustBeValidPassword`) — stronger min length / complexity.
   - ⚠️ If the rule becomes stricter, `LoginRequestDto` should only check `NotEmpty` + `MaxLength`, otherwise employees with an older password can no longer log in.
 - [ ] 🟠 **`AuthUserUpdatePasswordDto`** — `NewPassword` must be different from `OldPassword`.
@@ -197,10 +189,11 @@
 - [ ] 🟢 **Roles** — `RoleAddDto` / `RoleUpdateDto` are empty and unused → remove them, or implement them with a validator when a Role endpoint is added.
 
 <details>
-<summary>✅ <b>5 done</b> — click to expand</summary>
+<summary>✅ <b>6 done</b> — click to expand</summary>
 
 - [x] **Password** : shared rule `MustBeValidPassword()` (5–100 chars) for `EmployeeAddDto`, `LoginRequestDto` and `AuthUserUpdatePasswordDto` (before : an employee could be created with a password rejected at login).
 - [x] **Email** : optional for a Customer (send `null` for no email), still required for an Employee (login).
+- [x] **Employee** : validation of the `HiredAt` and `ContractEndAt` dates.
 - [x] **Employee** : `ContractEndAt >= HiredAt` (one-day contract allowed, same as `CK_Employees_Contract`).
 - [x] **Phone** : Belgian and foreign numbers accepted, shared rule `MustBeValidPhoneNumber()` (`+` or `00` prefix, 8 to 15 digits).
 - [x] **Category** : `Domain` normalized to the enum name in the Add/Update mappers (`"bike"` → `"Bike"`).
@@ -236,7 +229,7 @@
 >
 > Check the **error message** too, not only the status code. Tick a group once all its cases behave as expected.
 
-- [ ] 🔴 **Categories** (`api/Stock/Category`) — also closes the 🔍 items of the [Categories](#categories) section.
+- [ ] 🔴 **Categories** (`api/Stock/Category`) — also closes the 🔍 item of the [Categories](#categories) section.
   - [ ] Add `{ "name": "Test", "parentCategoryId": null, "domain": "bike" }` → `200`, `GetByIdAsync` shows `"domain": "Bike"` (normalized).
   - [ ] Add the same category a second time → `404` (already exists).
   - [ ] Update a category with the name / parent / domain of another one → `404` (already exists).
@@ -291,6 +284,22 @@
 
 ---
 
+<a id="quality"></a>
+
+## 🧹 API behaviour & code quality
+
+### ⬜ Open
+
+- [ ] 🟠 **HTTP status codes of `FromResult`** (`ControllerBaseExtensions`) — every failure is returned as `404`.
+  - Target : `404` not found, `409` already exists, `400` / `422` entity validation errors (`StockError.FromValidation`), `500` exceptions.
+  - Map on the `Error.Code` (ex : suffix `.NotFound`, `.AlreadyExists`, `.ValidationError`, `Error.Exception`), then update the Scalar checklist (it expects `404` everywhere today).
+  - ⚠️ Typo to fix first : `StockError<T>.FromValidation` builds the code `Stock<T>Error.ValidationEror` (missing `r`), different from `StockError<T>.ValidationError`.
+- [ ] 🟢 **`#warning` in `UpdateStockCommandHandler`** — the route id is written into `command.Entity.Id` only so that the entity validator knows it is an update.
+  - Ex : pass the id to the validator through `ValidationContext.RootContextData`, or give the command the entity with its id already set.
+- [ ] 🟢 **`cancellationToken` ignored** — `StockArticleRepository.GetAsync` and `StockBikeModelRepository.GetAsync` call `QueryAsync(sql, transaction:)` without `CommandDefinition` : use `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` like the other queries.
+
+---
+
 <a id="security"></a>
 
 ## 🔐 Security
@@ -303,3 +312,7 @@
   - 🟠 Moderate : `NU1902` — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)
   - **Fix :** update `Microsoft.Data.SqlClient` if a newer version pulls a patched Pkcs, otherwise add an explicit `PackageReference` to a patched `System.Security.Cryptography.Pkcs`.
   - **Check :** `dotnet list package --vulnerable --include-transitive`
+- [ ] 🔴 **Stock endpoints without authentication** — `[Authorize]` is commented out in `StockControllerBase` and `StockActivableControllerBase`, and missing on the `AddAsync` / `UpdateAsync` of the 8 concrete stock controllers : anyone can add, update, delete, enable or disable stock without a token.
+  - Restore the attributes (roles : read for `Admin, Manager, Seller, Mechanic`, write to decide), then re-run the Scalar checklist logged in.
+- [ ] 🟠 **Raw exception messages returned to the client** — handlers turn every exception into `Error(Error.Exception.Code, exception.Message)` : SQL messages (tables, constraints, values) reach the client.
+  - Log the exception (Serilog) and return a generic message ; keep the details in the logs only.
