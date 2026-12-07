@@ -1,4 +1,3 @@
-using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
@@ -11,15 +10,15 @@ public class GetStockByNameQueryHandler<TEntity>(IStockRepository<TEntity> Repos
     where TEntity : StockEntityBase
 {
     // The name is not unique for every entity (ex : Image.ImageName, Article.Name, Category.Name),
-    // so the search returns every match instead of a single object
+    // so the search returns every match instead of a single object.
+    // No match is not an error : the API returns 200 with an empty list (same as GetAsync)
     public async Task<Result<IEnumerable<TEntity>>> HandleAsync(
         GetStockByNameQuery<TEntity> query,
         CancellationToken cancellationToken
     )
     {
-        IEnumerable<TEntity> objs = await Repository.GetByNameAsync(query.Name, cancellationToken);
-        if (objs is null || !objs.Any())
-            return Result<IEnumerable<TEntity>>.Failure(StockError<TEntity>.NotFound);
+        IEnumerable<TEntity> objs =
+            await Repository.GetByNameAsync(query.Name, cancellationToken) ?? [];
 
         return Result<IEnumerable<TEntity>>.Success(objs);
     }

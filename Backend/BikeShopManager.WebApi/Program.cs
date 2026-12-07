@@ -3,6 +3,7 @@ using BikeShopManager.Infrastructure.Extensions;
 using BikeShopManager.WebApi.Extensions;
 using BikeShopManager.WebApi.Extensions.Connection;
 using BikeShopManager.WebApi.Extensions.Cors;
+using BikeShopManager.WebApi.Extensions.Exceptions;
 using BikeShopManager.WebApi.Extensions.Jwt;
 using BikeShopManager.WebApi.Extensions.Seeding;
 using MicroElements.AspNetCore.OpenApi.FluentValidation;
@@ -68,6 +69,10 @@ try
 
     builder.Services.AddControllers();
 
+    //Unhandled exceptions : logged, 500 with a generic { code, message } body
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddProblemDetails();
+
     // Register FluentValidation rules for OpenAPI
     builder.Services.AddFluentValidationRulesToOpenApi();
 
@@ -79,6 +84,9 @@ try
     });
 
     var app = builder.Build();
+
+    // First middleware : catches the exceptions of everything after it
+    app.UseExceptionHandler();
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())

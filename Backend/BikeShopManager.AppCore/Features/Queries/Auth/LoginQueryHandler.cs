@@ -104,7 +104,7 @@ public class LoginQueryHandler(
         }
         catch (Exception ex)
         {
-            Logger.LogError("Error : {Message}", ex.Message);
+            // Logged (with the stack trace) by the dispatcher, the client gets a generic message
             return ex;
         }
     }

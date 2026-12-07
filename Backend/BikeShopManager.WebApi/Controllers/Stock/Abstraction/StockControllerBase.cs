@@ -87,7 +87,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 return this.Ok(dtos);
             }
 
-            return this.FromResult(result);
+            return this.FromError(result.Error);
         }
 
         [Route("DeleteAsync/{id}")]

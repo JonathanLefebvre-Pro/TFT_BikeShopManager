@@ -24,7 +24,8 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
         catch (Exception ex)
         {
             // Ex : FK violation when the row is still referenced (Brand used by an Article…).
-            // Returned as a failed Result (rollback + 404) instead of an unhandled 500.
+            // Returned as a failed Result (rollback + 500 with a generic message, the exception
+            // is logged by the dispatcher) instead of an unhandled exception.
             // TODO : check the references before deleting (see Todo.md, Stock deletion).
             return ex;
         }

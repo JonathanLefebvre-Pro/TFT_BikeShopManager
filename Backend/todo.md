@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **30 / 63 faits (48 %)**
+> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **33 / 63 faits (52 %)**
 
 ### 🧭 Légende
 
@@ -21,9 +21,9 @@
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
-| [🤝 Contrat de l'API pour le frontend](#api-contract) | 0 | 6 | 🔴 Liste vide → `200 []` |
+| [🤝 Contrat de l'API pour le frontend](#api-contract) | 2 | 4 | 🟠 Routes supplémentaires *(à définir)* |
 | [🧹 Comportement de l'API & qualité du code](#quality) | 1 | 2 | 🟢 `#warning` dans `UpdateStockCommandHandler` |
-| [🔐 Sécurité](#security) | 1 | 2 | 🔴 `[Authorize]` du stock |
+| [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
 
 ---
 
@@ -34,17 +34,15 @@
 > Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
 >
 > **Ordre proposé :**
-> 1. 🔴 [Contrat de l'API : liste vide, formats d'erreur, messages d'exception](#api-contract)
-> 2. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
-> 3. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 4. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
-> 5. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 6. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+> 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 3. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
 > - **Rôles du stock** : qui peut lire, qui peut modifier ? *(proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`)*
-> - **Liste vide** : renvoyer `200 []` au lieu de `404` ? *(recommandé)*
 > - **Routes supplémentaires** : lesquelles seront utiles aux écrans du front ?
 > - **Erreurs des validateurs d'entité** : garder `422`, ou `400` comme les erreurs de format ? *(une ligne dans `ToStatusCode`)*
 
@@ -234,7 +232,8 @@
 > | `AddAsync` réussi | `200` + id créé |
 > | `UpdateAsync` réussi | `204` |
 > | Erreur de format du DTO (forme, longueur, format) | `400` |
-> | Introuvable (id de la route, recherche par nom, table vide) | `404` |
+> | Liste sans résultat (`GetAsync` sur une table vide, `GetByNameAsync` sans correspondance) | `200 []` |
+> | Introuvable (id de la route) | `404` |
 > | Existe déjà (doublon sur un champ unique) | `409` |
 > | Validateur d'entité (id référencé inconnu, mauvais domaine, cycle…) | `422` |
 > | Identifiants ou jeton invalides | `401` |
@@ -266,7 +265,7 @@
   - [ ] `purchasePriceExclVat = 0` → accepté ; `salePriceInclVat = 0` → `400`.
   - [ ] EAN avec un mauvais chiffre de contrôle (ex : `4006381333932`) → `400` ; EAN valide (ex : `4006381333931`) → accepté.
   - [ ] Modification d'un modèle avec un prix à 3 décimales (ex : `10.999`) → `400`.
-  - [ ] Supprimer une marque encore utilisée par un article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` avec le message SQL (pas d'exception non gérée), la marque est toujours là. `409` une fois la vérification des références faite.
+  - [ ] Supprimer une marque encore utilisée par un article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` avec le message générique `Error.Exception` (le message SQL est seulement dans les logs), la marque est toujours là. `409` une fois la vérification des références faite.
 - [ ] 🟠 **Image** (`api/Stock/Image`)
   - [ ] `articleId` et `bikeModelId` renseignés tous les deux, ou aucun → `400`.
   - [ ] `articleId` / `bikeModelId` inconnu → `422`.
@@ -277,7 +276,9 @@
 - [ ] 🟠 **Recherche par nom** (`GetByNameAsync/{name}`)
   - [ ] La réponse est une **liste JSON**, même avec un seul résultat.
   - [ ] Noms en double (deux images, deux articles, deux modèles, deux catégories de domaines différents) → toutes les lignes, triées par id (avant : `500` ou une ligne au hasard).
-  - [ ] Nom inconnu → `404`.
+  - [ ] Nom inconnu → `200 []`.
+  - [ ] `GetAsync` sur une table vide (ex : `api/Stock/Location` sans emplacement) → `200 []`.
+  - [ ] Erreur inattendue (ex : base arrêtée) → `500` `{ "code": "Error.Exception", "message": "An unexpected error occurred…" }`, détail de l'exception dans les logs uniquement.
 - [ ] 🟠 **Client / employé** (`api/Customer`, `api/Employee`)
   - [ ] Client avec `"email": null` → accepté ; avec `"email": ""` → `400`.
   - [ ] Employé sans email → `400`.
@@ -309,16 +310,18 @@
 
 ### ⬜ À faire
 
-- [ ] 🔴 **Liste vide → `200 []` au lieu de `404`** *(décision en attente)* — `GetStockQueryHandler` renvoie `NotFound` quand la table est vide : le front devrait traiter une `404` comme une liste vide.
-  - Au minimum pour `GetAsync` ; à décider pour `GetByNameAsync` (harmoniser les deux routes).
-- [ ] 🔴 **Documenter les deux formats d'erreur** pour le front :
-  - `400` de validation des DTO : `ValidationProblem` (erreurs regroupées par champ, `errors: { "Name": ["…"] }`) ;
-  - toutes les autres erreurs : `{ "code": "…", "message": "…" }` (le code donne le type d'erreur, ex : `StockBrandError.AlreadyExists`).
-  - À écrire dans la documentation de l'API (ou dans le `readme.md`), avec la correspondance code → statut HTTP.
 - [ ] 🟠 **Routes supplémentaires selon les écrans du front** *(à définir ensemble)* — **images d'un article ou d'un modèle** (ex : `GET api/Stock/Image/ByArticle/{id}`) : aujourd'hui il faut charger toutes les images puis filtrer.
 - [ ] 🟠 **Exemplaires d'un modèle de vélo** (ex : `GET api/Stock/BikeUnit/ByBikeModel/{id}`) — même problème que pour les images.
 - [ ] 🟠 **Filtre actif / inactif** des articles et des modèles — `GetAsync` renvoie tout, y compris les éléments désactivés.
 - [ ] 🟢 **Pagination et recherche dans les listes du stock** — elles existent pour les clients et les employés (`PageResponse`), pas pour le stock. Pas gênant tant qu'il y a quelques centaines d'articles ; voir aussi la [recherche partielle](#search).
+
+<details>
+<summary>✅ <b>Faits</b></summary>
+
+- [x] **Liste vide → `200 []`** *(décision)* : `GetStockQueryHandler` (table vide) et `GetStockByNameQueryHandler` (aucune correspondance) renvoient une liste vide au lieu de `404`, les deux routes sont harmonisées. Tests unitaires.
+- [x] **Formats d'erreur documentés** dans le `readme.md` (section « Contrat de l'API ») : `ValidationProblem` pour la `400` des DTO, `{ code, message }` pour le reste, correspondance type d'erreur → statut HTTP.
+
+</details>
 
 ---
 
@@ -348,12 +351,11 @@
 - [ ] 🔴 **Routes du stock sans authentification** *(décision en attente sur les rôles)* — `[Authorize]` est en commentaire dans `StockControllerBase` et `StockActivableControllerBase`, et absent des `AddAsync` / `UpdateAsync` des 8 contrôleurs du stock : n'importe qui peut ajouter, modifier, supprimer, activer ou désactiver du stock sans jeton.
   - Remettre les attributs (proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`), puis refaire la checklist Scalar en étant connecté.
   - À faire avec le point sur les [mots de passe à la connexion](#dto-review), sinon certains employés ne pourront pas utiliser le front.
-- [ ] 🔴 **Messages d'exception bruts renvoyés au client** — les handlers transforment chaque exception en `Error(Error.Exception.Code, exception.Message)` : les messages SQL (tables, contraintes, valeurs) arrivent jusqu'au client, et le front afficherait un texte technique.
-  - Écrire l'exception dans les logs (Serilog) et renvoyer un message générique ; garder les détails uniquement dans les logs.
 
 <details>
 <summary>✅ <b>Faits</b></summary>
 
+- [x] **Messages d'exception bruts renvoyés au client** : une exception attrapée par un handler devient `Error.Exception` avec un message générique ; l'exception est gardée dans `Result.Exception` et écrite dans les logs (avec la pile d'appels) par `TransactionalDispatcherDecorator`. Les exceptions non gérées sont rattrapées par `GlobalExceptionHandler` (`UseExceptionHandler`) : log + `500` avec le même corps `{ code, message }` ; une requête annulée par le client n'est pas traitée comme une erreur. Tests unitaires.
 - [x] **Faille Pkcs** (`NU1903` haute — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx), `NU1902` modérée — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)) : `Microsoft.Data.SqlClient` 7.1.1 → **7.1.2** (version corrective), qui embarque `System.Security.Cryptography.Pkcs` 9.0.21 au lieu de 9.0.18. `dotnet list package --vulnerable --include-transitive` : plus aucun paquet vulnérable.
 
 </details>

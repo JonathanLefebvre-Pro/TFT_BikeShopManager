@@ -3,28 +3,40 @@ using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Connection;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.AppCore.Interfaces.Queries;
+using Microsoft.Extensions.Logging;
 
 namespace BikeShopManager.AppCore.Features.Dispatcher;
 
-public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSession DbSession)
-    : IDispatcher
+/// <summary>
+/// Runs the commands in a DB transaction (commit on success, rollback otherwise) and logs the
+/// exceptions caught by the handlers : the client only receives a generic Error.Exception message.
+/// </summary>
+public class TransactionalDispatcherDecorator(
+    IDispatcher InnerDispatcher,
+    IDbSession DbSession,
+    ILogger<TransactionalDispatcherDecorator> Logger
+) : IDispatcher
 {
     public Result SendCommand<TCommand>(TCommand command)
         where TCommand : ICommandDefinition
     {
-        return DbSession.ExecuteInTransaction(
+        Result result = DbSession.ExecuteInTransaction(
             () => InnerDispatcher.SendCommand(command),
-            result => result.IsSuccess
+            r => r.IsSuccess
         );
+        LogException<TCommand>(result.Exception);
+        return result;
     }
 
     public Result<TResult> SendCommand<TCommand, TResult>(TCommand command)
         where TCommand : ICommandDefinition<TResult>
     {
-        return DbSession.ExecuteInTransaction(
+        Result<TResult> result = DbSession.ExecuteInTransaction(
             () => InnerDispatcher.SendCommand<TCommand, TResult>(command),
-            result => result.IsSuccess
+            r => r.IsSuccess
         );
+        LogException<TCommand>(result.Exception);
+        return result;
     }
 
     public async Task<Result> SendCommandAsync<TCommand>(
@@ -33,10 +45,12 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     )
         where TCommand : ICommandDefinition
     {
-        return await DbSession.ExecuteInTransactionAsync(
+        Result result = await DbSession.ExecuteInTransactionAsync(
             () => InnerDispatcher.SendCommandAsync(command, cancellationToken),
-            result => result.IsSuccess
+            r => r.IsSuccess
         );
+        LogException<TCommand>(result.Exception);
+        return result;
     }
 
     public async Task<Result<TResult>> SendCommandAsync<TCommand, TResult>(
@@ -45,16 +59,20 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     )
         where TCommand : ICommandDefinition<TResult>
     {
-        return await DbSession.ExecuteInTransactionAsync(
+        Result<TResult> result = await DbSession.ExecuteInTransactionAsync(
             () => InnerDispatcher.SendCommandAsync<TCommand, TResult>(command, cancellationToken),
-            result => result.IsSuccess
+            r => r.IsSuccess
         );
+        LogException<TCommand>(result.Exception);
+        return result;
     }
 
     public Result<TResult> SendQuery<TQuery, TResult>(TQuery query)
         where TQuery : IQueryDefinition<TResult>
     {
-        return InnerDispatcher.SendQuery<TQuery, TResult>(query);
+        Result<TResult> result = InnerDispatcher.SendQuery<TQuery, TResult>(query);
+        LogException<TQuery>(result.Exception);
+        return result;
     }
 
     public async Task<Result<TResult>> SendQueryAsync<TQuery, TResult>(
@@ -63,6 +81,21 @@ public class TransactionalDispatcherDecorator(IDispatcher InnerDispatcher, IDbSe
     )
         where TQuery : IQueryDefinition<TResult>
     {
-        return await InnerDispatcher.SendQueryAsync<TQuery, TResult>(query, cancellationToken);
+        Result<TResult> result = await InnerDispatcher.SendQueryAsync<TQuery, TResult>(
+            query,
+            cancellationToken
+        );
+        LogException<TQuery>(result.Exception);
+        return result;
+    }
+
+    private void LogException<TRequest>(Exception? exception)
+    {
+        if (exception is not null)
+            Logger.LogError(
+                exception,
+                "{Request} failed with an exception.",
+                typeof(TRequest).Name
+            );
     }
 }

@@ -51,7 +51,9 @@ public class DeleteStockCommandHandlerTest
         );
 
         Assert.False(result.IsSuccess);
-        Assert.Equal("Error.Exception", result.Error.Code);
-        Assert.Equal("FK_Articles_Brands", result.Error.Message);
+        Assert.Equal(Error.Exception, result.Error);
+        // The SQL message goes to the logs (through Result.Exception), never to the client
+        Assert.DoesNotContain("FK_Articles_Brands", result.Error.Message);
+        Assert.Same(repository.DeleteException, result.Exception);
     }
 }

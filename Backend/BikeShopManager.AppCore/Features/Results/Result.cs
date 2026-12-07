@@ -8,6 +8,12 @@ public class Result
     public bool IsFailure => !IsSuccess;
     public Error Error { get; }
 
+    /// <summary>
+    /// The exception behind an Error.Exception failure, for the logs only (logged by the dispatcher).
+    /// Never sent to the client : Error carries a generic message.
+    /// </summary>
+    public Exception? Exception { get; }
+
     public static implicit operator Result(Error error)
     {
         return Failure(error);
@@ -15,7 +21,7 @@ public class Result
 
     public static implicit operator Result(Exception exception)
     {
-        return Failure(new Error(Error.Exception.Code, exception.Message));
+        return new Result(false, Error.Exception, exception);
     }
 
     public static Result Success()
@@ -34,10 +40,11 @@ public class Result
         return new Result(false, error);
     }
 
-    private Result(bool isSuccess, Error error)
+    private Result(bool isSuccess, Error error, Exception? exception = null)
     {
         IsSuccess = isSuccess;
         Error = error;
+        Exception = exception;
     }
 }
 
@@ -48,6 +55,9 @@ public class Result<TResult>
     public Error Error { get; }
     public TResult Data { get; }
 
+    /// <inheritdoc cref="Result.Exception"/>
+    public Exception? Exception { get; }
+
     public static implicit operator Result<TResult>(Error error)
     {
         return Failure(error);
@@ -55,7 +65,7 @@ public class Result<TResult>
 
     public static implicit operator Result<TResult>(Exception exception)
     {
-        return Failure(new Error(Error.Exception.Code, exception.Message));
+        return new Result<TResult>(false, Error.Exception, exception: exception);
     }
 
     public static implicit operator Result<TResult>(TResult data)
@@ -82,10 +92,16 @@ public class Result<TResult>
         return new Result<TResult>(false, error);
     }
 
-    private Result(bool isSuccess, Error error, TResult data = default!)
+    private Result(
+        bool isSuccess,
+        Error error,
+        TResult data = default!,
+        Exception? exception = null
+    )
     {
         IsSuccess = isSuccess;
         Error = error;
         Data = data;
+        Exception = exception;
     }
 }

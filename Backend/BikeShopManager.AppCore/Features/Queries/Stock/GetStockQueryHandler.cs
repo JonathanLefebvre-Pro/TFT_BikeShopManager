@@ -1,4 +1,3 @@
-using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
@@ -15,9 +14,8 @@ public class GetStockQueryHandler<TEntity>(IStockRepository<TEntity> Repository)
         CancellationToken cancellationToken
     )
     {
-        IEnumerable<TEntity> objs = await Repository.GetAsync(cancellationToken);
-        if (objs is null || objs.Count() is 0)
-            return Result<IEnumerable<TEntity>>.Failure(StockError<TEntity>.NotFound);
+        // An empty table is not an error : the API returns 200 with an empty list
+        IEnumerable<TEntity> objs = await Repository.GetAsync(cancellationToken) ?? [];
 
         return Result<IEnumerable<TEntity>>.Success(objs);
     }

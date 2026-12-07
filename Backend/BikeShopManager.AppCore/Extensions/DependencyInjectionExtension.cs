@@ -10,6 +10,7 @@ using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities.Stock;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Scrutor;
 
 namespace BikeShopManager.AppCore.Extensions;
@@ -26,8 +27,9 @@ public static class DependencyInjectionExtension
         {
             var dispatcher = s.GetRequiredService<Dispatcher>();
             var dbSession = s.GetRequiredService<IDbSession>();
+            var logger = s.GetRequiredService<ILogger<TransactionalDispatcherDecorator>>();
 
-            return new TransactionalDispatcherDecorator(dispatcher, dbSession);
+            return new TransactionalDispatcherDecorator(dispatcher, dbSession, logger);
         });
 
         //Add generic CQS handlers

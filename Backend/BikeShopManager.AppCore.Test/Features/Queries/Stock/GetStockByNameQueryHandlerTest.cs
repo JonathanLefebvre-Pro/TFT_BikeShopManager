@@ -1,4 +1,3 @@
-using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Queries.Stock;
 using BikeShopManager.Domain.Entities.Stock;
 
@@ -16,15 +15,16 @@ public class GetStockByNameQueryHandlerTest
         };
 
     [Fact]
-    public async Task HandleAsync_NoMatch_ShouldReturnNotFound()
+    public async Task HandleAsync_NoMatch_ShouldReturnEmptyList()
     {
+        // No match is not an error : the API returns 200 [] (same as GetAsync on an empty table)
         var repository = new FakeStockRepository<Image>([NewImage(1, "Vue de face", 1)], image => image.ImageName);
         var handler = new GetStockByNameQueryHandler<Image>(repository);
 
         var result = await handler.HandleAsync(new GetStockByNameQuery<Image>("Inconnue"), CancellationToken.None);
 
-        Assert.True(result.IsFailure);
-        Assert.Equal(StockError<Image>.NotFound, result.Error);
+        Assert.True(result.IsSuccess);
+        Assert.Empty(result.Data);
     }
 
     [Fact]
