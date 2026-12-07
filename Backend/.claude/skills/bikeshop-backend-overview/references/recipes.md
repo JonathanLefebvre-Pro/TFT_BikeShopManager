@@ -10,7 +10,8 @@ existing code matters more than any rule written here.
 3. Add a Persons / Auth use case
 4. Write DTO validator tests
 5. Write a handler or entity validator test (AppCore, fakes)
-6. Finish a task
+6. Write mapper tests (WebApi.Test)
+7. Finish a task
 
 ## 1. Add a stock entity
 
@@ -22,7 +23,7 @@ existing code matters more than any rule written here.
 6. **Mappers** : `WebApi/Mappers/Stock/<Entity>/` : Add / Update (`StockEntityMapperBase<T, TDto>`, DTO → entity) and Response (`StockDtoMapperBase`, entity → DTO). DI is automatic. Normalize enum-like strings here.
 7. **DTO validators** : `WebApi/Validators/Stock/<Entity>/Stock<Entity>{Add,Update}DtoValidator.cs`, mirroring SQL (see `database.md` §5); reuse `ValidatorExtensions`. Add and Update usually share the same rules : keep them identical unless there is a reason.
 8. **Controller** : `WebApi/Controllers/Stock/Stock<Entity>Controller.cs` : `[Route("api/Stock/<Entity>")]`, `[TagGroup("Stock")]`, `[Tags("<Entity>")]`, inherit `StockControllerBase<T>`, implement `IControllerAddAsync` / `IControllerUpdateAsync` by delegating to `AddAsyncCore` / `UpdateAsyncCore` (copy `StockBrandController`).
-9. **Tests** : DTO validator tests (§4), entity validator tests (§5), `Domain.Test` equality if relevant.
+9. **Tests** : DTO validator tests (§4), entity validator tests (§5), mapper tests (§6), `Domain.Test` equality if relevant.
 10. Build, test, then suggest a manual check of the endpoints in Scalar (SQL is not covered by tests).
 
 ## 2. Add or change a field on a stock entity
@@ -91,10 +92,27 @@ Cover, per field : the boundaries (min, max, max + 1), null vs empty for optiona
 
 ## 5. Write a handler or entity validator test (AppCore, fakes)
 
-No mocking library : implement the repository interface in a `private sealed class Fake…` inside the test class. Implement only what the code under test calls; the other members `=> throw new NotImplementedException();` (so an unexpected call fails loudly). Feed the fake with an in-memory list. Example : `AppCore.Test/Features/Queries/Stock/GetStockByNameQueryHandlerTest.cs`.
-Assert on `result.IsSuccess` / `result.IsFailure`, `result.Error` (compare with `StockError<T>.NotFound`, records compare by value) and `result.Data`. Entity validators : `await validator.ValidateAsync(entity)` then `Assert.False(result.IsValid)` / check `result.Errors`.
+No mocking library. Reuse the shared helpers of `AppCore.Test` (namespace `BikeShopManager.AppCore.Test`) :
+- `Fakes/FakeStockRepository<T>(entities, nameSelector?)` : in-memory `IStockRepository<T>`. Read methods work (`GetByIdAsync`, `GetAsync`, `GetByNameAsync` with a `nameSelector`, `ExistAsync(id)`, `GetCount`), `DeleteAsync` removes the row (or throws `DeleteException` when set, to simulate a FK violation); the other write methods and duplicate checks throw `NotImplementedException`, so an unexpected call fails loudly. Extend it (rather than writing a new fake) when a test needs more.
+- `TestHelpers/TestEntities` : valid `Article`, `BikeModel`, `Brand`, `Category`, `VatRate` whose foreign keys default to `1` (the "existing" row of each fake).
+- `TestHelpers/ValidationAssert.SingleError(result, message)` : exactly one error with this message, which proves the **right** rule fired and the cascade stopped.
 
-## 6. Finish a task
+For a non-stock repository (Persons), write a `private sealed class Fake…` inside the test class on the same principle.
+
+Entity validator tests (examples in `AppCore.Test/Features/Validators/`) : build the validator with fakes holding the existing rows, `await validator.ValidateAsync(entity)`, then `Assert.True(result.IsValid)` or `ValidationAssert.SingleError(...)`. Remember `Id = 0` means add and `Id != 0` means update (the update handler sets the Id before validation), some rules only run on update. For several independent rules, assert the full list of messages.
+Handler tests : assert on `result.IsSuccess` / `IsFailure`, `result.Error` (compare with `StockError<T>.NotFound`, records compare by value) and `result.Data`.
+
+## 6. Write mapper tests (WebApi.Test)
+
+Files : `WebApi.Test/Mappers/Stock/StockEntityMapperTest.cs` (Add / Update, DTO → entity, one `TheoryData` row per mapper), `StockResponseDtoMapperTest.cs` (entity → DTO, one fact per entity), `Mappers/Persons/*` (extension-method mappers of Customer / Employee / Role).
+
+- `TestHelpers/MappingAssert.DtoCopiedToEntity(dto, entity, allowDefault?, ignored?)` and `EntityCopiedToDto(entity, dto, ...)` : for **every DTO property**, the property with the same name on the other side must exist and hold the same value. A field added to a DTO but forgotten in its mapper fails the test (this is how the missing `CreatedAt` / `UpdatedAt` of the Article response was found).
+- The source data must be **fully filled** : the helper refuses default values (a forgotten mapping would compare `null == null`). Use `allowDefault` for fields that are null on purpose (the second owner of an Image), `ignored` for DTO fields that live elsewhere (Customer `VatNumber` is not a `User` field, Employee `RoleId` is sent apart).
+- Reuse the `<Dto>Factory.Valid(d => …)` builders of the validator tests and fill the optional fields there.
+- New stock mapper : add one row in `StockEntityMapperTestData.Cases` per Add / Update mapper and one fact in `StockResponseDtoMapperTest`. Test specific logic (normalization, forced values) in a dedicated test.
+
+
+## 7. Finish a task
 
 1. `dotnet build BikeShopManager.WebApi.slnx` : no new warnings (existing ones : `#warning` TODOs, NU1902/NU1903 Pkcs, one xUnit1026 in Infrastructure.Test).
 2. `dotnet test BikeShopManager.WebApi.slnx` : report counts (passed / new).

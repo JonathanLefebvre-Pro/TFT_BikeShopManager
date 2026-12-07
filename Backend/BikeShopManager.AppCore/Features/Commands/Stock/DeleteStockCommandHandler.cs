@@ -15,8 +15,18 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
         CancellationToken cancellationToken
     )
     {
-        return await Repository.DeleteAsync(command.Id, cancellationToken)
-            ? Result.Success()
-            : Result.Failure(StockError<TEntity>.NotDeleted);
+        try
+        {
+            return await Repository.DeleteAsync(command.Id, cancellationToken)
+                ? Result.Success()
+                : Result.Failure(StockError<TEntity>.NotDeleted);
+        }
+        catch (Exception ex)
+        {
+            // Ex : FK violation when the row is still referenced (Brand used by an Article…).
+            // Returned as a failed Result (rollback + 404) instead of an unhandled 500.
+            // TODO : check the references before deleting (see Todo.md, Stock deletion).
+            return ex;
+        }
     }
 }

@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — Backend To-Do
 
-> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `███████████░░░░░░░░░` **23 / 44 done (52 %)**
+> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **28 / 55 done (51 %)**
 
 ### 🧭 Legend
 
@@ -16,11 +16,11 @@
 | Section | Done | Open | Next step |
 |---|:---:|:---:|---|
 | [📦 Stock foundations](#stock) | 10 | 0 | — |
-| [🗂️ Categories](#categories) | 1 | 5 | 🔍 Verify duplicate / own-parent checks |
-| [⚖️ Validators vs SQL](#validators-sql) | 5 | 1 | — |
+| [🗂️ Categories](#categories) | 3 | 4 | 🔍 Verify duplicate / own-parent checks |
+| [⚖️ Validators vs SQL](#validators-sql) | 6 | 3 | 🟠 Stock deletion references |
 | [🔎 Search by name](#search) | 1 | 2 | — |
 | [🧾 DTO validation review](#dto-review) | 5 | 8 | 🔴 Check existing employee passwords |
-| [🧪 Tests](#tests) | 1 | 4 | 🟠 Entity validator tests (AppCore) |
+| [🧪 Tests](#tests) | 3 | 8 | 🟠 Manual tests with Scalar |
 | [🔐 Security](#security) | 0 | 1 | 🔴 Pkcs vulnerability |
 
 ---
@@ -32,8 +32,9 @@
 > 1. 🔴 [Security : Pkcs vulnerability](#security)
 > 2. 🔴 [Check existing employees with a password shorter than 5 chars](#dto-review)
 > 3. 🔍 [Verify the category checks already in the code](#categories)
-> 4. 🟠 [Entity validator tests (AppCore)](#tests)
-> 5. 🟠 [Manual tests with Scalar](#tests)
+> 4. 🟠 [Check existing Articles / BikeModels in a category of the wrong domain](#categories)
+> 5. 🟠 [Manual tests with Scalar (checklist)](#tests)
+> 6. 🟠 [Stock deletion : check the references before deleting](#validators-sql)
 
 ---
 
@@ -66,7 +67,7 @@
 ### ⬜ Open
 
 - [ ] 🔍 🔴 **Own parent check** — `CHECK (ParentCategoryId IS NULL OR ParentCategoryId <> Id)`
-  - Rule found in `StockCategoryEntityValidator` (`parentId != category.Id`) → verify with Scalar, then check it.
+  - Rule found in `StockCategoryEntityValidator` (`parentId != category.Id`), unit-tested ✔ → verify end-to-end with Scalar, then check it.
 - [ ] 🔍 🔴 **Add a category that already exists** → unique key violation
   - Ex : `vtt` already exists in the `bike` or `article` domain.
   - Duplicate check found in `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId) → verify with Scalar, then check it.
@@ -81,18 +82,31 @@
     ```
 
 - [ ] 🔍 🔴 **Update a category** with the same name, parent id and domain as an existing one → verify with Scalar.
+- [ ] 🟠 **Existing data : Articles / BikeModels in a category of the wrong domain** — since the new domain rule, such rows can no longer be updated without changing their category. Find them, then fix them (ask before touching the data) :
+
+    ```sql
+    SELECT a.Id, a.Name, c.Name AS Category, c.Domain
+    FROM Stock.Articles a JOIN Stock.Categories c ON c.Id = a.CategoryId
+    WHERE c.Domain <> 'Article';
+
+    SELECT b.Id, b.Name, c.Name AS Category, c.Domain
+    FROM Stock.BikeModels b JOIN Stock.Categories c ON c.Id = b.CategoryId
+    WHERE c.Domain <> 'Bike';
+    ```
 
 ### 💡 Optional
 
 - [ ] ⚪ **Domain validation, performance** — replace the in-memory check of child categories (`GetAsync()` + LINQ in `StockCategoryEntityValidator`) with a dedicated SQL query :
   - `EXISTS ... WHERE ParentCategoryId = @Id AND Domain <> @Domain`
   - through a new `IStockCategoryRepository : IStockRepository<Category>` (register it in DI and inject it in the validator).
-- [ ] ⚪ **Domain validation, attached items** — prevent changing the domain of a category that still has Articles or BikeModels attached.
+  - same for the attached items check (`HasAttachedItemsAsync` loads every Article and BikeModel) : `EXISTS (SELECT 1 FROM Stock.Articles WHERE CategoryId = @Id)`, idem for `Stock.BikeModels`.
 
 <details>
 <summary>✅ <b>Done</b></summary>
 
 - [x] Getting a category by name when two categories share the same name → `GetByNameAsync/{name}` now returns a list for every stock entity.
+- [x] **Article / BikeModel : category domain** — `StockArticleEntityValidator` requires a category of the `Article` domain, `StockBikeModelEntityValidator` one of the `Bike` domain (case-insensitive, checked after the existence check, on add and update) + unit tests.
+- [x] **Category : attached items** — `StockCategoryEntityValidator` refuses a domain change while Articles or BikeModels (active or not) are attached. Only checked when the domain really changes (case-insensitive) : a rename stays possible + unit tests.
 
 </details>
 
@@ -100,10 +114,30 @@
 
 <a id="validators-sql"></a>
 
-## ⚖️ Validators vs SQL (`Db_Schema_Stock.sql`)
+## ⚖️ Validators vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
 
 > [!TIP]
 > **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (SQL exception → `500`).
+
+### ⬜ Open
+
+- [ ] 🟠 **Stock deletion : check the references before deleting** — today the `DELETE` is sent as is : a row still referenced is refused by a SQL foreign key, and the client gets a `404` with the raw SQL message.
+  - Add a check per entity (delete validator or dedicated handler check), with a clear error message :
+
+    | Entity | Still referenced by |
+    |---|---|
+    | Brand | Articles, BikeModels |
+    | Category | child Categories, Articles, BikeModels |
+    | VatRate | Articles, BikeModels |
+    | Location | BikeUnits |
+    | BikeModel | BikeUnits, Images |
+    | Article | Images |
+
+  - Later (Shop schema) : Articles, BikeModels and BikeUnits referenced by `Shop.OrderLines`.
+- [ ] 🟠 **Customer / Employee : unique email** (`UX_Users_Email` on `Persons.Users`) — not checked before SQL :
+  - Add : an email already used by **another** person (different identity) → the insert fails in SQL.
+  - Update : no check at all → setting the email of another person fails in SQL.
+  - Both end in a `404` with the raw SQL message → check with `GetUserByMail` first and return a clear `AlreadyExists` error.
 
 ### 💡 Optional
 
@@ -112,13 +146,14 @@
   - If needed, align SQL on the rule : `SalePriceInclVat > 0` in `CK_Articles_Prices` and `CK_BikeModels_Prices`.
 
 <details>
-<summary>✅ <b>5 done</b> — click to expand</summary>
+<summary>✅ <b>6 done</b> — click to expand</summary>
 
 - [x] **Image** : enforce `CK_Images_SingleOwner` (exactly one of `ArticleId` / `BikeModelId`) in the Add/Update DTO validators and `StockImageEntityValidator`.
 - [x] **VatRate** : allow `Rate = 0` (0 % VAT exemption, SQL allows `Rate >= 0`).
 - [x] **BikeModel** : `PrecisionScale(10, 2)` on both prices in the Update validator (otherwise SQL silently rounds).
 - [x] **BikeModel** : `MustBeValidEan13()` instead of the regex (EAN check digit, same as Article).
 - [x] **Article / BikeModel** *(decision)* : `PurchasePriceExclVat = 0` allowed, aligned with SQL (`SalePriceInclVat` unchanged).
+- [x] **Stock deletion** : `DeleteStockCommandHandler` catches the exceptions (ex : FK violation) and returns a failed `Result` (rollback + `404`) instead of an unhandled `500` + unit tests.
 
 </details>
 
@@ -152,7 +187,6 @@
 > [!WARNING]
 > **Data impact :** a password shorter than 5 chars (allowed before by `EmployeeAddDto`) is now **rejected at login**.
 
-- [ ] 🔴 **Check existing employees** — find passwords shorter than 5 chars and reset them.
 - [ ] 🟠 **Password best practice** (`#warning` in `ValidatorExtensions.MustBeValidPassword`) — stronger min length / complexity.
   - ⚠️ If the rule becomes stricter, `LoginRequestDto` should only check `NotEmpty` + `MaxLength`, otherwise employees with an older password can no longer log in.
 - [ ] 🟠 **`AuthUserUpdatePasswordDto`** — `NewPassword` must be different from `OldPassword`.
@@ -181,22 +215,77 @@
 
 ### ⬜ Unit tests
 
-- [ ] 🟠 **Entity validator tests (AppCore)** — mock `IStockRepository` (hand-written fakes) :
-  - **Category** : own parent, parent exists, same domain, cycles, children domain
-  - **Image**, **BikeUnit**, **BikeModel**
 - [ ] 🟠 **Persons validator tests : complete the coverage** (Customer / Employee / Login / UpdatePassword)
   - Today only the rules changed in the review are tested : email, phone, contract, password.
   - Missing : FirstName / LastName / City / ZipCode / Country / VatNumber regex, BirthDate, lengths.
 
 ### ⬜ Manual tests with Scalar
 
-- [ ] 🟠 **Image, BikeModel, BikeUnit and Article** endpoints.
-- [ ] 🟠 **`GetByNameAsync/{name}`** — the response is now a **JSON array** : check with duplicate names (Image, Article, BikeModel, Category).
+> [!NOTE]
+> **Setup :** unseal the Vault, run `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile`, open `https://localhost:7105/scalar`.
+> Stock routes need no token (`[Authorize]` commented out). Customer / Employee / AuthUser routes : log in with `POST api/Auth/LoginAsync` first.
+>
+> **Expected status codes :**
+>
+> | Case | Status |
+> |---|:---:|
+> | `AddAsync` OK | `200` + new id |
+> | `UpdateAsync` OK | `204` |
+> | DTO validation error (shape, length, format) | `400` |
+> | Entity validator / business error (unknown id, wrong domain, duplicate…) | `404` *(known behaviour of `FromResult`)* |
+>
+> Check the **error message** too, not only the status code. Tick a group once all its cases behave as expected.
+
+- [ ] 🔴 **Categories** (`api/Stock/Category`) — also closes the 🔍 items of the [Categories](#categories) section.
+  - [ ] Add `{ "name": "Test", "parentCategoryId": null, "domain": "bike" }` → `200`, `GetByIdAsync` shows `"domain": "Bike"` (normalized).
+  - [ ] Add the same category a second time → `404` (already exists).
+  - [ ] Update a category with the name / parent / domain of another one → `404` (already exists).
+  - [ ] Update a category with `parentCategoryId` = its own id → `404` « ParentCategoryId must be different from Category Id. ».
+  - [ ] Add a category with an unknown `parentCategoryId` → `404` « ParentCategory id does not exists. ».
+  - [ ] Add a `Bike` category under an `Article` parent → `404` « ParentCategory must belong to the same domain. ».
+  - [ ] Update a parent with one of its children (or grandchildren) as `parentCategoryId` → `404` « …would create a cycle… ».
+  - [ ] Change the domain of a category that has child categories → `404` « …some child categories belong to another domain. ».
+  - [ ] Change the domain of a category that holds Articles or BikeModels → `404` « …some Articles or BikeModels are attached to this category. ».
+  - [ ] Rename that same category without changing its domain → `204`.
+- [ ] 🟠 **Article / BikeModel** (`api/Stock/Article`, `api/Stock/BikeModel`)
+  - [ ] Add an Article with a `Bike` category → `404` « Category must belong to the Article domain. ».
+  - [ ] Add a BikeModel with an `Article` category → `404` « Category must belong to the Bike domain. ».
+  - [ ] Update an existing Article / BikeModel to a category of the wrong domain → `404`.
+  - [ ] Add with an unknown `categoryId` → `404` « Category id does not exists. » only (no domain error).
+  - [ ] Add with valid references and the right domain → `200`.
+  - [ ] `GetByIdAsync` of an Article → real `createdAt` / `updatedAt` (before : `0001-01-01T00:00:00`).
+  - [ ] `purchasePriceExclVat = 0` → accepted ; `salePriceInclVat = 0` → `400`.
+  - [ ] EAN with a wrong check digit (ex : `4006381333932`) → `400` ; valid EAN (ex : `4006381333931`) → accepted.
+  - [ ] BikeModel update with a price with 3 decimals (ex : `10.999`) → `400`.
+  - [ ] Delete a Brand still used by an Article (`api/Stock/Brand/DeleteAsync/{id}`) → `404` with the SQL message, not `500` ; the brand is still there.
+- [ ] 🟠 **Image** (`api/Stock/Image`)
+  - [ ] Both `articleId` and `bikeModelId` set, or none of them → `400`.
+  - [ ] Unknown `articleId` / `bikeModelId` → `404`.
+  - [ ] Two images with the same `imageName` → both `200`.
+- [ ] 🟢 **VatRate / BikeUnit** (`api/Stock/VatRate`, `api/Stock/BikeUnit`)
+  - [ ] VatRate with `rate = 0` → `200`.
+  - [ ] BikeUnit with an unknown `bikeModelId` or `locationId` → `404`.
+- [ ] 🟠 **Search by name** (`GetByNameAsync/{name}`)
+  - [ ] The response is a **JSON array**, even with a single result.
+  - [ ] Duplicate names (two images, two articles, two bike models, two categories in different domains) → all rows returned, ordered by id (before : `500` or an arbitrary row).
+  - [ ] Unknown name → `404`.
+- [ ] 🟠 **Customer / Employee** (`api/Customer`, `api/Employee`)
+  - [ ] Customer with `"email": null` → accepted ; with `"email": ""` → `400`.
+  - [ ] Employee without email → `400`.
+  - [ ] Phone numbers `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → accepted ; `12345` → `400`.
+  - [ ] Employee with `contractEndAt` = `hiredAt` (one-day contract) → accepted ; `contractEndAt` before `hiredAt` → `400`.
+  - [ ] Employee creation with a 4-char password → `400`.
+- [ ] 🔴 **Auth** (`api/Auth`, `api/AuthUser`)
+  - [ ] Login with a password shorter than 5 chars → `400` (see the [password data warning](#dto-review)).
+  - [ ] Login with a valid employee → `200` + token, refresh token cookie set.
+  - [ ] `AuthUser/UpdatePasswordAsync` with a new password shorter than 5 chars → `400`.
 
 <details>
 <summary>✅ <b>Done</b></summary>
 
 - [x] DTO validator tests : BikeModel, BikeUnit, Brand, Image, Location, VatRate (Add/Update).
+- [x] Entity validator tests (AppCore) : Category (own parent, parent exists, same domain, cycles incl. a loop already in the DB, children domain), Image, BikeUnit, BikeModel, Article. Shared helpers : `Fakes/FakeStockRepository<T>`, `TestHelpers/TestEntities`, `TestHelpers/ValidationAssert`.
+- [x] DTO mapper tests (WebApi) : every stock Add / Update / Response mapper, Customer, Employee, Role. Shared helper `TestHelpers/MappingAssert` (reflection : every DTO property must be mapped, test data without default values). **Bug found and fixed** : `StockArticleResponseDtoMapper` did not copy `CreatedAt` / `UpdatedAt` (the API returned `0001-01-01`).
 
 </details>
 

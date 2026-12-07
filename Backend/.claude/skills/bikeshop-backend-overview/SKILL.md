@@ -111,8 +111,8 @@ A new stock entity therefore needs **no manual DI registration**; a new Persons 
 
 | Project | Covers |
 |---|---|
-| `WebApi.Test` | DTO validators (`Validators/<Area>/<Entity>{Add,Update}DtoValidatorTest.cs`), mappers |
-| `AppCore.Test` | handlers / entity validators with **hand-written fakes** of repository interfaces |
+| `WebApi.Test` | DTO validators (`Validators/<Area>/<Entity>{Add,Update}DtoValidatorTest.cs`), mappers (`Mappers/Stock`, `Mappers/Persons`) with `TestHelpers/MappingAssert` (reflection : every DTO property mapped) |
+| `AppCore.Test` | handlers / entity validators with **hand-written fakes** : reuse `Fakes/FakeStockRepository<T>` (in-memory), `TestHelpers/TestEntities` (valid entities) and `TestHelpers/ValidationAssert.SingleError` |
 | `Domain.Test` | entity equality |
 | `Infrastructure.Test` | placeholder only (no DB integration tests) |
 
@@ -133,4 +133,4 @@ Never copy secrets (JWT secret, connection strings, Vault tokens) from `readme.m
 ## 10. Going deeper
 
 - `references/database.md` — the 3 SQL schemas (Persons, Stock, Shop), constraints that validators must mirror, and what is not implemented yet. Read it before touching a validator, a repository query or the schema.
-- `references/recipes.md` — step-by-step checklists : add a stock entity, add a field, add a Persons use case, write DTO validator tests, write a handler / entity validator test with fakes. Read it before starting one of those tasks.
+- `references/recipes.md` — step-by-step checklists : add a stock entity, add a field, add a Persons use case, write DTO validator tests, write a handler / entity validator test with fakes, write mapper tests. Read it before starting one of those tasks.

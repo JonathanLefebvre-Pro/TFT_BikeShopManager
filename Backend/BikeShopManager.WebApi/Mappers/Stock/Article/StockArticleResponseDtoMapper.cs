@@ -23,6 +23,8 @@ public class StockArticleResponseDtoMapper : StockDtoMapperBase<Article, StockAr
             MaxQuantity = entity.MaxQuantity,
             EAN = entity.EAN,
             IsActive = entity.IsActive,
+            CreatedAt = entity.CreatedAt,
+            UpdatedAt = entity.UpdatedAt,
         };
 
         return dto;

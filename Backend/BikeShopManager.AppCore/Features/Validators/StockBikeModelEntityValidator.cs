@@ -40,7 +40,23 @@ public class StockBikeModelEntityValidator : AbstractValidator<BikeModel>
                     return exist;
                 }
             )
-            .WithMessage("Category id does not exists.");
+            .WithMessage("Category id does not exists.")
+            // Not enforced by SQL : FK_BikeModels_Categories only checks that the id exists.
+            .MustAsync(
+                async (id, cancellationToken) =>
+                {
+                    Category? category = await _stockCategoryRepository.GetByIdAsync(
+                        id,
+                        cancellationToken
+                    );
+                    return string.Equals(
+                        category?.Domain,
+                        nameof(ECategoryDomain.Bike),
+                        StringComparison.OrdinalIgnoreCase
+                    );
+                }
+            )
+            .WithMessage("Category must belong to the Bike domain.");
 
         RuleFor(entity => entity.VatRateId)
             .Cascade(CascadeMode.Stop)

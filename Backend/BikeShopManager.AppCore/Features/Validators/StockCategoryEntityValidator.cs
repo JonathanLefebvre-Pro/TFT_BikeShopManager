@@ -7,10 +7,18 @@ namespace BikeShopManager.AppCore.Features.Validators;
 public class StockCategoryEntityValidator : AbstractValidator<Category>
 {
     private readonly IStockRepository<Category> _stockCategoryRepository;
+    private readonly IStockRepository<Article> _stockArticleRepository;
+    private readonly IStockRepository<BikeModel> _stockBikeModelRepository;
 
-    public StockCategoryEntityValidator(IStockRepository<Category> stockCategoryRepository)
+    public StockCategoryEntityValidator(
+        IStockRepository<Category> stockCategoryRepository,
+        IStockRepository<Article> stockArticleRepository,
+        IStockRepository<BikeModel> stockBikeModelRepository
+    )
     {
         _stockCategoryRepository = stockCategoryRepository;
+        _stockArticleRepository = stockArticleRepository;
+        _stockBikeModelRepository = stockBikeModelRepository;
 
         When(
             entity => entity.ParentCategoryId is not null,
@@ -94,8 +102,54 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                     .WithMessage(
                         "Domain cannot be changed : some child categories belong to another domain."
                     );
+
+                // On update : the domain cannot change while Articles or BikeModels are attached
+                // (they would end up in a category of the wrong domain).
+                // Only checked when the domain really changes : a simple rename stays possible.
+                RuleFor(entity => entity.Domain)
+                    .MustAsync(
+                        async (category, domain, cancellationToken) =>
+                        {
+                            Category? current = await _stockCategoryRepository.GetByIdAsync(
+                                category.Id,
+                                cancellationToken
+                            );
+                            if (
+                                current is null
+                                || string.Equals(
+                                    current.Domain,
+                                    domain,
+                                    StringComparison.OrdinalIgnoreCase
+                                )
+                            )
+                                return true;
+
+                            return !await HasAttachedItemsAsync(category.Id, cancellationToken);
+                        }
+                    )
+                    .WithMessage(
+                        "Domain cannot be changed : some Articles or BikeModels are attached to this category."
+                    );
             }
         );
+    }
+
+    /// <summary>
+    /// Returns true if at least one Article or BikeModel (active or not) uses this category.
+    /// </summary>
+    private async Task<bool> HasAttachedItemsAsync(
+        int categoryId,
+        CancellationToken cancellationToken
+    )
+    {
+        IEnumerable<Article> articles = await _stockArticleRepository.GetAsync(cancellationToken);
+        if (articles.Any(article => article.CategoryId == categoryId))
+            return true;
+
+        IEnumerable<BikeModel> bikeModels = await _stockBikeModelRepository.GetAsync(
+            cancellationToken
+        );
+        return bikeModels.Any(bikeModel => bikeModel.CategoryId == categoryId);
     }
 
     /// <summary>

@@ -40,7 +40,23 @@ public class StockArticleEntityValidator : AbstractValidator<Article>
                     return exist;
                 }
             )
-            .WithMessage("Category id does not exists.");
+            .WithMessage("Category id does not exists.")
+            // Not enforced by SQL : FK_Articles_Categories only checks that the id exists.
+            .MustAsync(
+                async (id, cancellationToken) =>
+                {
+                    Category? category = await _stockCategoryRepository.GetByIdAsync(
+                        id,
+                        cancellationToken
+                    );
+                    return string.Equals(
+                        category?.Domain,
+                        nameof(ECategoryDomain.Article),
+                        StringComparison.OrdinalIgnoreCase
+                    );
+                }
+            )
+            .WithMessage("Category must belong to the Article domain.");
 
         RuleFor(entity => entity.VatRateId)
             .Cascade(CascadeMode.Stop)
