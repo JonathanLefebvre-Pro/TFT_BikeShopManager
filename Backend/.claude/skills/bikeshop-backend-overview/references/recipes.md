@@ -39,7 +39,7 @@ No generic pipeline here : one command or query record + one handler per use cas
 - Query : `record XxxQuery(...) : IQueryDefinition<TResult>`; handler `: IQueryHandlerAsync<XxxQuery, TResult>`.
 - New repository : interface in `AppCore/Interfaces/Repositories`, implementation in `Infrastructure/Services/Repositories`, **explicit** `AddScoped` in `Infrastructure/Extensions/DependencyInjectionExtension`.
 - Errors : add to the area catalog (`CustomerErrors`, `EmployeeErrors`…), as `static Error` properties.
-- Controller : primary constructor `(IDispatcher Dispatcher)`, `[Authorize(Roles = "...")]` per action, validate the DTO, map, dispatch, return `this.FromResult(result)` (remember : every failure becomes 404).
+- Controller : primary constructor `(IDispatcher Dispatcher)`, `[Authorize(Roles = "...")]` per action, validate the DTO, map, dispatch, return `this.FromResult(result)` (the status code comes from the error code, see SKILL.md §3 ; a new error kind goes in `ToStatusCode`).
 - Passwords : hash with `PasswordHashExtension.HashPassword` (Argon2); validate with `MustBeValidPassword()`.
 
 ## 4. Write DTO validator tests

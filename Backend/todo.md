@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — Backend To-Do
 
-> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **28 / 58 done (48 %)**
+> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **29 / 58 done (50 %)**
 
 ### 🧭 Legend
 
@@ -21,7 +21,7 @@
 | [🔎 Search by name](#search) | 1 | 2 | — |
 | [🧾 DTO validation review](#dto-review) | 6 | 8 | 🔴 Check existing employee passwords |
 | [🧪 Tests](#tests) | 3 | 8 | 🟠 Manual tests with Scalar |
-| [🧹 API behaviour & code quality](#quality) | 0 | 3 | 🟠 HTTP status codes of `FromResult` |
+| [🧹 API behaviour & code quality](#quality) | 1 | 2 | 🟢 `#warning` in `UpdateStockCommandHandler` |
 | [🔐 Security](#security) | 0 | 3 | 🔴 Pkcs vulnerability, stock `[Authorize]` |
 
 ---
@@ -106,11 +106,11 @@
 ## ⚖️ Validators vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
 
 > [!TIP]
-> **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (the SQL exception reaches the client : `404` with the raw SQL message, or `500` where it is not caught).
+> **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (the SQL exception reaches the client : `500` with the raw SQL message).
 
 ### ⬜ Open
 
-- [ ] 🟠 **Stock deletion : check the references before deleting** — today the `DELETE` is sent as is : a row still referenced is refused by a SQL foreign key, and the client gets a `404` with the raw SQL message.
+- [ ] 🟠 **Stock deletion : check the references before deleting** — today the `DELETE` is sent as is : a row still referenced is refused by a SQL foreign key, and the client gets a `500` with the raw SQL message. Target : `409` with a clear message.
   - Add a check per entity (delete validator or dedicated handler check), with a clear error message :
 
     | Entity | Still referenced by |
@@ -126,7 +126,7 @@
 - [ ] 🟠 **Customer / Employee : unique email** (`UX_Users_Email` on `Persons.Users`) — not checked before SQL :
   - Add : an email already used by **another** person (different identity) → the insert fails in SQL.
   - Update : no check at all → setting the email of another person fails in SQL.
-  - Both end in a `404` with the raw SQL message → check with `GetUserByMail` first and return a clear `AlreadyExists` error.
+  - Both end in a `500` with the raw SQL message → check with `GetUserByMail` first and return a clear `AlreadyExists` error.
 
 ### 💡 Optional
 
@@ -142,7 +142,7 @@
 - [x] **BikeModel** : `PrecisionScale(10, 2)` on both prices in the Update validator (otherwise SQL silently rounds).
 - [x] **BikeModel** : `MustBeValidEan13()` instead of the regex (EAN check digit, same as Article).
 - [x] **Article / BikeModel** *(decision)* : `PurchasePriceExclVat = 0` allowed, aligned with SQL (`SalePriceInclVat` unchanged).
-- [x] **Stock deletion** : `DeleteStockCommandHandler` catches the exceptions (ex : FK violation) and returns a failed `Result` (rollback + `404`) instead of an unhandled `500` + unit tests.
+- [x] **Stock deletion** : `DeleteStockCommandHandler` catches the exceptions (ex : FK violation) and returns a failed `Result` (rollback, `Error` body with the SQL message, `500` since the `FromResult` status codes) instead of an unhandled exception + unit tests.
 
 </details>
 
@@ -225,39 +225,46 @@
 > | `AddAsync` OK | `200` + new id |
 > | `UpdateAsync` OK | `204` |
 > | DTO validation error (shape, length, format) | `400` |
-> | Entity validator / business error (unknown id, wrong domain, duplicate…) | `404` *(known behaviour of `FromResult`)* |
+> | Not found (route id, name search, empty table) | `404` |
+> | Already exists (duplicate on a unique field) | `409` |
+> | Entity validator (unknown referenced id, wrong domain, cycle…) | `422` |
+> | Wrong credentials / token | `401` |
+> | Exception (SQL error…) or operation without effect | `500` |
+>
+> Every error body is `{ "code": "…", "message": "…" }` (except the DTO validation `400`, a `ValidationProblem`).
 >
 > Check the **error message** too, not only the status code. Tick a group once all its cases behave as expected.
 
 - [ ] 🔴 **Categories** (`api/Stock/Category`) — also closes the 🔍 item of the [Categories](#categories) section.
   - [ ] Add `{ "name": "Test", "parentCategoryId": null, "domain": "bike" }` → `200`, `GetByIdAsync` shows `"domain": "Bike"` (normalized).
-  - [ ] Add the same category a second time → `404` (already exists).
-  - [ ] Update a category with the name / parent / domain of another one → `404` (already exists).
-  - [ ] Update a category with `parentCategoryId` = its own id → `404` « ParentCategoryId must be different from Category Id. ».
-  - [ ] Add a category with an unknown `parentCategoryId` → `404` « ParentCategory id does not exists. ».
-  - [ ] Add a `Bike` category under an `Article` parent → `404` « ParentCategory must belong to the same domain. ».
-  - [ ] Update a parent with one of its children (or grandchildren) as `parentCategoryId` → `404` « …would create a cycle… ».
-  - [ ] Change the domain of a category that has child categories → `404` « …some child categories belong to another domain. ».
-  - [ ] Change the domain of a category that holds Articles or BikeModels → `404` « …some Articles or BikeModels are attached to this category. ».
+  - [ ] Add the same category a second time → `409` (already exists).
+  - [ ] Update a category with the name / parent / domain of another one → `409` (already exists).
+  - [ ] Update a category with `parentCategoryId` = its own id → `422` « ParentCategoryId must be different from Category Id. ».
+  - [ ] Add a category with an unknown `parentCategoryId` → `422` « ParentCategory id does not exists. ».
+  - [ ] Add a `Bike` category under an `Article` parent → `422` « ParentCategory must belong to the same domain. ».
+  - [ ] Update a parent with one of its children (or grandchildren) as `parentCategoryId` → `422` « …would create a cycle… ».
+  - [ ] Change the domain of a category that has child categories → `422` « …some child categories belong to another domain. ».
+  - [ ] Change the domain of a category that holds Articles or BikeModels → `422` « …some Articles or BikeModels are attached to this category. ».
   - [ ] Rename that same category without changing its domain → `204`.
+  - [ ] `EnableAsync` / `DisableAsync` of an Article or a BikeModel with an unknown id → `404` (before : no existence check).
 - [ ] 🟠 **Article / BikeModel** (`api/Stock/Article`, `api/Stock/BikeModel`)
-  - [ ] Add an Article with a `Bike` category → `404` « Category must belong to the Article domain. ».
-  - [ ] Add a BikeModel with an `Article` category → `404` « Category must belong to the Bike domain. ».
-  - [ ] Update an existing Article / BikeModel to a category of the wrong domain → `404`.
-  - [ ] Add with an unknown `categoryId` → `404` « Category id does not exists. » only (no domain error).
+  - [ ] Add an Article with a `Bike` category → `422` « Category must belong to the Article domain. ».
+  - [ ] Add a BikeModel with an `Article` category → `422` « Category must belong to the Bike domain. ».
+  - [ ] Update an existing Article / BikeModel to a category of the wrong domain → `422`.
+  - [ ] Add with an unknown `categoryId` → `422` « Category id does not exists. » only (no domain error).
   - [ ] Add with valid references and the right domain → `200`.
   - [ ] `GetByIdAsync` of an Article → real `createdAt` / `updatedAt` (before : `0001-01-01T00:00:00`).
   - [ ] `purchasePriceExclVat = 0` → accepted ; `salePriceInclVat = 0` → `400`.
   - [ ] EAN with a wrong check digit (ex : `4006381333932`) → `400` ; valid EAN (ex : `4006381333931`) → accepted.
   - [ ] BikeModel update with a price with 3 decimals (ex : `10.999`) → `400`.
-  - [ ] Delete a Brand still used by an Article (`api/Stock/Brand/DeleteAsync/{id}`) → `404` with the SQL message, not `500` ; the brand is still there.
+  - [ ] Delete a Brand still used by an Article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` with the SQL message (no unhandled exception), the brand is still there. `409` once the reference check is done.
 - [ ] 🟠 **Image** (`api/Stock/Image`)
   - [ ] Both `articleId` and `bikeModelId` set, or none of them → `400`.
-  - [ ] Unknown `articleId` / `bikeModelId` → `404`.
+  - [ ] Unknown `articleId` / `bikeModelId` → `422`.
   - [ ] Two images with the same `imageName` → both `200`.
 - [ ] 🟢 **VatRate / BikeUnit** (`api/Stock/VatRate`, `api/Stock/BikeUnit`)
   - [ ] VatRate with `rate = 0` → `200`.
-  - [ ] BikeUnit with an unknown `bikeModelId` or `locationId` → `404`.
+  - [ ] BikeUnit with an unknown `bikeModelId` or `locationId` → `422`.
 - [ ] 🟠 **Search by name** (`GetByNameAsync/{name}`)
   - [ ] The response is a **JSON array**, even with a single result.
   - [ ] Duplicate names (two images, two articles, two bike models, two categories in different domains) → all rows returned, ordered by id (before : `500` or an arbitrary row).
@@ -290,12 +297,16 @@
 
 ### ⬜ Open
 
-- [ ] 🟠 **HTTP status codes of `FromResult`** (`ControllerBaseExtensions`) — every failure is returned as `404`.
-  - Target : `404` not found, `409` already exists, `400` / `422` entity validation errors (`StockError.FromValidation`), `500` exceptions.
-  - Map on the `Error.Code` (ex : suffix `.NotFound`, `.AlreadyExists`, `.ValidationError`, `Error.Exception`), then update the Scalar checklist (it expects `404` everywhere today).
 - [ ] 🟢 **`#warning` in `UpdateStockCommandHandler`** — the route id is written into `command.Entity.Id` only so that the entity validator knows it is an update.
   - Ex : pass the id to the validator through `ValidationContext.RootContextData`, or give the command the entity with its id already set.
 - [ ] 🟢 **`cancellationToken` ignored** — `StockArticleRepository.GetAsync` and `StockBikeModelRepository.GetAsync` call `QueryAsync(sql, transaction:)` without `CommandDefinition` : use `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` like the other queries.
+
+<details>
+<summary>✅ <b>Done</b></summary>
+
+- [x] **HTTP status codes** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choose the status from the error code : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (entity validators), `400` InvalidPassword, `401` AuthError, `500` Exception and operations without effect. Used by `FromResult` and by every controller (no more direct `NotFound(error)`). Stock `Enable` / `Disable` now check that the id exists (`404` instead of `500`). Unit tests, including a check that every error of the catalogs has an explicit mapping.
+
+</details>
 
 ---
 

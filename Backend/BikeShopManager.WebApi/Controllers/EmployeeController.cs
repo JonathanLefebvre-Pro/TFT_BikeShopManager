@@ -50,7 +50,7 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Ok(responseDto);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetByRoleIdAsync/{id}")]
@@ -74,7 +74,7 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Ok(dtos);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetCountAsync")]
@@ -101,7 +101,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToEmployeeResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("UpdateAsync/{id}")]

@@ -64,7 +64,7 @@ HTTP ─► Controller
 - `IDbSession` / `DbSession` : one scoped connection + current transaction. Repositories always pass `_dbSession.Transaction` and the `cancellationToken` through `new CommandDefinition(...)`.
 
 **⚠️ Known behaviours worth remembering**
-- `ControllerBaseExtensions.FromResult` maps **every** failure to **404** (including AlreadyExists, validation errors from the entity validator, exceptions). Only DTO validation returns 400.
+- `ControllerBaseExtensions.FromResult` / `FromError` choose the status from the **error code** (`ToStatusCode`, suffix after the last `.`) : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (entity validators), `400` InvalidPassword, `401` any `AuthError.*`, `500` Exception and Not{Inserted,Updated,Deleted,Enabled,Disabled}. DTO validation returns `400` (`ValidationProblem`). A **new error kind** must be added to `ToStatusCode` (a test checks every catalog). In controllers, use `this.FromError(result.Error)`, never `NotFound(...)` directly.
 - Handlers catch exceptions and return them as a failed `Result` (no global exception middleware).
 - Stock endpoints have their `[Authorize]` attributes **commented out**; Customer / Employee / Role endpoints are protected by roles (`Admin, Manager, Seller, Mechanic`).
 
@@ -99,7 +99,7 @@ A new stock entity therefore needs **no manual DI registration**; a new Persons 
 ## 6. Conventions to follow
 
 - **Validation split** : DTO validators check shape (required, lengths, formats, enums, ranges, `PrecisionScale`). Entity validators check what needs the DB (ids exist, parent / cycles, domain consistency). Duplicate checks on unique fields are in the repository (`ExistAsync` / `ExistAndDifAsync`).
-- **Validator vs SQL rule of thumb** : a validator may be **stricter** than SQL (clean 400), never **more permissive** (SQL exception → 404/500). When touching a validator, open the matching `CREATE TABLE` and compare lengths, `CHECK`, `UNIQUE`, `DECIMAL(p,s)`. Comment the link (`// SQL : CK_Articles_Prices (>= 0)`).
+- **Validator vs SQL rule of thumb** : a validator may be **stricter** than SQL (clean 400), never **more permissive** (SQL exception → 500 with the raw SQL message). When touching a validator, open the matching `CREATE TABLE` and compare lengths, `CHECK`, `UNIQUE`, `DECIMAL(p,s)`. Comment the link (`// SQL : CK_Articles_Prices (>= 0)`).
 - **Reusable rules** in `WebApi/Extensions/ValidatorExtensions.cs` : `MustBeValidEan13()`, `MustBeValidPassword()` (shared by employee creation, login and password update), `MustBeValidPhoneNumber()` (Belgian + foreign), `BeValidBirthDate`. Prefer adding a rule there over copying a regex.
 - **Enum-like strings** (Category `Domain`, BikeUnit `Status`) : validated with `IsEnumName`, stored as strings, normalized to the enum name in mappers.
 - **Nullable optional fields** : `null` means "not provided"; an empty string is usually rejected.

@@ -49,7 +49,7 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Ok(responseDto);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetCountAsync")]
@@ -79,7 +79,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToCustomerResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("UpdateAsync/{id}")]

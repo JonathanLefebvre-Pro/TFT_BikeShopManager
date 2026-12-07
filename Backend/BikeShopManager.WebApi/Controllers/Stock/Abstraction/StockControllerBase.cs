@@ -42,7 +42,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 return this.Ok(dtos);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetByIdAsync/{id}")]
@@ -64,7 +64,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
                 return this.Ok(dto);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetByNameAsync/{name}")]
@@ -103,7 +103,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             >(new GetStockByIdQuery<TEntity>(id), cancellationToken);
 
             if (!existing.IsSuccess)
-                return this.NotFound(existing.Error);
+                return this.FromError(existing.Error);
 
             Result result = await _dispatcher.SendCommandAsync<DeleteStockCommand<TEntity>>(
                 new DeleteStockCommand<TEntity>(id),

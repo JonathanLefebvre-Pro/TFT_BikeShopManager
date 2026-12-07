@@ -3,6 +3,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.WebApi.Dtos;
+using BikeShopManager.WebApi.Extensions.Controller;
 using BikeShopManager.WebApi.Mappers;
 using BikeShopManager.WebApi.ScalarAttributes;
 using Microsoft.AspNetCore.Authorization;
@@ -35,7 +36,7 @@ namespace BikeShopManager.WebApi.Controllers
                 return this.Ok(dtos);
             }
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetByIdAsync/{id}")]
@@ -51,7 +52,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToRoleResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("GetByEmployeeIdAsync/{id}")]
@@ -70,7 +71,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToRoleResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
     }
 }

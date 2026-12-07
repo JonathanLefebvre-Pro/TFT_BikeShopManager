@@ -7,8 +7,10 @@ using BikeShopManager.Domain.Entities.Stock;
 
 namespace BikeShopManager.AppCore.Features.Commands.Stock;
 
-public class EnableStockCommandHandler<TEntity>(IStockActivableRepository<TEntity> Repository)
-    : ICommandHandlerAsync<EnableStockCommand<TEntity>>
+public class EnableStockCommandHandler<TEntity>(
+    IStockActivableRepository<TEntity> Repository,
+    IStockRepository<TEntity> StockRepository
+) : ICommandHandlerAsync<EnableStockCommand<TEntity>>
     where TEntity : StockEntityBase, IActivable
 {
     public async Task<Result> HandleAsync(
@@ -16,6 +18,10 @@ public class EnableStockCommandHandler<TEntity>(IStockActivableRepository<TEntit
         CancellationToken cancellationToken
     )
     {
+        // Without this check an unknown id ends as NotEnabled (500) instead of NotFound (404)
+        if (!await StockRepository.ExistAsync(command.Id, cancellationToken))
+            return StockError<TEntity>.NotFound;
+
         return await Repository.Enable(command.Id, cancellationToken)
             ? Result.Success()
             : Result.Failure(StockError<TEntity>.NotEnabled);

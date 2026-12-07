@@ -42,7 +42,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToEmployeeResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
 
         [Route("UpdatePasswordAsync")]
@@ -85,7 +85,7 @@ namespace BikeShopManager.WebApi.Controllers
             if (result.IsSuccess)
                 return this.Ok(result.Data.ToRoleResponseDto());
 
-            return this.NotFound(result.Error);
+            return this.FromError(result.Error);
         }
     }
 }
