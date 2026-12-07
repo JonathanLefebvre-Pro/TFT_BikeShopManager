@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **29 / 63 faits (46 %)**
+> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **30 / 63 faits (48 %)**
 
 ### 🧭 Légende
 
@@ -23,7 +23,7 @@
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
 | [🤝 Contrat de l'API pour le frontend](#api-contract) | 0 | 6 | 🔴 Liste vide → `200 []` |
 | [🧹 Comportement de l'API & qualité du code](#quality) | 1 | 2 | 🟢 `#warning` dans `UpdateStockCommandHandler` |
-| [🔐 Sécurité](#security) | 0 | 3 | 🔴 Faille Pkcs, `[Authorize]` du stock |
+| [🔐 Sécurité](#security) | 1 | 2 | 🔴 `[Authorize]` du stock |
 
 ---
 
@@ -34,13 +34,12 @@
 > Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
 >
 > **Ordre proposé :**
-> 1. 🔴 [Corriger la faille Pkcs](#security) *(rapide, indépendant du front)*
-> 2. 🔴 [Contrat de l'API : liste vide, formats d'erreur, messages d'exception](#api-contract)
-> 3. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
-> 4. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 5. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
-> 6. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 7. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+> 1. 🔴 [Contrat de l'API : liste vide, formats d'erreur, messages d'exception](#api-contract)
+> 2. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 3. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 4. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 5. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 6. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
@@ -346,16 +345,15 @@
 
 ## 🔐 Sécurité
 
-> [!CAUTION]
-> **Faille dans un paquet NuGet** — `System.Security.Cryptography.Pkcs 9.0.18`, dépendance transitive de `Microsoft.Data.SqlClient 7.1.1` (WebApi et WebApi.Test).
-
-- [ ] 🔴 **Corriger la faille Pkcs**
-  - 🔴 Haute : `NU1903` — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx)
-  - 🟠 Modérée : `NU1902` — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)
-  - **Correction :** mettre à jour `Microsoft.Data.SqlClient` si une version plus récente embarque un Pkcs corrigé, sinon ajouter une `PackageReference` explicite vers un `System.Security.Cryptography.Pkcs` corrigé.
-  - **Vérification :** `dotnet list package --vulnerable --include-transitive`
 - [ ] 🔴 **Routes du stock sans authentification** *(décision en attente sur les rôles)* — `[Authorize]` est en commentaire dans `StockControllerBase` et `StockActivableControllerBase`, et absent des `AddAsync` / `UpdateAsync` des 8 contrôleurs du stock : n'importe qui peut ajouter, modifier, supprimer, activer ou désactiver du stock sans jeton.
   - Remettre les attributs (proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`), puis refaire la checklist Scalar en étant connecté.
   - À faire avec le point sur les [mots de passe à la connexion](#dto-review), sinon certains employés ne pourront pas utiliser le front.
 - [ ] 🔴 **Messages d'exception bruts renvoyés au client** — les handlers transforment chaque exception en `Error(Error.Exception.Code, exception.Message)` : les messages SQL (tables, contraintes, valeurs) arrivent jusqu'au client, et le front afficherait un texte technique.
   - Écrire l'exception dans les logs (Serilog) et renvoyer un message générique ; garder les détails uniquement dans les logs.
+
+<details>
+<summary>✅ <b>Faits</b></summary>
+
+- [x] **Faille Pkcs** (`NU1903` haute — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx), `NU1902` modérée — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)) : `Microsoft.Data.SqlClient` 7.1.1 → **7.1.2** (version corrective), qui embarque `System.Security.Cryptography.Pkcs` 9.0.21 au lieu de 9.0.18. `dotnet list package --vulnerable --include-transitive` : plus aucun paquet vulnérable.
+
+</details>

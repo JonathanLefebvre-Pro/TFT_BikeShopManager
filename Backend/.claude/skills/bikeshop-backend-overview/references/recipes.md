@@ -114,7 +114,7 @@ Files : `WebApi.Test/Mappers/Stock/StockEntityMapperTest.cs` (Add / Update, DTO 
 
 ## 7. Finish a task
 
-1. `dotnet build BikeShopManager.WebApi.slnx` : no new warnings (existing ones : `#warning` TODOs, NU1902/NU1903 Pkcs, one xUnit1026 in Infrastructure.Test).
+1. `dotnet build BikeShopManager.WebApi.slnx` : no new warnings (existing ones : 2 `#warning` TODOs, one xUnit1026 in Infrastructure.Test ; no NuGet vulnerability warning since SqlClient 7.1.2).
 2. `dotnet test BikeShopManager.WebApi.slnx` : report counts (passed / new).
 3. Update `Todo.md` (status, header progress, overview table).
 4. Summarize in French : what changed (with file links), test results, what could not be verified (SQL → Scalar), decisions left to the user.
