@@ -6,7 +6,7 @@ description: Global map of the BikeShopManager backend (.NET 10 Web API, Clean A
 # BikeShopManager — Backend overview
 
 A bike shop management API (stock, customers, employees, later orders / invoices).
-The user writes in **French**; reply in French. Code, comments and `Todo.md` are in **English**.
+The user writes in **French**; reply in French. Code and code comments are in **English**; the documentation (`readme.md`, `Todo.md`) is in **French** (rewritten in French on `main`).
 
 > This map was written on 2026-12-07. The code evolves: when a detail matters for a change
 > (a signature, a file name), open the file and confirm it before relying on it.
@@ -128,7 +128,7 @@ Never copy secrets (JWT secret, connection strings, Vault tokens) from `readme.m
 
 ## 9. Project tracking
 
-`Todo.md` (root) is the backlog : sections with ✅ / ⬜ / 🔍 / 💡 statuses and 🔴 🟠 🟢 ⚪ priorities, done items folded in `<details>`, an overview table and a progress bar in the header. When you finish or discover work, update it (keep the counts in the header and the overview table in sync).
+`Todo.md` (root) is the backlog : written in **French**, sections with ✅ / ⬜ / 🔍 / 💡 statuses and 🔴 🟠 🟢 ⚪ priorities, done items folded in `<details>`, an overview table and a progress bar in the header. When you finish or discover work, update it (keep the counts in the header and the overview table in sync). A "Décisions en attente" note in "Prochaines étapes" lists the choices left to the user : remove a line once decided.
 
 ## 10. Going deeper
 

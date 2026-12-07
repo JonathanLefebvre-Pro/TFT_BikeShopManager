@@ -1,61 +1,72 @@
-# 🚲 BikeShopManager — Backend To-Do
+# 🚲 BikeShopManager — To-Do du backend
 
-> **Last update :** 2026-12-07 &nbsp;·&nbsp; **Progress :** `██████████░░░░░░░░░░` **29 / 58 done (50 %)**
+> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **29 / 63 faits (46 %)**
 
-### 🧭 Legend
+### 🧭 Légende
 
-| Status | Meaning | | Priority | Meaning |
+| Statut | Signification | | Priorité | Signification |
 |:---:|---|---|:---:|---|
-| ✅ | Done | | 🔴 | High — bug, security or data risk |
-| ⬜ | To do | | 🟠 | Medium — should be done soon |
-| 🔍 | Code present, to verify | | 🟢 | Low — cleanup / consistency |
-| 💡 | Optional idea | | ⚪ | Optional — only if needed |
+| ✅ | Fait | | 🔴 | Haute — bug, sécurité ou risque sur les données |
+| ⬜ | À faire | | 🟠 | Moyenne — à faire bientôt |
+| 🔍 | Code présent, à vérifier | | 🟢 | Basse — nettoyage / cohérence |
+| 💡 | Idée optionnelle | | ⚪ | Optionnelle — seulement si besoin |
 
-### 📊 Overview
+### 📊 Vue d'ensemble
 
-| Section | Done | Open | Next step |
+| Section | Faits | Ouverts | Prochaine étape |
 |---|:---:|:---:|---|
-| [📦 Stock foundations](#stock) | 9 | 0 | — |
-| [🗂️ Categories](#categories) | 3 | 3 | 🔍 Verify the category checks (Scalar) |
-| [⚖️ Validators vs SQL](#validators-sql) | 6 | 3 | 🟠 Stock deletion references |
-| [🔎 Search by name](#search) | 1 | 2 | — |
-| [🧾 DTO validation review](#dto-review) | 6 | 8 | 🔴 Check existing employee passwords |
-| [🧪 Tests](#tests) | 3 | 8 | 🟠 Manual tests with Scalar |
-| [🧹 API behaviour & code quality](#quality) | 1 | 2 | 🟢 `#warning` in `UpdateStockCommandHandler` |
-| [🔐 Security](#security) | 0 | 3 | 🔴 Pkcs vulnerability, stock `[Authorize]` |
+| [📦 Fondations du stock](#stock) | 9 | 0 | — |
+| [🗂️ Catégories](#categories) | 3 | 3 | 🔍 Vérifier les contrôles des catégories (Scalar) |
+| [⚖️ Validateurs vs SQL](#validators-sql) | 6 | 3 | 🔴 Références avant suppression |
+| [🔎 Recherche par nom](#search) | 1 | 1 | — |
+| [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
+| [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
+| [🤝 Contrat de l'API pour le frontend](#api-contract) | 0 | 6 | 🔴 Liste vide → `200 []` |
+| [🧹 Comportement de l'API & qualité du code](#quality) | 1 | 2 | 🟢 `#warning` dans `UpdateStockCommandHandler` |
+| [🔐 Sécurité](#security) | 0 | 3 | 🔴 Faille Pkcs, `[Authorize]` du stock |
 
 ---
 
-## 🔥 Next up
+## 🔥 Prochaines étapes
 
 > [!IMPORTANT]
-> **Priority items, in suggested order :**
-> 1. 🔴 [Security : Pkcs vulnerability](#security)
-> 2. 🔴 [Security : stock endpoints without authentication](#security)
-> 3. 🔴 [Check existing employees with a password shorter than 5 chars](#dto-review)
-> 4. 🔍 [Verify the category checks already in the code](#categories)
-> 5. 🟠 [Check existing Articles / BikeModels in a category of the wrong domain](#categories)
-> 6. 🟠 [Manual tests with Scalar (checklist)](#tests)
-> 7. 🟠 [Stock deletion : check the references before deleting](#validators-sql)
+> **Objectif : un backend stable avant d'implémenter la gestion du stock dans le frontend.**
+> Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
+>
+> **Ordre proposé :**
+> 1. 🔴 [Corriger la faille Pkcs](#security) *(rapide, indépendant du front)*
+> 2. 🔴 [Contrat de l'API : liste vide, formats d'erreur, messages d'exception](#api-contract)
+> 3. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 4. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 5. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 6. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 7. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+
+> [!NOTE]
+> **❓ Décisions en attente**
+> - **Rôles du stock** : qui peut lire, qui peut modifier ? *(proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`)*
+> - **Liste vide** : renvoyer `200 []` au lieu de `404` ? *(recommandé)*
+> - **Routes supplémentaires** : lesquelles seront utiles aux écrans du front ?
+> - **Erreurs des validateurs d'entité** : garder `422`, ou `400` comme les erreurs de format ? *(une ligne dans `ToStatusCode`)*
 
 ---
 
 <a id="stock"></a>
 
-## 📦 Stock foundations
+## 📦 Fondations du stock
 
 <details>
-<summary>✅ <b>9 / 9 done</b> — click to expand</summary>
+<summary>✅ <b>9 / 9 faits</b> — cliquer pour déplier</summary>
 
-- [x] Implement stock controllers
-- [x] Add stock DTOs
-- [x] Implement stock DTO mappers
-- [x] Check stock DTOs required fields
-- [x] Implement stock DTO validators
-- [x] Implement update stock repositories
-- [x] Validation for EAN
-- [x] Validation for URL
-- [x] Async validation of the foreign key ids (entity validators in AppCore, checked against the DB)
+- [x] Contrôleurs du stock
+- [x] DTO du stock
+- [x] Mappers des DTO du stock
+- [x] Champs obligatoires des DTO du stock
+- [x] Validateurs des DTO du stock
+- [x] Mise à jour dans les repositories du stock
+- [x] Validation de l'EAN
+- [x] Validation de l'URL
+- [x] Validation asynchrone des ids des clés étrangères (validateurs d'entité dans AppCore, vérifiés en base)
 
 </details>
 
@@ -63,15 +74,15 @@
 
 <a id="categories"></a>
 
-## 🗂️ Categories
+## 🗂️ Catégories
 
-### ⬜ Open
+### ⬜ À faire
 
-- [ ] 🔍 🔴 **Verify the category checks already in the code** → run the [Categories group of the Scalar checklist](#tests), then tick this item :
-  - own parent : `StockCategoryEntityValidator` (`CK_Categories_NotOwnParent`), unit-tested ✔ ;
-  - duplicate on add : `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId, `UQ_Categories_Domain_ParentCategoryId_Name`) ;
-  - duplicate on update : `StockCategoryRepository.ExistAndDifAsync`.
-- [ ] 🟠 **Existing data : Articles / BikeModels in a category of the wrong domain** — since the new domain rule, such rows can no longer be updated without changing their category. Find them, then fix them (ask before touching the data) :
+- [ ] 🔍 🔴 **Vérifier les contrôles des catégories déjà présents dans le code** → dérouler le [groupe Catégories de la checklist Scalar](#tests), puis cocher ce point :
+  - propre parent : `StockCategoryEntityValidator` (`CK_Categories_NotOwnParent`), testé unitairement ✔ ;
+  - doublon à l'ajout : `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId, `UQ_Categories_Domain_ParentCategoryId_Name`) ;
+  - doublon à la modification : `StockCategoryRepository.ExistAndDifAsync`.
+- [ ] 🟠 **Données existantes : articles / modèles dans une catégorie du mauvais domaine** — depuis la règle sur le domaine, ces lignes ne peuvent plus être modifiées sans changer de catégorie. Les repérer, puis les corriger (demander avant de toucher aux données) :
 
     ```sql
     SELECT a.Id, a.Name, c.Name AS Category, c.Domain
@@ -83,19 +94,19 @@
     WHERE c.Domain <> 'Bike';
     ```
 
-### 💡 Optional
+### 💡 Optionnel
 
-- [ ] ⚪ **Domain validation, performance** — replace the in-memory check of child categories (`GetAsync()` + LINQ in `StockCategoryEntityValidator`) with a dedicated SQL query :
+- [ ] ⚪ **Validation du domaine, performances** — remplacer la vérification en mémoire des sous-catégories (`GetAsync()` + LINQ dans `StockCategoryEntityValidator`) par une requête SQL dédiée :
   - `EXISTS ... WHERE ParentCategoryId = @Id AND Domain <> @Domain`
-  - through a new `IStockCategoryRepository : IStockRepository<Category>` (register it in DI and inject it in the validator).
-  - same for the attached items check (`HasAttachedItemsAsync` loads every Article and BikeModel) : `EXISTS (SELECT 1 FROM Stock.Articles WHERE CategoryId = @Id)`, idem for `Stock.BikeModels`.
+  - via un nouveau `IStockCategoryRepository : IStockRepository<Category>` (à enregistrer dans la DI et à injecter dans le validateur) ;
+  - idem pour les éléments rattachés (`HasAttachedItemsAsync` charge tous les articles et modèles) : `EXISTS (SELECT 1 FROM Stock.Articles WHERE CategoryId = @Id)`, idem pour `Stock.BikeModels`.
 
 <details>
-<summary>✅ <b>Done</b></summary>
+<summary>✅ <b>Faits</b></summary>
 
-- [x] Getting a category by name when two categories share the same name → `GetByNameAsync/{name}` now returns a list for every stock entity.
-- [x] **Article / BikeModel : category domain** — `StockArticleEntityValidator` requires a category of the `Article` domain, `StockBikeModelEntityValidator` one of the `Bike` domain (case-insensitive, checked after the existence check, on add and update) + unit tests.
-- [x] **Category : attached items** — `StockCategoryEntityValidator` refuses a domain change while Articles or BikeModels (active or not) are attached. Only checked when the domain really changes (case-insensitive) : a rename stays possible + unit tests.
+- [x] Recherche d'une catégorie par nom quand deux catégories ont le même nom → `GetByNameAsync/{name}` renvoie maintenant une liste pour toutes les entités du stock.
+- [x] **Article / modèle : domaine de la catégorie** — `StockArticleEntityValidator` exige une catégorie du domaine `Article`, `StockBikeModelEntityValidator` une catégorie du domaine `Bike` (sans tenir compte de la casse, après la vérification d'existence, à l'ajout et à la modification) + tests unitaires.
+- [x] **Catégorie : éléments rattachés** — `StockCategoryEntityValidator` refuse un changement de domaine tant que des articles ou des modèles (actifs ou non) sont rangés dans la catégorie. Vérifié seulement si le domaine change vraiment (sans tenir compte de la casse) : un renommage reste possible + tests unitaires.
 
 </details>
 
@@ -103,46 +114,46 @@
 
 <a id="validators-sql"></a>
 
-## ⚖️ Validators vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
+## ⚖️ Validateurs vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
 
 > [!TIP]
-> **Rule of thumb :** a validator may be **stricter** than SQL (clean `400`), but must never be **more permissive** (the SQL exception reaches the client : `500` with the raw SQL message).
+> **Règle de base :** un validateur peut être **plus strict** que le SQL (`400` propre), jamais **plus permissif** (l'exception SQL arrive jusqu'au client : `500` avec le message SQL brut).
 
-### ⬜ Open
+### ⬜ À faire
 
-- [ ] 🟠 **Stock deletion : check the references before deleting** — today the `DELETE` is sent as is : a row still referenced is refused by a SQL foreign key, and the client gets a `500` with the raw SQL message. Target : `409` with a clear message.
-  - Add a check per entity (delete validator or dedicated handler check), with a clear error message :
+- [ ] 🔴 **Suppression dans le stock : vérifier les références avant de supprimer** — aujourd'hui le `DELETE` est envoyé tel quel : une ligne encore utilisée est refusée par une clé étrangère SQL, et le client reçoit une `500` avec le message SQL brut. Cible : `409` avec un message clair (ex : « Cette marque est utilisée par 3 articles »).
+  - Ajouter une vérification par entité (validateur de suppression ou contrôle dans le handler) :
 
-    | Entity | Still referenced by |
+    | Entité | Encore utilisée par |
     |---|---|
     | Brand | Articles, BikeModels |
-    | Category | child Categories, Articles, BikeModels |
+    | Category | sous-catégories, Articles, BikeModels |
     | VatRate | Articles, BikeModels |
     | Location | BikeUnits |
     | BikeModel | BikeUnits, Images |
     | Article | Images |
 
-  - Later (Shop schema) : Articles, BikeModels and BikeUnits referenced by `Shop.OrderLines`.
-- [ ] 🟠 **Customer / Employee : unique email** (`UX_Users_Email` on `Persons.Users`) — not checked before SQL :
-  - Add : an email already used by **another** person (different identity) → the insert fails in SQL.
-  - Update : no check at all → setting the email of another person fails in SQL.
-  - Both end in a `500` with the raw SQL message → check with `GetUserByMail` first and return a clear `AlreadyExists` error.
+  - Plus tard (schéma `Shop`) : articles, modèles et exemplaires utilisés par `Shop.OrderLines`.
+- [ ] 🟠 **Client / employé : email unique** (`UX_Users_Email` sur `Persons.Users`) — pas vérifié avant le SQL :
+  - ajout : un email déjà utilisé par **une autre** personne (identité différente) → l'insertion échoue en SQL ;
+  - modification : aucune vérification → mettre l'email d'une autre personne échoue en SQL ;
+  - les deux finissent en `500` avec le message SQL brut → vérifier d'abord avec `GetUserByMail` et renvoyer une erreur `AlreadyExists` claire.
 
-### 💡 Optional
+### 💡 Optionnel
 
-- [ ] ⚪ **Article / BikeModel : `SalePriceInclVat = 0`** — rejected by the validators, allowed by SQL (`>= 0`).
-  - Intentional business rule : avoid selling for free by mistake (free items = discount on the sale).
-  - If needed, align SQL on the rule : `SalePriceInclVat > 0` in `CK_Articles_Prices` and `CK_BikeModels_Prices`.
+- [ ] ⚪ **Article / modèle : `SalePriceInclVat = 0`** — refusé par les validateurs, autorisé par le SQL (`>= 0`).
+  - Règle métier voulue : éviter de vendre gratuitement par erreur (un article offert = une remise sur la vente).
+  - Si besoin, aligner le SQL sur la règle : `SalePriceInclVat > 0` dans `CK_Articles_Prices` et `CK_BikeModels_Prices`.
 
 <details>
-<summary>✅ <b>6 done</b> — click to expand</summary>
+<summary>✅ <b>6 faits</b> — cliquer pour déplier</summary>
 
-- [x] **Image** : enforce `CK_Images_SingleOwner` (exactly one of `ArticleId` / `BikeModelId`) in the Add/Update DTO validators and `StockImageEntityValidator`.
-- [x] **VatRate** : allow `Rate = 0` (0 % VAT exemption, SQL allows `Rate >= 0`).
-- [x] **BikeModel** : `PrecisionScale(10, 2)` on both prices in the Update validator (otherwise SQL silently rounds).
-- [x] **BikeModel** : `MustBeValidEan13()` instead of the regex (EAN check digit, same as Article).
-- [x] **Article / BikeModel** *(decision)* : `PurchasePriceExclVat = 0` allowed, aligned with SQL (`SalePriceInclVat` unchanged).
-- [x] **Stock deletion** : `DeleteStockCommandHandler` catches the exceptions (ex : FK violation) and returns a failed `Result` (rollback, `Error` body with the SQL message, `500` since the `FromResult` status codes) instead of an unhandled exception + unit tests.
+- [x] **Image** : respect de `CK_Images_SingleOwner` (exactement un de `ArticleId` / `BikeModelId`) dans les validateurs de DTO Add/Update et dans `StockImageEntityValidator`.
+- [x] **Taux de TVA** : `Rate = 0` autorisé (exonération à 0 %, le SQL autorise `Rate >= 0`).
+- [x] **Modèle** : `PrecisionScale(10, 2)` sur les deux prix dans le validateur Update (sinon le SQL arrondit sans rien dire).
+- [x] **Modèle** : `MustBeValidEan13()` au lieu de l'expression régulière (chiffre de contrôle de l'EAN, comme pour Article).
+- [x] **Article / modèle** *(décision)* : `PurchasePriceExclVat = 0` autorisé, aligné sur le SQL (`SalePriceInclVat` inchangé).
+- [x] **Suppression dans le stock** : `DeleteStockCommandHandler` attrape les exceptions (ex : violation de clé étrangère) et renvoie un `Result` en échec (annulation de la transaction, corps `Error` avec le message SQL, `500` depuis les codes HTTP de `FromResult`) au lieu d'une exception non gérée + tests unitaires.
 
 </details>
 
@@ -150,18 +161,17 @@
 
 <a id="search"></a>
 
-## 🔎 Search by name
+## 🔎 Recherche par nom
 
-### 💡 Optional
+### 💡 Optionnel
 
-- [ ] ⚪ **Partial search** — `LIKE '%name%'` instead of exact match on `GetByNameAsync/{name}`.
-- [ ] ⚪ **Empty result** — return `200` with an empty list instead of `404` on `GetAsync` and `GetByNameAsync` (harmonize both routes).
+- [ ] ⚪ **Recherche partielle** — `LIKE '%name%'` au lieu d'une correspondance exacte sur `GetByNameAsync/{name}`. *(à rapprocher de la [pagination et recherche](#api-contract) si le front en a besoin)*
 
 <details>
-<summary>✅ <b>Done</b></summary>
+<summary>✅ <b>Faits</b></summary>
 
-- [x] **Image** *(decision)* : duplicate `ImageName` allowed (no unique constraint, dead commented check removed from `StockImageRepository`).
-  `GetByNameAsync/{name}` now returns a list (exact match, `404` when empty) for every stock entity, instead of throwing (`500`) on duplicates (Image, Article, BikeModel) or returning an arbitrary row (Category).
+- [x] **Image** *(décision)* : les doublons de `ImageName` sont autorisés (pas de contrainte d'unicité, vérification commentée et inutile retirée de `StockImageRepository`).
+  `GetByNameAsync/{name}` renvoie maintenant une liste (correspondance exacte, `404` si vide) pour toutes les entités du stock, au lieu de lever une exception (`500`) sur les doublons (Image, Article, BikeModel) ou de renvoyer une ligne au hasard (Category).
 
 </details>
 
@@ -169,34 +179,34 @@
 
 <a id="dto-review"></a>
 
-## 🧾 DTO validation review (2026-12-07)
+## 🧾 Revue de la validation des DTO (2026-12-07)
 
-### ⬜ Open
+### ⬜ À faire
 
 > [!WARNING]
-> **Data impact :** a password shorter than 5 chars (allowed before by `EmployeeAddDto`) is now **rejected at login**.
+> **Impact sur les données :** un mot de passe de moins de 5 caractères (accepté avant par `EmployeeAddDto`) est maintenant **refusé à la connexion**.
 
-- [ ] 🔴 **Existing employees with a password shorter than 5 chars** — they can no longer log in.
-  - Cannot be found with SQL : only the Argon2 hash is stored (`PasswordHash`).
-  - Options : reset their password (Admin), or relax `LoginRequestDtoValidator` to `NotEmpty` + `MaximumLength` only (common practice : the password policy applies when a password is **set**, not at login).
-- [ ] 🟠 **Password best practice** (`#warning` in `ValidatorExtensions.MustBeValidPassword`) — stronger min length / complexity.
-  - ⚠️ If the rule becomes stricter, `LoginRequestDto` should only check `NotEmpty` + `MaxLength`, otherwise employees with an older password can no longer log in.
-- [ ] 🟠 **`AuthUserUpdatePasswordDto`** — `NewPassword` must be different from `OldPassword`.
-- [ ] 🟢 **Consistency : names minimum length** — `Article.Name` has `MinimumLength(2)`, `BikeModel.Name`, `BikeModel.Model` and `Category.Name` have none.
-- [ ] 🟢 **Trim string values** (Name, Email…) in the mappers — `"  Shimano  "` is stored with its spaces.
-- [ ] 🟢 **`EmployeeAddDtoValidator`** — remove the unused `IDispatcher` (and its usings).
-- [ ] 🟢 **Customer / Employee : shared validator** — extract the common `Users` rules (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate) into one validator (`Include(...)`) to avoid divergence.
-- [ ] 🟢 **Roles** — `RoleAddDto` / `RoleUpdateDto` are empty and unused → remove them, or implement them with a validator when a Role endpoint is added.
+- [ ] 🔴 **Employés existants avec un mot de passe de moins de 5 caractères** — ils ne peuvent plus se connecter.
+  - Impossible à repérer en SQL : seul le hash Argon2 est stocké (`PasswordHash`).
+  - Options : réinitialiser leur mot de passe (Admin), ou limiter `LoginRequestDtoValidator` à `NotEmpty` + `MaximumLength` *(recommandé : la politique de mot de passe s'applique quand on le **définit**, pas à la connexion)*.
+- [ ] 🟠 **Bonnes pratiques pour les mots de passe** (`#warning` dans `ValidatorExtensions.MustBeValidPassword`) — longueur minimale / complexité plus fortes.
+  - ⚠️ Si la règle devient plus stricte, `LoginRequestDto` ne doit vérifier que `NotEmpty` + `MaxLength`, sinon les employés avec un ancien mot de passe ne pourront plus se connecter.
+- [ ] 🟠 **`AuthUserUpdatePasswordDto`** — `NewPassword` doit être différent de `OldPassword`.
+- [ ] 🟠 **Supprimer les espaces en début et fin de texte** (Name, Email…) dans les mappers — `"  Shimano  "` est enregistré avec ses espaces. *(à faire avant que le front ne crée des données)*
+- [ ] 🟢 **Cohérence : longueur minimale des noms** — `Article.Name` a `MinimumLength(2)`, `BikeModel.Name`, `BikeModel.Model` et `Category.Name` n'en ont pas.
+- [ ] 🟢 **`EmployeeAddDtoValidator`** — retirer l'`IDispatcher` inutilisé (et ses `using`).
+- [ ] 🟢 **Client / employé : validateur commun** — regrouper les règles communes de `Users` (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate) dans un seul validateur (`Include(...)`) pour éviter qu'elles divergent.
+- [ ] 🟢 **Rôles** — `RoleAddDto` / `RoleUpdateDto` sont vides et inutilisés → les supprimer, ou les implémenter avec un validateur quand une route de rôle sera ajoutée.
 
 <details>
-<summary>✅ <b>6 done</b> — click to expand</summary>
+<summary>✅ <b>6 faits</b> — cliquer pour déplier</summary>
 
-- [x] **Password** : shared rule `MustBeValidPassword()` (5–100 chars) for `EmployeeAddDto`, `LoginRequestDto` and `AuthUserUpdatePasswordDto` (before : an employee could be created with a password rejected at login).
-- [x] **Email** : optional for a Customer (send `null` for no email), still required for an Employee (login).
-- [x] **Employee** : validation of the `HiredAt` and `ContractEndAt` dates.
-- [x] **Employee** : `ContractEndAt >= HiredAt` (one-day contract allowed, same as `CK_Employees_Contract`).
-- [x] **Phone** : Belgian and foreign numbers accepted, shared rule `MustBeValidPhoneNumber()` (`+` or `00` prefix, 8 to 15 digits).
-- [x] **Category** : `Domain` normalized to the enum name in the Add/Update mappers (`"bike"` → `"Bike"`).
+- [x] **Mot de passe** : règle commune `MustBeValidPassword()` (5 à 100 caractères) pour `EmployeeAddDto`, `LoginRequestDto` et `AuthUserUpdatePasswordDto` (avant : un employé pouvait être créé avec un mot de passe refusé à la connexion).
+- [x] **Email** : facultatif pour un client (envoyer `null` pour ne pas en mettre), toujours obligatoire pour un employé (connexion).
+- [x] **Employé** : validation des dates `HiredAt` et `ContractEndAt`.
+- [x] **Employé** : `ContractEndAt >= HiredAt` (contrat d'un jour autorisé, comme `CK_Employees_Contract`).
+- [x] **Téléphone** : numéros belges et étrangers acceptés, règle commune `MustBeValidPhoneNumber()` (préfixe `+` ou `00`, 8 à 15 chiffres).
+- [x] **Catégorie** : `Domain` normalisé avec le nom exact de l'enum dans les mappers Add/Update (`"bike"` → `"Bike"`).
 
 </details>
 
@@ -206,105 +216,127 @@
 
 ## 🧪 Tests
 
-### ⬜ Unit tests
+### ⬜ Tests unitaires
 
-- [ ] 🟠 **Persons validator tests : complete the coverage** (Customer / Employee / Login / UpdatePassword)
-  - Today only the rules changed in the review are tested : email, phone, contract, password.
-  - Missing : FirstName / LastName / City / ZipCode / Country / VatNumber regex, BirthDate, lengths.
+- [ ] 🟠 **Tests des validateurs Persons : compléter la couverture** (Customer / Employee / Login / UpdatePassword)
+  - Aujourd'hui, seules les règles modifiées pendant la revue sont testées : email, téléphone, contrat, mot de passe.
+  - Manquent : expressions régulières de FirstName / LastName / City / ZipCode / Country / VatNumber, BirthDate, longueurs.
 
-### ⬜ Manual tests with Scalar
+### ⬜ Tests manuels avec Scalar
 
 > [!NOTE]
-> **Setup :** unseal the Vault, run `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile`, open `https://localhost:7105/scalar`.
-> Stock routes need no token (`[Authorize]` commented out). Customer / Employee / AuthUser routes : log in with `POST api/Auth/LoginAsync` first.
+> **Préparation :** déverrouiller le Vault, lancer `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile`, ouvrir `https://localhost:7105/scalar`.
+> Les routes du stock ne demandent pas de jeton (`[Authorize]` en commentaire, à refaire connecté une fois remis). Routes Customer / Employee / AuthUser : se connecter d'abord avec `POST api/Auth/LoginAsync`.
 >
-> **Expected status codes :**
+> **Codes HTTP attendus :**
 >
-> | Case | Status |
+> | Cas | Code |
 > |---|:---:|
-> | `AddAsync` OK | `200` + new id |
-> | `UpdateAsync` OK | `204` |
-> | DTO validation error (shape, length, format) | `400` |
-> | Not found (route id, name search, empty table) | `404` |
-> | Already exists (duplicate on a unique field) | `409` |
-> | Entity validator (unknown referenced id, wrong domain, cycle…) | `422` |
-> | Wrong credentials / token | `401` |
-> | Exception (SQL error…) or operation without effect | `500` |
+> | `AddAsync` réussi | `200` + id créé |
+> | `UpdateAsync` réussi | `204` |
+> | Erreur de format du DTO (forme, longueur, format) | `400` |
+> | Introuvable (id de la route, recherche par nom, table vide) | `404` |
+> | Existe déjà (doublon sur un champ unique) | `409` |
+> | Validateur d'entité (id référencé inconnu, mauvais domaine, cycle…) | `422` |
+> | Identifiants ou jeton invalides | `401` |
+> | Exception (erreur SQL…) ou opération sans effet | `500` |
 >
-> Every error body is `{ "code": "…", "message": "…" }` (except the DTO validation `400`, a `ValidationProblem`).
+> Le corps de chaque erreur est `{ "code": "…", "message": "…" }` (sauf la `400` de validation des DTO, un `ValidationProblem`).
 >
-> Check the **error message** too, not only the status code. Tick a group once all its cases behave as expected.
+> Vérifier aussi le **message d'erreur**, pas seulement le code. Cocher un groupe quand tous ses cas se comportent comme prévu.
 
-- [ ] 🔴 **Categories** (`api/Stock/Category`) — also closes the 🔍 item of the [Categories](#categories) section.
-  - [ ] Add `{ "name": "Test", "parentCategoryId": null, "domain": "bike" }` → `200`, `GetByIdAsync` shows `"domain": "Bike"` (normalized).
-  - [ ] Add the same category a second time → `409` (already exists).
-  - [ ] Update a category with the name / parent / domain of another one → `409` (already exists).
-  - [ ] Update a category with `parentCategoryId` = its own id → `422` « ParentCategoryId must be different from Category Id. ».
-  - [ ] Add a category with an unknown `parentCategoryId` → `422` « ParentCategory id does not exists. ».
-  - [ ] Add a `Bike` category under an `Article` parent → `422` « ParentCategory must belong to the same domain. ».
-  - [ ] Update a parent with one of its children (or grandchildren) as `parentCategoryId` → `422` « …would create a cycle… ».
-  - [ ] Change the domain of a category that has child categories → `422` « …some child categories belong to another domain. ».
-  - [ ] Change the domain of a category that holds Articles or BikeModels → `422` « …some Articles or BikeModels are attached to this category. ».
-  - [ ] Rename that same category without changing its domain → `204`.
-  - [ ] `EnableAsync` / `DisableAsync` of an Article or a BikeModel with an unknown id → `404` (before : no existence check).
-- [ ] 🟠 **Article / BikeModel** (`api/Stock/Article`, `api/Stock/BikeModel`)
-  - [ ] Add an Article with a `Bike` category → `422` « Category must belong to the Article domain. ».
-  - [ ] Add a BikeModel with an `Article` category → `422` « Category must belong to the Bike domain. ».
-  - [ ] Update an existing Article / BikeModel to a category of the wrong domain → `422`.
-  - [ ] Add with an unknown `categoryId` → `422` « Category id does not exists. » only (no domain error).
-  - [ ] Add with valid references and the right domain → `200`.
-  - [ ] `GetByIdAsync` of an Article → real `createdAt` / `updatedAt` (before : `0001-01-01T00:00:00`).
-  - [ ] `purchasePriceExclVat = 0` → accepted ; `salePriceInclVat = 0` → `400`.
-  - [ ] EAN with a wrong check digit (ex : `4006381333932`) → `400` ; valid EAN (ex : `4006381333931`) → accepted.
-  - [ ] BikeModel update with a price with 3 decimals (ex : `10.999`) → `400`.
-  - [ ] Delete a Brand still used by an Article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` with the SQL message (no unhandled exception), the brand is still there. `409` once the reference check is done.
+- [ ] 🔴 **Catégories** (`api/Stock/Category`) — ferme aussi le point 🔍 de la section [Catégories](#categories).
+  - [ ] Ajouter `{ "name": "Test", "parentCategoryId": null, "domain": "bike" }` → `200`, `GetByIdAsync` affiche `"domain": "Bike"` (normalisé).
+  - [ ] Ajouter la même catégorie une deuxième fois → `409` (existe déjà).
+  - [ ] Modifier une catégorie avec le nom / parent / domaine d'une autre → `409` (existe déjà).
+  - [ ] Modifier une catégorie avec `parentCategoryId` = son propre id → `422` « ParentCategoryId must be different from Category Id. ».
+  - [ ] Ajouter une catégorie avec un `parentCategoryId` inconnu → `422` « ParentCategory id does not exists. ».
+  - [ ] Ajouter une catégorie `Bike` sous un parent `Article` → `422` « ParentCategory must belong to the same domain. ».
+  - [ ] Donner à un parent l'un de ses enfants (ou petits-enfants) comme `parentCategoryId` → `422` « …would create a cycle… ».
+  - [ ] Changer le domaine d'une catégorie qui a des sous-catégories → `422` « …some child categories belong to another domain. ».
+  - [ ] Changer le domaine d'une catégorie qui contient des articles ou des modèles → `422` « …some Articles or BikeModels are attached to this category. ».
+  - [ ] Renommer cette même catégorie sans changer son domaine → `204`.
+  - [ ] `EnableAsync` / `DisableAsync` d'un article ou d'un modèle avec un id inconnu → `404` (avant : aucune vérification d'existence).
+- [ ] 🟠 **Article / modèle** (`api/Stock/Article`, `api/Stock/BikeModel`)
+  - [ ] Ajouter un article avec une catégorie `Bike` → `422` « Category must belong to the Article domain. ».
+  - [ ] Ajouter un modèle avec une catégorie `Article` → `422` « Category must belong to the Bike domain. ».
+  - [ ] Modifier un article / modèle existant vers une catégorie du mauvais domaine → `422`.
+  - [ ] Ajouter avec un `categoryId` inconnu → `422` « Category id does not exists. » seulement (pas d'erreur de domaine).
+  - [ ] Ajouter avec des références valides et le bon domaine → `200`.
+  - [ ] `GetByIdAsync` d'un article → vrais `createdAt` / `updatedAt` (avant : `0001-01-01T00:00:00`).
+  - [ ] `purchasePriceExclVat = 0` → accepté ; `salePriceInclVat = 0` → `400`.
+  - [ ] EAN avec un mauvais chiffre de contrôle (ex : `4006381333932`) → `400` ; EAN valide (ex : `4006381333931`) → accepté.
+  - [ ] Modification d'un modèle avec un prix à 3 décimales (ex : `10.999`) → `400`.
+  - [ ] Supprimer une marque encore utilisée par un article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` avec le message SQL (pas d'exception non gérée), la marque est toujours là. `409` une fois la vérification des références faite.
 - [ ] 🟠 **Image** (`api/Stock/Image`)
-  - [ ] Both `articleId` and `bikeModelId` set, or none of them → `400`.
-  - [ ] Unknown `articleId` / `bikeModelId` → `422`.
-  - [ ] Two images with the same `imageName` → both `200`.
-- [ ] 🟢 **VatRate / BikeUnit** (`api/Stock/VatRate`, `api/Stock/BikeUnit`)
-  - [ ] VatRate with `rate = 0` → `200`.
-  - [ ] BikeUnit with an unknown `bikeModelId` or `locationId` → `422`.
-- [ ] 🟠 **Search by name** (`GetByNameAsync/{name}`)
-  - [ ] The response is a **JSON array**, even with a single result.
-  - [ ] Duplicate names (two images, two articles, two bike models, two categories in different domains) → all rows returned, ordered by id (before : `500` or an arbitrary row).
-  - [ ] Unknown name → `404`.
-- [ ] 🟠 **Customer / Employee** (`api/Customer`, `api/Employee`)
-  - [ ] Customer with `"email": null` → accepted ; with `"email": ""` → `400`.
-  - [ ] Employee without email → `400`.
-  - [ ] Phone numbers `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → accepted ; `12345` → `400`.
-  - [ ] Employee with `contractEndAt` = `hiredAt` (one-day contract) → accepted ; `contractEndAt` before `hiredAt` → `400`.
-  - [ ] Employee creation with a 4-char password → `400`.
-- [ ] 🔴 **Auth** (`api/Auth`, `api/AuthUser`)
-  - [ ] Login with a password shorter than 5 chars → `400` (see the [password data warning](#dto-review)).
-  - [ ] Login with a valid employee → `200` + token, refresh token cookie set.
-  - [ ] `AuthUser/UpdatePasswordAsync` with a new password shorter than 5 chars → `400`.
+  - [ ] `articleId` et `bikeModelId` renseignés tous les deux, ou aucun → `400`.
+  - [ ] `articleId` / `bikeModelId` inconnu → `422`.
+  - [ ] Deux images avec le même `imageName` → `200` pour les deux.
+- [ ] 🟢 **Taux de TVA / exemplaire** (`api/Stock/VatRate`, `api/Stock/BikeUnit`)
+  - [ ] Taux de TVA avec `rate = 0` → `200`.
+  - [ ] Exemplaire avec un `bikeModelId` ou un `locationId` inconnu → `422`.
+- [ ] 🟠 **Recherche par nom** (`GetByNameAsync/{name}`)
+  - [ ] La réponse est une **liste JSON**, même avec un seul résultat.
+  - [ ] Noms en double (deux images, deux articles, deux modèles, deux catégories de domaines différents) → toutes les lignes, triées par id (avant : `500` ou une ligne au hasard).
+  - [ ] Nom inconnu → `404`.
+- [ ] 🟠 **Client / employé** (`api/Customer`, `api/Employee`)
+  - [ ] Client avec `"email": null` → accepté ; avec `"email": ""` → `400`.
+  - [ ] Employé sans email → `400`.
+  - [ ] Numéros `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → acceptés ; `12345` → `400`.
+  - [ ] Employé avec `contractEndAt` = `hiredAt` (contrat d'un jour) → accepté ; `contractEndAt` avant `hiredAt` → `400`.
+  - [ ] Création d'un employé avec un mot de passe de 4 caractères → `400`.
+- [ ] 🔴 **Authentification** (`api/Auth`, `api/AuthUser`)
+  - [ ] Connexion avec un mot de passe de moins de 5 caractères → `400` (voir l'[avertissement sur les mots de passe](#dto-review)).
+  - [ ] Connexion avec un employé valide → `200` + jeton, cookie du jeton de rafraîchissement posé.
+  - [ ] `AuthUser/UpdatePasswordAsync` avec un nouveau mot de passe de moins de 5 caractères → `400`.
 
 <details>
-<summary>✅ <b>Done</b></summary>
+<summary>✅ <b>Faits</b></summary>
 
-- [x] DTO validator tests : BikeModel, BikeUnit, Brand, Image, Location, VatRate (Add/Update).
-- [x] Entity validator tests (AppCore) : Category (own parent, parent exists, same domain, cycles incl. a loop already in the DB, children domain), Image, BikeUnit, BikeModel, Article. Shared helpers : `Fakes/FakeStockRepository<T>`, `TestHelpers/TestEntities`, `TestHelpers/ValidationAssert`.
-- [x] DTO mapper tests (WebApi) : every stock Add / Update / Response mapper, Customer, Employee, Role. Shared helper `TestHelpers/MappingAssert` (reflection : every DTO property must be mapped, test data without default values). **Bug found and fixed** : `StockArticleResponseDtoMapper` did not copy `CreatedAt` / `UpdatedAt` (the API returned `0001-01-01`).
+- [x] Tests des validateurs de DTO : BikeModel, BikeUnit, Brand, Image, Location, VatRate (Add/Update).
+- [x] Tests des validateurs d'entité (AppCore) : Category (propre parent, parent existant, même domaine, cycles y compris une boucle déjà en base, domaine des sous-catégories), Image, BikeUnit, BikeModel, Article. Outils partagés : `Fakes/FakeStockRepository<T>`, `TestHelpers/TestEntities`, `TestHelpers/ValidationAssert`.
+- [x] Tests des mappers de DTO (WebApi) : tous les mappers Add / Update / Response du stock, Customer, Employee, Role. Outil partagé `TestHelpers/MappingAssert` (réflexion : chaque propriété du DTO doit être mappée, données de test sans valeur par défaut). **Bug trouvé et corrigé** : `StockArticleResponseDtoMapper` ne copiait pas `CreatedAt` / `UpdatedAt` (l'API renvoyait `0001-01-01`).
 
 </details>
 
 ---
 
+<a id="api-contract"></a>
+
+## 🤝 Contrat de l'API pour le frontend
+
+> [!IMPORTANT]
+> Ce que le front va utiliser directement : à fixer **avant** d'écrire les écrans du stock, pour ne pas avoir à les reprendre.
+
+### ⬜ À faire
+
+- [ ] 🔴 **Liste vide → `200 []` au lieu de `404`** *(décision en attente)* — `GetStockQueryHandler` renvoie `NotFound` quand la table est vide : le front devrait traiter une `404` comme une liste vide.
+  - Au minimum pour `GetAsync` ; à décider pour `GetByNameAsync` (harmoniser les deux routes).
+- [ ] 🔴 **Documenter les deux formats d'erreur** pour le front :
+  - `400` de validation des DTO : `ValidationProblem` (erreurs regroupées par champ, `errors: { "Name": ["…"] }`) ;
+  - toutes les autres erreurs : `{ "code": "…", "message": "…" }` (le code donne le type d'erreur, ex : `StockBrandError.AlreadyExists`).
+  - À écrire dans la documentation de l'API (ou dans le `readme.md`), avec la correspondance code → statut HTTP.
+- [ ] 🟠 **Routes supplémentaires selon les écrans du front** *(à définir ensemble)* — **images d'un article ou d'un modèle** (ex : `GET api/Stock/Image/ByArticle/{id}`) : aujourd'hui il faut charger toutes les images puis filtrer.
+- [ ] 🟠 **Exemplaires d'un modèle de vélo** (ex : `GET api/Stock/BikeUnit/ByBikeModel/{id}`) — même problème que pour les images.
+- [ ] 🟠 **Filtre actif / inactif** des articles et des modèles — `GetAsync` renvoie tout, y compris les éléments désactivés.
+- [ ] 🟢 **Pagination et recherche dans les listes du stock** — elles existent pour les clients et les employés (`PageResponse`), pas pour le stock. Pas gênant tant qu'il y a quelques centaines d'articles ; voir aussi la [recherche partielle](#search).
+
+---
+
 <a id="quality"></a>
 
-## 🧹 API behaviour & code quality
+## 🧹 Comportement de l'API & qualité du code
 
-### ⬜ Open
+### ⬜ À faire
 
-- [ ] 🟢 **`#warning` in `UpdateStockCommandHandler`** — the route id is written into `command.Entity.Id` only so that the entity validator knows it is an update.
-  - Ex : pass the id to the validator through `ValidationContext.RootContextData`, or give the command the entity with its id already set.
-- [ ] 🟢 **`cancellationToken` ignored** — `StockArticleRepository.GetAsync` and `StockBikeModelRepository.GetAsync` call `QueryAsync(sql, transaction:)` without `CommandDefinition` : use `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` like the other queries.
+- [ ] 🟢 **`#warning` dans `UpdateStockCommandHandler`** — l'id de la route est écrit dans `command.Entity.Id` seulement pour que le validateur d'entité sache qu'il s'agit d'une modification.
+  - Ex : passer l'id au validateur via `ValidationContext.RootContextData`, ou donner à la commande l'entité avec son id déjà renseigné.
+- [ ] 🟢 **`cancellationToken` ignoré** — `StockArticleRepository.GetAsync` et `StockBikeModelRepository.GetAsync` appellent `QueryAsync(sql, transaction:)` sans `CommandDefinition` : utiliser `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` comme les autres requêtes.
 
 <details>
-<summary>✅ <b>Done</b></summary>
+<summary>✅ <b>Faits</b></summary>
 
-- [x] **HTTP status codes** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choose the status from the error code : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (entity validators), `400` InvalidPassword, `401` AuthError, `500` Exception and operations without effect. Used by `FromResult` and by every controller (no more direct `NotFound(error)`). Stock `Enable` / `Disable` now check that the id exists (`404` instead of `500`). Unit tests, including a check that every error of the catalogs has an explicit mapping.
+- [x] **Codes HTTP** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choisissent le code d'après le code d'erreur : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (validateurs d'entité), `400` InvalidPassword, `401` AuthError, `500` Exception et opérations sans effet. Utilisé par `FromResult` et par tous les contrôleurs (plus de `NotFound(error)` en dur). `Enable` / `Disable` du stock vérifient maintenant que l'id existe (`404` au lieu de `500`). Tests unitaires, dont un qui vérifie que chaque erreur des catalogues a une correspondance explicite.
 
 </details>
 
@@ -312,17 +344,18 @@
 
 <a id="security"></a>
 
-## 🔐 Security
+## 🔐 Sécurité
 
 > [!CAUTION]
-> **NuGet vulnerability** — `System.Security.Cryptography.Pkcs 9.0.18`, transitive dependency of `Microsoft.Data.SqlClient 7.1.1` (WebApi and WebApi.Test).
+> **Faille dans un paquet NuGet** — `System.Security.Cryptography.Pkcs 9.0.18`, dépendance transitive de `Microsoft.Data.SqlClient 7.1.1` (WebApi et WebApi.Test).
 
-- [ ] 🔴 **Fix the Pkcs vulnerability**
-  - 🔴 High : `NU1903` — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx)
-  - 🟠 Moderate : `NU1902` — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)
-  - **Fix :** update `Microsoft.Data.SqlClient` if a newer version pulls a patched Pkcs, otherwise add an explicit `PackageReference` to a patched `System.Security.Cryptography.Pkcs`.
-  - **Check :** `dotnet list package --vulnerable --include-transitive`
-- [ ] 🔴 **Stock endpoints without authentication** — `[Authorize]` is commented out in `StockControllerBase` and `StockActivableControllerBase`, and missing on the `AddAsync` / `UpdateAsync` of the 8 concrete stock controllers : anyone can add, update, delete, enable or disable stock without a token.
-  - Restore the attributes (roles : read for `Admin, Manager, Seller, Mechanic`, write to decide), then re-run the Scalar checklist logged in.
-- [ ] 🟠 **Raw exception messages returned to the client** — handlers turn every exception into `Error(Error.Exception.Code, exception.Message)` : SQL messages (tables, constraints, values) reach the client.
-  - Log the exception (Serilog) and return a generic message ; keep the details in the logs only.
+- [ ] 🔴 **Corriger la faille Pkcs**
+  - 🔴 Haute : `NU1903` — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx)
+  - 🟠 Modérée : `NU1902` — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)
+  - **Correction :** mettre à jour `Microsoft.Data.SqlClient` si une version plus récente embarque un Pkcs corrigé, sinon ajouter une `PackageReference` explicite vers un `System.Security.Cryptography.Pkcs` corrigé.
+  - **Vérification :** `dotnet list package --vulnerable --include-transitive`
+- [ ] 🔴 **Routes du stock sans authentification** *(décision en attente sur les rôles)* — `[Authorize]` est en commentaire dans `StockControllerBase` et `StockActivableControllerBase`, et absent des `AddAsync` / `UpdateAsync` des 8 contrôleurs du stock : n'importe qui peut ajouter, modifier, supprimer, activer ou désactiver du stock sans jeton.
+  - Remettre les attributs (proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`), puis refaire la checklist Scalar en étant connecté.
+  - À faire avec le point sur les [mots de passe à la connexion](#dto-review), sinon certains employés ne pourront pas utiliser le front.
+- [ ] 🔴 **Messages d'exception bruts renvoyés au client** — les handlers transforment chaque exception en `Error(Error.Exception.Code, exception.Message)` : les messages SQL (tables, contraintes, valeurs) arrivent jusqu'au client, et le front afficherait un texte technique.
+  - Écrire l'exception dans les logs (Serilog) et renvoyer un message générique ; garder les détails uniquement dans les logs.
