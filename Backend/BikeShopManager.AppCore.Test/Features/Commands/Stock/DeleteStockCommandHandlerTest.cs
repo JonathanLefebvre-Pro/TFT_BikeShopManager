@@ -36,6 +36,29 @@ public class DeleteStockCommandHandlerTest
     }
 
     [Fact]
+    public async Task Handle_ReferencedRow_ShouldReturnInUseAndKeepTheRow()
+    {
+        // Simulates a Brand still used by 3 Articles (FK_Articles_Brands)
+        var repository = new FakeStockRepository<Brand>([TestEntities.Brand(1)])
+        {
+            References = new Dictionary<string, int> { ["Articles"] = 3 },
+        };
+        var handler = new DeleteStockCommandHandler<Brand>(repository);
+
+        var result = await handler.HandleAsync(
+            new DeleteStockCommand<Brand>(1),
+            CancellationToken.None
+        );
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("StockBrandError.InUse", result.Error.Code);
+        Assert.NotNull(result.Error.Errors);
+        Assert.Equal(["3"], result.Error.Errors["Articles"]);
+        // DeleteAsync was not called : the row is still there
+        Assert.Equal(1, await repository.GetCount(CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Handle_RepositoryThrows_ShouldReturnFailureInsteadOfThrowing()
     {
         // Simulates a SQL foreign key violation (ex : Brand still used by an Article)

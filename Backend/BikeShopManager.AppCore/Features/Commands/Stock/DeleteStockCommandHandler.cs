@@ -21,16 +21,25 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
             if (!exists)
                 return StockError<TEntity>.NotFound;
 
+            //Check references
+            IReadOnlyDictionary<string, int> references = await Repository.GetReferencesAsync(
+                command.Id,
+                cancellationToken
+            );
+
+            //If references dictionnary is not empty => Avoid deleting something that is still referencing other stuffs
+            if (references.Count > 0)
+                return StockError<TEntity>.InUse(references);
+
             return await Repository.DeleteAsync(command.Id, cancellationToken)
                 ? Result.Success()
                 : Result.Failure(StockError<TEntity>.NotDeleted);
         }
         catch (Exception ex)
         {
-            // Ex : FK violation when the row is still referenced (Brand used by an Article…).
-            // Returned as a failed Result (rollback + 500 with a generic message, the exception
-            // is logged by the dispatcher) instead of an unhandled exception.
-            // TODO : check the references before deleting (see Todo.md, Stock deletion).
+            // Safety net : the references are checked above, but a row can still be added between
+            // the check and the DELETE (FK violation), or the database can fail. Returned as a failed
+            // Result (rollback + 500 with a generic message, the exception is logged by the dispatcher).
             return ex;
         }
     }

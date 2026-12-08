@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **38 / 78 faits (49 %)**
+> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **39 / 80 faits (49 %)**
 
 ### 🧭 Légende
 
@@ -17,10 +17,10 @@
 |---|:---:|:---:|---|
 | [📦 Fondations du stock](#stock) | 9 | 0 | — |
 | [🗂️ Catégories](#categories) | 3 | 2 | 🔍 Vérifier les contrôles des catégories (Scalar) |
-| [⚖️ Validateurs vs SQL](#validators-sql) | 7 | 3 | 🔴 Suppression : vérifier les références → `409` |
+| [⚖️ Validateurs vs SQL](#validators-sql) | 8 | 3 | 🟠 Client / employé : email unique |
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
-| [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
+| [🧪 Tests](#tests) | 3 | 9 | 🔴 Tests manuels avec Scalar (dont les suppressions) |
 | [🤝 Contrat de l'API pour le frontend](#api-contract) | 3 | 4 | 🟠 Routes supplémentaires *(à définir)* |
 | [🧹 Comportement de l'API & qualité du code](#quality) | 4 | 1 | 🟢 `cancellationToken` ignoré (`GetAsync` Article / BikeModel) |
 | [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
@@ -35,7 +35,7 @@
 > Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard : les points déjà relevés dans le script sont regroupés dans [🛒 Schéma Shop](#shop).
 >
 > **Ordre proposé :**
-> 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 1. ✅ ~~Suppression : vérifier les références avant de supprimer → `409`~~ *(code et tests unitaires faits le 2026-12-08)* — ⚠️ **reste la [vérification dans Scalar](#tests)** (groupe « Suppression dans le stock »).
 > 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
 > 3. 🔴 [Vérification manuelle avec Scalar](#tests)
 > 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
@@ -45,6 +45,7 @@
 > - **Rôles du stock** : qui peut lire, qui peut modifier ? *(proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`)*
 > - **Routes supplémentaires** : lesquelles seront utiles aux écrans du front ?
 > - **Erreurs des validateurs d'entité** : garder `422`, ou `400` comme les erreurs de format ? *(une ligne dans `ToStatusCode`)*
+> - **Suppression d'un article / modèle encore utilisé** : `409` simple (actuel), ou message qui propose de le désactiver (`DisableAsync`) plutôt que de le supprimer ?
 
 ---
 
@@ -107,23 +108,11 @@
 
 ### ⬜ À faire
 
-- [ ] 🔴 **Suppression dans le stock : vérifier les références avant de supprimer** — aujourd'hui le `DELETE` est envoyé tel quel : une ligne encore utilisée est refusée par une clé étrangère SQL, et le client reçoit une `500` avec le message SQL brut. Cible : `409` avec un message clair (ex : « Cette marque est utilisée par 3 articles »).
-  - Ajouter une vérification par entité (validateur de suppression ou contrôle dans le handler) :
-
-    | Entité | Encore utilisée par |
-    |---|---|
-    | Brand | Articles, BikeModels |
-    | Category | sous-catégories, Articles, BikeModels |
-    | VatRate | Articles, BikeModels |
-    | Location | BikeUnits |
-    | BikeModel | BikeUnits, Images |
-    | Article | Images |
-
-  - Plus tard (schéma `Shop`) : articles, modèles et exemplaires utilisés par `Shop.OrderLines`, et par `Shop.SaleLines` une fois ses clés étrangères ajoutées (voir [🛒 Schéma Shop](#shop)).
 - [ ] 🟠 **Client / employé : email unique** (`UX_Users_Email` sur `Persons.Users`) — pas vérifié avant le SQL :
   - ajout : un email déjà utilisé par **une autre** personne (identité différente) → l'insertion échoue en SQL ;
   - modification : aucune vérification → mettre l'email d'une autre personne échoue en SQL ;
   - les deux finissent en `500` avec le message SQL brut → vérifier d'abord avec `GetUserByMail` et renvoyer une erreur `AlreadyExists` claire.
+- [ ] 🟢 **Suppression dans le stock : références du schéma `Shop`** — à faire quand le schéma `Shop` sera branché : ajouter aux `GetReferencesAsync` les articles, modèles et exemplaires utilisés par `Shop.OrderLines` (`ArticleId`, `BikeModelId`, `BikeUnitId`), et par `Shop.SaleLines` une fois ses clés étrangères ajoutées (voir [🛒 Schéma Shop](#shop)). `StockBikeUnitRepository` devra alors redéfinir `GetReferencesAsync` (aujourd'hui : version de base, dictionnaire vide).
 
 ### 💡 Optionnel
 
@@ -132,8 +121,9 @@
   - Si besoin, aligner le SQL sur la règle : `SalePriceInclVat > 0` dans `CK_Articles_Prices` et `CK_BikeModels_Prices`.
 
 <details>
-<summary>✅ <b>7 faits</b> — cliquer pour déplier</summary>
+<summary>✅ <b>8 faits</b> — cliquer pour déplier</summary>
 
+- [x] **Suppression dans le stock : vérifier les références avant de supprimer** *(2026-12-08)* — `DeleteStockCommandHandler` vérifie dans l'ordre : existence (`ExistAsync` → `404`, contrôle retiré du contrôleur), références (`GetReferencesAsync` → `StockError<T>.InUse` → `409`), puis `DELETE`. Corps de la `409` : `{ "code": "StockBrandError.InUse", "message": "Brand is used by 3 Articles, 1 BikeModels !", "errors": { "Articles": ["3"], "BikeModels": ["1"] } }`. `"InUse"` ajouté à `ToStatusCode`. `IStockRepository.GetReferencesAsync` : version de base vide (Image, BikeUnit), redéfinie avec un `COUNT` par table (`UNION ALL`) dans Brand (Articles, BikeModels), Category (sous-catégories `Categories`, Articles, BikeModels), VatRate (Articles, BikeModels), Location (BikeUnits), BikeModel (BikeUnits, Images), Article (Images). Le `catch` reste un filet de sécurité (ligne ajoutée entre la vérification et le `DELETE` → `500`). `DeleteAsync` / `ExistAsync` de la base passent maintenant le `cancellationToken`. Tests unitaires : `DeleteStockCommandHandlerTest`, `StockErrorTest`, `ControllerBaseExtensionsTest`. ⚠️ **Requêtes SQL pas encore vérifiées dans Scalar** : voir le groupe [Suppression dans le stock](#tests) des tests manuels.
 - [x] **Seeder de l'admin : `UQ_Employees_UserId` violée à chaque démarrage** *(2026-12-08)* — `AddEmployeeCommandHandler` renvoie `EmployeeError.AlreadyExists` (`409`) si le `User` existant est déjà employé, avant toute insertion (protège aussi `api/Employee/AddAsync`), et vérifie le rôle avant d'insérer l'employé. `AdminSeederHostedService` lit le `Result` et logue `Information` (admin créé / déjà présent) ou `Error` (code + message). Tests unitaires `AddEmployeeCommandHandlerTest` + fakes `FakeUserRepository`, `FakeEmployeeRepository`, `FakeRoleRepository`, `FakeEmployeeRoleRepository`. Vérifié au redémarrage (`[INF] The admin employee already exists.`) et dans Scalar (`409`, `200` avec un client existant, `404` pour un rôle inconnu).
 - [x] **Image** : respect de `CK_Images_SingleOwner` (exactement un de `ArticleId` / `BikeModelId`) dans les validateurs de DTO Add/Update et dans `StockImageEntityValidator`.
 - [x] **Taux de TVA** : `Rate = 0` autorisé (exonération à 0 %, le SQL autorise `Rate >= 0`).
@@ -224,7 +214,8 @@
 > | Erreur de format du DTO (forme, longueur, format) | `400` |
 > | Liste sans résultat (`GetAsync` sur une table vide, `GetByNameAsync` sans correspondance) | `200 []` |
 > | Introuvable (id de la route) | `404` |
-> | Existe déjà (doublon sur un champ unique) | `409` |
+> | `DeleteAsync` réussi | `204` |
+> | Existe déjà (doublon sur un champ unique) ou suppression d'un élément encore utilisé | `409` |
 > | Validateur d'entité (id référencé inconnu, mauvais domaine, cycle…) | `422` |
 > | Identifiants ou jeton invalides | `401` |
 > | Exception (erreur SQL…) ou opération sans effet | `500` |
@@ -255,7 +246,16 @@
   - [ ] `purchasePriceExclVat = 0` → accepté ; `salePriceInclVat = 0` → `400`.
   - [ ] EAN avec un mauvais chiffre de contrôle (ex : `4006381333932`) → `400` ; EAN valide (ex : `4006381333931`) → accepté.
   - [ ] Modification d'un modèle avec un prix à 3 décimales (ex : `10.999`) → `400`.
-  - [ ] Supprimer une marque encore utilisée par un article (`api/Stock/Brand/DeleteAsync/{id}`) → `500` avec le message générique `Error.Exception` (le message SQL est seulement dans les logs), la marque est toujours là. `409` une fois la vérification des références faite.
+- [ ] 🔴 **Suppression dans le stock** (`api/Stock/<Entité>/DeleteAsync/{id}`) — ⚠️ **à faire** : le code et les tests unitaires sont faits (voir [Validateurs vs SQL](#validators-sql)), mais les 6 requêtes `GetReferencesAsync` n'ont encore jamais été exécutées sur SQL Server (aucun test ne les couvre).
+  - [ ] Id inconnu (n'importe quelle entité) → `404`.
+  - [ ] **Brand** utilisée par un article et / ou un modèle → `409`, `errors` : `Articles`, `BikeModels` ; la marque est toujours là. Marque libre → `204`.
+  - [ ] **Category** parente d'une sous-catégorie → `409`, `errors` : `Categories`. Catégorie utilisée par un article / modèle → `409`, `errors` : `Articles` / `BikeModels`. Catégorie libre → `204`.
+  - [ ] **VatRate** utilisé par un article et / ou un modèle → `409`, `errors` : `Articles`, `BikeModels`. Taux libre → `204`.
+  - [ ] **Location** utilisée par un exemplaire → `409`, `errors` : `BikeUnits`. Emplacement libre → `204`.
+  - [ ] **BikeModel** utilisé par un exemplaire et / ou une image → `409`, `errors` : `BikeUnits`, `Images`. Modèle libre → `204`.
+  - [ ] **Article** utilisé par une image → `409`, `errors` : `Images`. Article libre → `204`.
+  - [ ] **Image** et **BikeUnit** → `204` (aucune référence dans le schéma `Stock`).
+  - [ ] Vérifier le message de chaque `409` (ex : « Brand is used by 3 Articles, 1 BikeModels ! ») et l'absence de `0` dans `errors`.
 - [ ] 🟠 **Image** (`api/Stock/Image`)
   - [ ] `articleId` et `bikeModelId` renseignés tous les deux, ou aucun → `400`.
   - [ ] `articleId` / `bikeModelId` inconnu → `422`.
