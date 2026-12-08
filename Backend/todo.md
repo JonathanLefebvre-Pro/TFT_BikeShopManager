@@ -37,7 +37,7 @@
 > **Ordre proposé :**
 > 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
 > 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 3. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 3. 🔴 [Vérification manuelle avec Scalar](#tests)
 > 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
 > 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
@@ -76,7 +76,7 @@
 
 ### ⬜ À faire
 
-- [ ] 🔍 🔴 **Vérifier les contrôles des catégories déjà présents dans le code** → dérouler le [groupe Catégories de la checklist Scalar](#tests), puis cocher ce point :
+- [ ] 🔍 🔴 **Vérifier les contrôles des catégories déjà présents dans le code** → faire la [vérification manuelle avec Scalar du groupe Catégories](#tests), puis cocher ce point :
   - propre parent : `StockCategoryEntityValidator` (`CK_Categories_NotOwnParent`), testé unitairement ✔ ;
   - doublon à l'ajout : `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId, `UQ_Categories_Domain_ParentCategoryId_Name`) ;
   - doublon à la modification : `StockCategoryRepository.ExistAndDifAsync`.
