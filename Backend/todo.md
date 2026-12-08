@@ -3,12 +3,12 @@
 <!-- nav:start -->
 | 📍 **To-do** | ⚖️ [Décisions](docs/decisions.md) | 🧪 [Tests Scalar](docs/tests/scalar-checklist.md) | 🛒 [Revue Shop](docs/shop-schema-review.md) | 📜 [Changelog](docs/changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>5 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
 
 <sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
-> **Objectif : un backend stable avant d'implémenter la gestion du stock dans le frontend.**
+> **Objectif de la phase actuelle : stabiliser le backend avant la gestion du stock dans le frontend.**
 > Le schéma `Shop` (commandes, ventes, paiements) viendra plus tard.
 
 > [!NOTE]
@@ -18,7 +18,7 @@
 
 ## 1. 🔴 Maintenant
 
-- [ ] `1.1` **Remettre `[Authorize]` sur les routes du stock** — ⏸️ [décision sur les rôles](docs/decisions.md#en-attente) · [détail](#d-authorize)
+- [ ] `1.1` **Remettre `[Authorize]` sur les routes du stock** — rôles [décidés](docs/decisions.md#prises) · [détail](#d-authorize)
 - [ ] `1.2` **Scalar : suppression dans le stock** — les 6 requêtes `GetReferencesAsync` n'ont jamais tourné sur SQL Server · [checklist](docs/tests/scalar-checklist.md#delete)
 - [ ] `1.3` **Scalar : catégories** — propre parent, doublons, domaine, cycles, éléments rattachés · [checklist](docs/tests/scalar-checklist.md#categories)
 - [ ] `1.4` **Scalar : authentification** · [checklist](docs/tests/scalar-checklist.md#auth)
@@ -63,7 +63,12 @@
 ### 1.1 Remettre `[Authorize]` sur le stock
 
 `[Authorize]` est en commentaire dans `StockControllerBase` et `StockActivableControllerBase`, et absent des `AddAsync` / `UpdateAsync` des 8 contrôleurs du stock : n'importe qui peut ajouter, modifier, supprimer, activer ou désactiver du stock sans jeton.
-- Remettre les attributs (proposition : lecture pour `Admin, Manager, Seller, Mechanic`, écriture pour `Admin, Manager`), puis refaire la [checklist Scalar](docs/tests/scalar-checklist.md) en étant connecté.
+- Remettre les attributs selon la [décision](docs/decisions.md#prises) du 2026-12-08 :
+  - lecture (`GetAsync`, `GetByIdAsync`, `GetByNameAsync`) : `Admin, Manager, Seller, Mechanic` ;
+  - ajout et modification (`AddAsync`, `UpdateAsync`) : `Admin, Manager, Seller` ;
+  - suppression (`DeleteAsync`) : `Admin` seul ;
+  - activation / désactivation (`EnableAsync`, `DisableAsync`) : ⏸️ rôles à préciser.
+- Puis refaire la [checklist Scalar](docs/tests/scalar-checklist.md) en étant connecté, et vérifier `401` (sans jeton) et `403` (mauvais rôle).
 
 <a id="d-email"></a>
 
