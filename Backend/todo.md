@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **37 / 78 faits (47 %)**
+> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **38 / 79 faits (48 %)**
 
 ### 🧭 Légende
 
@@ -21,7 +21,7 @@
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
-| [🤝 Contrat de l'API pour le frontend](#api-contract) | 2 | 4 | 🟠 Routes supplémentaires *(à définir)* |
+| [🤝 Contrat de l'API pour le frontend](#api-contract) | 3 | 4 | 🟠 Routes supplémentaires *(à définir)* |
 | [🧹 Comportement de l'API & qualité du code](#quality) | 4 | 1 | 🟢 `cancellationToken` ignoré (`GetAsync` Article / BikeModel) |
 | [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
 | [🛒 Schéma Shop *(brouillon)*](#shop) | 0 | 12 | 🟠 Ordre d'exécution des scripts SQL |
@@ -241,7 +241,7 @@
 > | Identifiants ou jeton invalides | `401` |
 > | Exception (erreur SQL…) ou opération sans effet | `500` |
 >
-> Le corps de chaque erreur est `{ "code": "…", "message": "…" }` (sauf la `400` de validation des DTO, un `ValidationProblem`).
+> Le corps de chaque erreur est `{ "code": "…", "message": "…" }` (sauf la `400` de validation des DTO, un `ValidationProblem`). Pour la `422` d'un validateur d'entité, le détail est dans `errors`, regroupé par champ : `{ "code": "…", "message": "… entity validation failed !", "errors": { "CategoryId": ["…"] } }`.
 >
 > Vérifier aussi le **message d'erreur**, pas seulement le code. Cocher un groupe quand tous ses cas se comportent comme prévu.
 
@@ -325,6 +325,7 @@
 
 - [x] **Liste vide → `200 []`** *(décision)* : `GetStockQueryHandler` (table vide) et `GetStockByNameQueryHandler` (aucune correspondance) renvoient une liste vide au lieu de `404`, les deux routes sont harmonisées. Tests unitaires.
 - [x] **Formats d'erreur documentés** dans le `readme.md` (section « Contrat de l'API ») : `ValidationProblem` pour la `400` des DTO, `{ code, message }` pour le reste, correspondance type d'erreur → statut HTTP.
+- [x] **Détails des erreurs des validateurs d'entité** *(2026-12-08)* : `StockError<T>.FromValidation` ne met plus les erreurs dans `message` sous forme de texte (les retours à la ligne apparaissaient en `\n` dans Scalar), mais dans une nouvelle propriété `Errors` (`IDictionary<string, string[]>?`, optionnelle) du record `Error`, avec un message fixe (« … entity validation failed ! »). Corps de la `422` : `{ code, message, errors: { "Champ": ["…"] } }`, même forme que le `ValidationProblem` des DTO ; `errors` est omis des autres erreurs (`JsonIgnore` `WhenWritingNull`). Tests de `UpdateStockCommandHandlerTest` adaptés (détail cherché dans `Errors`). Le `readme.md` (« détails dans `message` ») sera mis à jour lors de sa revue.
 
 </details>
 

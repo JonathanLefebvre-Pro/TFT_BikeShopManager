@@ -99,7 +99,11 @@ public class UpdateStockCommandHandlerTest
 
         Assert.False(result.IsSuccess);
         Assert.Equal(StockError<Category>.ValidationError.Code, result.Error.Code);
-        Assert.Contains("ParentCategoryId must be different from Category Id.", result.Error.Message);
+        Assert.NotNull(result.Error.Errors);
+        Assert.Contains(
+            "ParentCategoryId must be different from Category Id.",
+            result.Error.Errors.SelectMany(field => field.Value)
+        );
         Assert.Empty(repository.Updates);
     }
 
@@ -114,9 +118,10 @@ public class UpdateStockCommandHandlerTest
 
         Assert.False(result.IsSuccess);
         Assert.Equal(StockError<Category>.ValidationError.Code, result.Error.Code);
+        Assert.NotNull(result.Error.Errors);
         Assert.Contains(
             "ParentCategoryId would create a cycle in the category hierarchy.",
-            result.Error.Message
+            result.Error.Errors.SelectMany(field => field.Value)
         );
         Assert.Empty(repository.Updates);
     }
