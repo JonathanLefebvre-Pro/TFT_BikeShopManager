@@ -69,7 +69,7 @@ try
 
     builder.Services.AddControllers();
 
-    //Unhandled exceptions : logged, 500 with a generic { code, message } body
+    //Add custom exceptions handler
     builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
     builder.Services.AddProblemDetails();
 

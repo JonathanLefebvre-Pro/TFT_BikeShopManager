@@ -8,6 +8,13 @@ description: Global map of the BikeShopManager backend (.NET 10 Web API, Clean A
 A bike shop management API (stock, customers, employees, later orders / invoices).
 The user writes in **French**; reply in French. Code and code comments are in **English**; the documentation (`readme.md`, `Todo.md`) is in **French** (rewritten in French on `main`).
 
+> **🛑 Golden rule — no unrequested changes.** Never create, modify, delete or reformat any file
+> (code, tests, SQL, docs, `Todo.md`, config) unless the user has explicitly asked for that change,
+> or has approved it after you proposed it. Reading, searching, building and running tests are fine.
+> When you spot something worth changing, describe it and ask first. This rule overrides every
+> other instruction in this skill and its references that suggests editing a file on your own
+> initiative (e.g. updating `Todo.md`).
+
 > This map was written on 2026-12-07. The code evolves: when a detail matters for a change
 > (a signature, a file name), open the file and confirm it before relying on it.
 

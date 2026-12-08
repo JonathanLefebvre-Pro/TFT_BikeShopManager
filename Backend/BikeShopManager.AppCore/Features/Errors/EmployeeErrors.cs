@@ -15,4 +15,6 @@ public static class EmployeeError
         new Error("EmployeeError.NotEnabled", "Employee not enabled !");
     public static Error Empty =>
         new Error("EmployeeError.TableIsEmpty", "Employee table is empty !");
+    public static Error AlreadyExists =>
+        new Error("EmployeeError.AlreadyExists", "Employee already exists !");
 }

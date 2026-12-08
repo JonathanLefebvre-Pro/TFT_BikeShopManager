@@ -27,8 +27,7 @@ public class FakeDispatcher(Result result, object resultOfT) : IDispatcher
         TCommand command,
         CancellationToken cancellationToken
     )
-        where TCommand : ICommandDefinition<TResult> =>
-        Task.FromResult((Result<TResult>)resultOfT);
+        where TCommand : ICommandDefinition<TResult> => Task.FromResult((Result<TResult>)resultOfT);
 
     public Result<TResult> SendQuery<TQuery, TResult>(TQuery query)
         where TQuery : IQueryDefinition<TResult> => (Result<TResult>)resultOfT;

@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-07 &nbsp;·&nbsp; **Progression :** `██████████░░░░░░░░░░` **34 / 65 faits (52 %)**
+> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **36 / 78 faits (46 %)**
 
 ### 🧭 Légende
 
@@ -17,13 +17,14 @@
 |---|:---:|:---:|---|
 | [📦 Fondations du stock](#stock) | 9 | 0 | — |
 | [🗂️ Catégories](#categories) | 3 | 3 | 🔍 Vérifier les contrôles des catégories (Scalar) |
-| [⚖️ Validateurs vs SQL](#validators-sql) | 6 | 4 | 🔴 Seeder de l'admin : `UQ_Employees_UserId` au démarrage |
+| [⚖️ Validateurs vs SQL](#validators-sql) | 7 | 3 | 🔴 Suppression : vérifier les références → `409` |
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
 | [🤝 Contrat de l'API pour le frontend](#api-contract) | 2 | 4 | 🟠 Routes supplémentaires *(à définir)* |
-| [🧹 Comportement de l'API & qualité du code](#quality) | 2 | 2 | 🟢 `#warning` de `UpdateStockCommandHandler` |
+| [🧹 Comportement de l'API & qualité du code](#quality) | 3 | 2 | 🟢 `#warning` de `UpdateStockCommandHandler` |
 | [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
+| [🛒 Schéma Shop *(brouillon)*](#shop) | 0 | 12 | 🟠 Ordre d'exécution des scripts SQL |
 
 ---
 
@@ -31,15 +32,14 @@
 
 > [!IMPORTANT]
 > **Objectif : un backend stable avant d'implémenter la gestion du stock dans le frontend.**
-> Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard.
+> Les commandes, ventes et paiements (schéma `Shop`) viendront plus tard : les points déjà relevés dans le script sont regroupés dans [🛒 Schéma Shop](#shop).
 >
 > **Ordre proposé :**
-> 1. 🔴 [Seeder de l'admin : erreur `UQ_Employees_UserId` à chaque démarrage](#validators-sql)
-> 2. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
-> 3. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
-> 4. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
-> 5. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 6. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
+> 1. 🔴 [Suppression : vérifier les références avant de supprimer → `409`](#validators-sql)
+> 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
+> 3. 🔴 [Dérouler la checklist Scalar, connecté](#tests)
+> 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
+> 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
@@ -119,13 +119,6 @@
 
 ### ⬜ À faire
 
-- [ ] 🔴 **Seeder de l'admin : `UQ_Employees_UserId` violée à chaque démarrage** *(priorité n° 1, ajouté le 2026-12-07)* — log au lancement :
-  `[ERR] AddEmployeeCommand failed with an exception. SqlException: Violation of UNIQUE KEY constraint 'UQ_Employees_UserId'… The duplicate key value is (1).` (`EmployeeRepository.CreateEmployee`, appelé depuis `AddEmployeeCommandHandler`, ligne 81).
-  - Cause : `AdminSeederHostedService.StartAsync` envoie `AddEmployeeCommand` à **chaque** démarrage, sans vérifier si l'admin existe déjà. Le handler retrouve le `User` par email (même identité → réutilise `UserId = 1`), puis tente d'insérer un **deuxième** `Employee` pour ce même `UserId`.
-  - Pistes :
-    - seeder : ne rien faire si un employé existe déjà pour `seed.Login` (vérifier avant d'envoyer la commande) ;
-    - handler : si le `User` existant est déjà employé, renvoyer une erreur `AlreadyExists` claire (`409`) au lieu de l'exception SQL — protège aussi la route `api/Employee` ;
-    - seeder : lire le `Result` renvoyé (aujourd'hui ignoré) et loguer un message lisible en cas d'échec.
 - [ ] 🔴 **Suppression dans le stock : vérifier les références avant de supprimer** — aujourd'hui le `DELETE` est envoyé tel quel : une ligne encore utilisée est refusée par une clé étrangère SQL, et le client reçoit une `500` avec le message SQL brut. Cible : `409` avec un message clair (ex : « Cette marque est utilisée par 3 articles »).
   - Ajouter une vérification par entité (validateur de suppression ou contrôle dans le handler) :
 
@@ -138,7 +131,7 @@
     | BikeModel | BikeUnits, Images |
     | Article | Images |
 
-  - Plus tard (schéma `Shop`) : articles, modèles et exemplaires utilisés par `Shop.OrderLines`.
+  - Plus tard (schéma `Shop`) : articles, modèles et exemplaires utilisés par `Shop.OrderLines`, et par `Shop.SaleLines` une fois ses clés étrangères ajoutées (voir [🛒 Schéma Shop](#shop)).
 - [ ] 🟠 **Client / employé : email unique** (`UX_Users_Email` sur `Persons.Users`) — pas vérifié avant le SQL :
   - ajout : un email déjà utilisé par **une autre** personne (identité différente) → l'insertion échoue en SQL ;
   - modification : aucune vérification → mettre l'email d'une autre personne échoue en SQL ;
@@ -151,8 +144,9 @@
   - Si besoin, aligner le SQL sur la règle : `SalePriceInclVat > 0` dans `CK_Articles_Prices` et `CK_BikeModels_Prices`.
 
 <details>
-<summary>✅ <b>6 faits</b> — cliquer pour déplier</summary>
+<summary>✅ <b>7 faits</b> — cliquer pour déplier</summary>
 
+- [x] **Seeder de l'admin : `UQ_Employees_UserId` violée à chaque démarrage** *(2026-12-08)* — `AddEmployeeCommandHandler` renvoie `EmployeeError.AlreadyExists` (`409`) si le `User` existant est déjà employé, avant toute insertion (protège aussi `api/Employee/AddAsync`), et vérifie le rôle avant d'insérer l'employé. `AdminSeederHostedService` lit le `Result` et logue `Information` (admin créé / déjà présent) ou `Error` (code + message). Tests unitaires `AddEmployeeCommandHandlerTest` + fakes `FakeUserRepository`, `FakeEmployeeRepository`, `FakeRoleRepository`, `FakeEmployeeRoleRepository`. Vérifié au redémarrage (`[INF] The admin employee already exists.`) et dans Scalar (`409`, `200` avec un client existant, `404` pour un rôle inconnu).
 - [x] **Image** : respect de `CK_Images_SingleOwner` (exactement un de `ArticleId` / `BikeModelId`) dans les validateurs de DTO Add/Update et dans `StockImageEntityValidator`.
 - [x] **Taux de TVA** : `Rate = 0` autorisé (exonération à 0 %, le SQL autorise `Rate >= 0`).
 - [x] **Modèle** : `PrecisionScale(10, 2)` sur les deux prix dans le validateur Update (sinon le SQL arrondit sans rien dire).
@@ -293,6 +287,9 @@
   - [ ] Numéros `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → acceptés ; `12345` → `400`.
   - [ ] Employé avec `contractEndAt` = `hiredAt` (contrat d'un jour) → accepté ; `contractEndAt` avant `hiredAt` → `400`.
   - [ ] Création d'un employé avec un mot de passe de 4 caractères → `400`.
+  - [x] Création d'un employé : même identité (email, prénom, nom) qu'un employé existant, ex : l'admin → `409` « Employee already exists ! » (avant : `500`, voir le [seeder de l'admin](#validators-sql)).
+  - [x] Création d'un employé : même identité qu'un **client** existant → `200`, l'employé est rattaché au même `User` (pas de nouvelle ligne dans `Persons.Users`).
+  - [x] Création d'un employé avec un `roleId` inconnu → `404` « Role not found ! », aucun employé créé.
 - [ ] 🔴 **Authentification** (`api/Auth`, `api/AuthUser`)
   - [ ] Connexion avec un mot de passe de moins de 5 caractères → `400` (voir l'[avertissement sur les mots de passe](#dto-review)).
   - [ ] Connexion avec un employé valide → `200` + jeton, cookie du jeton de rafraîchissement posé.
@@ -346,6 +343,7 @@
 <details>
 <summary>✅ <b>Faits</b></summary>
 
+- [x] **Diagrammes de la base** (2026-12-08) : `docs/database/schema.drawio` (draw.io : vue d'ensemble + un onglet par schéma) et `docs/database/schema.dbml` (dbdiagram.io), générés depuis les scripts `Db_Schema_*.sql` par `dotnet run docs/database/GenerateDiagrams.cs`. Les colonnes de référence sans contrainte FK apparaissent en rouge (`FK?`). Voir `docs/database/README.md`.
 - [x] **Décorateur de logging du dispatcher** : le log des exceptions (`Result.Exception`) est sorti de `TransactionalDispatcherDecorator` (revenu à son seul rôle : transaction des commandes, requêtes transmises directement) dans `LoggingDispatcherDecorator`. Composition dans `AddApplicationServices` : `Logging` → `Transactional` → `Dispatcher` (log après la fin de la transaction, rollback compris). Une exception levée par le commit / rollback n'est pas attrapée par le décorateur : elle remonte à `GlobalExceptionHandler`, qui la logue (pas de double log). Tests unitaires avec `Fakes/FakeDispatcher` et `Fakes/RecordingLogger<T>` : résultat transmis sans modification, une erreur loguée avec l'exception et le nom de la requête, rien de logué en cas de succès ou d'échec sans exception.
 - [x] **Codes HTTP** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choisissent le code d'après le code d'erreur : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (validateurs d'entité), `400` InvalidPassword, `401` AuthError, `500` Exception et opérations sans effet. Utilisé par `FromResult` et par tous les contrôleurs (plus de `NotFound(error)` en dur). `Enable` / `Disable` du stock vérifient maintenant que l'id existe (`404` au lieu de `500`). Tests unitaires, dont un qui vérifie que chaque erreur des catalogues a une correspondance explicite.
 
@@ -368,3 +366,64 @@
 - [x] **Faille Pkcs** (`NU1903` haute — [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx), `NU1902` modérée — [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7)) : `Microsoft.Data.SqlClient` 7.1.1 → **7.1.2** (version corrective), qui embarque `System.Security.Cryptography.Pkcs` 9.0.21 au lieu de 9.0.18. `dotnet list package --vulnerable --include-transitive` : plus aucun paquet vulnérable.
 
 </details>
+
+---
+
+<a id="shop"></a>
+
+## 🛒 Schéma Shop (`Db_Schema_Shop.sql`) — brouillon, pas encore utilisé
+
+> [!NOTE]
+> Le schéma `Shop` (devis / commandes, bons de livraison, ventes, factures, paiements, journal d'audit) **n'est pas terminé** et aucun code ne l'utilise encore. Les points ci-dessous ont été relevés le 2026-12-08 en générant les [diagrammes de la base](#quality) : à reprendre **avant** d'écrire les entités, repositories et handlers du Shop.
+>
+> Après chaque correction du script : relancer `dotnet run docs/database/GenerateDiagrams.cs` et retirer de `Config.ImplicitRefs` les colonnes qui ont maintenant leur clé étrangère.
+
+### ⬜ À faire
+
+- [ ] 🟠 **Ordre d'exécution des scripts SQL** — `Db_Schema_Shop.sql` fait référence à `Stock.Articles`, `Stock.BikeModels` et `Stock.BikeUnits` : il doit être lancé **après** `Db_Schema_Stock.sql` (et `Db_Schema_Persons.sql`), alors que l'ordre alphabétique des fichiers met Shop avant Stock. Concerne déjà la création d'une base neuve.
+  - Préfixer les fichiers (`01_Db_Schema_Persons.sql`, `02_Db_Schema_Stock.sql`, `03_Db_Schema_Shop.sql`) ou documenter l'ordre dans le `readme.md`.
+  - Penser à mettre à jour les noms de fichiers dans `docs/database/GenerateDiagrams.cs` en cas de renommage.
+- [ ] 🟠 **Clés étrangères manquantes** — ces colonnes font référence à une autre table, mais aucune contrainte `FOREIGN KEY` ne les protège (affichées en rouge `FK?` dans les diagrammes) :
+
+    | Colonne | Référence attendue |
+    |---|---|
+    | `OrderLines.VatRateId` | `Stock.VatRates(Id)` |
+    | `SaleLines.SaleId` | `Shop.Sales(Id)` |
+    | `SaleLines.ArticleId` | `Stock.Articles(Id)` |
+    | `SaleLines.BikeUnitId` | `Stock.BikeUnits(Id)` |
+    | `Payments.SaleId` | `Shop.Sales(Id)` |
+    | `Payments.OrderId` | `Shop.Orders(Id)` |
+    | `AuditLogs.EmployeeId` | `Persons.Employees(Id)` *(à décider : un journal d'audit se passe parfois volontairement de FK pour survivre à la suppression d'un employé)* |
+
+- [ ] 🟠 **Factures reliées à rien** — `Shop.Invoices` n'a ni `SaleId` ni `OrderId` : impossible de savoir ce qui est facturé ni pour quel client.
+  - À décider : une facture par vente (`SaleId` + `UNIQUE`) ? par commande ? avoirs (factures négatives) ?
+- [ ] 🟠 **Valeurs autorisées des colonnes texte** — aucune contrainte `CHECK` (le script contient d'ailleurs `--Check on Status` dans `Sales`) :
+  - `Status` de `Orders`, `OrderLines`, `DeliveryNotes`, `Sales`, `Invoices` ;
+  - `OrderLines.Type`, `Payments.PaymentMethod`.
+  - Définir d'abord les valeurs (enums dans Domain, comme `Domain` des catégories), puis ajouter les `CK_…` correspondants, comme `CK_BikeUnits_Status`.
+- [ ] 🟠 **Cohérence des lignes et des paiements** — à exprimer en `CHECK` une fois les règles décidées (sur le modèle de `CK_Images_SingleOwner`) :
+  - `OrderLines` : quelles références selon `Type` (article → `ArticleId`, vélo → `BikeModelId` et/ou `BikeUnitId`, main-d'œuvre / divers → `Label` seul) ;
+  - `SaleLines` : au plus un de `ArticleId` / `BikeUnitId` ;
+  - `Payments` : `SaleId` et/ou `OrderId` (acompte sur commande puis solde sur la vente ?) — aujourd'hui un paiement peut n'être rattaché à rien.
+- [ ] 🟢 **Index sur les clés étrangères** — aucun index dans le schéma Shop, alors que Persons et Stock en ont (`IX_Articles_BrandId`…). À ajouter : `Orders(CustomerId)`, `Orders(EmployeeId)`, `OrderLines(OrderId)`, `Sales(CustomerId)`, `Sales(EmployeeId)`, `SaleLines(SaleId)`, `Payments(SaleId)`, `Payments(OrderId)`, `AuditLogs(EntityName, EntityId)`.
+- [ ] 🟢 **TVA des lignes : deux approches différentes** — `OrderLines` garde une référence (`VatRateId`), `SaleLines` une copie du taux (`VatRate DECIMAL(5,2)`).
+  - Recommandé : copier le taux (et le libellé) dans les deux tables, pour qu'un changement de `Stock.VatRates` ne modifie pas les anciens documents.
+  - Attention aussi à l'arrondi : le stock enregistre `SalePriceInclVat`, les lignes `UnitPriceExclVat`.
+- [ ] 🟢 **Unicité** :
+  - `Orders.CommandNumber` : pas unique → index unique filtré (`WHERE CommandNumber IS NOT NULL`), comme `UX_Users_Email` ;
+  - `Sales.DeliveryNoteId` : sans `UNIQUE`, un même bon de livraison peut être rattaché à plusieurs ventes : voulu ?
+- [ ] 🟢 **Longueurs des colonnes** :
+  - `Label NVARCHAR(50)` dans `OrderLines` / `SaleLines`, alors que `Stock.Articles.Name` et `Stock.BikeModels.Name` acceptent 100 caractères ;
+  - `Label` facultatif dans `OrderLines`, obligatoire dans `SaleLines` ;
+  - `Invoices.Status` en `NVARCHAR(20)`, les autres `Status` en `NVARCHAR(50)` ; `InvoiceNumber` 20, `QuoteNumber` 50.
+- [ ] 🟢 **Nommage et coquilles du script** :
+  - contraintes sans nom (noms générés par SQL Server, messages d'erreur illisibles) : `CHECK(Quantity > 0)` de `SaleLines`, `CHECK(Amount > 0)` de `Payments`, `UNIQUE` de `Invoices.InvoiceNumber` → `CK_SaleLines_Quantity`, `CK_Payments_Amount`, `UQ_Invoices_InvoiceNumber` ;
+  - `CH_OrderLines_Quantity` → `CK_OrderLines_Quantity` (préfixe utilisé partout ailleurs) ;
+  - `DECIMAl(12,2)` → `DECIMAL(12,2)` ; virgules en trop après `PRIMARY KEY (Id),` (`SaleLines`, `Invoices`, `Payments`, `AuditLogs`) ;
+  - commentaire `--Delete StoShopck schema` → `Shop` ;
+  - bloc `DROP` en commentaire dans le mauvais ordre (`Orders` avant `OrderLines` → échec sur la clé étrangère) : supprimer les enfants d'abord (`Payments`, `Invoices`, `SaleLines`, `Sales`, `DeliveryNotes`, `OrderLines`, `Orders`, `AuditLogs`).
+
+### 💡 Optionnel
+
+- [ ] ⚪ **Totaux des ventes** — `CHECK (TotalInclVat = TotalExclVat + TotalVat)` sur `Sales`, ou totaux calculés à partir des lignes plutôt qu'enregistrés.
+- [ ] ⚪ **`AuditLogs` dans son propre schéma** (ex : `Audit`) — le journal concerne aussi le stock et les personnes, pas seulement la boutique.
