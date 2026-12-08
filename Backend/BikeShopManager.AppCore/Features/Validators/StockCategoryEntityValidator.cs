@@ -88,8 +88,9 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                             IEnumerable<Category> categories =
                                 await _stockCategoryRepository.GetAsync(cancellationToken);
 
+                            int id = GetIdFromContext(context);
                             return categories
-                                .Where(child => child.ParentCategoryId == GetIdFromContext(context))
+                                .Where(child => child.ParentCategoryId == id)
                                 .All(child =>
                                     string.Equals(
                                         child.Domain,
