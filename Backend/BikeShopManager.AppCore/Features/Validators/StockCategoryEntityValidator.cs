@@ -28,7 +28,7 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                     .Cascade(CascadeMode.Stop)
                     // Check : CK_Categories_NotOwnParent
                     // (Id == 0 when adding, and != 0 when updating)
-                    .Must((category, parentId) => parentId != category.Id)
+                    .Must((category, parentId, context) => parentId != GetIdFromContext(context))
                     .WithMessage("ParentCategoryId must be different from Category Id.")
                     // Check foreign key contraint
                     .MustAsync(
@@ -61,10 +61,10 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                     .WithMessage("ParentCategory must belong to the same domain.")
                     // Avoid cycle loop in the hierachy
                     .MustAsync(
-                        async (category, parentId, cancellationToken) =>
+                        async (category, parentId, context, cancellationToken) =>
                         {
                             return !await CreatesCycleAsync(
-                                category.Id,
+                                GetIdFromContext(context),
                                 parentId!.Value,
                                 cancellationToken
                             );
@@ -78,18 +78,18 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
 
         // On update : the domain must stay consistent with the child categories
         When(
-            entity => entity.Id != 0,
+            (category, context) => GetIdFromContext(context) != 0,
             () =>
             {
                 RuleFor(entity => entity.Domain)
                     .MustAsync(
-                        async (category, domain, cancellationToken) =>
+                        async (category, domain, context, cancellationToken) =>
                         {
                             IEnumerable<Category> categories =
                                 await _stockCategoryRepository.GetAsync(cancellationToken);
 
                             return categories
-                                .Where(child => child.ParentCategoryId == category.Id)
+                                .Where(child => child.ParentCategoryId == GetIdFromContext(context))
                                 .All(child =>
                                     string.Equals(
                                         child.Domain,
@@ -108,10 +108,10 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                 // Only checked when the domain really changes : a simple rename stays possible.
                 RuleFor(entity => entity.Domain)
                     .MustAsync(
-                        async (category, domain, cancellationToken) =>
+                        async (category, domain, context, cancellationToken) =>
                         {
                             Category? current = await _stockCategoryRepository.GetByIdAsync(
-                                category.Id,
+                                GetIdFromContext(context),
                                 cancellationToken
                             );
                             if (
@@ -124,7 +124,10 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                             )
                                 return true;
 
-                            return !await HasAttachedItemsAsync(category.Id, cancellationToken);
+                            return !await HasAttachedItemsAsync(
+                                GetIdFromContext(context),
+                                cancellationToken
+                            );
                         }
                     )
                     .WithMessage(
@@ -186,5 +189,16 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
         }
 
         return false;
+    }
+
+    private static int GetIdFromContext(ValidationContext<Category> context)
+    {
+        bool found = context.RootContextData.TryGetValue("Id", out object? value);
+
+        if (found && value is int id)
+            return id;
+
+        Category category = context.InstanceToValidate;
+        return category.Id;
     }
 }

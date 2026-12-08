@@ -4,6 +4,7 @@ using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities.Stock;
 using FluentValidation;
+using FluentValidation.Results;
 
 namespace BikeShopManager.AppCore.Features.Commands.Stock;
 
@@ -35,10 +36,13 @@ public class UpdateStockCommandHandler<TEntity>(
                 return StockError<TEntity>.AlreadyExists;
 
             //Validate entity dependency id's
-#warning //TODO : Find another way to set entity id for AppLayer validation
-            command.Entity.Id = command.Id;
-            FluentValidation.Results.ValidationResult validationResult =
-                await EntityValidator.ValidateAsync(command.Entity, cancellationToken);
+            ValidationContext<TEntity> context = new ValidationContext<TEntity>(command.Entity);
+            context.RootContextData["Id"] = command.Id;
+
+            ValidationResult validationResult = await EntityValidator.ValidateAsync(
+                context,
+                cancellationToken
+            );
             if (!validationResult.IsValid)
                 return StockError<TEntity>.FromValidation(validationResult.ToDictionary());
 
