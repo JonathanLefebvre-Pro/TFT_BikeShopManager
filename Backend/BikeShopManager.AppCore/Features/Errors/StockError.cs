@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace BikeShopManager.AppCore.Features.Errors;
 
 public static class StockError<T>
@@ -27,22 +25,11 @@ public static class StockError<T>
 
     public static Error FromValidation(IDictionary<string, string[]> errors)
     {
-        StringBuilder builder = new StringBuilder();
-        foreach (KeyValuePair<string, string[]> keyValue in errors)
-        {
-            builder.AppendLine(keyValue.Key);
-            builder.AppendLine("{");
-
-            foreach (string s in keyValue.Value)
-            {
-                builder.AppendLine("    " + s);
-            }
-
-            builder.Append("}");
-            builder.AppendLine();
-        }
-
-        return new Error($"Stock{typeof(T).Name}Error.ValidationError", builder.ToString());
+        return new Error(
+            $"Stock{typeof(T).Name}Error.ValidationError",
+            $"{typeof(T).Name} entity validation failed !",
+            errors
+        );
     }
 
     public static Error AlreadyExists =>

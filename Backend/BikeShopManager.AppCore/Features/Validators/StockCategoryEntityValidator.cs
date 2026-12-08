@@ -30,7 +30,7 @@ public class StockCategoryEntityValidator : AbstractValidator<Category>
                     // (Id == 0 when adding, and != 0 when updating)
                     .Must((category, parentId, context) => parentId != GetIdFromContext(context))
                     .WithMessage("ParentCategoryId must be different from Category Id.")
-                    // Check foreign key contraint
+                    // Check foreign key constraint
                     .MustAsync(
                         async (parentId, cancellationToken) =>
                         {
