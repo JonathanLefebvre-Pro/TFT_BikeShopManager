@@ -1,0 +1,43 @@
+# ⚖️ Décisions
+
+<!-- nav:start -->
+| 📋 [To-do](../todo.md) | 📍 **Décisions** | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📜 [Changelog](changelog.md) |
+|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>5 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+
+<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<!-- nav:end -->
+
+Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois une décision prise : la déplacer dans [Prises](#prises) avec sa date, et mettre à jour la tâche liée dans le [todo](../todo.md).
+
+<a id="en-attente"></a>
+
+## 1. ⏸️ En attente
+
+| Sujet | Question | Proposition | Bloque |
+|---|---|---|---|
+| `1.1` **Rôles du stock** | Qui peut lire, qui peut modifier ? | Lecture : `Admin, Manager, Seller, Mechanic` · écriture : `Admin, Manager` | `[Authorize]` du stock 🔴 |
+| `1.2` **Routes supplémentaires** | Lesquelles seront utiles aux écrans du front ? | Images par article / modèle, exemplaires par modèle | Routes supplémentaires 🟠 |
+| `1.3` **Erreurs des validateurs d'entité** | Garder `422`, ou `400` comme les erreurs de format ? | — *(une ligne dans `ToStatusCode`)* | — |
+| `1.4` **Suppression d'un article / modèle encore utilisé** | `409` simple (actuel), ou message qui propose de le désactiver (`DisableAsync`) ? | — | — |
+| `1.5` **Déconnexion** | Révoquer les refresh tokens de tous les appareils, ou seulement de l'appareil courant ? | — | Déconnexion incomplète 🟠 |
+
+Les décisions propres au schéma `Shop` (factures, paiements, FK de `AuditLogs`…) sont dans la [revue du schéma Shop](shop-schema-review.md).
+
+<a id="prises"></a>
+
+## 2. ✅ Prises
+
+Le détail de chaque mise en œuvre est dans le [changelog](changelog.md).
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| `2.1` **Mot de passe** | Obligatoire, 5 à 100 caractères, sans règle de complexité ; règle commune à `EmployeeAddDto`, `LoginRequestDto`, `AuthUserUpdatePasswordDto` | Faciliter le développement ; la base est vidée régulièrement (pas de reprise des anciens mots de passe) |
+| `2.2` **Email** | Facultatif pour un client (`null`), obligatoire pour un employé | L'employé se connecte avec son email |
+| `2.3` **Prix d'achat** | `PurchasePriceExclVat = 0` autorisé (aligné sur le SQL) | — |
+| `2.4` **Prix de vente** | `SalePriceInclVat = 0` refusé par les validateurs | Éviter de vendre gratuitement par erreur (un article offert = une remise sur la vente) |
+| `2.5` **Taux de TVA** | `Rate = 0` autorisé | Exonération à 0 % |
+| `2.6` **Doublons de `ImageName`** | Autorisés (pas de contrainte d'unicité) | — |
+| `2.7` **Recherche par nom** | `GetByNameAsync/{name}` renvoie une liste (correspondance exacte) | Plusieurs éléments peuvent porter le même nom |
+| `2.8` **Liste vide** | `200 []` au lieu de `404` (`GetAsync` et `GetByNameAsync`) | Harmoniser les deux routes |
+| `2.9` **Suppression d'un élément encore utilisé** | Vérifier les références avant de supprimer → `409` avec le détail par table | Éviter le `500` de la violation de clé étrangère |

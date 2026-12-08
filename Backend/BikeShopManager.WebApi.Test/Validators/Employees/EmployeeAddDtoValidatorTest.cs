@@ -5,7 +5,7 @@ namespace BikeShopManager.WebApi.Test;
 
 public class EmployeeAddDtoValidatorTest
 {
-    private readonly EmployeeAddDtoValidator _validator = new(dispatcher: null!);
+    private readonly EmployeeAddDtoValidator _validator = new();
 
     [Theory]
     [MemberData(nameof(EmployeeAddDtoTestData.ValidCases), MemberType = typeof(EmployeeAddDtoTestData))]

@@ -94,9 +94,11 @@ public class StockArticleRepository : StockActivableRepositoryBase<Article>
             @$"SELECT Id, Name, BrandId, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, AvailableQuantity, MinQuantity, MaxQuantity, EAN, IsActive, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}";
 
-        return await _dbSession.Connection.QueryAsync<Article>(
-            sqlQuery,
-            transaction: _dbSession.Transaction
+        return await _dbSession.Connection.QueryAsync<Article>(new CommandDefinition(
+                sqlQuery,
+                transaction: _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 

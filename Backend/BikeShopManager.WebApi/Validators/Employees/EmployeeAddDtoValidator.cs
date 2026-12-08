@@ -1,6 +1,3 @@
-using BikeShopManager.AppCore.Features.Commands.Stock;
-using BikeShopManager.AppCore.Interfaces.Commands;
-using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.WebApi.Dtos;
 using BikeShopManager.WebApi.Extensions;
 using FluentValidation;
@@ -9,12 +6,8 @@ namespace BikeShopManager.WebApi.Validators.Employees;
 
 public class EmployeeAddDtoValidator : AbstractValidator<EmployeeAddDto>
 {
-    private readonly IDispatcher _dispatcher;
-
-    public EmployeeAddDtoValidator(IDispatcher dispatcher)
+    public EmployeeAddDtoValidator()
     {
-        _dispatcher = dispatcher;
-
         RuleFor(dto => dto.Password).Cascade(CascadeMode.Stop).MustBeValidPassword();
 
         RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();

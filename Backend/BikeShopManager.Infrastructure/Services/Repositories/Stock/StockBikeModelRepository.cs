@@ -91,9 +91,11 @@ public class StockBikeModelRepository : StockActivableRepositoryBase<BikeModel>
             @$"SELECT Id, Name, BrandId, Model, Description, CategoryId, PurchasePriceExclVat, SalePriceInclVat, VatRateId, EAN, IsActive, CreatedAt, UpdatedAt
                 FROM {GetTableCompleteName()}";
 
-        return await _dbSession.Connection.QueryAsync<BikeModel>(
-            sqlQuery,
-            transaction: _dbSession.Transaction
+        return await _dbSession.Connection.QueryAsync<BikeModel>(new CommandDefinition(
+                sqlQuery,
+                transaction: _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
     }
 
