@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **38 / 79 faits (48 %)**
+> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **38 / 78 faits (49 %)**
 
 ### 🧭 Légende
 
@@ -16,7 +16,7 @@
 | Section | Faits | Ouverts | Prochaine étape |
 |---|:---:|:---:|---|
 | [📦 Fondations du stock](#stock) | 9 | 0 | — |
-| [🗂️ Catégories](#categories) | 3 | 3 | 🔍 Vérifier les contrôles des catégories (Scalar) |
+| [🗂️ Catégories](#categories) | 3 | 2 | 🔍 Vérifier les contrôles des catégories (Scalar) |
 | [⚖️ Validateurs vs SQL](#validators-sql) | 7 | 3 | 🔴 Suppression : vérifier les références → `409` |
 | [🔎 Recherche par nom](#search) | 1 | 1 | — |
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
@@ -39,7 +39,6 @@
 > 2. 🔴 [Remettre `[Authorize]` sur le stock](#security) + [mots de passe à la connexion](#dto-review) *(décision sur les rôles d'abord)*
 > 3. 🔴 [Vérification manuelle avec Scalar](#tests)
 > 4. 🟠 [Routes supplémentaires selon les écrans du front](#api-contract) *(à définir ensemble)*
-> 5. 🟠 [Données existantes : articles / modèles dans une catégorie du mauvais domaine](#categories)
 
 > [!NOTE]
 > **❓ Décisions en attente**
@@ -80,17 +79,6 @@
   - propre parent : `StockCategoryEntityValidator` (`CK_Categories_NotOwnParent`), testé unitairement ✔ ;
   - doublon à l'ajout : `StockCategoryRepository.ExistAsync` (Name + Domain + ParentCategoryId, `UQ_Categories_Domain_ParentCategoryId_Name`) ;
   - doublon à la modification : `StockCategoryRepository.ExistAndDifAsync`.
-- [ ] 🟠 **Données existantes : articles / modèles dans une catégorie du mauvais domaine** — depuis la règle sur le domaine, ces lignes ne peuvent plus être modifiées sans changer de catégorie. Les repérer, puis les corriger (demander avant de toucher aux données) :
-
-    ```sql
-    SELECT a.Id, a.Name, c.Name AS Category, c.Domain
-    FROM Stock.Articles a JOIN Stock.Categories c ON c.Id = a.CategoryId
-    WHERE c.Domain <> 'Article';
-
-    SELECT b.Id, b.Name, c.Name AS Category, c.Domain
-    FROM Stock.BikeModels b JOIN Stock.Categories c ON c.Id = b.CategoryId
-    WHERE c.Domain <> 'Bike';
-    ```
 
 ### 💡 Optionnel
 
