@@ -1,6 +1,6 @@
 # 🚲 BikeShopManager — To-Do du backend
 
-> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **36 / 78 faits (46 %)**
+> **Dernière mise à jour :** 2026-12-08 &nbsp;·&nbsp; **Progression :** `█████████░░░░░░░░░░░` **37 / 78 faits (47 %)**
 
 ### 🧭 Légende
 
@@ -22,7 +22,7 @@
 | [🧾 Revue de la validation des DTO](#dto-review) | 6 | 8 | 🔴 Mots de passe des employés existants |
 | [🧪 Tests](#tests) | 3 | 8 | 🔴 Tests manuels avec Scalar |
 | [🤝 Contrat de l'API pour le frontend](#api-contract) | 2 | 4 | 🟠 Routes supplémentaires *(à définir)* |
-| [🧹 Comportement de l'API & qualité du code](#quality) | 3 | 2 | 🟢 `#warning` de `UpdateStockCommandHandler` |
+| [🧹 Comportement de l'API & qualité du code](#quality) | 4 | 1 | 🟢 `cancellationToken` ignoré (`GetAsync` Article / BikeModel) |
 | [🔐 Sécurité](#security) | 2 | 1 | 🔴 `[Authorize]` du stock |
 | [🛒 Schéma Shop *(brouillon)*](#shop) | 0 | 12 | 🟠 Ordre d'exécution des scripts SQL |
 
@@ -336,13 +336,12 @@
 
 ### ⬜ À faire
 
-- [ ] 🟢 **`#warning` dans `UpdateStockCommandHandler`** — l'id de la route est écrit dans `command.Entity.Id` seulement pour que le validateur d'entité sache qu'il s'agit d'une modification.
-  - Ex : passer l'id au validateur via `ValidationContext.RootContextData`, ou donner à la commande l'entité avec son id déjà renseigné.
 - [ ] 🟢 **`cancellationToken` ignoré** — `StockArticleRepository.GetAsync` et `StockBikeModelRepository.GetAsync` appellent `QueryAsync(sql, transaction:)` sans `CommandDefinition` : utiliser `new CommandDefinition(sql, null, _dbSession.Transaction, cancellationToken: cancellationToken)` comme les autres requêtes.
 
 <details>
 <summary>✅ <b>Faits</b></summary>
 
+- [x] **`#warning` dans `UpdateStockCommandHandler`** *(2026-12-08)* : le handler ne modifie plus `command.Entity.Id`. Il passe l'id de la route au validateur d'entité via `ValidationContext.RootContextData["Id"]`. `StockCategoryEntityValidator` (le seul validateur qui a besoin de l'id de l'entité) le lit avec `GetIdFromContext` (repli sur `Entity.Id` si le contexte ne le contient pas) pour toutes ses règles : propre parent, cycle, domaine des sous-catégories, éléments rattachés. Tests unitaires : les tests d'update de `StockCategoryEntityValidatorTest` passent l'id par le contexte avec une entité `Id = 0` (comme le mapper), un test vérifie que l'id du contexte est prioritaire sur `Entity.Id`, et `UpdateStockCommandHandlerTest` couvre le handler (succès, `NotFound`, `AlreadyExists`, validation avec l'id de la commande, exception). `FakeStockRepository<T>` implémente maintenant `UpdateAsync` et `ExistAndDifAsync`.
 - [x] **Diagrammes de la base** (2026-12-08) : `docs/database/schema.drawio` (draw.io : vue d'ensemble + un onglet par schéma) et `docs/database/schema.dbml` (dbdiagram.io), générés depuis les scripts `Db_Schema_*.sql` par `dotnet run docs/database/GenerateDiagrams.cs`. Les colonnes de référence sans contrainte FK apparaissent en rouge (`FK?`). Voir `docs/database/README.md`.
 - [x] **Décorateur de logging du dispatcher** : le log des exceptions (`Result.Exception`) est sorti de `TransactionalDispatcherDecorator` (revenu à son seul rôle : transaction des commandes, requêtes transmises directement) dans `LoggingDispatcherDecorator`. Composition dans `AddApplicationServices` : `Logging` → `Transactional` → `Dispatcher` (log après la fin de la transaction, rollback compris). Une exception levée par le commit / rollback n'est pas attrapée par le décorateur : elle remonte à `GlobalExceptionHandler`, qui la logue (pas de double log). Tests unitaires avec `Fakes/FakeDispatcher` et `Fakes/RecordingLogger<T>` : résultat transmis sans modification, une erreur loguée avec l'exception et le nom de la requête, rien de logué en cas de succès ou d'échec sans exception.
 - [x] **Codes HTTP** : `ControllerBaseExtensions.FromError` / `ToStatusCode` choisissent le code d'après le code d'erreur : `404` NotFound / TableIsEmpty, `409` AlreadyExists, `422` ValidationError (validateurs d'entité), `400` InvalidPassword, `401` AuthError, `500` Exception et opérations sans effet. Utilisé par `FromResult` et par tous les contrôleurs (plus de `NotFound(error)` en dur). `Enable` / `Disable` du stock vérifient maintenant que l'id existe (`404` au lieu de `500`). Tests unitaires, dont un qui vérifie que chaque erreur des catalogues a une correspondance explicite.

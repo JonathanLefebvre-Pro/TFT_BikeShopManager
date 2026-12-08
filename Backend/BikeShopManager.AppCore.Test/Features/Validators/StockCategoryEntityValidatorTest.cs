@@ -1,5 +1,7 @@
 using BikeShopManager.AppCore.Features.Validators;
 using BikeShopManager.Domain.Entities.Stock;
+using FluentValidation;
+using FluentValidation.Results;
 
 namespace BikeShopManager.AppCore.Test;
 
@@ -16,7 +18,9 @@ public class StockCategoryEntityValidatorTest
     private const string AttachedItemsMessage =
         "Domain cannot be changed : some Articles or BikeModels are attached to this category.";
 
-    // Id = 0 => add, Id != 0 => update (UpdateStockCommandHandler sets the Id before validation)
+    // Entities of the existing hierarchy carry their Id.
+    // The validated category is built like the DTO mappers do : Id = 0 (add and update),
+    // the id of the updated category is passed through RootContextData (see ValidateAsync).
     private static Category NewCategory(
         int id,
         string name,
@@ -40,8 +44,14 @@ public class StockCategoryEntityValidatorTest
             NewCategory(10, "Accessoires", domain: "Article"),
         ];
 
-    private static Task<FluentValidation.Results.ValidationResult> ValidateAsync(
+    /// <summary>
+    /// Validates like the command handlers do :
+    /// - add (id = null) : no context data ;
+    /// - update (id set) : id passed in RootContextData["Id"], as UpdateStockCommandHandler does.
+    /// </summary>
+    private static Task<ValidationResult> ValidateAsync(
         Category category,
+        int? id = null,
         IEnumerable<Category>? existing = null,
         IEnumerable<Article>? articles = null,
         IEnumerable<BikeModel>? bikeModels = null
@@ -52,10 +62,15 @@ public class StockCategoryEntityValidatorTest
             new FakeStockRepository<Article>(articles),
             new FakeStockRepository<BikeModel>(bikeModels)
         );
-        return validator.ValidateAsync(category, CancellationToken.None);
+
+        ValidationContext<Category> context = new(category);
+        if (id is not null)
+            context.RootContextData["Id"] = id.Value;
+
+        return validator.ValidateAsync(context, CancellationToken.None);
     }
 
-    // ---------- Add (Id = 0) ----------
+    // ---------- Add (no id in the context) ----------
 
     [Fact]
     public async Task Validate_AddRootCategory_ShouldPass()
@@ -99,13 +114,13 @@ public class StockCategoryEntityValidatorTest
         ValidationAssert.SingleError(result, ParentOtherDomainMessage);
     }
 
-    // ---------- Update (Id != 0) : parent ----------
+    // ---------- Update (id in RootContextData) : parent ----------
 
     [Fact]
     public async Task Validate_UpdateWithOwnIdAsParent_ShouldFail()
     {
         // SQL : CK_Categories_NotOwnParent
-        var result = await ValidateAsync(NewCategory(2, "VTT", parentId: 2));
+        var result = await ValidateAsync(NewCategory(0, "VTT", parentId: 2), id: 2);
 
         ValidationAssert.SingleError(result, OwnParentMessage);
     }
@@ -114,7 +129,7 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateMoveUnderOtherBranch_ShouldPass()
     {
         // 3 VTT électriques moves directly under 1 Vélos : no cycle
-        var result = await ValidateAsync(NewCategory(3, "VTT électriques", parentId: 1));
+        var result = await ValidateAsync(NewCategory(0, "VTT électriques", parentId: 1), id: 3);
 
         Assert.True(result.IsValid);
     }
@@ -123,7 +138,7 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateParentIsDirectChild_ShouldFail()
     {
         // 2 VTT under its own child 3 => 2 > 3 > 2
-        var result = await ValidateAsync(NewCategory(2, "VTT", parentId: 3));
+        var result = await ValidateAsync(NewCategory(0, "VTT", parentId: 3), id: 2);
 
         ValidationAssert.SingleError(result, CycleMessage);
     }
@@ -132,7 +147,7 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateParentIsDescendant_ShouldFail()
     {
         // 1 Vélos under its grand-child 3 => 1 > 3 > 2 > 1
-        var result = await ValidateAsync(NewCategory(1, "Vélos", parentId: 3));
+        var result = await ValidateAsync(NewCategory(0, "Vélos", parentId: 3), id: 1);
 
         ValidationAssert.SingleError(result, CycleMessage);
     }
@@ -148,18 +163,22 @@ public class StockCategoryEntityValidatorTest
             NewCategory(6, "B", parentId: 5),
         ];
 
-        var result = await ValidateAsync(NewCategory(1, "Vélos", parentId: 5), existing);
+        var result = await ValidateAsync(
+            NewCategory(0, "Vélos", parentId: 5),
+            id: 1,
+            existing: existing
+        );
 
         ValidationAssert.SingleError(result, CycleMessage);
     }
 
-    // ---------- Update (Id != 0) : domain of the children ----------
+    // ---------- Update (id in RootContextData) : domain of the children ----------
 
     [Fact]
     public async Task Validate_UpdateDomainWithChildrenInOldDomain_ShouldFail()
     {
         // 1 Vélos has a Bike child (2 VTT) : it cannot become an Article category
-        var result = await ValidateAsync(NewCategory(1, "Vélos", domain: "Article"));
+        var result = await ValidateAsync(NewCategory(0, "Vélos", domain: "Article"), id: 1);
 
         ValidationAssert.SingleError(result, ChildrenDomainMessage);
     }
@@ -168,7 +187,10 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateDomainWithoutChildren_ShouldPass()
     {
         // 3 VTT électriques has no child and no parent once detached
-        var result = await ValidateAsync(NewCategory(3, "VTT électriques", domain: "Article"));
+        var result = await ValidateAsync(
+            NewCategory(0, "VTT électriques", domain: "Article"),
+            id: 3
+        );
 
         Assert.True(result.IsValid);
     }
@@ -177,19 +199,20 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateSameDomainInOtherCase_ShouldPass()
     {
         // Children are "Bike" : "BIKE" is the same domain (comparison ignores case)
-        var result = await ValidateAsync(NewCategory(1, "Vélos", domain: "BIKE"));
+        var result = await ValidateAsync(NewCategory(0, "Vélos", domain: "BIKE"), id: 1);
 
         Assert.True(result.IsValid);
     }
 
-    // ---------- Update (Id != 0) : attached Articles / BikeModels ----------
+    // ---------- Update (id in RootContextData) : attached Articles / BikeModels ----------
 
     [Fact]
     public async Task Validate_UpdateDomainWithBikeModelAttached_ShouldFail()
     {
         // A bike model is in 3 VTT électriques : the category cannot become an Article category
         var result = await ValidateAsync(
-            NewCategory(3, "VTT électriques", domain: "Article"),
+            NewCategory(0, "VTT électriques", domain: "Article"),
+            id: 3,
             bikeModels: [TestEntities.BikeModel(1, categoryId: 3)]
         );
 
@@ -201,7 +224,8 @@ public class StockCategoryEntityValidatorTest
     {
         // Any attached item blocks the change, even one already in the wrong domain
         var result = await ValidateAsync(
-            NewCategory(3, "VTT électriques", domain: "Article"),
+            NewCategory(0, "VTT électriques", domain: "Article"),
+            id: 3,
             articles: [TestEntities.Article(1, categoryId: 3)]
         );
 
@@ -212,7 +236,8 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateDomainWithItemsInOtherCategories_ShouldPass()
     {
         var result = await ValidateAsync(
-            NewCategory(3, "VTT électriques", domain: "Article"),
+            NewCategory(0, "VTT électriques", domain: "Article"),
+            id: 3,
             articles: [TestEntities.Article(1, categoryId: 10)],
             bikeModels: [TestEntities.BikeModel(1, categoryId: 2)]
         );
@@ -225,7 +250,8 @@ public class StockCategoryEntityValidatorTest
     {
         // Renaming a category that holds bike models stays possible
         var result = await ValidateAsync(
-            NewCategory(3, "VTT à assistance", parentId: 2),
+            NewCategory(0, "VTT à assistance", parentId: 2),
+            id: 3,
             bikeModels: [TestEntities.BikeModel(1, categoryId: 3)]
         );
 
@@ -236,7 +262,8 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateSameDomainInOtherCaseWithItemsAttached_ShouldPass()
     {
         var result = await ValidateAsync(
-            NewCategory(3, "VTT électriques", parentId: 2, domain: "bike"),
+            NewCategory(0, "VTT électriques", parentId: 2, domain: "bike"),
+            id: 3,
             bikeModels: [TestEntities.BikeModel(1, categoryId: 3)]
         );
 
@@ -247,7 +274,8 @@ public class StockCategoryEntityValidatorTest
     public async Task Validate_UpdateDomainWithChildrenAndItems_ShouldReportBothErrors()
     {
         var result = await ValidateAsync(
-            NewCategory(1, "Vélos", domain: "Article"),
+            NewCategory(0, "Vélos", domain: "Article"),
+            id: 1,
             bikeModels: [TestEntities.BikeModel(1, categoryId: 1)]
         );
 
@@ -256,5 +284,18 @@ public class StockCategoryEntityValidatorTest
             [ChildrenDomainMessage, AttachedItemsMessage],
             result.Errors.Select(error => error.ErrorMessage)
         );
+    }
+
+    // ---------- RootContextData ----------
+
+    [Fact]
+    public async Task Validate_UpdateIdFromRootContextData_TakesPrecedenceOverEntityId()
+    {
+        // Context id = 2 (VTT), entity Id = 3 (stale value), parent = 3.
+        // With the context id : 2 under its own child 3 => cycle.
+        // With the entity Id it would be "own parent" : the message shows which id is used.
+        var result = await ValidateAsync(NewCategory(3, "VTT", parentId: 3), id: 2);
+
+        ValidationAssert.SingleError(result, CycleMessage);
     }
 }

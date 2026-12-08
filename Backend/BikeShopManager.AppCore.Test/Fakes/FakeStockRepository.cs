@@ -5,7 +5,8 @@ namespace BikeShopManager.AppCore.Test;
 
 /// <summary>
 /// In-memory fake of <see cref="IStockRepository{TEntity}"/> (the project has no mocking library).
-/// Only the read methods used by handlers and entity validators, and DeleteAsync, are implemented :
+/// Only the read methods used by handlers and entity validators, DeleteAsync, UpdateAsync and
+/// ExistAndDifAsync are implemented :
 /// the other write methods throw, so an unexpected call makes the test fail loudly.
 /// </summary>
 internal sealed class FakeStockRepository<TEntity> : IStockRepository<TEntity>
@@ -67,12 +68,29 @@ internal sealed class FakeStockRepository<TEntity> : IStockRepository<TEntity>
         return Task.FromResult(_entities.RemoveAll(entity => entity.Id == id) > 0);
     }
 
-    public Task<bool> UpdateAsync(int id, TEntity obj, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    /// <summary>Thrown by UpdateAsync when set (ex : simulate a SQL error).</summary>
+    public Exception? UpdateException { get; init; }
+
+    /// <summary>(Id, Entity) pairs received by UpdateAsync.</summary>
+    public List<(int Id, TEntity Entity)> Updates { get; } = [];
+
+    public Task<bool> UpdateAsync(int id, TEntity obj, CancellationToken cancellationToken)
+    {
+        if (UpdateException is not null)
+            throw UpdateException;
+
+        Updates.Add((id, obj));
+        return Task.FromResult(_entities.Any(entity => entity.Id == id));
+    }
 
     public Task<bool> ExistAsync(TEntity obj, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>
+    /// Result of ExistAndDifAsync : true simulates another row with the same unique fields.
+    /// </summary>
+    public bool ExistAndDifResult { get; init; }
+
     public Task<bool> ExistAndDifAsync(int id, TEntity obj, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(ExistAndDifResult);
 }
