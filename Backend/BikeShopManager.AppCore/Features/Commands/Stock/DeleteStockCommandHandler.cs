@@ -17,6 +17,10 @@ public class DeleteStockCommandHandler<TEntity>(IStockRepository<TEntity> Reposi
     {
         try
         {
+            bool exists = await Repository.ExistAsync(command.Id, cancellationToken);
+            if (!exists)
+                return StockError<TEntity>.NotFound;
+
             return await Repository.DeleteAsync(command.Id, cancellationToken)
                 ? Result.Success()
                 : Result.Failure(StockError<TEntity>.NotDeleted);

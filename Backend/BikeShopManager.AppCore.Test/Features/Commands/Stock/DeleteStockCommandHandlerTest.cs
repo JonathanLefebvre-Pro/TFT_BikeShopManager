@@ -22,7 +22,7 @@ public class DeleteStockCommandHandlerTest
     }
 
     [Fact]
-    public async Task Handle_NothingDeleted_ShouldReturnNotDeleted()
+    public async Task Handle_UnknownId_ShouldReturnNotFound()
     {
         var handler = new DeleteStockCommandHandler<Brand>(new FakeStockRepository<Brand>());
 
@@ -32,7 +32,7 @@ public class DeleteStockCommandHandlerTest
         );
 
         Assert.False(result.IsSuccess);
-        Assert.Equal(StockError<Brand>.NotDeleted.Code, result.Error.Code);
+        Assert.Equal(StockError<Brand>.NotFound.Code, result.Error.Code);
     }
 
     [Fact]

@@ -93,4 +93,13 @@ internal sealed class FakeStockRepository<TEntity> : IStockRepository<TEntity>
 
     public Task<bool> ExistAndDifAsync(int id, TEntity obj, CancellationToken cancellationToken) =>
         Task.FromResult(ExistAndDifResult);
+
+    /// <summary>Result of GetReferencesAsync : set it to simulate rows still using the entity.</summary>
+    public IReadOnlyDictionary<string, int> References { get; init; } =
+        new Dictionary<string, int>();
+
+    public Task<IReadOnlyDictionary<string, int>> GetReferencesAsync(
+        int id,
+        CancellationToken cancellationToken
+    ) => Task.FromResult(References);
 }

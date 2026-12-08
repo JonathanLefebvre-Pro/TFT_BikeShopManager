@@ -28,9 +28,12 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         parameters.Add("@Id", id);
 
         int rows = await _dbSession.Connection.ExecuteAsync(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return rows is not 0;
@@ -45,9 +48,12 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         parameters.Add("@Id", id);
 
         int value = await _dbSession.Connection.ExecuteScalarAsync<int>(
-            sqlQuery,
-            parameters,
-            _dbSession.Transaction
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
         );
 
         return value is not 0;
@@ -82,6 +88,15 @@ public abstract class StockRepositoryBase<TEntity> : IStockRepository<TEntity>
         TEntity obj,
         CancellationToken cancellationToken
     );
+
+    // Default : no table references this entity (Image, BikeUnit). Override when a foreign key points to the table.
+    public virtual Task<IReadOnlyDictionary<string, int>> GetReferencesAsync(
+        int id,
+        CancellationToken cancellationToken
+    )
+    {
+        return Task.FromResult<IReadOnlyDictionary<string, int>>(new Dictionary<string, int>());
+    }
 
     protected string GetSchemaName()
     {

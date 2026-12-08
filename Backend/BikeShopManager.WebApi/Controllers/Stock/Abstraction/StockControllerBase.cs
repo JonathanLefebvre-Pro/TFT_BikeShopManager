@@ -97,14 +97,6 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
             CancellationToken cancellationToken
         )
         {
-            Result<TEntity> existing = await _dispatcher.SendQueryAsync<
-                GetStockByIdQuery<TEntity>,
-                TEntity
-            >(new GetStockByIdQuery<TEntity>(id), cancellationToken);
-
-            if (!existing.IsSuccess)
-                return this.FromError(existing.Error);
-
             Result result = await _dispatcher.SendCommandAsync<DeleteStockCommand<TEntity>>(
                 new DeleteStockCommand<TEntity>(id),
                 cancellationToken

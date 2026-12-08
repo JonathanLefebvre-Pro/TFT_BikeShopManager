@@ -182,4 +182,37 @@ public class StockVatRateRepository : StockRepositoryBase<VatRate>
 
         return false;
     }
+
+    public override async Task<IReadOnlyDictionary<string, int>> GetReferencesAsync(
+        int id,
+        CancellationToken cancellationToken
+    )
+    {
+        string sqlQuery =
+            @$"SELECT 'Articles' AS TableName, COUNT(*) AS Total
+                    FROM {GetSchemaName()}.Articles
+                    WHERE VatRateId=@Id
+                UNION ALL
+                SELECT 'BikeModels', COUNT(*)
+                    FROM {GetSchemaName()}.BikeModels
+                    WHERE VatRateId=@Id";
+
+        DynamicParameters parameters = new DynamicParameters();
+        parameters.Add("@Id", id);
+
+        IEnumerable<(string TableName, int Total)> rows = await _dbSession.Connection.QueryAsync<(
+            string TableName,
+            int Total
+        )>(
+            new CommandDefinition(
+                sqlQuery,
+                parameters,
+                _dbSession.Transaction,
+                cancellationToken: cancellationToken
+            )
+        );
+
+        return rows.Where(row => row.Total > 0)
+            .ToDictionary(row => row.TableName, row => row.Total);
+    }
 }

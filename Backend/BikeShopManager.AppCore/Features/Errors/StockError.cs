@@ -23,6 +23,22 @@ public static class StockError<T>
             $"{typeof(T).Name} entity validation failed !"
         );
 
+    /// <summary>
+    /// Delete refused : the row is still used by other rows (SQL foreign keys).
+    /// Message for humans (Scalar, logs) + detail per table in Errors for the frontend.
+    /// </summary>
+    /// <param name="references">Number of rows using the entity, per table (ex : "Articles" => 3).</param>
+    public static Error InUse(IReadOnlyDictionary<string, int> references) =>
+        new Error(
+            $"Stock{typeof(T).Name}Error.InUse",
+            references.Count == 0
+                ? $"{typeof(T).Name} is still in use !"
+                : $"{typeof(T).Name} is used by "
+                    + string.Join(", ", references.Select(r => $"{r.Value} {r.Key}"))
+                    + " !",
+            references.ToDictionary(r => r.Key, r => new[] { r.Value.ToString() })
+        );
+
     public static Error FromValidation(IDictionary<string, string[]> errors)
     {
         return new Error(

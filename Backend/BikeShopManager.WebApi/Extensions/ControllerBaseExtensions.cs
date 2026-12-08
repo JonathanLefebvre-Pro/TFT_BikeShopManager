@@ -45,7 +45,7 @@ public static class ControllerBaseExtensions
         return kind switch
         {
             "NotFound" or "TableIsEmpty" => StatusCodes.Status404NotFound,
-            "AlreadyExists" => StatusCodes.Status409Conflict,
+            "AlreadyExists" or "InUse" => StatusCodes.Status409Conflict,
             // Entity validators (DB checks : unknown id, wrong category domain, cycle…)
             "ValidationError" => StatusCodes.Status422UnprocessableEntity,
             // Wrong current password when changing it

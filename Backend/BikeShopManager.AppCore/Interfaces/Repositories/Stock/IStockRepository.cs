@@ -15,4 +15,10 @@ public interface IStockRepository<TEntity>
     Task<bool> ExistAsync(TEntity obj, CancellationToken cancellationToken);
     Task<bool> ExistAndDifAsync(int id, TEntity obj, CancellationToken cancellationToken);
     Task<int> GetCount(CancellationToken cancellationToken);
+
+    /// Rows still using this entity, per table (ex : "Articles" => 3). Empty = the row can be deleted.
+    Task<IReadOnlyDictionary<string, int>> GetReferencesAsync(
+        int id,
+        CancellationToken cancellationToken
+    );
 }

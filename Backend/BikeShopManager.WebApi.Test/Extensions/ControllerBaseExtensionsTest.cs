@@ -20,6 +20,11 @@ public class ControllerBaseExtensionsTest
             { "Élément introuvable (client)", CustomerError.NotFound, 404 },
             { "Table vide", StockError<Brand>.Empty, 404 },
             { "Doublon", StockError<Brand>.AlreadyExists, 409 },
+            {
+                "Suppression d'un élément utilisé",
+                StockError<Brand>.InUse(new Dictionary<string, int> { ["Articles"] = 3 }),
+                409
+            },
             { "Validateur d'entité", StockError<Brand>.ValidationError, 422 },
             {
                 "Validateur d'entité avec détails",
@@ -61,6 +66,7 @@ public class ControllerBaseExtensionsTest
             "NotFound",
             "TableIsEmpty",
             "AlreadyExists",
+            "InUse",
             "ValidationError",
             "InvalidPassword",
             "Exception",
