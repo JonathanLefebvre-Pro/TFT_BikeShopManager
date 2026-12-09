@@ -8,6 +8,7 @@ import { UpdateStockArticleFormData } from '@presentation/forms/models/stock/art
 @Service()
 export class StockArticleFormDtoMapper {
 
+    // maxQuantity : 0 (or an empty field) means "no maximum" => null for the API.
     public ToStockArticleAddDto(formData: AddStockArticleFormData) : StockArticleAddDto {
         const stockArticleAddDto: StockArticleAddDto = {
             name: formData.name,
@@ -19,7 +20,7 @@ export class StockArticleFormDtoMapper {
             vatRateId: formData.vatRateId,
             availableQuantity: formData.availableQuantity,
             minQuantity: formData.minQuantity,
-            maxQuantity: formData.maxQuantity,
+            maxQuantity: formData.maxQuantity || null,
             ean: (formData.ean === "") ? null : formData.ean,
         };
         return stockArticleAddDto;
@@ -36,7 +37,7 @@ export class StockArticleFormDtoMapper {
             vatRateId: formData.vatRateId,
             availableQuantity: formData.availableQuantity,
             minQuantity: formData.minQuantity,
-            maxQuantity: formData.maxQuantity,
+            maxQuantity: formData.maxQuantity || null,
             ean: (formData.ean === "") ? null : formData.ean,
         };
         return stockArticleUpdateDto;

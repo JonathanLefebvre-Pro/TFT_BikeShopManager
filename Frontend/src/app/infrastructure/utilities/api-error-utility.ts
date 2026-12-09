@@ -33,9 +33,13 @@ export function isInUseError(error: unknown): boolean {
   return hasCodeReason(error, 409, 'InUse');
 }
 
-// 422 "<Entity>Error.ValidationError" : flattened messages of "errors", ex : ["ParentCategory must belong to the same domain."]
+// Flattened messages of "errors" for the two validation formats of the API :
+// - 422 "<Entity>Error.ValidationError" (business rules), ex : ["ParentCategory must belong to the same domain."]
+// - 400 ASP.NET ProblemDetails (DTO validators), ex : {"title":"One or more validation errors occurred.","errors":{"EAN":["EAN check digit is invalid."]}}
 export function getApiValidationMessages(error: unknown): string[] {
-  if (!hasCodeReason(error, 422, 'ValidationError')) return [];
+  const isBusinessValidation = hasCodeReason(error, 422, 'ValidationError');
+  const isDtoValidation = error instanceof HttpErrorResponse && error.status === 400;
+  if (!isBusinessValidation && !isDtoValidation) return [];
   return Object.values(getApiErrorBody(error)?.errors ?? {}).flat();
 }
 

@@ -87,7 +87,11 @@ Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-0
 - 409 n'est donc **pas** réservé à « ressource référencée » : tester le `code`, pas seulement le statut (`isAlreadyExistsError` / `getApiErrorCode` dans `infrastructure/utilities/api-error-utility.ts`).
 - Suppression d'une ressource référencée → `409` + `Stock<Resource>Error.InUse`, `errors` = `{ "<EntitésLiées>": ["<nombre>"] }` (relevé sur Category : `{"Categories":["1"]}` ; supposé identique pour les autres).
 - Validation métier → `422` + `Stock<Resource>Error.ValidationError`, `errors` = `{ "<Champ>": ["message", …] }`.
+- Validation des DTOs (FluentValidation, avant le métier) → `400` au format ASP.NET ProblemDetails : `{"title":"One or more validation errors occurred.","status":400,"errors":{"EAN":["EAN check digit is invalid."]}}` (sans `code`). `getSaveErrorMessage` lit les deux formats.
 - `DeleteAsync` réussi → `204` (sans corps).
+
+### Règles Article (relevées en appelant l'API)
+- `maxQuantity` : `null` = pas de maximum ; **0 est un vrai maximum pour l'API** (400 si `availableQuantity > 0` ou `minQuantity > 0`). Le frontend traite 0 comme « pas de maximum » (validations qui ignorent 0, mapper `maxQuantity || null`) : choix de l'utilisateur.
 
 ### Règles Category (relevées en appelant l'API)
 - Unicité : **nom + domaine** (`409 AlreadyExists` dans le même domaine, accepté dans l'autre).

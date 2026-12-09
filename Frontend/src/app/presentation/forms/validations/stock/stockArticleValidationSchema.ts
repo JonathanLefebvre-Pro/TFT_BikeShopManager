@@ -30,7 +30,7 @@ const stockQuantityValidationSchema = (label: string) =>
 export const stockAvailableQuantityValidationSchema = stockQuantityValidationSchema("Available quantity");
 export const stockMinQuantityValidationSchema = stockQuantityValidationSchema("Min quantity");
 
-//Validation : MaxQuantity (optional : null means "no maximum")
+//Validation : MaxQuantity (optional : null or 0 means "no maximum", 0 is sent as null by StockArticleFormDtoMapper)
 export const stockMaxQuantityValidationSchema = schema<number | null>((maxQuantity) => {
   min(maxQuantity, 0, { message: "Max quantity must be greater than or equal to 0 !" }),
   max(maxQuantity, quantityMaxValue, { message: `Max quantity max value : ${quantityMaxValue} !` }),
@@ -60,12 +60,14 @@ export const stockArticleValidationSchema = schema<AddStockArticleFormData>((art
   min(article.salePriceInclVat, ({ valueOf }) => valueOf(article.purchasePriceExclVat), {
     message: "Sale price must be greater than or equal to purchase price !"
   }),
-  // Business rule : the available stock cannot exceed the maximum quantity (when defined)
-  max(article.availableQuantity, ({ valueOf }) => valueOf(article.maxQuantity) ?? undefined, {
+  // Business rule : the available stock cannot exceed the maximum quantity (when defined, 0 = no maximum)
+  max(article.availableQuantity, ({ valueOf }) => valueOf(article.maxQuantity) || undefined, {
     message: "Available quantity must be less than or equal to max quantity !"
   }),
-  // SQL : CK_Articles_Quantities (MaxQuantity IS NULL OR MaxQuantity >= MinQuantity)
-  min(article.maxQuantity, ({ valueOf }) => valueOf(article.minQuantity), {
-    message: "Max quantity must be greater than or equal to min quantity !"
+  // SQL : CK_Articles_Quantities (MaxQuantity IS NULL OR MaxQuantity >= MinQuantity), 0 = no maximum
+  validate(article.maxQuantity, ({ value, valueOf }) => {
+    const maxQuantity = value();
+    if (!maxQuantity || maxQuantity >= valueOf(article.minQuantity)) return undefined;
+    return { kind: 'min', message: "Max quantity must be greater than or equal to min quantity !" };
   })
 });

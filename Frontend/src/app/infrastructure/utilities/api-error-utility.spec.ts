@@ -24,6 +24,13 @@ const validation = httpError(422, {
   errors: { ParentCategoryId: ['ParentCategory must belong to the same domain.'] },
 });
 
+// 400 ProblemDetails returned by the DTO validators (real response, 2026-12-09).
+const dtoValidation = httpError(400, {
+  title: 'One or more validation errors occurred.',
+  status: 400,
+  errors: { EAN: ['EAN check digit is invalid.'] },
+});
+
 describe('api-error-utility', () => {
   it('should read the business error code', () => {
     expect(getApiErrorCode(alreadyExists)).toBe('StockCategoryError.AlreadyExists');
@@ -41,6 +48,11 @@ describe('api-error-utility', () => {
   it('should flatten the validation messages of a 422', () => {
     expect(getApiValidationMessages(validation)).toEqual(['ParentCategory must belong to the same domain.']);
     expect(getApiValidationMessages(inUse)).toEqual([]);
+  });
+
+  it('should flatten the validation messages of a 400 ProblemDetails', () => {
+    expect(getApiValidationMessages(dtoValidation)).toEqual(['EAN check digit is invalid.']);
+    expect(getSaveErrorMessage(dtoValidation)).toBe('EAN check digit is invalid.');
   });
 
   it('should build a readable delete error message', () => {
