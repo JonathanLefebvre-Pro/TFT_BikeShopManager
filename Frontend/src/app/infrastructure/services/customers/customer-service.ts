@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { ICustomerRepository } from '@/app/appCore/abstraction/repositories/icustomer-repository';
+import { ICustomerRepository } from '@/app/appCore/abstraction/repositories/customers/icustomer-repository';
 import { CustomerAddDto } from '@/app/appCore/dtos/customers/customerAddDto';
 import { CustomerReturnDto } from '@/app/appCore/dtos/customers/customerReturnDto';
 import { CustomerUpdateDto } from '@/app/appCore/dtos/customers/customerUpdateDto';

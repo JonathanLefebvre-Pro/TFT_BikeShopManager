@@ -11,6 +11,12 @@ describe('EmployeesTable', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeesTable);
+
+    fixture.componentRef.setInput('employees', []);
+
+    fixture.componentRef.setInput('currentPageNumber', 1);
+
+    fixture.componentRef.setInput('maxPagesNumber', 1);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

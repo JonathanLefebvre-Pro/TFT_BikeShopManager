@@ -3,7 +3,7 @@ import { CustomerReturnDto } from '@/app/appCore/dtos/customers/customerReturnDt
 import { CustomerUpdateDto } from "@/app/appCore/dtos/customers/customerUpdateDto";
 import { HttpResponse } from "@angular/common/http";
 import { Observable } from "rxjs";
-import { PageResponseDto } from "../../dtos/shared/pageResponseDto";
+import { PageResponseDto } from "@appCore/dtos/shared/pageResponseDto";
 
 export interface ICustomerRepository {
     getCustomers(pageNumber: number, pageSize: number, keywords: string | null) : Observable<PageResponseDto<CustomerReturnDto>>;

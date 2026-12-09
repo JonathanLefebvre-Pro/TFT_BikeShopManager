@@ -1,6 +1,6 @@
-import { StockEntityBase } from "./stock-entity-base";
+import { EntityBase } from "../Shared/entity-base";
 
-export interface StockVatRate extends StockEntityBase {
+export interface StockVatRate extends EntityBase {
     label: string;
     rate: number;
 }

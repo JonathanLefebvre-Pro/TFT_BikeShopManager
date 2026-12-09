@@ -83,3 +83,10 @@ Les méthodes C# internes au backend (`ExistAsync`, `ExistAndDifAsync`, `GetCoun
 | `UpdateAsync`, `DeleteAsync`, `EnableAsync`, `DisableAsync` | `bool` | `Observable<HttpResponse<boolean>>` (`observe: "response"`) |
 
 Codes d'erreur (404, 400, 409…) : non encore documentés.
+
+## Mappers et FormData (frontend)
+
+Sous-dossiers par ressource, mêmes noms que les DTOs (`articles`, `bike-models`…) :
+- `presentation/forms/models/stock/<resources>/{add,update}Stock<Resource>FormData.ts` : mêmes champs que l'Add/UpdateDto ; chaînes optionnelles en `string` (`""` dans le formulaire), ids/nombres requis en `number`, nombres optionnels (`maxQuantity`, `parentCategoryId`, `articleId`, `bikeModelId`) en `number | null`.
+- `presentation/mappers/stock/<resources>/stock-<resource>-dto-mapper.ts` → `Stock<Resource>DtoMapper` : `ToStock<Resource>Entity(dto)` (dates via `new Date(...)`), `ToStock<Resource>Entities(dtos)`.
+- `presentation/mappers/stock/<resources>/stock-<resource>-form-dto-mapper.ts` → `Stock<Resource>FormDtoMapper` : `ToStock<Resource>AddDto`, `ToStock<Resource>UpdateDto` (`"" → null`), et `ToUpdateStock<Resource>FormData(entity)` (`null → ""`) pour pré-remplir les formulaires d'édition.

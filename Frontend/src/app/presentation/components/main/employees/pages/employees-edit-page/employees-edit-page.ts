@@ -1,12 +1,12 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { EmployeeEditPanel } from '@presentation/components/main/employees/employee-edit-panel/employee-edit-panel';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EmployeeService } from '@/app/infrastructure/services/employee-service';
+import { EmployeeService } from '@/app/infrastructure/services/employees/employee-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
 import { Employee } from '@/app/domain/Employees/employee';
 import { EmployeeUpdateDto } from '@/app/appCore/dtos/employees/employeeUpdateDto';
-import { IRoleRepository } from '@/app/appCore/abstraction/repositories/irole-repository';
-import { RoleService } from '@/app/infrastructure/services/role-service';
+import { IRoleRepository } from '@/app/appCore/abstraction/repositories/roles/irole-repository';
+import { RoleService } from '@/app/infrastructure/services/roles/role-service';
 import { Role } from '@/app/domain/Roles/role';
 import { RoleDtoMapper } from '@/app/presentation/mappers/roles/role-dto-mapper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

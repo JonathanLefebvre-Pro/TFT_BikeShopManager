@@ -1,16 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CustomersPage } from './customers-edit-page';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { CustomersEditPage } from './customers-edit-page';
 
-describe('CustomerPage', () => {
-  let component: CustomersPage;
-  let fixture: ComponentFixture<CustomersPage>;
+describe('CustomersEditPage', () => {
+  let component: CustomersEditPage;
+  let fixture: ComponentFixture<CustomersEditPage>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CustomersPage],
+      imports: [CustomersEditPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CustomersPage);
+    fixture = TestBed.createComponent(CustomersEditPage);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

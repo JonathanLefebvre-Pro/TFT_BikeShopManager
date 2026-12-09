@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { CustomerFormRow } from './customer-table-row';
+import { TEST_CUSTOMER } from '@/app/testing/test-fixtures';
+import { CustomerTableRow } from './customer-table-row';
 
-describe('CustomerFormRow', () => {
-  let component: CustomerFormRow;
-  let fixture: ComponentFixture<CustomerFormRow>;
+describe('CustomerTableRow', () => {
+  let component: CustomerTableRow;
+  let fixture: ComponentFixture<CustomerTableRow>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CustomerFormRow],
+      imports: [CustomerTableRow],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(CustomerFormRow);
+    fixture = TestBed.createComponent(CustomerTableRow);
+    fixture.componentRef.setInput('customer', TEST_CUSTOMER);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

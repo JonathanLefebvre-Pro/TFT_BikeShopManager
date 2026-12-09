@@ -1,5 +1,5 @@
 import { UserRoles } from '@/app/appCore/enum/role-enum';
-import { AuthService } from '@/app/infrastructure/services/auth-service';
+import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
 

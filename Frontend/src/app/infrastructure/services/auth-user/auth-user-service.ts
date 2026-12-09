@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { EmployeeReturnDto } from '@/app/appCore/dtos/employees/employeeReturnDto';
-import { IAuthUserRepository as IAuthUserRepository } from '@/app/appCore/abstraction/repositories/iauth-user-repository';
+import { IAuthUserRepository as IAuthUserRepository } from '@/app/appCore/abstraction/repositories/auth-user/iauth-user-repository';
 import { UpdatePasswordDto } from '@/app/appCore/dtos/auth-user/updatePasswordDto';
 import { RoleReturnDto } from '@/app/appCore/dtos/roles/roleReturnDto';
 

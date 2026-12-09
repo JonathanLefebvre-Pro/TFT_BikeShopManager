@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PageResponseDto } from '@/app/appCore/dtos/shared/pageResponseDto';
-import { IEmployeeRepository } from '@/app/appCore/abstraction/repositories/iemployee-repository';
+import { IEmployeeRepository } from '@/app/appCore/abstraction/repositories/employees/iemployee-repository';
 import { EmployeeReturnDto } from '@/app/appCore/dtos/employees/employeeReturnDto';
 import { EmployeeAddDto } from '@/app/appCore/dtos/employees/employeeAddDto';
 import { EmployeeUpdateDto } from '@/app/appCore/dtos/employees/employeeUpdateDto';

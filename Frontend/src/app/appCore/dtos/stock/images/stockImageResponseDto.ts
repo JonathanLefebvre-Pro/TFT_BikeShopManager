@@ -4,6 +4,4 @@ export interface StockImageResponseDto {
     bikeModelId: number | null;
     url: string;
     imageName: string;
-    createdAt: Date;
-    updatedAt: Date;
 }

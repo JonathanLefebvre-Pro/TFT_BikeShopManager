@@ -5,7 +5,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
 import { authInterceptor } from './infrastructure/interceptors/auth-interceptor';
 import { catchError, firstValueFrom, of } from 'rxjs';
-import { AuthService } from './infrastructure/services/auth-service';
+import { AuthService } from './infrastructure/services/auth/auth-service';
 
 export const appConfig: ApplicationConfig = {
   providers: [

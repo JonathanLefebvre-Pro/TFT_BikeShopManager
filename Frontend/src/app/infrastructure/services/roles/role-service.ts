@@ -1,4 +1,4 @@
-import { IRoleRepository } from "@/app/appCore/abstraction/repositories/irole-repository";
+import { IRoleRepository } from "@/app/appCore/abstraction/repositories/roles/irole-repository";
 import { RoleReturnDto } from "@/app/appCore/dtos/roles/roleReturnDto";
 import { HttpClient } from "@angular/common/http";
 import { inject, Service } from "@angular/core";

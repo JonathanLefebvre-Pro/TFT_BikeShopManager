@@ -1,5 +1,5 @@
 import { Observable } from "rxjs";
-import { RoleReturnDto } from "../../dtos/roles/roleReturnDto";
+import { RoleReturnDto } from "@appCore/dtos/roles/roleReturnDto";
 
 export interface IRoleRepository {
     getRoles() : Observable<RoleReturnDto[]>;

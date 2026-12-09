@@ -2,7 +2,7 @@ import { Component, DestroyRef, inject, input, output, signal } from '@angular/c
 import { FormTextInput } from '@presentation/components/shared/form-text-input/form-text-input';
 import { FormDateInput } from '@presentation/components/shared/form-date-input/form-date-input';
 import { apply, form, FormRoot, required, validate } from '@angular/forms/signals';
-import { EmployeeService } from '@/app/infrastructure/services/employee-service';
+import { EmployeeService } from '@/app/infrastructure/services/employees/employee-service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { AddEmployeeFormData } from '@/app/presentation/forms/models/employees/addEmployeeFormData';

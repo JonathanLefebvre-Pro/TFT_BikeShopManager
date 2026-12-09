@@ -1,6 +1,6 @@
 import { UpdatePasswordDto } from '@/app/appCore/dtos/auth-user/updatePasswordDto';
 import { Employee } from '@/app/domain/Employees/employee';
-import { AuthUserService } from '@/app/infrastructure/services/auth-user-service';
+import { AuthUserService } from '@/app/infrastructure/services/auth-user/auth-user-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';

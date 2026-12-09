@@ -10,6 +10,4 @@ export interface StockBikeModelResponseDto {
     vatRateId: number;
     ean: string | null;
     isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
 }

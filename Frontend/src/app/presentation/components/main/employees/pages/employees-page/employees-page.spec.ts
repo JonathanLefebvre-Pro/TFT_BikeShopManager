@@ -1,16 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DisplayEmployees } from './display-employees';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
+import { EmployeesPage } from './employees-page';
 
-describe('DisplayEmployees', () => {
-  let component: DisplayEmployees;
-  let fixture: ComponentFixture<DisplayEmployees>;
+describe('EmployeesPage', () => {
+  let component: EmployeesPage;
+  let fixture: ComponentFixture<EmployeesPage>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DisplayEmployees],
+      imports: [EmployeesPage],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(DisplayEmployees);
+    fixture = TestBed.createComponent(EmployeesPage);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

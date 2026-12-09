@@ -4,6 +4,4 @@ export interface StockBikeUnitResponseDto {
     serialNumber: string;
     locationId: number;
     status: string;
-    createdAt: Date;
-    updatedAt: Date;
 }

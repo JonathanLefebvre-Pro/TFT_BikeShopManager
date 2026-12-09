@@ -1,5 +1,5 @@
-import { StockEntityBase } from "./stock-entity-base";
+import { EntityBase } from "../Shared/entity-base";
 
-export interface StockLocation extends StockEntityBase {
+export interface StockLocation extends EntityBase {
     name: string;
 }

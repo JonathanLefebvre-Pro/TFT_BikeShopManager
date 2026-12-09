@@ -1,5 +1,5 @@
 import { AddCustomerFormData } from '@/app/presentation/forms/models/customers/addCustomerFormData';
-import { CustomerService } from '@infrastructure/services/customer-service';
+import { CustomerService } from '@infrastructure/services/customers/customer-service';
 import { Component, DestroyRef, inject, output, signal } from '@angular/core';
 import { form, FormRoot, apply } from '@angular/forms/signals';
 import { DatePipe } from '@angular/common';

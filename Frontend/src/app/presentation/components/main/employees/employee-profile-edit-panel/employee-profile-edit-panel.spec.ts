@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_EMPLOYEE } from '@/app/testing/test-fixtures';
 import { EmployeeProfileEditPanel } from './employee-profile-edit-panel';
 
 describe('EmployeeProfileEditPanel', () => {
@@ -11,6 +12,8 @@ describe('EmployeeProfileEditPanel', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeeProfileEditPanel);
+
+    fixture.componentRef.setInput('employee', TEST_EMPLOYEE);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

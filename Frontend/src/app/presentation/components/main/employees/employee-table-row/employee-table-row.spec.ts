@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_EMPLOYEE } from '@/app/testing/test-fixtures';
 import { EmployeeTableRow } from './employee-table-row';
 
 describe('EmployeeTableRow', () => {
@@ -11,6 +12,8 @@ describe('EmployeeTableRow', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(EmployeeTableRow);
+
+    fixture.componentRef.setInput('employee', TEST_EMPLOYEE);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

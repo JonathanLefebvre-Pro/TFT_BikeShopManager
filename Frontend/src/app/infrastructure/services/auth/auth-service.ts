@@ -1,7 +1,7 @@
 import { computed, inject, Service, signal } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { finalize, Observable, shareReplay, tap } from 'rxjs';
-import { IAuthRepository } from '@/app/appCore/abstraction/repositories/iauth-repository';
+import { IAuthRepository } from '@/app/appCore/abstraction/repositories/auth/iauth-repository';
 import { LoginResponseDto } from '@/app/appCore/dtos/auth/loginResponseDto';
 import { RefreshResponseDto } from '@/app/appCore/dtos/auth/refreshResponseDto';
 import { LoginRequestDto } from '@/app/appCore/dtos/auth/loginRequestDto';

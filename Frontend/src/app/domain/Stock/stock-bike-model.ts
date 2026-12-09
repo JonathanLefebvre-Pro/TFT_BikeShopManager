@@ -1,6 +1,6 @@
-import { StockEntityBase } from "./stock-entity-base";
+import { EntityBase } from "../Shared/entity-base";
 
-export interface StockBikeModel extends StockEntityBase {
+export interface StockBikeModel extends EntityBase {
     name: string;
     brandId: number;
     model: string;

@@ -2,8 +2,8 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { EmployeeAddPanel } from '@presentation/components/main/employees/employee-add-panel/employee-add-panel';
 import { Role } from '@/app/domain/Roles/role';
 import { RoleDtoMapper } from '@/app/presentation/mappers/roles/role-dto-mapper';
-import { RoleService } from '@/app/infrastructure/services/role-service';
-import { IRoleRepository } from '@/app/appCore/abstraction/repositories/irole-repository';
+import { RoleService } from '@/app/infrastructure/services/roles/role-service';
+import { IRoleRepository } from '@/app/appCore/abstraction/repositories/roles/irole-repository';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({

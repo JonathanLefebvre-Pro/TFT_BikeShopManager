@@ -4,6 +4,4 @@ export interface StockCategoryResponseDto {
     description: string | null;
     parentCategoryId: number | null;
     domain: string;
-    createdAt: Date;
-    updatedAt: Date;
 }

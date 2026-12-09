@@ -12,6 +12,4 @@ export interface StockArticleResponseDto {
     maxQuantity: number | null;
     ean: string | null;
     isActive: boolean;
-    createdAt: Date;
-    updatedAt: Date;
 }

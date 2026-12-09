@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { LoginPanel } from '../login-panel/login-panel';
 import { Router } from '@angular/router';
-import { AuthService } from '@/app/infrastructure/services/auth-service';
+import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
 import { LoginRequestDto } from '@/app/appCore/dtos/auth/loginRequestDto';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

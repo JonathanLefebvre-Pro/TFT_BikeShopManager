@@ -1,4 +1,4 @@
-import { AuthService } from '@/app/infrastructure/services/auth-service';
+import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
