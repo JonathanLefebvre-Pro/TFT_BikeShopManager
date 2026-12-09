@@ -130,7 +130,7 @@ A new stock entity therefore needs **no manual DI registration**; a new Persons 
 
 ## 8. Running the app
 
-Inside the dev container : unseal the Vault, then
+Inside the dev container : unseal the Vault (the user runs `./unseal_vault.sh` from the repo root on the host; it holds the dev unseal keys and must be edited if they change), then
 `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile` → `https://localhost:7105/scalar`.
 Never copy secrets (JWT secret, connection strings, Vault tokens) from `readme.md` or settings into code, docs or messages.
 

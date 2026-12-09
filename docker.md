@@ -43,6 +43,8 @@ docker compose ps
 docker compose config
 ```
 
+<a id="generer-certificats"></a>
+
 ## 🔐 Générer les certificats
 ```bash
 dotnet dev-certs https -ep ./certs/aspnetapp.pfx -p <Password>
@@ -73,6 +75,21 @@ docker compose exec bikeshopmanager-vault bao operator unseal kV99kZi/b/kmPsm/zu
 docker compose exec bikeshopmanager-vault bao operator unseal GJz6OrXwceyYxRFhYZiLfv2riNaOLSwKftTBBoT8YoiJ
 docker compose exec bikeshopmanager-vault bao operator unseal 70mBF3Rj9+frOnF06SdihkY77IvgKsPPTktgaHWC95/8
 ```
+
+<a id="unseal-script"></a>
+
+#### ⚡ Script de descellement
+
+OpenBao se rescelle à chaque redémarrage de son conteneur. Pour le desceller rapidement, le script [`unseal_vault.sh`](unseal_vault.sh), à la racine du dépôt, lance les trois commandes ci-dessus. Exécutez-le depuis la racine, sur la machine hôte et non dans un DevContainer :
+
+```bash
+./unseal_vault.sh
+```
+
+Sous Windows, utilisez Git Bash ou WSL, ou lancez `bash unseal_vault.sh`.
+
+> [!WARNING]
+> Le script contient les clés d'unseal de **cette** instance OpenBao de développement. Si les clés changent, par exemple après un nouvel `operator init` ou sur une autre instance, mettez à jour les clés dans `unseal_vault.sh`, sinon le descellement échouera.
 
 ### 🗃️ 2. Activer le moteur KV
 

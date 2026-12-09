@@ -172,11 +172,14 @@ L'initialisation d'OpenBao est décrite dans [docker.md](../docker.md#-openbao).
 ## 🚀 Démarrage avec le DevContainer
  
 1. Dans VS Code, lancez **Reopen in Container** (ou **Rebuild and Reopen in Container**). Le DevContainer démarre l'API, SQL Server, l'initialisation de la base et OpenBao.
-2. Descellez (unseal) OpenBao, voir [docker.md](../docker.md#-openbao).
-3. Démarrez l'application :
-```bash
-dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
-```
+2. Descellez (unseal) OpenBao avec le script `./unseal_vault.sh`, lancé depuis la racine du dépôt sur la machine hôte. Si les clés changent, il faut mettre le script à jour : voir [docker.md](../docker.md#unseal-script).
+3. Démarrez l'application, au choix :
+   - **Avec F5 (conseillé pour déboguer)** : la configuration **C#: BikeShopManager Backend Debug** (`.vscode/launch.json`) compile le projet, lance l'API avec le débogueur attaché, puis ouvre Scalar dans le navigateur.
+   - **Dans le terminal**, avec rechargement automatique à chaque modification du code :
+
+     ```bash
+     dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
+     ```
 4. API : https://localhost:7105/scalar
 
 ## 💾 Base de données

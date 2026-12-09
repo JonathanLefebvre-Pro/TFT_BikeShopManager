@@ -54,37 +54,85 @@ Projet réalisé dans le cadre d'une formation .NET : une **API REST** complète
  
 ### Prérequis
  
-- [Docker](https://docs.docker.com/get-docker/) et Docker Compose
-- [.NET 10 SDK](https://dotnet.microsoft.com/download) (pour générer les certificats de développement ou travailler hors conteneur)
-- [VS Code](https://code.visualstudio.com/) avec l'extension Dev Containers (optionnel)
+**Pour lancer l'application :**
 
-### Lancer l'application
- 
+- [Docker](https://docs.docker.com/get-docker/) et Docker Compose
+- [.NET 10 SDK](https://dotnet.microsoft.com/download), uniquement pour générer le certificat HTTPS (voir [docker.md](docker.md#generer-certificats))
+
+**Pour développer :**
+
+- [VS Code](https://code.visualstudio.com/) avec l'extension [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) (**requise**)
+
+> [!NOTE]
+> L'environnement de développement repose sur les DevContainers de `Backend/` et `Frontend/`. Ils montent le code source dans les conteneurs et exposent les ports utiles sur la machine. Celui du Backend passe aussi l'API en `Development` et ouvre les ports de l'API (7105), de SQL Server (1433) et d'OpenBao (8200). Celui du Frontend expose le serveur de dev Angular sur le port 8080. Le `compose.yml` seul ne le fait pas : il sert uniquement à lancer l'application. Voir [docker.md](docker.md#-travailler-avec-un-devcontainer).
+
+### Préparer le dépôt
+
+Ces étapes sont communes aux deux modes de lancement.
+
 1. Cloner le dépôt :
-   
+
 ```bash
 git clone https://github.com/JonathanLefebvre-Pro/TFT_BikeShopManager.git
 cd TFT_BikeShopManager
 ```
- 
+
 2. Créer le fichier d'environnement à partir du modèle, puis adapter les valeurs :
+
 ```bash
 cp .env.sample .env
 ```
- 
-3. Démarrer les conteneurs (API, SQL Server, initialisation de la base, OpenBao) :
+
+3. Générer le certificat HTTPS de l'API dans `certs/`, voir [docker.md](docker.md#generer-certificats).
+
+### 🐳 Lancer en production (Docker uniquement)
+
+1. Démarrer tous les conteneurs (SQL Server, initialisation de la base, OpenBao, API, client) :
+
 ```bash
 docker compose up --build -d
 ```
- 
-4. Initialiser OpenBao (init, unseal, AppRole) en suivant la section dédiée de [docker.md](docker.md#openbao).
+
+2. Initialiser OpenBao lors du premier lancement (init, unseal, AppRole), puis le desceller à chaque redémarrage : voir [docker.md](docker.md#-openbao). Pour le descellement, le script `./unseal_vault.sh`, à la racine, fait le travail. Il faut le mettre à jour si les clés changent : voir [docker.md](docker.md#unseal-script).
+3. Ouvrir l'application sur [http://localhost:8080](http://localhost:8080).
+
 Pour arrêter l'ensemble :
- 
+
 ```bash
 docker compose down
 ```
- 
-Le détail des commandes Docker, la génération des certificats HTTPS, la restauration du volume OpenBao et l'utilisation des Dev Containers sont décrits dans [docker.md](docker.md).
+
+### 💻 Lancer en développement (VS Code et Dev Containers)
+
+> [!IMPORTANT]
+> Arrêtez d'abord la stack de production (`docker compose down`) : les DevContainers réutilisent les mêmes noms de conteneurs.
+
+**Backend** (à démarrer en premier) :
+
+1. Ouvrir le dossier `Backend/` dans VS Code, puis lancer **Reopen in Container**. SQL Server, l'initialisation de la base, OpenBao et l'API (en `Development`) démarrent.
+2. Desceller OpenBao en lançant `./unseal_vault.sh` depuis la racine du dépôt, sur la machine hôte. Ce script est à mettre à jour si les clés changent : voir [docker.md](docker.md#unseal-script).
+3. Démarrer l'API, au choix :
+   - **Avec F5 (conseillé pour déboguer)** : la configuration **C#: BikeShopManager Backend Debug** compile le projet, lance l'API avec le débogueur attaché (points d'arrêt, inspection des variables), puis ouvre Scalar dans le navigateur.
+   - **Dans le terminal du conteneur**, avec rechargement automatique à chaque modification du code :
+
+     ```bash
+     dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
+     ```
+
+4. Documentation de l'API (Scalar) : [https://localhost:7105/scalar](https://localhost:7105/scalar).
+
+**Frontend**, dans une seconde fenêtre VS Code :
+
+1. Ouvrir le dossier `Frontend/`, puis lancer **Reopen in Container**. Les dépendances sont installées automatiquement (`npm ci`).
+2. Démarrer le serveur de développement :
+
+```bash
+npm start
+```
+
+3. Ouvrir le client sur [http://localhost:8080](http://localhost:8080). Les appels `/api` sont redirigés vers l'API du DevContainer Backend, qui doit donc être démarrée.
+
+Le détail des commandes Docker, d'OpenBao, de la restauration de son volume et des DevContainers se trouve dans [docker.md](docker.md). Les étapes propres à chaque partie sont décrites dans [Backend/readme.md](Backend/readme.md#-démarrage-avec-le-devcontainer) et [Frontend/readme.md](Frontend/readme.md#-démarrage).
  
 ## 📖 Documentation
  
