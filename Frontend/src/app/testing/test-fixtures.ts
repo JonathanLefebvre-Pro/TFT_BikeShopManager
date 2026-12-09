@@ -2,6 +2,7 @@ import { Customer } from '@domain/Customers/customer';
 import { Employee } from '@domain/Employees/employee';
 import { User } from '@domain/Shared/user';
 import { StockBrand } from '@domain/Stock/stock-brand';
+import { StockArticle } from '@domain/Stock/stock-article';
 import { StockCategory } from '@domain/Stock/stock-category';
 import { StockLocation } from '@domain/Stock/stock-location';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -60,4 +61,20 @@ export const TEST_STOCK_CATEGORY: StockCategory = {
   description: null,
   parentCategoryId: null,
   domain: 'Article',
+};
+
+export const TEST_STOCK_ARTICLE: StockArticle = {
+  id: 1,
+  name: 'Inner tube 700x25',
+  brandId: TEST_STOCK_BRAND.id,
+  description: null,
+  categoryId: TEST_STOCK_CATEGORY.id,
+  purchasePriceExclVat: 4.5,
+  salePriceInclVat: 9.99,
+  vatRateId: TEST_STOCK_VAT_RATE.id,
+  availableQuantity: 12,
+  minQuantity: 5,
+  maxQuantity: null,
+  ean: null,
+  isActive: true,
 };

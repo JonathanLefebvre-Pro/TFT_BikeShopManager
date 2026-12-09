@@ -1,0 +1,30 @@
+<fieldset>
+  <legend>Article</legend>
+  <app-form-text-input label="Name : " id="Name" [field]="form().name" [fieldState]="form().name()" />
+  <app-form-select-input label="Brand : " id="Brand" [fieldState]="form().brandId()" [options]="brandOptions()" [emptyOption]="emptyBrandOption" />
+  <app-form-select-input label="Category : " id="Category" [fieldState]="form().categoryId()" [options]="categoryOptions()" [emptyOption]="emptyCategoryOption" />
+  <app-form-text-input label="Description : " id="Description" [field]="form().description" [fieldState]="form().description()" />
+  <app-form-text-input label="EAN : " id="Ean" [field]="form().ean" [fieldState]="form().ean()" />
+</fieldset>
+
+<fieldset>
+  <legend>Prices</legend>
+  <app-form-number-input label="Purchase price (excl. VAT) : " id="PurchasePrice" step="0.01" [field]="form().purchasePriceExclVat" [fieldState]="form().purchasePriceExclVat()" />
+  <app-form-number-input label="Sale price (incl. VAT) : " id="SalePrice" step="0.01" [field]="form().salePriceInclVat" [fieldState]="form().salePriceInclVat()" />
+  <app-form-select-input label="VAT rate : " id="VatRate" [fieldState]="form().vatRateId()" [options]="vatRateOptions()" [emptyOption]="emptyVatRateOption" />
+  @if (salePriceExclVat(); as salePrice) {
+    <p class="info">
+      Sale price excl. VAT : {{ salePrice | currency: 'EUR' }}
+      @if (marginExclVat(); as margin) {
+        &middot; Margin : <span [class.negative]="margin < 0">{{ margin | currency: 'EUR' }}</span>
+      }
+    </p>
+  }
+</fieldset>
+
+<fieldset>
+  <legend>Quantities</legend>
+  <app-form-number-input label="Available quantity : " id="AvailableQuantity" step="1" [field]="form().availableQuantity" [fieldState]="form().availableQuantity()" />
+  <app-form-number-input label="Min quantity : " id="MinQuantity" step="1" [field]="form().minQuantity" [fieldState]="form().minQuantity()" />
+  <app-form-number-input label="Max quantity (optional) : " id="MaxQuantity" step="1" [field]="form().maxQuantity" [fieldState]="form().maxQuantity()" />
+</fieldset>

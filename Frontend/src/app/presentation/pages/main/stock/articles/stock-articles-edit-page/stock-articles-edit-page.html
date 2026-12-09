@@ -1,0 +1,18 @@
+<h1>Edit Article</h1>
+
+@if (editedArticle(); as article) {
+  @if (referentials(); as referentials) {
+    <app-stock-article-edit-panel
+      [article]="article"
+      [brands]="referentials.brands"
+      [categories]="referentials.categories"
+      [vatRates]="referentials.vatRates"
+      (onUpdateStockArticleEvent)="handleUpdateStockArticle($event)"
+      (onCancelUpdateStockArticleEvent)="handleCancelUpdateStockArticle()"
+    />
+  }
+} @else if (loadingError()) {
+  <p>This article could not be loaded !</p>
+} @else {
+  <p>Article details are loading !</p>
+}

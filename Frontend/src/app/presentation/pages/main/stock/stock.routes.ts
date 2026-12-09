@@ -5,6 +5,10 @@ import { Routes } from '@angular/router';
 // Each resource has its own <resource>.routes.ts ('' = list, 'add', 'edit/:id').
 export const routes: Routes = [
   {
+    path: 'articles',
+    loadChildren: () => import('@pages/main/stock/articles/stock-articles.routes').then((m) => m.routes),
+  },
+  {
     path: 'brands',
     loadChildren: () => import('@pages/main/stock/brands/stock-brands.routes').then((m) => m.routes),
   },
@@ -22,7 +26,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'brands',
+    redirectTo: 'articles',
     pathMatch: 'full',
   },
 ];

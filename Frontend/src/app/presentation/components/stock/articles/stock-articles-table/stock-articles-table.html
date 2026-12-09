@@ -1,0 +1,32 @@
+<table>
+  <thead>
+    <tr>
+      @for (header of headers; track $index) {
+        <th scope="col">{{ header }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (article of articles(); track article.id) {
+      <app-stock-article-table-row
+        [article]="article"
+        [brandName]="brandNames().get(article.brandId) ?? null"
+        [categoryPath]="categoryPaths().get(article.categoryId) ?? null"
+        [vatRate]="vatRates().get(article.vatRateId) ?? null"
+        (onEditStockArticleEvent)="handleEditStockArticle($event)"
+        (onDeleteStockArticleEvent)="handleDeleteStockArticle($event)"
+        (onEnableStockArticleEvent)="handleEnableStockArticle($event)"
+        (onDisableStockArticleEvent)="handleDisableStockArticle($event)"
+      />
+    } @empty {
+      <p>{{ emptyMessage }}</p>
+    }
+  </tbody>
+  <tfoot>
+    @if (maxPagesNumber() > 1) {
+      <input type="button" value="<" [disabled]="currentPageNumber() <= 1" (click)="handleToPreviousPage()" />
+      {{ currentPageNumber() }}/{{ maxPagesNumber() }}
+      <input type="button" value=">" [disabled]="currentPageNumber() >= maxPagesNumber()" (click)="handleToNextPage()" />
+    }
+  </tfoot>
+</table>

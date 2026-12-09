@@ -1,0 +1,3 @@
+// Grid columns shared by the articles table header and its rows :
+// #, Name, Brand, Category, Price (incl. VAT), Stock, Active, Actions.
+$columns: 3rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 6rem 5rem 4rem 7rem;

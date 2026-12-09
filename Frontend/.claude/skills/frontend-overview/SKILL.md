@@ -131,7 +131,7 @@ protected customerForm = form(this.customerModel, (p) => {
 
 Template : `<form [formRoot]="customerForm">` + composants partagés `<app-form-text-input label="…" id="…" [field]="customerForm.x" [fieldState]="customerForm.x()"/>` ; submit `[disabled]="customerForm().invalid()"`.
 - Schémas réutilisables dans `forms/validations/<feature>/*ValidationSchema.ts` : `schema<T>((path) => { required(...), minLength(...), maxLength(...), pattern(...) })`, avec constantes de longueurs alignées sur le backend.
-- Composants partagés : `FormTextInput` (`type`: text|email|password), `FormNumberInput` (`FieldTree<number>`), `FormDateInput`, `FormCheckboxInput`, `FormSelectInput<T>` (`[options]` = `SelectOption<T>[]` = `{ value, label }` de `forms/models/shared/selectOption.ts`, la vraie valeur est écrite dans le champ ; `[emptyOption]` facultatif affiché en premier, ex. `{ value: null, label: 'None' }`).
+- Composants partagés : `FormTextInput` (`type`: text|email|password), `FormNumberInput` (`FieldTree<number>` ou `FieldTree<number | null>` : un champ vidé écrit `null` ; `step` = indication UI, `FormRoot` met `novalidate`), `FormDateInput`, `FormCheckboxInput`, `FormSelectInput<T>` (`[options]` = `SelectOption<T>[]` = `{ value, label }` de `forms/models/shared/selectOption.ts`, la vraie valeur est écrite dans le champ ; `[emptyOption]` facultatif affiché en premier, ex. `{ value: null, label: 'None' }`).
 
 ### Composants d'une fonctionnalité (Customers)
 
@@ -156,6 +156,7 @@ Routes : `main.routes.ts` déclare `{ path: 'customers', component: CustomersPag
 - Erreurs (`infrastructure/utilities/api-error-utility.ts`) : suppression → `getDeleteErrorMessage(error, nom)` (409 `InUse` → « cannot be deleted : it is still used by 1 categories… ») ; add/edit → `isAlreadyExistsError` sinon `getSaveErrorMessage(error)` (messages du 422). `panel.handleDisplayErrorMessage(message?)` affiche un message précis (défaut `'Something went wrong !'`) ; les pages add/edit traduisent `isAlreadyExistsError(error)` en `A <resource> named "x" already exists !` / `Another <resource> is already named "x" !`.
 - Composant partagé `components/shared/search-input` (`onSearchEvent`, `onClearSearchEvent`).
 - Styles partagés (`presentation/styles/`) : `_data-table.scss` (`dt.table($rowSelector, $columns)`, `dt.row($columns)`), `_form-panel.scss` (`fp.form-panel`, `<form class="form-panel">`), `_stock-list-page.scss` ; colonnes de grille dans `components/stock/<resources>/_stock-<resources>-columns.scss`.
+- Ressources « produit » (Article, puis BikeModel) : `pages/main/stock/stock-referentials-loader.ts` (`StockReferentialsLoader.loadProductReferentials()` → brands, categories, vatRates en entités) ; la page construit des `Map` id → libellé pour le tableau. Champs du formulaire factorisés dans `stock-article-form-fields` (reçoit le `FieldTree`), les panels gardent `[formRoot]` et les boutons. Selects requis : `emptyOption` à `value: 0` (refusé par `stockRequiredIdValidationSchema`). Ligne dépliable (détails), enable/disable (`matToggleOn/Off`), édition désactivée si inactif (comme Customers), stock en rouge si `availableQuantity <= minQuantity`.
 - Fixtures de test : `TEST_STOCK_<RESOURCE>` dans `testing/test-fixtures.ts`.
 
 ## Authentification et rôles

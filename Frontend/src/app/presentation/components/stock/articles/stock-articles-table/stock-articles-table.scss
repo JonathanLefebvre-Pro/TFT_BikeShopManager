@@ -1,0 +1,4 @@
+@use 'data-table' as dt;
+@use '../stock-articles-columns' as cols;
+
+@include dt.table('app-stock-article-table-row', cols.$columns);

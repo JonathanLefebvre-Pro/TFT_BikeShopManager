@@ -1,0 +1,15 @@
+<h1>Add Article</h1>
+
+@if (referentials(); as referentials) {
+  <app-stock-article-add-panel
+    [brands]="referentials.brands"
+    [categories]="referentials.categories"
+    [vatRates]="referentials.vatRates"
+    (onAddStockArticleEvent)="handleAddStockArticle($event)"
+    (onCancelAddStockArticleEvent)="handleCancelAddStockArticle()"
+  />
+} @else if (loadingError()) {
+  <p>Brands, categories and VAT rates could not be loaded !</p>
+} @else {
+  <p>Loading...</p>
+}
