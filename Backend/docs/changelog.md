@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📍 **Changelog** |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>46 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 9 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>48 faits</sub> |
 
 <sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
@@ -16,6 +16,8 @@ Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans 
 
 ## 2026-12-09
 
+- [x] **Contraintes du schéma Shop corrigées** — `init_Shop.sql` : montants en `DECIMAL(10,2)` comme le stock ; clés étrangères ajoutées (`OrderLines.VatRateId`, `SaleLines.SaleId/ArticleId/BikeUnitId`, `Payments.SaleId/OrderId`) ; contraintes nommées (`CK_OrderLines_Quantity`, `CK_SaleLines_Quantity`, `CK_Payments_Amount`, `UQ_Invoices_InvoiceNumber`) ; nouveaux `CK_SaleLines_SingleProduct`, `CK_Payments_Reference` et index unique filtré `UX_Orders_CommandNumber` ; virgules en trop retirées. Diagrammes régénérés. Revue Shop : points 1.2, 1.6, 1.9 réduits, 1.11 clos.
+- [x] **`Database/readme.md` aligné sur les scripts SQL** — conventions réécrites (nommage, types, préfixes des contraintes et index), tables Persons et Stock décrites avec les vrais noms de colonnes et contraintes.
 - [x] **`init_Shop.sql` idempotent** — schéma créé seulement s'il n'existe pas, chaque `CREATE TABLE` protégé par `IF OBJECT_ID(...) IS NULL`, comme Persons et Stock. Définition des tables inchangée.
 - [x] **Base renommée `BikeShopManagerWebApp` → `bikeshopmanager`** — `Database/init/init*.sql` (aligné sur `DB_NAME` de `compose.yml`), secret OpenBao `bikeshopmanager/db` et docs (Database/readme, Backend/readme, skill backend). Diagrammes régénérés.
 - [x] **Scripts SQL et diagrammes déplacés à la racine** — `sql/` → `Database/init/` (`init.sql`, `init_{Persons,Stock,Shop}.sql`), les anciens `Db_Schema_*.sql` sont supprimés, et les diagrammes sont dans `Database/Diagrams/`. `compose.yml`, `GenerateDiagrams.cs` et les docs (README racine et backend, readme Infrastructure, revue Shop, skills) ont été mis à jour.

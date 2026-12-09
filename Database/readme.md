@@ -45,11 +45,43 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
 ## Conventions
 
-    Id : INT IDENTITY(1,1)
-    DateAjout : DATETIME2 DEFAULT SYSUTCDATETIME()
-    DateMiseAJour : DATETIME2 DEFAULT SYSUTCDATETIME()
-    Montants : DECIMAL(12,2) et TVA DECIMAL(5,2)
-    Status : NVARCHAR(20) avec contrainte CHECK sur les valeurs listées, mappés en enum C#.
+Conventions appliquées dans les scripts `init/`. Persons et Stock les respectent entièrement. Shop (encore désactivé) respecte le nommage et les types, mais ses colonnes `Status` n'ont pas encore de contrainte `CHECK` : voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md).
+
+### Nommage
+
+- Schémas, tables et colonnes en **anglais**, en PascalCase. Tables au pluriel : `Persons.Users`, `Stock.BikeUnits`.
+- Clés étrangères nommées `<TableRéférencée au singulier>Id` : `UserId`, `BrandId`, `BikeModelId`.
+- Valeurs textuelles (statuts, domaines, données de départ) en anglais : `'InStock'`, `'Bike'`, `'Seller'`.
+
+### Types
+
+| Usage | Type |
+| --- | --- |
+| Clé primaire | `Id INT NOT NULL IDENTITY(1,1)`. Seule exception : `Persons.EmployeeRoles`, clé composite `(EmployeeId, RoleId)` |
+| Date d'ajout | `CreatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()` |
+| Date de mise à jour | `UpdatedAt DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()`. Absente de `Persons.EmployeeRoles`, `Persons.RefreshTokens` et `Shop.AuditLogs` |
+| Prix et montants | `DECIMAL(10,2)` (catalogue, lignes, totaux, paiements) |
+| Taux de TVA | `DECIMAL(5,2)`, en pourcentage (21.00 = 21 %) |
+| Statut, domaine | `NVARCHAR(50)` avec contrainte `CHECK` sur les valeurs permises, mappé en enum C# (stocké par son nom) |
+| Booléen | `BIT NOT NULL` avec une valeur par défaut |
+| Date sans heure | `DATE` (naissance, embauche, fin de contrat) |
+| EAN | `NVARCHAR(13) NULL`, chiffres uniquement (`CHECK`), unique quand il est renseigné |
+
+### Contraintes et index
+
+Toutes les contraintes et tous les index sont nommés :
+
+| Préfixe | Rôle | Exemple |
+| --- | --- | --- |
+| `PK_<Table>` | Clé primaire | `PK_Users` |
+| `FK_<Table>_<TableRéférencée>` | Clé étrangère | `FK_Articles_Brands` |
+| `UQ_<Table>_<Colonnes>` | Contrainte unique | `UQ_Roles_Name` |
+| `CK_<Table>_<Règle>` | Contrainte CHECK | `CK_BikeUnits_Status` |
+| `DF_<Table>_<Colonne>` | Valeur par défaut | `DF_Users_CreatedAt` |
+| `UX_<Table>_<Colonne>` | Index unique filtré (`WHERE <Colonne> IS NOT NULL`), pour une colonne unique mais facultative | `UX_Users_Email` |
+| `IX_<Table>_<Colonnes>` | Index de recherche (clés étrangères les plus consultées, nom des utilisateurs) | `IX_Articles_BrandId` |
+
+Les clés étrangères n'ont pas de suppression en cascade, sauf `RefreshTokens` → `Employees`. Les clients, employés, articles et modèles de vélos ont une colonne `IsActive` : on les archive (`IsActive = 0`) au lieu de les supprimer.
 
 ## Features
 
@@ -66,153 +98,160 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
 ## Magasin
 
-### Tables du Schéma Personnes
+Les tables ci-dessous décrivent les scripts `init_Persons.sql` et `init_Stock.sql`. Les colonnes `CreatedAt` / `UpdatedAt` sont présentes partout, sauf mention contraire.
 
-    Personnes.Utilisateurs - Liste de toutes les personnes, clients et employés confondus 
+### Tables du Schéma Persons
+
+    Persons.Users - Liste de toutes les personnes, clients et employés confondus
         - Id (PK Identity)
-        - Nom (Non Null)
-        - Prénom (Non Null)
-        - Mail (Null, UQ, Obligatoire pour un employé car c'est son identifiant de connexion)
-        - Tel (Null)
-        - Adresse (Null)
-        - Ville (Null)
-        - Code postal (Null)
-        - Pays (Null)
-        - Date de naissance (Null)
-        - Accepte de recevoir des infos marketing (Bit Non Null défaut 0)
-        - Date d'ajout
-        - Date de mise à jour
+        - FirstName NVARCHAR(100) (Non Null)
+        - LastName NVARCHAR(100) (Non Null)
+        - Email NVARCHAR(256) (Null, index unique filtré UX_Users_Email) (Obligatoire pour un employé car c'est son identifiant de connexion, vérifié par l'API)
+        - PhoneNumber NVARCHAR(20) (Null)
+        - Address NVARCHAR(200) (Null)
+        - City NVARCHAR(50) (Null)
+        - ZipCode NVARCHAR(10) (Null)
+        - Country NVARCHAR(50) (Null)
+        - BirthDate DATE (Null)
+        - AllowMarketing BIT (Non Null, défaut 0) (Accepte de recevoir des infos marketing)
+        - CreatedAt, UpdatedAt
+        **Index** : IX_Users_LastName_FirstName (recherche par nom)
 
-    Personnes.Clients - Liste des utilisateurs étant des clients
-        - Id (PK)
-        - Id utilisateur (FK UQ Non Null)
-        - Numéro de TVA (Null, pour les clients pro)
-        - Est actif (Bit Non Null défaut 1) (Pour archiver un client)
-        - Date d'ajout
-        - Date de mise à jour
+    Persons.Customers - Liste des utilisateurs étant des clients
+        - Id (PK Identity)
+        - UserId (FK Users, UQ, Non Null)
+        - VatNumber NVARCHAR(20) (Null) (Pour les clients pro)
+        - IsActive BIT (Non Null, défaut 1) (Pour archiver un client)
+        - CreatedAt, UpdatedAt
 
-    Personnes.Employés - Liste des utilisateurs étant des employés
-        - Id (PK)
-        - Id utilisateur (FK UQ Non Null)
+    Persons.Employees - Liste des utilisateurs étant des employés
+        - Id (PK Identity)
+        - UserId (FK Users, UQ, Non Null)
+        - PasswordHash NVARCHAR(255) (Non Null)
+        - SecurityStamp NVARCHAR(64) (Non Null) (Valeur aléatoire, régénérée pour invalider les sessions, par exemple à la désactivation de l'employé)
+        - AccessFailedCount INT (Non Null, défaut 0) (Nombre d'échecs de connexion)
+        - LockoutEnd DATETIMEOFFSET (Null) (Fin du verrouillage du compte)
+        - HiredAt DATE (Non Null) (Date d'embauche)
+        - ContractEndAt DATE (Null) (Date de fin de contrat)
+        - IsActive BIT (Non Null, défaut 1) (Pour garder les anciens employés)
+        - CreatedAt, UpdatedAt
+        **Check** : CK_Employees_Contract, ContractEndAt est vide ou postérieure ou égale à HiredAt.
+        **Info** : Le login est l'email de l'utilisateur. Les rôles passent par Roles et EmployeeRoles.
 
-        INFO Utiliser Identity ou KeyCloak définit les champs d'authentification
-        - Id du rôle (Admin, Manager, Vendeur, Mécanicien)
-        - Login (UQ, basé sur l'email ?)
-        - Mot de passe (Hashé)
-        
-        SI Identity (Pas d'id de rôle et de login, les rôles passent par les tables Roles et EmployeRoles)
-        - Hash du mot de passe (Non Null)
-        - Security stamp (NVARCHAR(64) Non Null)
-        - Access failed count (Int Non Null défaut 0)
-        - Lockout fin (DatetimeOffset Null)
+    Persons.Roles - Liste des rôles
+        - Id (PK Identity)
+        - Name NVARCHAR(50) (Non Null, UQ)
+        - NormalizedName NVARCHAR(50) (Non Null, UQ) (Nom en majuscules)
+        - CreatedAt, UpdatedAt
+        **Données de départ** : Admin, Manager, Seller, Mechanic
 
-        - Date d'embauche (Non Null)
-        - Date de fin de contrat (Null)
-        - Est-ce que l'employé est actif (bit) (Pour garder les anciens employés !)
-        - Date d'ajout
-        - Date de mise à jour
+    Persons.EmployeeRoles - Rôles attribués à chaque employé
+        - EmployeeId (FK Employees, Non Null)
+        - RoleId (FK Roles, Non Null)
+        - CreatedAt (pas de UpdatedAt : une ligne est ajoutée ou supprimée, jamais modifiée)
+        - Clé primaire composite (EmployeeId, RoleId)
+        **Index** : IX_EmployeeRoles_RoleId
 
-    Personnes.Roles - Liste des rôles (Admin, Manager, Vendeur, Mécanicien, ...)
-        - Id (PK)
-        - Nom (Non Null, UQ)
-        - Nom normalisé (Non Null UQ)
-        - Date d'ajout
-        - Date de mise à jour
-    
-    Personnes.EmployéRoles
-        - Id de l'employé (Non Null)
-        - Id du rôle (Non Null)
-        - Clé primaire composite (EmployeId, RoleId)
-        - Date d'ajout
-        - Date de mise à jour
-
-    Personnes.RefreshTokens
-        - Id (PK)
-        - Id de l'employé (Non Null)
-        - Hash du token (Non Null)
-        - Date d'expiration (Non Null)
-        - Date de révocation (Nullable)
-        - RemplaceParTokenHash (Non Null) (Rotation des tokens)
-        - Date d'ajout (Non Null)
+    Persons.RefreshTokens - Refresh tokens des employés (rotation des tokens)
+        - Id (PK Identity)
+        - EmployeeId (FK Employees ON DELETE CASCADE, Non Null)
+        - TokenHash NVARCHAR(255) (Non Null, UQ) (Seul le hash du token est stocké)
+        - ExpiresAt DATETIME2 (Non Null) (Date d'expiration)
+        - RevokedAt DATETIME2 (Null) (Date de révocation)
+        - ReplacedByTokenHash NVARCHAR(255) (Null) (Hash du token qui l'a remplacé lors de la rotation)
+        - CreatedAt (pas de UpdatedAt)
+        **Index** : IX_RefreshTokens_EmployeeId
 
 
 ### Tables du Schéma Stock
 
-    Stock.TauxTva
-        - Id (PK)
-        - Libellé (Non Null) (Standard, alimentaire, main-d'œuvre, ...)
-        - Taux (Non Null) (6, 21, ...)
+    Stock.VatRates - Taux de TVA
+        - Id (PK Identity)
+        - Label NVARCHAR(50) (Non Null, UQ) (Standard, Reduced, ...)
+        - Rate DECIMAL(5,2) (Non Null) (21.00, 6.00, ...)
+        - CreatedAt, UpdatedAt
+        **Check** : CK_VatRates_Rate, taux compris entre 0 et 100.
+        **Données de départ** : Standard (21 %), Reduced (6 %)
 
-    Stock.Marques - Liste des marques d'articles
-        - Id (PK)
-        - Nom (UQ Non Null)
-        - Date d'ajout
-        - Date de mise à jour
+    Stock.Brands - Liste des marques d'articles et de vélos
+        - Id (PK Identity)
+        - Name NVARCHAR(50) (Non Null, UQ)
+        - CreatedAt, UpdatedAt
 
-    Stock.Catégories - Liste des différentes catégories d'articles
-        - Id (PK)
-        - Nom (Non Null)
-        - Description (Null)
-        - Id de la catégorie parente (FK Null)
-        - Domain (Non Null) (Article ou Vélo)
-        - Date d'ajout
-        - Date de mise à jour
+    Stock.Categories - Catégories d'articles et de vélos, en arborescence
+        - Id (PK Identity)
+        - Name NVARCHAR(50) (Non Null)
+        - Description NVARCHAR(255) (Null)
+        - ParentCategoryId (FK Categories, Null) (Catégorie parente)
+        - Domain NVARCHAR(50) (Non Null) ('Article' ou 'Bike')
+        - CreatedAt, UpdatedAt
+        **UQ** : UQ_Categories_Domain_ParentCategoryId_Name, un nom est unique sous un même parent et dans un même domaine.
+        **Check** : CK_Categories_Domain (valeurs permises), CK_Categories_NotOwnParent (une catégorie n'est pas son propre parent).
+        **Info** : Une sous-catégorie doit avoir le même Domain que son parent. Règle vérifiée par l'API, pas par le SQL.
 
-    Stock.Emplacements - Réserve, Showroom, ...
-        - Id (PK)
-        - Nom (UQ Non Null)
-
-    Stock.Images
-        - Id (PK)
-        - Id de l'article (Null) ??
-        - Id du vélo (Null) ??
-        - Url (Non Null)
-        - Nom de l'image (Non Null) (Au cas où l'image n'apparaît pas)
-        - Date d'ajout
-        - Date de mise à jour
-        **Contrainte** : L'un des deux champs (ArticleId/VeloId) doit être renseigné.
+    Stock.Locations - Emplacements physiques des vélos
+        - Id (PK Identity)
+        - Name NVARCHAR(50) (Non Null, UQ)
+        - CreatedAt, UpdatedAt
+        **Données de départ** : Showroom, Stock
 
     Stock.Articles - Liste des accessoires dans le stock du magasin
-        - Id (PK)
-        - Nom (Non Null)
-        - Id de la marque (Non Null)
-        - Description (Null)
-        - Id de la catégorie d'article (Non Null)
-        - Prix d'achat (HTVA) (Non Null)
-        - Prix de vente (HTVA/TVAC ?) (Non Null)
-        - Id du taux de TVA (Non Null) (Diffère en fonction du type d'article, nourriture 6%, vêtements ou autres 21%)
-        - Quantité disponible (Non Null défaut 0)
-        - Quantité min (Non Null défaut 0)
-        - Quantité max (Null)
-        - EAN (Null, Index unique filtré)
-        - Date d'ajout
-        - Date de mise à jour
+        - Id (PK Identity)
+        - Name NVARCHAR(100) (Non Null)
+        - BrandId (FK Brands, Non Null)
+        - Description NVARCHAR(255) (Null)
+        - CategoryId (FK Categories, Non Null)
+        - PurchasePriceExclVat DECIMAL(10,2) (Non Null) (Prix d'achat HTVA)
+        - SalePriceInclVat DECIMAL(10,2) (Non Null) (Prix de vente TVAC)
+        - VatRateId (FK VatRates, Non Null) (Diffère selon le type d'article : nourriture 6 %, vêtements ou autres 21 %)
+        - AvailableQuantity INT (Non Null, défaut 0) (Quantité disponible)
+        - MinQuantity INT (Non Null, défaut 0) (Seuil de réapprovisionnement)
+        - MaxQuantity INT (Null)
+        - EAN NVARCHAR(13) (Null, index unique filtré UX_Articles_EAN)
+        - IsActive BIT (Non Null, défaut 1) (Pour archiver un article)
+        - CreatedAt, UpdatedAt
+        **Check** : CK_Articles_Prices (prix >= 0), CK_Articles_EAN (chiffres uniquement), CK_Articles_Quantities (quantités >= 0 et MaxQuantity >= MinQuantity).
+        **Index** : IX_Articles_BrandId, IX_Articles_CategoryId
 
-    Stock.VélosModèles - Liste des modèles de vélos dans le stock du magasin
-        - Id (PK)
-        - Nom (Non Null)
-        - Id de la marque (Non Null)
-        - Modèle (Non Null)
-        - Description (Null)
-        - Id de la catégorie de vélo (Non Null)
-        - Prix d'achat (HTVA) (Non Null)
-        - Prix de vente (HTVA/TVAC ?) (Non Null)
-        - Id du taux de TVA (Non Null)
-        - EAN (Null, UQ, Index unique filtré ???)
-        - Est actif (bit Non Null défaut 1)
-        - Date d'ajout
-        - Date de mise à jour
+    Stock.BikeModels - Liste des modèles de vélos (fiche catalogue)
+        - Id (PK Identity)
+        - Name NVARCHAR(100) (Non Null)
+        - BrandId (FK Brands, Non Null)
+        - Model NVARCHAR(100) (Non Null)
+        - Description NVARCHAR(255) (Null)
+        - CategoryId (FK Categories, Non Null)
+        - PurchasePriceExclVat DECIMAL(10,2) (Non Null) (Prix d'achat HTVA)
+        - SalePriceInclVat DECIMAL(10,2) (Non Null) (Prix de vente TVAC)
+        - VatRateId (FK VatRates, Non Null)
+        - EAN NVARCHAR(13) (Null, index unique filtré UX_BikeModels_EAN)
+        - IsActive BIT (Non Null, défaut 1)
+        - CreatedAt, UpdatedAt
+        **Check** : CK_BikeModels_Prices (prix >= 0), CK_BikeModels_EAN (chiffres uniquement).
+        **Index** : IX_BikeModels_BrandId, IX_BikeModels_CategoryId
 
-    Stock.VélosExemplaires - Liste des vélos physiques dans le stock du magasin
-        - Id (PK)
-        - Id du modèle de vélo (FK Non Null)
-        - Numéro de série (UQ Non Null)
-        - Id de l'emplacement (Non Null) (Réserve, Showroom, ...)
-        - Status ou Id du status ? (Non Null) (En stock, Réservé, Vendu)
-        - Date d'ajout
-        - Date de mise à jour
+    Stock.BikeUnits - Liste des vélos physiques dans le stock du magasin
+        - Id (PK Identity)
+        - BikeModelId (FK BikeModels, Non Null)
+        - SerialNumber NVARCHAR(100) (Non Null, UQ) (Numéro de série)
+        - LocationId (FK Locations, Non Null)
+        - Status NVARCHAR(50) (Non Null, défaut 'InStock') ('InStock', 'Reserved', 'Sold')
+        - CreatedAt, UpdatedAt
+        **Check** : CK_BikeUnits_Status (valeurs permises).
+        **Index** : IX_BikeUnits_BikeModelId
+
+    Stock.Images - Images d'un article ou d'un modèle de vélo
+        - Id (PK Identity)
+        - ArticleId (FK Articles, Null)
+        - BikeModelId (FK BikeModels, Null)
+        - Url NVARCHAR(255) (Non Null)
+        - ImageName NVARCHAR(100) (Non Null) (Texte affiché si l'image ne s'affiche pas)
+        - CreatedAt, UpdatedAt
+        **Check** : CK_Images_SingleOwner, exactement un des deux champs (ArticleId ou BikeModelId) est renseigné.
+        **Index** : IX_Images_ArticleId, IX_Images_BikeModelId
 
 ### Tables du Schéma Gestion commerciale (`Shop`)
+
+Cette section décrit le modèle **visé**, pas encore le script `init_Shop.sql` : celui-ci est désactivé et incomplet (valeurs des `Status` sans contrainte `CHECK`, factures reliées à rien, noms anglais du SQL à reporter ici). Voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md).
 
     GestionCommerciale.Commandes - Fiches de commande d'un client (Devis=Commande avec status Devis)
         - Id (PK)

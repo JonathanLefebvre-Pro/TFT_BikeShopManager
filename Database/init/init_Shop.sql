@@ -31,6 +31,11 @@ END
 
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Orders_CommandNumber' AND object_id = OBJECT_ID(N'Shop.Orders'))
+    CREATE UNIQUE INDEX UX_Orders_CommandNumber ON Shop.Orders (CommandNumber) WHERE CommandNumber IS NOT NULL;
+
+GO
+
 IF OBJECT_ID(N'Shop.OrderLines', N'U') IS NULL
 BEGIN
     CREATE TABLE Shop.OrderLines (
@@ -42,7 +47,7 @@ BEGIN
         BikeUnitId INT NULL,
         Label NVARCHAR(50) NULL,
         Quantity INT NOT NULL,
-        UnitPriceExclVat DECIMAl(12,2) NOT NULL,
+        UnitPriceExclVat DECIMAL(10,2) NOT NULL,
         VatRateId INT NOT NULL,
         Status NVARCHAR(50) NOT NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_OrderLines_CreatedAt DEFAULT SYSUTCDATETIME(),
@@ -53,7 +58,8 @@ BEGIN
         CONSTRAINT FK_OrderLines_Articles FOREIGN KEY (ArticleId) REFERENCES Stock.Articles(Id),
         CONSTRAINT FK_OrderLines_BikeModels FOREIGN KEY (BikeModelId) REFERENCES Stock.BikeModels(Id),
         CONSTRAINT FK_OrderLines_BikeUnits FOREIGN KEY (BikeUnitId) REFERENCES Stock.BikeUnits(Id),
-        CONSTRAINT CH_OrderLines_Quantity CHECK (Quantity > 0)
+        CONSTRAINT FK_OrderLines_VatRates FOREIGN KEY (VatRateId) REFERENCES Stock.VatRates(Id),
+        CONSTRAINT CK_OrderLines_Quantity CHECK (Quantity > 0)
     );
 END
 
@@ -85,9 +91,9 @@ BEGIN
         EmployeeId INT NOT NULL,
         DeliveryNoteId INT NULL,
         Status NVARCHAR(50) NOT NULL,
-        TotalExclVat DECIMAL(12,2) NOT NULL,
-        TotalVat DECIMAL(12,2) NOT NULL,
-        TotalInclVat DECIMAL(12,2) NOT NULL,
+        TotalExclVat DECIMAL(10,2) NOT NULL,
+        TotalVat DECIMAL(10,2) NOT NULL,
+        TotalInclVat DECIMAL(10,2) NOT NULL,
         SaleDate DATETIME2 NOT NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Sales_CreatedAt DEFAULT SYSUTCDATETIME(),
         UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_Sales_UpdatedAt DEFAULT SYSUTCDATETIME(),
@@ -108,8 +114,8 @@ BEGIN
         Id INT NOT NULL IDENTITY(1,1),
         SaleId INT NOT NULL,
         Label NVARCHAR(50) NOT NULL,
-        Quantity INT NOT NULL CHECK(Quantity > 0),
-        UnitPriceExclVat DECIMAL(12,2) NOT NULL,
+        Quantity INT NOT NULL,
+        UnitPriceExclVat DECIMAL(10,2) NOT NULL,
         VatRate DECIMAL(5,2) NOT NULL,
         ArticleId INT NULL,
         BikeUnitId INT NULL,
@@ -117,6 +123,11 @@ BEGIN
         UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_SaleLines_UpdatedAt DEFAULT SYSUTCDATETIME(),
 
         CONSTRAINT PK_SaleLines PRIMARY KEY (Id),
+        CONSTRAINT FK_SaleLines_Sales FOREIGN KEY (SaleId) REFERENCES Shop.Sales(Id),
+        CONSTRAINT FK_SaleLines_Articles FOREIGN KEY (ArticleId) REFERENCES Stock.Articles(Id),
+        CONSTRAINT FK_SaleLines_BikeUnits FOREIGN KEY (BikeUnitId) REFERENCES Stock.BikeUnits(Id),
+        CONSTRAINT CK_SaleLines_Quantity CHECK (Quantity > 0),
+        CONSTRAINT CK_SaleLines_SingleProduct CHECK (ArticleId IS NULL OR BikeUnitId IS NULL)
     );
 END
 
@@ -126,13 +137,14 @@ IF OBJECT_ID(N'Shop.Invoices', N'U') IS NULL
 BEGIN
     CREATE TABLE Shop.Invoices (
         Id INT NOT NULL IDENTITY(1,1),
-        InvoiceNumber NVARCHAR(20) UNIQUE NOT NULL,
+        InvoiceNumber NVARCHAR(20) NOT NULL,
         Status NVARCHAR(20) NOT NULL,
         IssuedDate DATETIME2 NOT NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Invoices_CreatedAt DEFAULT SYSUTCDATETIME(),
         UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_Invoices_UpdatedAt DEFAULT SYSUTCDATETIME(),
 
         CONSTRAINT PK_Invoices PRIMARY KEY (Id),
+        CONSTRAINT UQ_Invoices_InvoiceNumber UNIQUE (InvoiceNumber)
     );
 END
 
@@ -144,13 +156,17 @@ BEGIN
         Id INT NOT NULL IDENTITY(1,1),
         SaleId INT NULL,
         OrderId INT NULL,
-        Amount DECIMAL(12,2) NOT NULL CHECK(Amount > 0),
+        Amount DECIMAL(10,2) NOT NULL,
         PaymentMethod NVARCHAR(20) NOT NULL,
         PaymentDate DATETIME2 NOT NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_Payments_CreatedAt DEFAULT SYSUTCDATETIME(),
         UpdatedAt DATETIME2 NOT NULL CONSTRAINT DF_Payments_UpdatedAt DEFAULT SYSUTCDATETIME(),
 
         CONSTRAINT PK_Payments PRIMARY KEY (Id),
+        CONSTRAINT FK_Payments_Sales FOREIGN KEY (SaleId) REFERENCES Shop.Sales(Id),
+        CONSTRAINT FK_Payments_Orders FOREIGN KEY (OrderId) REFERENCES Shop.Orders(Id),
+        CONSTRAINT CK_Payments_Amount CHECK (Amount > 0),
+        CONSTRAINT CK_Payments_Reference CHECK (SaleId IS NOT NULL OR OrderId IS NOT NULL)
     );
 END
 
@@ -168,7 +184,7 @@ BEGIN
         IpAddress NVARCHAR(45) NULL,
         CreatedAt DATETIME2 NOT NULL CONSTRAINT DF_AuditLogs_CreatedAt DEFAULT SYSUTCDATETIME(),
 
-        CONSTRAINT PK_AuditLogs PRIMARY KEY (Id),
+        CONSTRAINT PK_AuditLogs PRIMARY KEY (Id)
     );
 END
 

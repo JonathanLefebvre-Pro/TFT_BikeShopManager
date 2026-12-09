@@ -254,6 +254,7 @@ Table Shop.Orders [headercolor: #F59E0B] {
 
   indexes {
     QuoteNumber [unique, name: 'UQ_Orders_QuoteNumber']
+    CommandNumber [unique, name: 'UX_Orders_CommandNumber', note: 'WHERE CommandNumber IS NOT NULL']
   }
 }
 
@@ -266,13 +267,13 @@ Table Shop.OrderLines [headercolor: #F59E0B] {
   BikeUnitId int [null]
   Label nvarchar(50) [null]
   Quantity int [not null]
-  UnitPriceExclVat decimal(12,2) [not null]
-  VatRateId int [not null, note: '⚠ pas de contrainte FK (référence attendue : Stock.VatRates.Id)']
+  UnitPriceExclVat decimal(10,2) [not null]
+  VatRateId int [not null]
   Status nvarchar(50) [not null]
   CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
   UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
 
-  Note: 'CHECK CH_OrderLines_Quantity : Quantity > 0'
+  Note: 'CHECK CK_OrderLines_Quantity : Quantity > 0'
 }
 
 Table Shop.DeliveryNotes [headercolor: #F59E0B] {
@@ -294,9 +295,9 @@ Table Shop.Sales [headercolor: #F59E0B] {
   EmployeeId int [not null]
   DeliveryNoteId int [null]
   Status nvarchar(50) [not null]
-  TotalExclVat decimal(12,2) [not null]
-  TotalVat decimal(12,2) [not null]
-  TotalInclVat decimal(12,2) [not null]
+  TotalExclVat decimal(10,2) [not null]
+  TotalVat decimal(10,2) [not null]
+  TotalInclVat decimal(10,2) [not null]
   SaleDate datetime2 [not null]
   CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
   UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
@@ -304,39 +305,43 @@ Table Shop.Sales [headercolor: #F59E0B] {
 
 Table Shop.SaleLines [headercolor: #F59E0B] {
   Id int [pk, increment, not null]
-  SaleId int [not null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Sales.Id)']
+  SaleId int [not null]
   Label nvarchar(50) [not null]
   Quantity int [not null]
-  UnitPriceExclVat decimal(12,2) [not null]
+  UnitPriceExclVat decimal(10,2) [not null]
   VatRate decimal(5,2) [not null]
-  ArticleId int [null, note: '⚠ pas de contrainte FK (référence attendue : Stock.Articles.Id)']
-  BikeUnitId int [null, note: '⚠ pas de contrainte FK (référence attendue : Stock.BikeUnits.Id)']
+  ArticleId int [null]
+  BikeUnitId int [null]
   CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
   UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
 
-  Note: 'CHECK (inline Quantity) : Quantity > 0'
+  Note: 'CHECK CK_SaleLines_Quantity : Quantity > 0\nCHECK CK_SaleLines_SingleProduct : ArticleId IS NULL OR BikeUnitId IS NULL'
 }
 
 Table Shop.Invoices [headercolor: #F59E0B] {
   Id int [pk, increment, not null]
-  InvoiceNumber nvarchar(20) [not null, unique]
+  InvoiceNumber nvarchar(20) [not null]
   Status nvarchar(20) [not null]
   IssuedDate datetime2 [not null]
   CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
   UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    InvoiceNumber [unique, name: 'UQ_Invoices_InvoiceNumber']
+  }
 }
 
 Table Shop.Payments [headercolor: #F59E0B] {
   Id int [pk, increment, not null]
-  SaleId int [null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Sales.Id)']
-  OrderId int [null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Orders.Id)']
-  Amount decimal(12,2) [not null]
+  SaleId int [null]
+  OrderId int [null]
+  Amount decimal(10,2) [not null]
   PaymentMethod nvarchar(20) [not null]
   PaymentDate datetime2 [not null]
   CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
   UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
 
-  Note: 'CHECK (inline Amount) : Amount > 0'
+  Note: 'CHECK CK_Payments_Amount : Amount > 0\nCHECK CK_Payments_Reference : SaleId IS NOT NULL OR OrderId IS NOT NULL'
 }
 
 Table Shop.AuditLogs [headercolor: #F59E0B] {
@@ -373,10 +378,16 @@ Ref FK_OrderLines_Orders: Shop.OrderLines.OrderId > Shop.Orders.Id
 Ref FK_OrderLines_Articles: Shop.OrderLines.ArticleId > Stock.Articles.Id
 Ref FK_OrderLines_BikeModels: Shop.OrderLines.BikeModelId > Stock.BikeModels.Id
 Ref FK_OrderLines_BikeUnits: Shop.OrderLines.BikeUnitId > Stock.BikeUnits.Id
+Ref FK_OrderLines_VatRates: Shop.OrderLines.VatRateId > Stock.VatRates.Id
 Ref FK_DeliveryNotes_Orders: Shop.DeliveryNotes.OrderId - Shop.Orders.Id
 Ref FK_Sales_Customers: Shop.Sales.CustomerId > Persons.Customers.Id
 Ref FK_Sales_Employees: Shop.Sales.EmployeeId > Persons.Employees.Id
 Ref FK_Sales_DeliveryNotes: Shop.Sales.DeliveryNoteId > Shop.DeliveryNotes.Id
+Ref FK_SaleLines_Sales: Shop.SaleLines.SaleId > Shop.Sales.Id
+Ref FK_SaleLines_Articles: Shop.SaleLines.ArticleId > Stock.Articles.Id
+Ref FK_SaleLines_BikeUnits: Shop.SaleLines.BikeUnitId > Stock.BikeUnits.Id
+Ref FK_Payments_Sales: Shop.Payments.SaleId > Shop.Sales.Id
+Ref FK_Payments_Orders: Shop.Payments.OrderId > Shop.Orders.Id
 
 TableGroup Persons [color: #3B82F6] {
   Persons.Users

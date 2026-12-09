@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | ⚖️ [Décisions](docs/decisions.md) | 🧪 [Tests Scalar](docs/tests/scalar-checklist.md) | 🛒 [Revue Shop](docs/shop-schema-review.md) | 📜 [Changelog](docs/changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>46 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 9 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>48 faits</sub> |
 
 <sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
@@ -44,7 +44,8 @@
 - [ ] `3.5` **Listes paginées clients / employés : `User` manquant et N+1** · [détail](#d-n-plus-1)
 - [ ] `3.6` **Pagination et recherche partielle dans les listes du stock** · [détail](#d-pagination)
 - [ ] `3.7` **Scalar : taux de TVA / exemplaire** · [checklist](docs/tests/scalar-checklist.md#vat)
-- [ ] `3.8` **Revue du schéma Shop** — 10 points (+ 2 idées) à reprendre avant d'écrire le code du Shop · [revue](docs/shop-schema-review.md)
+- [ ] `3.8` **Revue du schéma Shop** — 11 points (+ 2 idées) à reprendre avant d'écrire le code du Shop · [revue](docs/shop-schema-review.md)
+- [ ] `3.9` **Index manquants sur des clés étrangères du stock** — `Stock.Articles(VatRateId)`, `Stock.BikeModels(VatRateId)`, `Stock.BikeUnits(LocationId)` (sans effet sur une base existante : script idempotent, voir `Database/readme.md`)
 
 ## 4. ⚪ Idées (seulement si besoin)
 

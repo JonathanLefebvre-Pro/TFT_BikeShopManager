@@ -38,12 +38,6 @@ static class Config
     // Dessinées en pointillés rouges dans draw.io, annotées dans le DBML.
     public static readonly (string Table, string Col, string RefTable, string RefCol)[] ImplicitRefs =
     [
-        ("Shop.OrderLines", "VatRateId", "Stock.VatRates", "Id"),
-        ("Shop.SaleLines", "SaleId", "Shop.Sales", "Id"),
-        ("Shop.SaleLines", "ArticleId", "Stock.Articles", "Id"),
-        ("Shop.SaleLines", "BikeUnitId", "Stock.BikeUnits", "Id"),
-        ("Shop.Payments", "SaleId", "Shop.Sales", "Id"),
-        ("Shop.Payments", "OrderId", "Shop.Orders", "Id"),
         ("Shop.AuditLogs", "EmployeeId", "Persons.Employees", "Id"),
     ];
 
