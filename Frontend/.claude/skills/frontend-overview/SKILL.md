@@ -5,7 +5,7 @@ description: Vue d'ensemble stable du frontend Angular BikeShopManager (architec
 
 # BikeShopManager : Frontend (vue d'ensemble)
 
-Client Angular de l'API REST BikeShopManager (gestion d'un magasin de vélos). Les fonctionnalités Clients et Employés sont terminées et servent de **référence** pour toute nouvelle fonctionnalité. Stock (`/main/stock`) et Shop (`/main/shop`) sont des squelettes (`DisplayStock`, `DisplayShop`).
+Client Angular de l'API REST BikeShopManager (gestion d'un magasin de vélos). Les fonctionnalités Clients et Employés sont terminées et servent de **référence** pour toute nouvelle fonctionnalité. Stock (`/main/stock`) et Shop (`/main/shop`) sont des squelettes (`StockPage`, `ShopPage`).
 
 Pour le contrat de l'API Stock, voir [references/stock-api.md](references/stock-api.md).
 
@@ -46,15 +46,23 @@ infrastructure/
   interceptors/              authInterceptor (Bearer + refresh sur 401), logInterceptor (non branché)
   utilities/                 date-utility-service.ts
 presentation/
-  components/main/<feature>/ composants de la fonctionnalité + pages/ + <feature>.routes.ts
-  components/shared/         form-text-input, form-number-input, form-date-input, form-checkbox-input, form-select-input, error-handler-page
+  pages/                     composants ROUTÉS (déclarés dans un *.routes.ts), arborescence = URL :
+    auth/login-page/, error/error-handler-page/
+    main/main-page/, main/main.routes.ts
+    main/<feature>/          <feature>-page (coquille sous-nav + router-outlet), <feature>-list|add|edit-page, <feature>.routes.ts
+                             (customers, employees, stock/stock-page, shop/shop-page)
+  components/                composants NON routés (inputs/outputs), par domaine, sans niveau main :
+    auth/login-panel/, customers/, employees/, stock/, shop/ (panels, tables, lignes, search inputs)
+    shared/                  form-text-input, form-number-input, form-date-input, form-checkbox-input, form-select-input
   forms/models/<feature>/    add<Entity>FormData.ts, update<Entity>FormData.ts
-  forms/validations/         <entity>ValidationSchema.ts
+  forms/validations/<feature>/  <entity>ValidationSchema.ts (auth, customers, employees, users = partagé, stock)
   mappers/<feature>/         <entity>-dto-mapper.ts, <entity>-form-dto-mapper.ts
   directives/, styles/
 ```
 
-Alias (`tsconfig.json`) : `@/*` → `src/*`, `@appCore/*`, `@domain/*`, `@infrastructure/*`, `@presentation/*`, `@components/*`, `@directives/*`, `@forms/*`, `@mappers/*`, `@styles/*`. Le code existant utilise surtout `@/app/...` et `@presentation/...`.
+Alias (`tsconfig.json`) : `@/*` → `src/*`, `@appCore/*`, `@domain/*`, `@infrastructure/*`, `@presentation/*`, `@components/*`, `@pages/*`, `@directives/*`, `@forms/*`, `@mappers/*`, `@styles/*`. Imports de composants/pages : `@components/<domaine>/<nom>/<nom>` et `@pages/...` ; le reste du code utilise surtout `@/app/...`.
+
+Règle de tri : un composant déclaré dans un fichier de routes va dans `pages/` (suffixe `-page`, y compris les coquilles) ; tout le reste dans `components/`.
 
 Flux de données : **API → ReturnDto → (DtoMapper) → modèle domain → composants** ; **formulaire → FormData → (FormDtoMapper) → Add/UpdateDto → service → API**.
 
@@ -122,22 +130,33 @@ protected customerForm = form(this.customerModel, (p) => {
 ```
 
 Template : `<form [formRoot]="customerForm">` + composants partagés `<app-form-text-input label="…" id="…" [field]="customerForm.x" [fieldState]="customerForm.x()"/>` ; submit `[disabled]="customerForm().invalid()"`.
-- Schémas réutilisables dans `forms/validations/*ValidationSchema.ts` : `schema<T>((path) => { required(...), minLength(...), maxLength(...), pattern(...) })`, avec constantes de longueurs alignées sur le backend.
+- Schémas réutilisables dans `forms/validations/<feature>/*ValidationSchema.ts` : `schema<T>((path) => { required(...), minLength(...), maxLength(...), pattern(...) })`, avec constantes de longueurs alignées sur le backend.
 - Composants partagés : `FormTextInput` (`type`: text|email|password), `FormNumberInput` (`FieldTree<number>`), `FormDateInput`, `FormCheckboxInput`, `FormSelectInput` (options `string[]`, **valeur = index + 1**, donc suppose des ids contigus à partir de 1 ; à adapter pour des listes id/libellé réelles).
 
 ### Composants d'une fonctionnalité (Customers)
 
 | Composant | Rôle |
 | --- | --- |
-| `pages/customers-page` | Conteneur routé : sous-nav (`List`, `Add`) + `<router-outlet>` |
-| `pages/customers-list-page` | Smart : appelle le service, signaux de pagination (`pageNumber`, `totalPages`, `hasNextPage`…, `pageSize` constant), recherche, enable/disable, navigation vers `../edit/:id` |
+| `pages/main/customers/customers-page` | Conteneur routé : sous-nav (`List`, `Add`) + `<router-outlet>` |
+| `pages/main/customers/customers-list-page` | Smart : appelle le service, signaux de pagination (`pageNumber`, `totalPages`, `hasNextPage`…, `pageSize` constant), recherche, enable/disable, navigation vers `../edit/:id` |
 | `customers-table` | Présentation : `input.required` des données, en-têtes, `@for … @empty`, pagination `<`/`>` en `tfoot`, relaie les events |
 | `customer-table-row` | Ligne + panneau de détails dépliable, boutons d'action `ng-icon` (`provideIcons` dans `providers`) |
 | `customer-search-input` | Champ + `Search`/`Clear`, émet `onSearchCustomers` / `onClearSearchCustomers` |
-| `pages/customers-add-page` + `customer-add-panel` | Formulaire d'ajout (le panel appelle directement le service) |
-| `pages/customers-edit-page` + `customer-edit-panel` | La page charge via `:id`, `@defer (when …)` ; le panel émet `{id, obj: UpdateDto}`, la page appelle le service |
+| `pages/main/customers/customers-add-page` + `components/customers/customer-add-panel` | Formulaire d'ajout (le panel appelle directement le service) |
+| `pages/main/customers/customers-edit-page` + `components/customers/customer-edit-panel` | La page charge via `:id`, `@defer (when …)` ; le panel émet `{id, obj: UpdateDto}`, la page appelle le service |
 
 Routes : `main.routes.ts` déclare `{ path: 'customers', component: CustomersPage, loadChildren: () => import('…/customers.routes').then(m => m.routes) }` ; le fichier enfant déclare `list`, `add`, `edit/:id`, et `''` → `list`.
+
+### Écrans Stock (gabarit : Brands, à répliquer pour chaque ressource)
+
+- Routes : `pages/main/stock/stock.routes.ts` charge `<resources>/stock-<resources>.routes.ts` (`''` = liste avec bouton `+ Add`, `add`, `edit/:id`), **pas de 3ᵉ barre de nav**. Pas de restriction de rôle pour l'instant (choix utilisateur, à ajouter plus tard).
+- Pages : `pages/main/stock/<resources>/stock-<resources>-{list,add,edit}-page`. Composants : `components/stock/<resources>/stock-<resources>-table`, `stock-<resource>-table-row`, `stock-<resource>-{add,edit}-panel`.
+- Les panels **n'appellent pas le service** : ils émettent `on{Add,Update}Stock<Resource>Event` ; la page appelle le service puis `panel.handleDisplayErrorMessage()` en cas d'erreur.
+- Liste : l'API renvoie tout → recherche (nom, `includes` insensible à la casse) et pagination (`pageSize` 10) **côté client** via `computed`. Suppression : `components/shared/confirm-dialog` (`<dialog>` natif ; la page tient `<resource>ToDelete = signal<T | null>`, `[isOpen]="x() !== null"`, `onConfirmEvent`/`onCancelEvent`, `[danger]="true"`) puis `delete` ; **jamais `window.confirm()`** (refusé par l'utilisateur), message dédié si 409 (supposé : ressource référencée, non vérifié).
+- Erreurs : `panel.handleDisplayErrorMessage(message?)` affiche un message précis (défaut `'Something went wrong !'`) ; les pages add/edit traduisent `isAlreadyExistsError(error)` en `A <resource> named "x" already exists !` / `Another <resource> is already named "x" !`.
+- Composant partagé `components/shared/search-input` (`onSearchEvent`, `onClearSearchEvent`).
+- Styles partagés (`presentation/styles/`) : `_data-table.scss` (`dt.table($rowSelector, $columns)`, `dt.row($columns)`), `_form-panel.scss` (`fp.form-panel`, `<form class="form-panel">`), `_stock-list-page.scss` ; colonnes de grille dans `components/stock/<resources>/_stock-<resources>-columns.scss`.
+- Fixtures de test : `TEST_STOCK_<RESOURCE>` dans `testing/test-fixtures.ts`.
 
 ## Authentification et rôles
 
@@ -157,6 +176,5 @@ Routes : `main.routes.ts` déclare `{ path: 'customers', component: CustomersPag
 
 - `RoleService.getRoleById` appelle `api/Role/GetAsync/{id}` alors que l'API expose `api/Role/GetByIdAsync/{id}`.
 - Les contrôleurs Stock n'ont pas les mêmes conventions que Customer/Employee (`GetByIdAsync`, `GetByNameAsync`, pas de pagination) : voir [references/stock-api.md](references/stock-api.md).
-- Plusieurs `.spec.ts` importent des noms de classes obsolètes (`DisplayCustomers`, `CustomerFormRow`, `CustomersPage` dans le spec de l'edit page, `./display-employees`…) : `ng test` ne compile pas tant qu'ils ne sont pas corrigés. Le build applicatif, lui, passe.
 - `FormSelectInput` mappe la valeur sur l'index + 1, pas sur un id réel.
 - Entités Stock dans `domain/Stock/` (fichiers kebab-case préfixés `stock-` : `stock-article.ts`, `stock-bike-model.ts`…, interfaces étendant `StockEntityBase` → `EntityBase` de `Shared/entity-base.ts`), **toutes préfixées `Stock`** (`StockArticle`, `StockBikeModel`, `StockBikeUnit`, `StockBrand`, `StockCategory`, `StockImage`, `StockLocation`, `StockVatRate`). Décision de l'utilisateur : le préfixe évite la collision avec les types globaux du DOM `Location` et `Image` ; pas de `namespace` ni de barrel.

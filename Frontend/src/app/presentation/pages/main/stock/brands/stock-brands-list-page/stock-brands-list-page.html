@@ -1,0 +1,34 @@
+<div class="title">
+  <h1>Brands</h1>
+  <a class="add-button" [routerLink]="['add']">+ Add</a>
+</div>
+
+<app-search-input
+  placeholder="Brand name"
+  (onSearchEvent)="handleSearchStockBrands($event)"
+  (onClearSearchEvent)="handleClearSearchStockBrands()"
+/>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-brands-table
+  [brands]="pagedBrands()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  (onEditStockBrandEvent)="handleEditStockBrand($event)"
+  (onDeleteStockBrandEvent)="handleDeleteStockBrand($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="brandToDelete() !== null"
+  title="Delete brand"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockBrand()"
+  (onCancelEvent)="handleCancelDeleteStockBrand()"
+/>

@@ -1,0 +1,4 @@
+@use 'data-table' as dt;
+@use '../stock-brands-columns' as cols;
+
+@include dt.row(cols.$columns);

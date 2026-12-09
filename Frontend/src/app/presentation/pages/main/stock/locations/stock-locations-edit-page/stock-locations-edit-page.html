@@ -1,0 +1,13 @@
+<h1>Edit Location</h1>
+
+@if (editedLocation(); as location) {
+  <app-stock-location-edit-panel
+    [location]="location"
+    (onUpdateStockLocationEvent)="handleUpdateStockLocation($event)"
+    (onCancelUpdateStockLocationEvent)="handleCancelUpdateStockLocation()"
+  />
+} @else if (loadingError()) {
+  <p>This location could not be loaded !</p>
+} @else {
+  <p>Location details are loading !</p>
+}

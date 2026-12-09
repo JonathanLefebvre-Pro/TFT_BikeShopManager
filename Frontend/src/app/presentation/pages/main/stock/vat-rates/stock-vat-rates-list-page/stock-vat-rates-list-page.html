@@ -1,0 +1,34 @@
+<div class="title">
+  <h1>VAT rates</h1>
+  <a class="add-button" [routerLink]="['add']">+ Add</a>
+</div>
+
+<app-search-input
+  placeholder="VAT rate label"
+  (onSearchEvent)="handleSearchStockVatRates($event)"
+  (onClearSearchEvent)="handleClearSearchStockVatRates()"
+/>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-vat-rates-table
+  [vatRates]="pagedVatRates()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  (onEditStockVatRateEvent)="handleEditStockVatRate($event)"
+  (onDeleteStockVatRateEvent)="handleDeleteStockVatRate($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="vatRateToDelete() !== null"
+  title="Delete VAT rate"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockVatRate()"
+  (onCancelEvent)="handleCancelDeleteStockVatRate()"
+/>

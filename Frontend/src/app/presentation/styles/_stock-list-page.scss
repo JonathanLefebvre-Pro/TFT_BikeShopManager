@@ -1,0 +1,27 @@
+// Header of a stock list page : title + "Add" link, and the error message.
+// Usage : @use 'stock-list-page';
+
+.title {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.add-button {
+    padding: 0.4rem 1rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    color: rgb(220, 220, 220);
+    background-color: oklch(0.4023 0.1518 150.58);
+
+    &:hover {
+        background-color: rgb(105, 105, 105);
+    }
+}
+
+.error-message {
+    color: red;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+}

@@ -1,0 +1,4 @@
+@use 'data-table' as dt;
+@use '../stock-vat-rates-columns' as cols;
+
+@include dt.row(cols.$columns);

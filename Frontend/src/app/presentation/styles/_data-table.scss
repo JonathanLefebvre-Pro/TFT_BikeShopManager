@@ -1,0 +1,134 @@
+// Shared layout for list tables (thead + rows rendered by a child row component).
+// Usage :
+//   table component : @use 'data-table' as dt; @include dt.table('app-stock-brand-table-row', $columns);
+//   row component   : @use 'data-table' as dt; @include dt.row($columns);
+// $columns must be the same grid-template-columns value in both, so header and cells line up.
+
+@mixin table($row-selector, $columns) {
+    :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        margin-top: 1rem;
+        gap: 2rem;
+    }
+
+    #{$row-selector}:nth-child(odd) {
+        background-color: rgba(140, 140, 255, 0.144);
+    }
+
+    #{$row-selector}:hover {
+        background-color: rgb(219, 219, 219);
+    }
+
+    table {
+        display: flex;
+        flex-direction: column;
+        background-color: grey;
+        border-radius: 1rem;
+
+        thead {
+            display: flex;
+            flex-direction: row;
+            padding: 0.2rem 0.4rem;
+
+            tr {
+                display: grid;
+                grid-template-columns: $columns;
+                flex: 1;
+                gap: 1rem;
+
+                th {
+                    display: flex;
+                    justify-content: start;
+                }
+            }
+        }
+
+        tbody {
+            display: flex;
+            flex-direction: column;
+            background-color: rgb(204, 204, 204);
+            padding: 0.2rem 0;
+
+            p {
+                display: flex;
+                justify-content: center;
+                margin: 1rem 0;
+            }
+        }
+
+        tfoot {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            padding: 0.2rem 0;
+            gap: 1rem;
+        }
+    }
+}
+
+@mixin row($columns) {
+    :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    tr {
+        display: grid;
+        grid-template-columns: $columns;
+        gap: 1rem;
+        max-height: 50px;
+        padding: 0.25rem 0;
+        margin: 0 0.4rem;
+
+        th, td {
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            word-break: break-word;
+        }
+
+        td.actionButtons {
+            flex-direction: row;
+            gap: 0.25rem;
+        }
+    }
+
+    @include action-buttons;
+}
+
+@mixin action-buttons {
+    .edit, .delete, .disable, .enable {
+        border: none;
+        color: rgb(220, 220, 220);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+
+        &:hover {
+            background-color: rgb(105, 105, 105);
+        }
+
+        &:disabled, &:disabled:hover {
+            background-color: grey;
+        }
+    }
+
+    .edit {
+        background-color: oklch(0.4023 0.1518 258.91);
+    }
+
+    .delete, .disable {
+        background-color: oklch(0.4023 0.1518 31.7);
+    }
+
+    .enable {
+        background-color: oklch(0.4023 0.1518 150.58);
+    }
+}

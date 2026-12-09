@@ -1,9 +1,9 @@
 import { Routes } from '@angular/router';
-import { LoginPage } from './presentation/components/auth/login-page/login-page';
-import { MainPage } from './presentation/components/main/main-page/main-page';
+import { LoginPage } from '@pages/auth/login-page/login-page';
+import { MainPage } from '@pages/main/main-page/main-page';
 import { AuthGuard } from './infrastructure/guards/AuthGuard';
 import { LoginGuard } from './infrastructure/guards/LoginGuard';
-import { ErrorHandlerPage } from './presentation/components/shared/error-handler-page/error-handler-page';
+import { ErrorHandlerPage } from '@pages/error/error-handler-page/error-handler-page';
 
 export const routes: Routes = [
 
@@ -18,7 +18,7 @@ export const routes: Routes = [
         path: 'main',
         component: MainPage,
         title: 'Main',
-        loadChildren: () => import('@presentation/components/main/main.routes').then(m => m.routes),
+        loadChildren: () => import('@pages/main/main.routes').then(m => m.routes),
         canActivate: [AuthGuard]
     },
     {

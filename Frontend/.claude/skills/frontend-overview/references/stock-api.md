@@ -82,7 +82,10 @@ Les méthodes C# internes au backend (`ExistAsync`, `ExistAndDifAsync`, `GetCoun
 | `AddAsync` | `int` : id créé | `Observable<number>` |
 | `UpdateAsync`, `DeleteAsync`, `EnableAsync`, `DisableAsync` | `bool` | `Observable<HttpResponse<boolean>>` (`observe: "response"`) |
 
-Codes d'erreur (404, 400, 409…) : non encore documentés.
+Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-09) : corps JSON `{"code": "<Entity>Error.<Reason>", "message": "…"}` (type `ApiErrorDto`, `appCore/dtos/shared/apiErrorDto.ts`).
+- Doublon sur `AddAsync` **et** `UpdateAsync` → `409` + `Stock<Resource>Error.AlreadyExists` (vérifié pour Brand, Location, VatRate). Champ unique : `name` (Brand, Location), `label` (VatRate, le `rate` n'entre pas en compte).
+- 409 n'est donc **pas** réservé à « ressource référencée » : tester le `code`, pas seulement le statut (`isAlreadyExistsError` / `getApiErrorCode` dans `infrastructure/utilities/api-error-utility.ts`).
+- Code renvoyé par `DeleteAsync` sur une ressource référencée : pas encore relevé (aucune donnée liée au moment du test).
 
 ## Mappers et FormData (frontend)
 

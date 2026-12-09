@@ -1,6 +1,9 @@
 import { Customer } from '@domain/Customers/customer';
 import { Employee } from '@domain/Employees/employee';
 import { User } from '@domain/Shared/user';
+import { StockBrand } from '@domain/Stock/stock-brand';
+import { StockLocation } from '@domain/Stock/stock-location';
+import { StockVatRate } from '@domain/Stock/stock-vat-rate';
 
 export const TEST_USER: User = {
   id: 1,
@@ -32,4 +35,20 @@ export const TEST_EMPLOYEE: Employee = {
   isActive: true,
   user: TEST_USER,
   role: { id: 1, name: 'Admin', normalizedName: 'ADMIN' },
+};
+
+export const TEST_STOCK_BRAND: StockBrand = {
+  id: 1,
+  name: 'Trek',
+};
+
+export const TEST_STOCK_LOCATION: StockLocation = {
+  id: 1,
+  name: 'Main warehouse',
+};
+
+export const TEST_STOCK_VAT_RATE: StockVatRate = {
+  id: 1,
+  label: 'Standard',
+  rate: 21,
 };

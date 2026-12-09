@@ -1,0 +1,13 @@
+<nav>
+  <a [routerLink]="['articles']" routerLinkActive="active">Articles</a>
+  <a [routerLink]="['bike-models']" routerLinkActive="active">Bike models</a>
+  <a [routerLink]="['bike-units']" routerLinkActive="active">Bike units</a>
+  <a [routerLink]="['brands']" routerLinkActive="active">Brands</a>
+  <a [routerLink]="['categories']" routerLinkActive="active">Categories</a>
+  <a [routerLink]="['locations']" routerLinkActive="active">Locations</a>
+  <a [routerLink]="['vat-rates']" routerLinkActive="active">VAT rates</a>
+</nav>
+
+<div class="stock-content">
+  <router-outlet />
+</div>
