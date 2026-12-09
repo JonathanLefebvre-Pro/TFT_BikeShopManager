@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockVatRateAddDto } from '@appCore/dtos/stock/vat-rates/stockVatRateAddDto';
 import { StockVatRateAddPanel } from '@components/stock/vat-rates/stock-vat-rate-add-panel/stock-vat-rate-add-panel';
 import { StockVatRateService } from '@infrastructure/services/stock/stock-vat-rate-service';
@@ -34,7 +34,7 @@ export class StockVatRatesAddPage {
           this.vatRateAddPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `A VAT rate named "${dto.label}" already exists !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { ConfirmDialog } from '@components/shared/confirm-dialog/confirm-dialog';
 import { SearchInput } from '@components/shared/search-input/search-input';
 import { StockBrandsTable } from '@components/stock/brands/stock-brands-table/stock-brands-table';
@@ -93,12 +94,7 @@ export class StockBrandsListPage implements OnInit {
         next: () => this.getBrands(),
         error: (error) => {
           console.error(error);
-          // 409 : the brand is still referenced by an article or a bike model.
-          this.showError(
-            error?.status === 409
-              ? `"${brand.name}" is used by articles or bike models and cannot be deleted !`
-              : 'Something went wrong !',
-          );
+          this.showError(getDeleteErrorMessage(error, brand.name));
         },
       });
   }
@@ -118,7 +114,7 @@ export class StockBrandsListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.brands.set([]);
-          this.showError('Something went wrong !');
+          this.showError(DEFAULT_ERROR_MESSAGE);
         },
       });
   }

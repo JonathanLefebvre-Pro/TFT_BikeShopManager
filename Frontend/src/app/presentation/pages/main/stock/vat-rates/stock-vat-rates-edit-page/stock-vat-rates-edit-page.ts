@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockVatRateUpdateDto } from '@appCore/dtos/stock/vat-rates/stockVatRateUpdateDto';
 import { StockVatRateEditPanel } from '@components/stock/vat-rates/stock-vat-rate-edit-panel/stock-vat-rate-edit-panel';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -57,7 +57,7 @@ export class StockVatRatesEditPage implements OnInit {
           this.vatRateEditPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `Another VAT rate is already named "${event.obj.label}" !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

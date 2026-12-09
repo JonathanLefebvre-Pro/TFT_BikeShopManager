@@ -1,0 +1,13 @@
+@use 'data-table' as dt;
+@use '../stock-categories-columns' as cols;
+
+@include dt.row(cols.$columns);
+
+// Long descriptions stay on one line, the full text is in the title tooltip.
+td.description {
+    display: block;
+    align-self: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

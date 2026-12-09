@@ -1,3 +1,4 @@
+import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { FormTextInput } from '@components/shared/form-text-input/form-text-input';
 import { FormDateInput } from '@components/shared/form-date-input/form-date-input';
@@ -28,7 +29,7 @@ export class EmployeeAddPanel {
   protected readonly routeService = inject(ActivatedRoute);
 
   public onAddEmployeeEvent = output<number>();
-  public roleSelectOptions = input.required<string[]>();
+  public roleSelectOptions = input.required<SelectOption<number>[]>();
 
   protected errorMessage: string = 'Something went wrong !';
   protected readonly displayErrorMessage = signal<boolean>(false);

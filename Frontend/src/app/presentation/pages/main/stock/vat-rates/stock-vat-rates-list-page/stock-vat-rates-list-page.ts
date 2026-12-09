@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { ConfirmDialog } from '@components/shared/confirm-dialog/confirm-dialog';
 import { SearchInput } from '@components/shared/search-input/search-input';
 import { StockVatRatesTable } from '@components/stock/vat-rates/stock-vat-rates-table/stock-vat-rates-table';
@@ -93,12 +94,7 @@ export class StockVatRatesListPage implements OnInit {
         next: () => this.getVatRates(),
         error: (error) => {
           console.error(error);
-          // 409 : the VAT rate is still referenced by an article or a bike model.
-          this.showError(
-            error?.status === 409
-              ? `"${vatRate.label}" is used by articles or bike models and cannot be deleted !`
-              : 'Something went wrong !',
-          );
+          this.showError(getDeleteErrorMessage(error, vatRate.label));
         },
       });
   }
@@ -118,7 +114,7 @@ export class StockVatRatesListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.vatRates.set([]);
-          this.showError('Something went wrong !');
+          this.showError(DEFAULT_ERROR_MESSAGE);
         },
       });
   }

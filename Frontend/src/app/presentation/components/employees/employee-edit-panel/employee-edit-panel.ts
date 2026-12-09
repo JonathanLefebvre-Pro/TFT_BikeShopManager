@@ -1,3 +1,4 @@
+import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormTextInput } from '@components/shared/form-text-input/form-text-input';
 import { FormDateInput } from '@components/shared/form-date-input/form-date-input';
@@ -47,7 +48,7 @@ export class EmployeeEditPanel implements OnInit {
   }
 
   public employee = input.required<Employee>();
-  public roleSelectOptions = input.required<string[]>();
+  public roleSelectOptions = input.required<SelectOption<number>[]>();
 
   public onUpdateEmployeeEvent = output<{id: number, obj: EmployeeUpdateDto}>();
   public onCancelUpdateEmployeeEvent = output();

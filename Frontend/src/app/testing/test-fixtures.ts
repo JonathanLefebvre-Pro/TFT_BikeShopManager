@@ -2,6 +2,7 @@ import { Customer } from '@domain/Customers/customer';
 import { Employee } from '@domain/Employees/employee';
 import { User } from '@domain/Shared/user';
 import { StockBrand } from '@domain/Stock/stock-brand';
+import { StockCategory } from '@domain/Stock/stock-category';
 import { StockLocation } from '@domain/Stock/stock-location';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
 
@@ -51,4 +52,12 @@ export const TEST_STOCK_VAT_RATE: StockVatRate = {
   id: 1,
   label: 'Standard',
   rate: 21,
+};
+
+export const TEST_STOCK_CATEGORY: StockCategory = {
+  id: 1,
+  name: 'Components',
+  description: null,
+  parentCategoryId: null,
+  domain: 'Article',
 };

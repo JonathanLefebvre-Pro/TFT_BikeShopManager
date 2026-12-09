@@ -1,18 +1,62 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { ApiErrorDto } from '@appCore/dtos/shared/apiErrorDto';
 
-// Reads the business error code ("<Entity>Error.<Reason>") from an HTTP error, or null.
-export function getApiErrorCode(error: unknown): string | null {
+export const DEFAULT_ERROR_MESSAGE: string = 'Something went wrong !';
+
+function getApiErrorBody(error: unknown): Partial<ApiErrorDto> | null {
   if (!(error instanceof HttpErrorResponse)) return null;
   const body = error.error as Partial<ApiErrorDto> | null;
-  return typeof body?.code === 'string' ? body.code : null;
+  return body !== null && typeof body === 'object' ? body : null;
+}
+
+function hasCodeReason(error: unknown, status: number, reason: string): boolean {
+  return (
+    error instanceof HttpErrorResponse &&
+    error.status === status &&
+    (getApiErrorCode(error)?.endsWith(`.${reason}`) ?? false)
+  );
+}
+
+// Reads the business error code ("<Entity>Error.<Reason>") from an HTTP error, or null.
+export function getApiErrorCode(error: unknown): string | null {
+  const code = getApiErrorBody(error)?.code;
+  return typeof code === 'string' ? code : null;
 }
 
 // 409 "<Entity>Error.AlreadyExists" : unique field (name, label...) already used by another record.
 export function isAlreadyExistsError(error: unknown): boolean {
-  return (
-    error instanceof HttpErrorResponse &&
-    error.status === 409 &&
-    (getApiErrorCode(error)?.endsWith('.AlreadyExists') ?? false)
-  );
+  return hasCodeReason(error, 409, 'AlreadyExists');
+}
+
+// 409 "<Entity>Error.InUse" : the record is still referenced and cannot be deleted.
+export function isInUseError(error: unknown): boolean {
+  return hasCodeReason(error, 409, 'InUse');
+}
+
+// 422 "<Entity>Error.ValidationError" : flattened messages of "errors", ex : ["ParentCategory must belong to the same domain."]
+export function getApiValidationMessages(error: unknown): string[] {
+  if (!hasCodeReason(error, 422, 'ValidationError')) return [];
+  return Object.values(getApiErrorBody(error)?.errors ?? {}).flat();
+}
+
+// "InUse" details, ex : {"Categories":["1"],"BikeModels":["2"]} => "1 categories, 2 bike models".
+export function getApiInUseDetails(error: unknown): string {
+  return Object.entries(getApiErrorBody(error)?.errors ?? {})
+    .map(([entity, counts]) => `${counts.join(', ')} ${entity.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()}`)
+    .join(', ');
+}
+
+// Message displayed by a list page when a delete fails.
+export function getDeleteErrorMessage(error: unknown, displayName: string): string {
+  if (!isInUseError(error)) return DEFAULT_ERROR_MESSAGE;
+  const details = getApiInUseDetails(error);
+  return details === ''
+    ? `"${displayName}" is still used and cannot be deleted !`
+    : `"${displayName}" cannot be deleted : it is still used by ${details} !`;
+}
+
+// Message displayed by an add / edit panel : validation messages of a 422, else the default message.
+export function getSaveErrorMessage(error: unknown): string {
+  const messages = getApiValidationMessages(error);
+  return messages.length > 0 ? messages.join(' ') : DEFAULT_ERROR_MESSAGE;
 }

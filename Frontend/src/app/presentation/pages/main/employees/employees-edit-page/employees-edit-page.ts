@@ -1,3 +1,4 @@
+import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { EmployeeEditPanel } from '@components/employees/employee-edit-panel/employee-edit-panel';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -30,7 +31,9 @@ export class EmployeesEditPage implements OnInit {
   protected readonly employeeEditPanel = viewChild(EmployeeEditPanel);
   protected readonly lastEditedEmployee = signal<Employee | null>(null);
   private readonly roles = signal<Role[]>([]);
-  protected readonly roleOptions = computed(() => this.roles().map(x => x.name));
+  protected readonly roleOptions = computed<SelectOption<number>[]>(() =>
+    this.roles().map((role) => ({ value: role.id, label: role.name })),
+  );
 
   ngOnInit(): void {
 

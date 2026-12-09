@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockBrandAddDto } from '@appCore/dtos/stock/brands/stockBrandAddDto';
 import { StockBrandAddPanel } from '@components/stock/brands/stock-brand-add-panel/stock-brand-add-panel';
 import { StockBrandService } from '@infrastructure/services/stock/stock-brand-service';
@@ -34,7 +34,7 @@ export class StockBrandsAddPage {
           this.brandAddPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `A brand named "${dto.name}" already exists !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

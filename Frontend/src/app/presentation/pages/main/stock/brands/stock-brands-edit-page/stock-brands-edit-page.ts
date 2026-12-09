@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockBrandUpdateDto } from '@appCore/dtos/stock/brands/stockBrandUpdateDto';
 import { StockBrandEditPanel } from '@components/stock/brands/stock-brand-edit-panel/stock-brand-edit-panel';
 import { StockBrand } from '@domain/Stock/stock-brand';
@@ -57,7 +57,7 @@ export class StockBrandsEditPage implements OnInit {
           this.brandEditPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `Another brand is already named "${event.obj.name}" !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

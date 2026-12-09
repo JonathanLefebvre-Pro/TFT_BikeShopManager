@@ -1,0 +1,21 @@
+<tr>
+  <th scope="row">{{ category().id }}</th>
+  <td>{{ category().name }}</td>
+  <td>{{ category().domain }}</td>
+  <td>{{ parentPath() | emptyStringPlaceholder }}</td>
+  <td class="description" [title]="category().description ?? ''">{{ category().description | emptyStringPlaceholder }}</td>
+  <td class="actionButtons">
+    <button type="button" class="edit" title="Edit" (click)="handleEditStockCategory($event)">
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="childrenCount() > 0"
+      [title]="childrenCount() > 0 ? 'Delete or move its ' + childrenCount() + ' sub-categories first' : 'Delete'"
+      (click)="handleDeleteStockCategory($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
+  </td>
+</tr>

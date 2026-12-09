@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockLocationUpdateDto } from '@appCore/dtos/stock/locations/stockLocationUpdateDto';
 import { StockLocationEditPanel } from '@components/stock/locations/stock-location-edit-panel/stock-location-edit-panel';
 import { StockLocation } from '@domain/Stock/stock-location';
@@ -57,7 +57,7 @@ export class StockLocationsEditPage implements OnInit {
           this.locationEditPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `Another location is already named "${event.obj.name}" !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

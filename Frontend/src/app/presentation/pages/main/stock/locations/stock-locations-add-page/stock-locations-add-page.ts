@@ -1,7 +1,7 @@
 import { Component, DestroyRef, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockLocationAddDto } from '@appCore/dtos/stock/locations/stockLocationAddDto';
 import { StockLocationAddPanel } from '@components/stock/locations/stock-location-add-panel/stock-location-add-panel';
 import { StockLocationService } from '@infrastructure/services/stock/stock-location-service';
@@ -34,7 +34,7 @@ export class StockLocationsAddPage {
           this.locationAddPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
               ? `A location named "${dto.name}" already exists !`
-              : undefined,
+              : getSaveErrorMessage(error),
           );
         },
       });

@@ -85,7 +85,14 @@ Les méthodes C# internes au backend (`ExistAsync`, `ExistAndDifAsync`, `GetCoun
 Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-09) : corps JSON `{"code": "<Entity>Error.<Reason>", "message": "…"}` (type `ApiErrorDto`, `appCore/dtos/shared/apiErrorDto.ts`).
 - Doublon sur `AddAsync` **et** `UpdateAsync` → `409` + `Stock<Resource>Error.AlreadyExists` (vérifié pour Brand, Location, VatRate). Champ unique : `name` (Brand, Location), `label` (VatRate, le `rate` n'entre pas en compte).
 - 409 n'est donc **pas** réservé à « ressource référencée » : tester le `code`, pas seulement le statut (`isAlreadyExistsError` / `getApiErrorCode` dans `infrastructure/utilities/api-error-utility.ts`).
-- Code renvoyé par `DeleteAsync` sur une ressource référencée : pas encore relevé (aucune donnée liée au moment du test).
+- Suppression d'une ressource référencée → `409` + `Stock<Resource>Error.InUse`, `errors` = `{ "<EntitésLiées>": ["<nombre>"] }` (relevé sur Category : `{"Categories":["1"]}` ; supposé identique pour les autres).
+- Validation métier → `422` + `Stock<Resource>Error.ValidationError`, `errors` = `{ "<Champ>": ["message", …] }`.
+- `DeleteAsync` réussi → `204` (sans corps).
+
+### Règles Category (relevées en appelant l'API)
+- Unicité : **nom + domaine** (`409 AlreadyExists` dans le même domaine, accepté dans l'autre).
+- `domain` insensible à la casse en entrée, renvoyé normalisé (`"article"` → `"Article"`) ; valeurs `Article` | `Bike`.
+- `parentCategoryId` (`422`) : doit exister, être **du même domaine**, différent de la catégorie, et ne pas créer de **cycle**. Le frontend filtre la liste des parents en conséquence (`getStockCategorySubtreeIds`, `getStockCategoryPath` dans `infrastructure/utilities/stock-category-utility.ts`).
 
 ## Mappers et FormData (frontend)
 

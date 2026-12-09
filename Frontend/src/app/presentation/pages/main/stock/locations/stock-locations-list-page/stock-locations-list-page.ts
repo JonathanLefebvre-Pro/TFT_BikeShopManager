@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { ConfirmDialog } from '@components/shared/confirm-dialog/confirm-dialog';
 import { SearchInput } from '@components/shared/search-input/search-input';
 import { StockLocationsTable } from '@components/stock/locations/stock-locations-table/stock-locations-table';
@@ -93,12 +94,7 @@ export class StockLocationsListPage implements OnInit {
         next: () => this.getLocations(),
         error: (error) => {
           console.error(error);
-          // 409 : the location is still referenced by a bike unit.
-          this.showError(
-            error?.status === 409
-              ? `"${location.name}" is used by bike units and cannot be deleted !`
-              : 'Something went wrong !',
-          );
+          this.showError(getDeleteErrorMessage(error, location.name));
         },
       });
   }
@@ -118,7 +114,7 @@ export class StockLocationsListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.locations.set([]);
-          this.showError('Something went wrong !');
+          this.showError(DEFAULT_ERROR_MESSAGE);
         },
       });
   }

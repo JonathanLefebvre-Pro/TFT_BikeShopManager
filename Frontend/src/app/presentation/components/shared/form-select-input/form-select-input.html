@@ -1,20 +1,16 @@
-<div class="formNumberInput-{{id()}}">
-    <label [for]="id()">{{label()}}</label>
+<div class="formSelectInput-{{ id() }}">
+  <label [for]="id()">{{ label() }}</label>
 
-    <select 
-        [id]="id()" 
-        [value]="fieldState()" 
-        (change)="fieldState().value.set(+$any($event.target).value)"
-        (blur)="fieldState().markAsTouched()">
-        @for (option of options(); track $index) {
-            <option [value]="$index+1" [selected]="fieldState().value() === $index+1">{{option}}</option>
-        }
-    </select>
+  <select [id]="id()" (change)="handleChange($event)" (blur)="fieldState().markAsTouched()">
+    @for (option of allOptions(); track $index) {
+      <option [value]="$index" [selected]="$index === selectedIndex()">{{ option.label }}</option>
+    }
+  </select>
 </div>
 @if (fieldState().invalid() && fieldState().touched()) {
-    <div class="error">
+  <div class="error">
     @for (error of fieldState().errors(); track error.kind) {
-        <span class="error-message">{{ error.message }}</span>
+      <span class="error-message">{{ error.message }}</span>
     }
-    </div>
+  </div>
 }

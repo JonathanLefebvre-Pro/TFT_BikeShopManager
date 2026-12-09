@@ -1,3 +1,4 @@
+import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { EmployeeAddPanel } from '@components/employees/employee-add-panel/employee-add-panel';
 import { Role } from '@/app/domain/Roles/role';
@@ -19,7 +20,9 @@ export class EmployeesAddPage implements OnInit {
   protected readonly roleDtoMapper : RoleDtoMapper = inject(RoleDtoMapper);
 
   private readonly roles = signal<Role[]>([]);
-  protected readonly roleOptions = computed(() => this.roles().map(x => x.name));
+  protected readonly roleOptions = computed<SelectOption<number>[]>(() =>
+    this.roles().map((role) => ({ value: role.id, label: role.name })),
+  );
 
   ngOnInit(): void {
      this.roleService.getRoles().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

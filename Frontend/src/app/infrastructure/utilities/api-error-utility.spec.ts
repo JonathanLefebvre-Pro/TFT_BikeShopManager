@@ -1,25 +1,57 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { getApiErrorCode, isAlreadyExistsError } from './api-error-utility';
+import {
+  DEFAULT_ERROR_MESSAGE,
+  getApiErrorCode,
+  getApiValidationMessages,
+  getDeleteErrorMessage,
+  getSaveErrorMessage,
+  isAlreadyExistsError,
+  isInUseError,
+} from './api-error-utility';
 
 const httpError = (status: number, error: unknown) => new HttpErrorResponse({ status, error });
 
+// Bodies copied from real API responses (2026-12-09).
+const alreadyExists = httpError(409, { code: 'StockCategoryError.AlreadyExists', message: 'Category already exists !' });
+const inUse = httpError(409, {
+  code: 'StockCategoryError.InUse',
+  message: 'Category is used by 1 Categories !',
+  errors: { Categories: ['1'], BikeModels: ['2'] },
+});
+const validation = httpError(422, {
+  code: 'StockCategoryError.ValidationError',
+  message: 'Category entity validation failed !',
+  errors: { ParentCategoryId: ['ParentCategory must belong to the same domain.'] },
+});
+
 describe('api-error-utility', () => {
   it('should read the business error code', () => {
-    const error = httpError(409, { code: 'StockBrandError.AlreadyExists', message: 'Brand already exists !' });
-    expect(getApiErrorCode(error)).toBe('StockBrandError.AlreadyExists');
-  });
-
-  it('should return null when there is no code', () => {
+    expect(getApiErrorCode(alreadyExists)).toBe('StockCategoryError.AlreadyExists');
     expect(getApiErrorCode(httpError(500, 'Server error'))).toBeNull();
     expect(getApiErrorCode(new Error('not http'))).toBeNull();
   });
 
-  it('should detect an AlreadyExists conflict', () => {
-    expect(isAlreadyExistsError(httpError(409, { code: 'StockVatRateError.AlreadyExists', message: '' }))).toBe(true);
+  it('should tell AlreadyExists and InUse conflicts apart', () => {
+    expect(isAlreadyExistsError(alreadyExists)).toBe(true);
+    expect(isAlreadyExistsError(inUse)).toBe(false);
+    expect(isInUseError(inUse)).toBe(true);
+    expect(isInUseError(alreadyExists)).toBe(false);
   });
 
-  it('should not detect other errors as AlreadyExists', () => {
-    expect(isAlreadyExistsError(httpError(409, { code: 'StockBrandError.InUse', message: '' }))).toBe(false);
-    expect(isAlreadyExistsError(httpError(400, { code: 'StockBrandError.AlreadyExists', message: '' }))).toBe(false);
+  it('should flatten the validation messages of a 422', () => {
+    expect(getApiValidationMessages(validation)).toEqual(['ParentCategory must belong to the same domain.']);
+    expect(getApiValidationMessages(inUse)).toEqual([]);
+  });
+
+  it('should build a readable delete error message', () => {
+    expect(getDeleteErrorMessage(inUse, 'Road')).toBe(
+      '"Road" cannot be deleted : it is still used by 1 categories, 2 bike models !',
+    );
+    expect(getDeleteErrorMessage(httpError(500, null), 'Road')).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+
+  it('should build a save error message', () => {
+    expect(getSaveErrorMessage(validation)).toBe('ParentCategory must belong to the same domain.');
+    expect(getSaveErrorMessage(httpError(500, null))).toBe(DEFAULT_ERROR_MESSAGE);
   });
 });
