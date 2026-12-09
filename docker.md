@@ -22,14 +22,16 @@ Environnement Docker Compose composé de :
 
 ## 📑 Sommaire
  
-- [🚀 Docker Compose](#-docker-compose)
+- [🧰 Commandes Docker utiles](#-commandes-docker-utiles)
 - [🔐 Générer les certificats](#-générer-les-certificats)
 - [🔑 OpenBao](#-openbao)
 - [💻 Travailler avec un DevContainer](#-travailler-avec-un-devcontainer)
 - [💾 Importer une sauvegarde du volume OpenBao (PowerShell)](#-importer-une-sauvegarde-du-volume-openbao-powershell)
-- [🔧 Paramètres utilisateur VS Code](#-paramètres-utilisateur-vs-code)
 
-## 🚀 Docker Compose
+## 🧰 Commandes Docker utiles
+
+À lancer depuis la racine du dépôt.
+
 ```bash
 # Construire et démarrer les conteneurs
 docker compose up --build -d
@@ -42,6 +44,14 @@ docker compose ps
 
 # Afficher la configuration
 docker compose config
+
+# Suivre les logs d'un service (ici l'API)
+docker compose logs -f bikeshopmanager-api
+
+# Recréer la base de zéro : supprime le volume SQL Server, puis relance l'initialisation
+docker compose down
+docker volume rm bikeshopmanager-db-data
+docker compose up --build -d
 ```
 
 <a id="generer-certificats"></a>
@@ -51,6 +61,8 @@ docker compose config
 dotnet dev-certs https -ep ./certs/aspnetapp.pfx -p <Password>
 dotnet dev-certs https --trust
 ```
+
+Le mot de passe `<Password>` doit être le même que `CERT_PASSWORD` dans `.env` : l'API s'en sert pour ouvrir le certificat.
 
 ## 🔑 OpenBao
 
@@ -115,7 +127,7 @@ bao write auth/approle/role/bikeshopmanager-api token_policies=bikeshopmanager-v
 bao read auth/approle/role/bikeshopmanager-api/role-id &&
 bao write -f auth/approle/role/bikeshopmanager-api/secret-id'
 ```
-La sortie fournit les valeurs à configurer dans la Web API :
+La sortie fournit les valeurs à reporter dans `.env` : `role_id` dans `BAO_ROLE_ID` et `secret_id` dans `BAO_SECRET_ID`. `compose.yml` les transmet ensuite à l'API.
 
 | Clé                  | Valeur                                 |
 |----------------------|----------------------------------------|
@@ -125,16 +137,38 @@ La sortie fournit les valeurs à configurer dans la Web API :
 | `secret_id_num_uses` | `0`                                    |
 | `secret_id_ttl`      | `0s`                                   |
 
+### 🗝️ 5. Écrire les secrets
+
+L'API lit sa configuration dans deux secrets du moteur KV `secret/`. Ils se créent dans l'interface web d'OpenBao, sur [http://localhost:8200](http://localhost:8200), en se connectant avec le root token.
+
+> [!NOTE]
+> Le port `8200` n'est publié que par le DevContainer du Backend. Avec le `compose.yml` seul, l'interface n'est pas accessible depuis la machine hôte.
+
+| Chemin | Clés | Section de configuration |
+| --- | --- | --- |
+| `bikeshopmanager/jwt` | `Secret`, `Issuer`, `Audience`, `ExpirationInMinutes` (1 à 15), `RefreshTokenDays` (1 à 7) | `JwtSettings` |
+| `bikeshopmanager/db` | `Server` (`bikeshopmanager-db`), `Database` (`bikeshopmanager`), `Sa_Password` (valeur de `MSSQL_SA_PASSWORD`) | `ConnectionStrings` |
+
 ## 💻 Travailler avec un DevContainer
 
-1. Dans VS Code, lancez **Reopen in Container** (ou **Rebuild and Reopen in Container**).
-2. Démarrez ensuite l'application :
+La marche à suivre pour développer avec les DevContainers est décrite dans le [README principal](readme.md#-lancer-en-développement-vs-code-et-dev-containers).
 
-```bash
-dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
-```
+Chaque DevContainer part du `compose.yml` racine et y ajoute son fichier `.devcontainer/compose.devcontainer.yml` :
+
+| | Backend | Frontend |
+| --- | --- | --- |
+| Service ouvert dans VS Code | `bikeshopmanager-api` | `bikeshopmanager-client` |
+| Services démarrés | API, SQL Server, initialisation de la base, OpenBao | client seul |
+| Image | étape `dev` de `Backend/Dockerfile` (SDK .NET 10) | étape `dev` de `Frontend/Dockerfile` (Node 24) |
+| Code monté dans | `/workspaces/backend` | `/workspaces/frontend` |
+| Ports publiés (sur `127.0.0.1`) | API `7105`, SQL Server `1433`, OpenBao `8200` | `8080` → serveur de dev Angular `4200` |
+| Volumes de cache | `bikeshopmanager-nuget` | `bikeshopmanager-client-node-modules`, `bikeshopmanager-client-angular-cache` |
+
+Le conteneur reste démarré (`sleep infinity`) : c'est à vous de lancer l'API ou le serveur Angular. L'API y tourne en `Development`. Les deux DevContainers réutilisent les noms de conteneurs de `compose.yml` : arrêtez la stack de production (`docker compose down`) avant de les ouvrir.
 
 ## 💾 Importer une sauvegarde du volume OpenBao (PowerShell)
+
+Cette étape est facultative. Elle sert à réutiliser une instance OpenBao déjà initialisée : clés, AppRole et secrets. Pour partir d'un volume vide et générer vos propres clés, ignorez-la et suivez la section [OpenBao](#-openbao).
 
 1. Placez le fichier de sauvegarde `bikeshopmanager-vault-data.tar.gz` dans `C:\Temp`.
 2. Créez le volume puis restaurez la sauvegarde :
@@ -146,13 +180,4 @@ docker run --rm `
   -v bikeshopmanager-vault-data:/data `
   -v "C:\Temp:/backup" `
   alpine tar xzf /backup/bikeshopmanager-vault-data.tar.gz -C /data
-```
-
-## 🔧 Paramètres utilisateur VS Code
-
-```json
-{
-  "dev.containers.executeInWSL": false,
-  "dev.containers.mountWaylandSocket": false
-}
 ```
