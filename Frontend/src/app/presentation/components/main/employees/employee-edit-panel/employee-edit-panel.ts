@@ -3,7 +3,7 @@ import { FormTextInput } from '@presentation/components/shared/form-text-input/f
 import { FormDateInput } from '@presentation/components/shared/form-date-input/form-date-input';
 import { apply, form, FormRoot, required, validate } from '@angular/forms/signals';
 import { DatePipe } from '@angular/common';
-import { Employee } from '@/app/domain/employee';
+import { Employee } from '@/app/domain/Employees/employee';
 import { EmployeeUpdateDto } from '@/app/appCore/dtos/employees/employeeUpdateDto';
 import { UpdateEmployeeFormData } from '@/app/presentation/forms/models/employees/updateEmployeeFormData';
 import { FormSelectInput } from '@presentation/components/shared/form-select-input/form-select-input';

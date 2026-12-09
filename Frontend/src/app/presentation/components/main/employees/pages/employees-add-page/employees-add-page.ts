@@ -1,6 +1,6 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { EmployeeAddPanel } from '@presentation/components/main/employees/employee-add-panel/employee-add-panel';
-import { Role } from '@/app/domain/role';
+import { Role } from '@/app/domain/Roles/role';
 import { RoleDtoMapper } from '@/app/presentation/mappers/roles/role-dto-mapper';
 import { RoleService } from '@/app/infrastructure/services/role-service';
 import { IRoleRepository } from '@/app/appCore/abstraction/repositories/irole-repository';

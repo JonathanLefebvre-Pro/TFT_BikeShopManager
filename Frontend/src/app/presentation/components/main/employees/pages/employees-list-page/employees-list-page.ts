@@ -3,7 +3,7 @@ import { EmployeesTable } from '@presentation/components/main/employees/employee
 import { EmployeeSearchInput } from '@presentation/components/main/employees/employee-search-input/employee-search-input';
 import { EmployeeService } from '@/app/infrastructure/services/employee-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
-import { Employee } from '@/app/domain/employee';
+import { Employee } from '@/app/domain/Employees/employee';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthUserService } from '@/app/infrastructure/services/auth-user-service';

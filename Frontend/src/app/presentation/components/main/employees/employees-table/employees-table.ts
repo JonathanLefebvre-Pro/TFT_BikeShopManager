@@ -1,6 +1,6 @@
 import { Component, input, output, signal, viewChildren } from '@angular/core';
 import { EmployeeTableRow } from '../employee-table-row/employee-table-row';
-import { Employee } from '@/app/domain/employee';
+import { Employee } from '@/app/domain/Employees/employee';
 
 @Component({
   imports: [EmployeeTableRow],

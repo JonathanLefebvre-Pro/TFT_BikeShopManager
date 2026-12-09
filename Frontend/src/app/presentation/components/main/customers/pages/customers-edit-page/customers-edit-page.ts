@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { CustomerEditPanel } from '@presentation/components/main/customers/customer-edit-panel/customer-edit-panel';
-import { Customer } from '@domain/customer';
+import { Customer } from '@domain/Customers/customer';
 import { CustomerService } from '@infrastructure/services/customer-service';
 import { CustomerUpdateDto } from '@/app/appCore/dtos/customers/customerUpdateDto';
 import { ActivatedRoute, Router } from '@angular/router';

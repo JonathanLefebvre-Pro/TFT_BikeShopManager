@@ -1,4 +1,4 @@
-import { User } from "./user";
+import { User } from "../Shared/user";
 
 export interface Customer {
     id: number;

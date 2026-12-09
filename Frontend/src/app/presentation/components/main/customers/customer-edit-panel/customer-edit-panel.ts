@@ -1,4 +1,4 @@
-import { Customer } from '@domain/customer';
+import { Customer } from '@domain/Customers/customer';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormTextInput } from '@presentation/components/shared/form-text-input/form-text-input';
 import { FormDateInput } from '@presentation/components/shared/form-date-input/form-date-input';

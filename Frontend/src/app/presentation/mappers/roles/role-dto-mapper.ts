@@ -1,5 +1,5 @@
 import { RoleReturnDto } from '@/app/appCore/dtos/roles/roleReturnDto';
-import { Role } from '@/app/domain/role';
+import { Role } from '@/app/domain/Roles/role';
 import { Service } from '@angular/core';
 
 @Service()

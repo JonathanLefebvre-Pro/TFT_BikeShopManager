@@ -1,4 +1,4 @@
-import { Employee } from '@/app/domain/employee';
+import { Employee } from '@/app/domain/Employees/employee';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@/app/appCore/pipes/empty-string-placeholder-pipe';
 import { DatePipe } from '@angular/common';

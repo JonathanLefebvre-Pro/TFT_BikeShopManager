@@ -1,0 +1,67 @@
+# API Stock (backend) : contrat consommé par le frontend
+
+Relevé depuis `https://bikeshopmanager-api:7105/openapi/v1.json` le 2026-12-09 ; DTOs de retour fournis par l'utilisateur (code C#) le même jour. Ce contrat peut évoluer : le revérifier avant d'implémenter.
+
+```bash
+curl -sk https://bikeshopmanager-api:7105/openapi/v1.json
+```
+
+## Endpoints
+
+Base : `/api/Stock/<Resource>/…`. `<Resource>` ∈ `Article`, `BikeModel`, `BikeUnit`, `Brand`, `Category`, `Image`, `Location`, `VatRate`.
+
+| Méthode | Chemin | Article | BikeModel | Autres |
+| --- | --- | --- | --- | --- |
+| GET | `GetAsync` (liste complète, **sans pagination ni keywords**) | ✓ | ✓ | ✓ |
+| GET | `GetByIdAsync/{id}` | ✓ | ✓ | ✓ |
+| GET | `GetByNameAsync/{name}` | ✓ | ✓ | ✓ |
+| POST | `AddAsync` | ✓ | ✓ | ✓ |
+| PUT | `UpdateAsync/{id}` | ✓ | ✓ | ✓ |
+| DELETE | `DeleteAsync/{id}` | ✓ | ✓ | ✓ |
+| PATCH | `EnableAsync/{id}` / `DisableAsync/{id}` | ✓ | ✓ | ✗ |
+
+Différences avec Customer/Employee : `GetByIdAsync/{id}` au lieu de `GetAsync/{id}`, recherche par `GetByNameAsync/{name}`, existence d'un `DELETE`, liste non paginée.
+
+Les **DTOs de retour ne sont pas décrits** dans l'OpenAPI. Ils sont transcrits depuis le C# (`Stock<Resource>ResponseDto`) dans `src/app/appCore/dtos/stock/<resources>/stock<Resource>{Add,Update,Response}Dto.ts` (sous-dossiers kebab-case au pluriel : `articles`, `bike-models`, `bike-units`, `brands`, `categories`, `images`, `locations`, `vat-rates`). Points clés :
+- Tous ont `id`, `createdAt`, `updatedAt` ; les autres champs reprennent ceux des DTOs d'entrée.
+- Les relations sont des **ids seuls** (`brandId`, `categoryId`, `vatRateId`, `bikeModelId`, `locationId`…), jamais d'objets imbriqués : l'affichage d'un libellé exige de croiser avec les référentiels chargés.
+- `isActive` n'existe que sur Article et BikeModel.
+- Le champ C# `EAN` est sérialisé `ean` (camelCase).
+
+## DTOs d'entrée (Add et Update identiques)
+
+`*` = requis. Les entiers et décimaux sont acceptés en nombre ou en chaîne.
+
+**StockArticle** : `name*` (2–100), `brandId*` (>0), `description` (≤255, null), `categoryId*` (>0), `purchasePriceExclVat*` (≥0, double), `salePriceInclVat*` (≥0, double), `vatRateId*` (>0), `availableQuantity*` (≥0), `minQuantity*` (≥0), `maxQuantity` (0–9999, null), `ean` (`^[0-9]{13}$`, null)
+
+**StockBikeModel** : `name*` (1–100), `brandId*`, `model*` (1–100), `description` (≤255, null), `categoryId*`, `purchasePriceExclVat*`, `salePriceInclVat*`, `vatRateId*`, `ean` (13 chiffres, null)
+
+**StockBikeUnit** : `bikeModelId*`, `serialNumber*` (1–100), `locationId*`, `status*` (1–50, chaîne libre)
+
+**StockBrand** : `name*` (2–50)
+
+**StockCategory** : `name*` (1–50), `description` (≤255, null), `parentCategoryId` (>0, null : hiérarchie), `domain*` (1–50)
+
+**StockImage** : `articleId` (null), `bikeModelId` (null), `url*` (10–255), `imageName*` (2–100)
+
+**StockLocation** : `name*` (5–50)
+
+**StockVatRate** : `label*` (2–50), `rate*` (0–100, double)
+
+## Dépendances entre ressources
+
+- Article → Brand, Category, VatRate
+- BikeModel → Brand, Category, VatRate
+- BikeUnit → BikeModel, Location
+- Image → Article ou BikeModel
+- Category → Category parente (optionnelle)
+
+Les référentiels (Brand, Category, VatRate, Location) doivent donc être chargés pour alimenter les listes déroulantes des formulaires Article / BikeModel / BikeUnit.
+
+## Interfaces de repository (frontend)
+
+Dans `src/app/appCore/abstraction/repositories/` :
+- `IStockRepository<TResponseDto, TAddDto, TUpdateDto = TAddDto>` : `get`, `getById`, `getByName`, `add`, `update`, `delete`. Implémentée par **toutes** les ressources du stock.
+- `IStockActivableRepository` : `enable`, `disable`. Implémentée **uniquement par Article et BikeModel**.
+
+Les méthodes C# internes au backend (`ExistAsync`, `ExistAndDifAsync`, `GetCount`, `GetReferencesAsync`) ne sont pas exposées par l'API, donc absentes côté frontend.

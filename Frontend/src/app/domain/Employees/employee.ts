@@ -1,5 +1,5 @@
-import { Role } from "./role";
-import { User } from "./user";
+import { Role } from "../Roles/role";
+import { User } from "../Shared/user";
 
 export interface Employee
 {

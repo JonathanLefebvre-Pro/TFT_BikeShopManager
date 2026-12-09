@@ -3,11 +3,11 @@ import { EmployeeEditPanel } from '@presentation/components/main/employees/emplo
 import { ActivatedRoute, Router } from '@angular/router';
 import { EmployeeService } from '@/app/infrastructure/services/employee-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
-import { Employee } from '@/app/domain/employee';
+import { Employee } from '@/app/domain/Employees/employee';
 import { EmployeeUpdateDto } from '@/app/appCore/dtos/employees/employeeUpdateDto';
 import { IRoleRepository } from '@/app/appCore/abstraction/repositories/irole-repository';
 import { RoleService } from '@/app/infrastructure/services/role-service';
-import { Role } from '@/app/domain/role';
+import { Role } from '@/app/domain/Roles/role';
 import { RoleDtoMapper } from '@/app/presentation/mappers/roles/role-dto-mapper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
