@@ -15,7 +15,7 @@ existing code matters more than any rule written here.
 
 ## 1. Add a stock entity
 
-1. **SQL** : `CREATE TABLE Stock.<Entities>` in `Db_Schema_Stock.sql` (conventions in `database.md`). Ask the user before changing the schema.
+1. **SQL** : `CREATE TABLE Stock.<Entities>` in `Database/init/init_Stock.sql`, wrapped in `IF OBJECT_ID(N'Stock.<Entities>', N'U') IS NULL BEGIN ... END` (conventions in `database.md`). Ask the user before changing the schema.
 2. **Domain** : `Domain/Entities/Stock/<Entity>.cs` : `: StockEntityBase, IEquatable<<Entity>>` (+ `IActivable` if it has `IsActive`), implement `Equals`, `GetHashCode`, `==`, `!=` like the other stock entities.
 3. **Repository** : `Infrastructure/Services/Repositories/Stock/Stock<Entity>Repository.cs` : `: StockRepositoryBase<<Entity>>` (or `StockActivableRepositoryBase`), override `GetTableName()` and every abstract method. Each query uses `new CommandDefinition(sql, parameters, _dbSession.Transaction, cancellationToken: cancellationToken)`. `GetByNameAsync` returns `IEnumerable<T>` with `ORDER BY Id`. `ExistAsync(entity)` / `ExistAndDifAsync` check the **unique** columns. DI is automatic (Scrutor).
 4. **Entity validator** : `AppCore/Features/Validators/Stock<Entity>EntityValidator.cs` : `AbstractValidator<<Entity>>`, inject `IStockRepository<…>` of the referenced entities, `MustAsync(... ExistAsync(id, ct))` per foreign key. DI is automatic. The generic handlers are closed over the new entity automatically (`AddGenericHandlers` scans `StockEntityBase` subclasses).

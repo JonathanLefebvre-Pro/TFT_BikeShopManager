@@ -2,10 +2,46 @@
 
 ## Informations générales
 
-    Database : TFT_BikeShopManager_WebApi
+    Database : bikeshopmanager
     ORM : Dapper
     Backend : ASP .Net 10 Core
     Système de database : SqlServer 2019
+
+## Contenu du dossier
+
+| Élément | Rôle |
+| --- | --- |
+| [`init/`](init/) | Scripts de création de la base, exécutés automatiquement par Docker |
+| [`Diagrams/`](Diagrams/README.md) | Diagrammes du schéma (draw.io, dbml) et leur générateur |
+| `readme.md` | Ce fichier : description du modèle de données |
+
+## Initialisation par Docker
+
+Le dossier `init/` est monté en lecture seule dans le conteneur `bikeshopmanager-db-init` (voir [`compose.yml`](../compose.yml)). Au lancement de `docker compose up`, ce conteneur attend que SQL Server soit prêt, puis exécute `init.sql` avec `sqlcmd`. L'API ne démarre que si cette initialisation s'est terminée sans erreur.
+
+`init.sql` crée la base `bikeshopmanager` si elle n'existe pas, puis inclut les scripts de chaque schéma (`:r`), dans cet ordre :
+
+1. `init_Persons.sql` : utilisateurs, clients, employés, rôles, refresh tokens
+2. `init_Stock.sql` : TVA, marques, catégories, emplacements, articles, modèles, exemplaires, images
+3. `init_Shop.sql` : devis, commandes, ventes, factures, paiements. **Encore désactivé** (ligne commentée dans `init.sql`), car le schéma n'est pas terminé : voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md).
+
+L'ordre compte : Shop référence des tables de Persons et de Stock.
+
+Des données de départ sont insérées seulement si la table est vide :
+
+- `Persons.Roles` : Admin, Manager, Seller, Mechanic
+- `Stock.VatRates` : Standard (21 %), Reduced (6 %)
+- `Stock.Locations` : Showroom, Stock
+
+Le compte administrateur n'est pas créé ici : c'est l'API qui l'ajoute au démarrage (`AdminSeederHostedService`).
+
+Les scripts sont **idempotents** : un schéma, une table ou un index n'est créé que s'il n'existe pas encore (`IF OBJECT_ID(...) IS NULL`, `IF NOT EXISTS (...)`). Ils sont donc relancés sans risque à chaque `docker compose up` et ne touchent pas aux données existantes. Conséquence : **modifier une table déjà créée n'a aucun effet** sur une base existante. Pour repartir d'une base neuve, supprimer le volume `bikeshopmanager-db-data`.
+
+Après une modification d'un script, régénérer les diagrammes :
+
+```bash
+dotnet run Database/Diagrams/GenerateDiagrams.cs
+```
 
 ## Conventions
 

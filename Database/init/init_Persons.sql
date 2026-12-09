@@ -1,4 +1,4 @@
-USE BikeShopManagerWebApp;
+USE bikeshopmanager;
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'Persons')
@@ -31,11 +31,11 @@ END
 
 GO
 
-IF OBJECT_ID(N'Persons.Users', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Users_Email' AND object_id = OBJECT_ID(N'Persons.Users'))
     CREATE UNIQUE INDEX UX_Users_Email ON Persons.Users (Email) WHERE Email IS NOT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Users_LastName_FirstName' AND object_id = OBJECT_ID(N'Persons.Users'))
     CREATE INDEX IX_Users_LastName_FirstName ON Persons.Users (LastName, FirstName);
-END
 
 GO
 
@@ -113,10 +113,8 @@ END
 
 GO
 
-IF OBJECT_ID(N'Persons.EmployeeRoles', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_EmployeeRoles_RoleId' AND object_id = OBJECT_ID(N'Persons.EmployeeRoles'))
     CREATE INDEX IX_EmployeeRoles_RoleId ON Persons.EmployeeRoles (RoleId);
-END
 
 GO
 
@@ -138,10 +136,8 @@ BEGIN
 END
 GO
 
-IF OBJECT_ID(N'Persons.RefreshTokens', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_RefreshTokens_EmployeeId' AND object_id = OBJECT_ID(N'Persons.RefreshTokens'))
     CREATE INDEX IX_RefreshTokens_EmployeeId ON Persons.RefreshTokens (EmployeeId);
-END
 
 GO
 

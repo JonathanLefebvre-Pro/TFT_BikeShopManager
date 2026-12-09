@@ -2,13 +2,10 @@
 
 ## Structure
 
-1. Database (SQL files)
-2. Extensions
-3. Services (Implementation of Repositories)
+1. Extensions
+2. Services (Implementation of Repositories)
 
-## Base de donnée
-
-Contient les fichiers de création pour la base de donnée.
+> Les scripts SQL de création de la base ne sont plus dans ce projet : voir le dossier [`Database/`](../../Database/readme.md) à la racine du dépôt.
 
 ## Extensions
 

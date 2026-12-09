@@ -1,16 +1,16 @@
-// Génère les diagrammes de la base à partir de BikeShopManager.Infrastructure/Database/Db_Schema_*.sql :
+// Génère les diagrammes de la base à partir des scripts d'init Database/init/init_*.sql :
 //   - schema.dbml   -> à coller sur https://dbdiagram.io/d
 //   - schema.drawio -> à ouvrir avec draw.io / diagrams.net (ou l'extension VS Code "Draw.io Integration")
 //
-// Usage (.NET 10, script mono-fichier) :  dotnet run docs/database/GenerateDiagrams.cs
+// Usage (.NET 10, script mono-fichier) :  dotnet run Database/Diagrams/GenerateDiagrams.cs
 using System.Runtime.CompilerServices;
 using System.Security;
 using System.Text;
 using System.Text.RegularExpressions;
 
 var here = Paths.ScriptDir();
-var sqlDir = Path.GetFullPath(Path.Combine(here, "..", "..", "BikeShopManager.Infrastructure", "Database"));
-var model = SqlParser.Parse(sqlDir, ["Db_Schema_Persons.sql", "Db_Schema_Stock.sql", "Db_Schema_Shop.sql"]);
+var sqlDir = Path.GetFullPath(Path.Combine(here, "..", "init"));
+var model = SqlParser.Parse(sqlDir, ["init_Persons.sql", "init_Stock.sql", "init_Shop.sql"]);
 
 var missing = model.Order.Except(Config.Layout.SelectMany(c => c)).ToList();
 if (missing.Count > 0)
@@ -125,7 +125,7 @@ static class SqlParser
         {
             var sql = Regex.Replace(File.ReadAllText(Path.Combine(dir, file)), @"--[^\n]*", "");
 
-            foreach (Match tm in Regex.Matches(sql, @"CREATE TABLE (\w+)\.(\w+)\s*\((.*?)\n\);", RegexOptions.Singleline))
+            foreach (Match tm in Regex.Matches(sql, @"CREATE TABLE (\w+)\.(\w+)\s*\((.*?)\n\s*\);", RegexOptions.Singleline))
             {
                 var t = new Table(tm.Groups[1].Value, tm.Groups[2].Value);
                 foreach (var item in SplitTopLevel(tm.Groups[3].Value))
@@ -187,13 +187,13 @@ static class Dbml
     public static string Build(Model m)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("// Généré automatiquement par docs/database/GenerateDiagrams.cs à partir des scripts Db_Schema_*.sql");
-        sb.AppendLine("// Ne pas modifier à la main : relancer `dotnet run docs/database/GenerateDiagrams.cs` après un changement de schéma.");
+        sb.AppendLine("// Généré automatiquement par Database/Diagrams/GenerateDiagrams.cs à partir des scripts Database/init/init_*.sql");
+        sb.AppendLine("// Ne pas modifier à la main : relancer `dotnet run Database/Diagrams/GenerateDiagrams.cs` après un changement de schéma.");
         sb.AppendLine("// À coller sur https://dbdiagram.io/d");
         sb.AppendLine();
         sb.AppendLine("Project BikeShopManager {");
         sb.AppendLine("  database_type: 'SQLServer'");
-        sb.AppendLine("  Note: 'Base TFT_BikeShopManager_WebApi : schémas Persons, Stock et Shop'");
+        sb.AppendLine("  Note: 'Base bikeshopmanager : schémas Persons, Stock et Shop'");
         sb.AppendLine("}");
         sb.AppendLine();
 
@@ -466,7 +466,7 @@ static class DrawIo
         pages.AddRange(Config.SchemaColors.Keys.Select(s => SchemaPage(m, s)));
         var sb = new StringBuilder();
         sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>");
-        sb.AppendLine("<!-- Généré automatiquement par docs/database/GenerateDiagrams.cs à partir des scripts Db_Schema_*.sql -->");
+        sb.AppendLine("<!-- Généré automatiquement par Database/Diagrams/GenerateDiagrams.cs à partir des scripts Database/init/init_*.sql -->");
         sb.AppendLine("<mxfile host=\"app.diagrams.net\" agent=\"GenerateDiagrams.cs\" version=\"24.0.0\">");
         pages.ForEach(pg => sb.Append(pg.Xml()));
         sb.AppendLine("</mxfile>");

@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../../todo.md) | ⚖️ [Décisions](../decisions.md) | 📍 **Tests Scalar** | 🛒 [Revue Shop](../shop-schema-review.md) | 📜 [Changelog](../changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>46 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 Procédure réutilisable. Cocher un cas quand il se comporte comme prévu. Quand **tous** les cas d'un groupe sont cochés, retirer la ligne correspondante du [todo](../../todo.md) et l'ajouter au [changelog](../changelog.md).

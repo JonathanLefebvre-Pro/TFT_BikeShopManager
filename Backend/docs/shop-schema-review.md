@@ -1,17 +1,17 @@
-# 🛒 Revue du schéma Shop (`Db_Schema_Shop.sql`)
+# 🛒 Revue du schéma Shop (`init_Shop.sql`)
 
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 📍 **Revue Shop** | 📜 [Changelog](changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>46 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 > [!NOTE]
-> Le schéma `Shop` (devis / commandes, bons de livraison, ventes, factures, paiements, journal d'audit) **n'est pas terminé** et aucun code ne l'utilise encore. Les points ci-dessous ont été relevés le 2026-12-08 en générant les [diagrammes de la base](database/README.md) : à reprendre **avant** d'écrire les entités, repositories et handlers du Shop.
+> Le schéma `Shop` (devis / commandes, bons de livraison, ventes, factures, paiements, journal d'audit) **n'est pas terminé** et aucun code ne l'utilise encore. Les points ci-dessous ont été relevés le 2026-12-08 en générant les [diagrammes de la base](../../Database/Diagrams/README.md) : à reprendre **avant** d'écrire les entités, repositories et handlers du Shop.
 >
-> Après chaque correction du script : relancer `dotnet run docs/database/GenerateDiagrams.cs` et retirer de `Config.ImplicitRefs` les colonnes qui ont maintenant leur clé étrangère.
+> Après chaque correction du script : relancer `dotnet run Database/Diagrams/GenerateDiagrams.cs` et retirer de `Config.ImplicitRefs` les colonnes qui ont maintenant leur clé étrangère.
 >
 > Un point réglé est retiré d'ici et ajouté au [changelog](changelog.md).
 
@@ -19,9 +19,9 @@
 
 <a id="sql-order"></a>
 
-- [ ] `1.1` 🟠 **Ordre d'exécution des scripts SQL** *(aussi dans le [todo](../todo.md) : concerne déjà la création d'une base neuve)* — `Db_Schema_Shop.sql` fait référence à `Stock.Articles`, `Stock.BikeModels` et `Stock.BikeUnits` : il doit être lancé **après** `Db_Schema_Stock.sql` (et `Db_Schema_Persons.sql`), alors que l'ordre alphabétique des fichiers met Shop avant Stock.
-  - Préfixer les fichiers (`01_Db_Schema_Persons.sql`, `02_Db_Schema_Stock.sql`, `03_Db_Schema_Shop.sql`) ou documenter l'ordre dans le `readme.md`.
-  - Penser à mettre à jour les noms de fichiers dans `docs/database/GenerateDiagrams.cs` en cas de renommage.
+- [ ] `1.1` 🟠 **Ordre d'exécution des scripts SQL** *(aussi dans le [todo](../todo.md) : concerne déjà la création d'une base neuve)* — `init_Shop.sql` fait référence à `Stock.Articles`, `Stock.BikeModels` et `Stock.BikeUnits` : il doit être lancé **après** `init_Stock.sql` (et `init_Persons.sql`).
+  - `Database/init/init.sql` les enchaîne déjà dans cet ordre (`:r init_Persons.sql`, `:r init_Stock.sql`, puis `:r init_Shop.sql`, encore commenté) : à vérifier au moment d'activer Shop, puis clore ce point.
+  - Penser à mettre à jour les noms de fichiers dans `Database/Diagrams/GenerateDiagrams.cs` en cas de renommage.
 - [ ] `1.2` 🟠 **Clés étrangères manquantes** — ces colonnes font référence à une autre table, mais aucune contrainte `FOREIGN KEY` ne les protège (affichées en rouge `FK?` dans les diagrammes) :
 
     | Colonne | Référence attendue |

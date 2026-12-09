@@ -37,7 +37,7 @@ API REST du projet Bike Shop Manager, construite avec **ASP.NET Core 10** selon 
 | | Projet | Rôle | Détails |
 | --- | --- | --- | --- |
 | 🌐 | `BikeShopManager.WebApi` | Projet de démarrage : contrôleurs, DTOs, validateurs, mappers, seeders | [Détails du projet](./BikeShopManager.WebApi/readme.md) |
-| 🗄️ | `BikeShopManager.Infrastructure` | Implémentation des repositories (Dapper), scripts SQL | [Détails du projet](./BikeShopManager.Infrastructure/readme.md) · [Description de la base](./BikeShopManager.Infrastructure/Database/readme.md) |
+| 🗄️ | `BikeShopManager.Infrastructure` | Implémentation des repositories (Dapper) | [Détails du projet](./BikeShopManager.Infrastructure/readme.md) · [Description de la base](../Database/readme.md) |
 | 🧪 | `BikeShopManager.Infrastructure.Test` | Tests unitaires de la couche Infrastructure | [Détails du projet](./BikeShopManager.Infrastructure.Test/readme.md) |
 | ⚙️ | `BikeShopManager.AppCore` | Cœur applicatif : commandes, requêtes, dispatcher, JWT, résultats, erreurs | [Détails du projet](./BikeShopManager.AppCore/readme.md) |
 | 💎 | `BikeShopManager.Domain` | Entités métier | [Détails du projet](./BikeShopManager.Domain/readme.md) |
@@ -179,6 +179,13 @@ dotnet watch run --project BikeShopManager.WebApi --no-launch-profile
 ```
 4. API : https://localhost:7105/scalar
 
+## 💾 Base de données
+
+Les scripts SQL ne sont plus dans le backend : ils se trouvent dans le dossier [`Database/`](../Database/readme.md) à la racine du dépôt.
+
+- [`Database/init/`](../Database/init/) : `init.sql` crée la base `bikeshopmanager` puis exécute `init_Persons.sql` et `init_Stock.sql`, dans cet ordre (`init_Shop.sql` est encore désactivé). Les scripts sont idempotents (`IF OBJECT_ID(...) IS NULL`) et sont lancés par le conteneur `bikeshopmanager-db-init`.
+- [`Database/Diagrams/`](../Database/Diagrams/README.md) : diagrammes du schéma, à régénérer avec `dotnet run Database/Diagrams/GenerateDiagrams.cs` après une modification du SQL.
+
 ## Contrat de l'API : listes et erreurs
 
 ### Listes
@@ -239,6 +246,6 @@ Pour une erreur inattendue (`Error.Exception`), le message est toujours généri
   "ConnectionStrings": {
     "DefaultConnection": "Data Source=JONATHAN\\DATAVIZ;Initial Catalog=TFT_BikeShopManager_WebApi;Integrated Security=True;Trust Server Certificate=True",
     "TechnofuturConnection" : "Data Source=GOS-VDI406\\TFTIC;Initial Catalog=TFT_BikeShopManager_WebApi;Integrated Security=True;Trust Server Certificate=True",
-    "DockerConnection" : "Server=bikeshopmanager-db;Database=BikeShopManagerWebApp;User Id=sa;Password=Test1234=;Trust Server Certificate=True"
+    "DockerConnection" : "Server=bikeshopmanager-db;Database=bikeshopmanager;User Id=sa;Password=Test1234=;Trust Server Certificate=True"
   },
 ```

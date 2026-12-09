@@ -1,4 +1,4 @@
-USE BikeShopManagerWebApp;
+USE bikeshopmanager;
 GO
 
 IF NOT EXISTS (SELECT * FROM sys.schemas WHERE name = 'Stock')
@@ -107,12 +107,14 @@ END
 
 GO
 
-IF OBJECT_ID(N'Stock.Articles', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_Articles_EAN' AND object_id = OBJECT_ID(N'Stock.Articles'))
     CREATE UNIQUE INDEX UX_Articles_EAN ON Stock.Articles (EAN) WHERE EAN IS NOT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Articles_BrandId' AND object_id = OBJECT_ID(N'Stock.Articles'))
     CREATE INDEX IX_Articles_BrandId ON Stock.Articles(BrandId);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Articles_CategoryId' AND object_id = OBJECT_ID(N'Stock.Articles'))
     CREATE INDEX IX_Articles_CategoryId ON Stock.Articles(CategoryId);
-END
 
 GO
 
@@ -144,12 +146,14 @@ END
 
 GO
 
-IF OBJECT_ID(N'Stock.BikeModels', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'UX_BikeModels_EAN' AND object_id = OBJECT_ID(N'Stock.BikeModels'))
     CREATE UNIQUE INDEX UX_BikeModels_EAN ON Stock.BikeModels (EAN) WHERE EAN IS NOT NULL;
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BikeModels_BrandId' AND object_id = OBJECT_ID(N'Stock.BikeModels'))
     CREATE INDEX IX_BikeModels_BrandId ON Stock.BikeModels (BrandId);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BikeModels_CategoryId' AND object_id = OBJECT_ID(N'Stock.BikeModels'))
     CREATE INDEX IX_BikeModels_CategoryId ON Stock.BikeModels (CategoryId);
-END
 
 GO
 
@@ -174,10 +178,8 @@ END
 
 GO
 
-IF OBJECT_ID(N'Stock.BikeUnits', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_BikeUnits_BikeModelId' AND object_id = OBJECT_ID(N'Stock.BikeUnits'))
     CREATE INDEX IX_BikeUnits_BikeModelId ON Stock.BikeUnits (BikeModelId);
-END
 
 GO
 
@@ -204,11 +206,11 @@ END
 
 GO
 
-IF OBJECT_ID(N'Stock.Images', N'U') IS NULL
-BEGIN
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Images_ArticleId' AND object_id = OBJECT_ID(N'Stock.Images'))
     CREATE INDEX IX_Images_ArticleId ON Stock.Images (ArticleId);
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Images_BikeModelId' AND object_id = OBJECT_ID(N'Stock.Images'))
     CREATE INDEX IX_Images_BikeModelId ON Stock.Images (BikeModelId);
-END
 
 GO
 

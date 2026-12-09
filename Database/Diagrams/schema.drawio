@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Généré automatiquement par docs/database/GenerateDiagrams.cs à partir des scripts Db_Schema_*.sql -->
+<!-- Généré automatiquement par Database/Diagrams/GenerateDiagrams.cs à partir des scripts Database/init/init_*.sql -->
 <mxfile host="app.diagrams.net" agent="GenerateDiagrams.cs" version="24.0.0">
   <diagram id="all" name="Vue d&apos;ensemble">
     <mxGraphModel dx="1600" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" math="0" shadow="0">

@@ -1,10 +1,10 @@
-// Généré automatiquement par docs/database/GenerateDiagrams.cs à partir des scripts Db_Schema_*.sql
-// Ne pas modifier à la main : relancer `dotnet run docs/database/GenerateDiagrams.cs` après un changement de schéma.
+// Généré automatiquement par Database/Diagrams/GenerateDiagrams.cs à partir des scripts Database/init/init_*.sql
+// Ne pas modifier à la main : relancer `dotnet run Database/Diagrams/GenerateDiagrams.cs` après un changement de schéma.
 // À coller sur https://dbdiagram.io/d
 
 Project BikeShopManager {
   database_type: 'SQLServer'
-  Note: 'Base TFT_BikeShopManager_WebApi : schémas Persons, Stock et Shop'
+  Note: 'Base bikeshopmanager : schémas Persons, Stock et Shop'
 }
 
 Table Persons.Users [headercolor: #3B82F6] {

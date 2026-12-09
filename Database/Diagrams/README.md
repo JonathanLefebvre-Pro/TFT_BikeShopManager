@@ -1,6 +1,6 @@
 # Diagrammes de la base de données
 
-Générés à partir de `BikeShopManager.Infrastructure/Database/Db_Schema_*.sql`.
+Générés à partir des scripts d'init `Database/init/init_*.sql`.
 
 | Fichier | Ouvrir avec |
 |---|---|
@@ -10,7 +10,7 @@ Générés à partir de `BikeShopManager.Infrastructure/Database/Db_Schema_*.sql
 ## Régénérer après une modification du SQL
 
 ```bash
-dotnet run docs/database/GenerateDiagrams.cs
+dotnet run Database/Diagrams/GenerateDiagrams.cs
 ```
 
 Pour une nouvelle table, l'ajouter dans `Config.Layout` (sa position dans draw.io). Le script s'arrête avec un message si une table n'y est pas.

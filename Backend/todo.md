@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📍 **To-do** | ⚖️ [Décisions](docs/decisions.md) | 🧪 [Tests Scalar](docs/tests/scalar-checklist.md) | 🛒 [Revue Shop](docs/shop-schema-review.md) | 📜 [Changelog](docs/changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>46 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 > **Objectif de la phase actuelle : stabiliser le backend avant la gestion du stock dans le frontend.**
@@ -31,7 +31,7 @@
 - [ ] `2.4` **Filtre actif / inactif** des articles et des modèles — `GetAsync` renvoie aussi les éléments désactivés
 - [ ] `2.5` **Déconnexion incomplète** (`LogoutUserCommandHandler`, deux `#warning`) · [détail](#d-logout)
 - [ ] `2.6` **Tests unitaires des validateurs Persons : compléter la couverture** · [détail](#d-tests-persons)
-- [ ] `2.7` **Ordre d'exécution des scripts SQL** — Shop doit passer après Stock et Persons, l'ordre alphabétique fait l'inverse · [détail](docs/shop-schema-review.md#sql-order)
+- [ ] `2.7` **Ordre d'exécution des scripts SQL** — Shop doit passer après Stock et Persons : `Database/init/init.sql` les enchaîne déjà dans cet ordre, à vérifier en activant Shop · [détail](docs/shop-schema-review.md#sql-order)
 - [ ] `2.8` **Scalar : article / modèle, image, recherche par nom** · [checklist](docs/tests/scalar-checklist.md#article)
 - [ ] `2.9` **Scalar : client / employé** (3 cas sur 8 déjà vérifiés) · [checklist](docs/tests/scalar-checklist.md#persons)
 

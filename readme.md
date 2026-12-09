@@ -38,7 +38,10 @@ Projet réalisé dans le cadre d'une formation .NET : une **API REST** complète
 .
 ├── Backend/        # API .NET 10 (Clean Architecture)
 ├── Frontend/       # Client Angular
-├── sql/            # Scripts SQL (schéma de la base de données)
+├── Database/       # Base de données
+│   ├── init/       # Scripts d'init SQL (exécutés par le conteneur d'initialisation)
+│   ├── Diagrams/   # Diagrammes du schéma (draw.io, dbml) et leur générateur
+│   └── readme.md   # Description de la base
 ├── openbao/        # Configuration et policies OpenBao
 ├── .vscode/        # Configuration de l'éditeur
 ├── compose.yml     # Orchestration Docker (API, SQL Server, init DB, OpenBao)
@@ -88,6 +91,7 @@ Le détail des commandes Docker, la génération des certificats HTTPS, la resta
 | Sujet | Lien |
 | --- | --- |
 | Backend (architecture, API) | [Backend/readme.md](Backend/readme.md) |
+| Base de données (schéma, diagrammes) | [Database/readme.md](Database/readme.md) · [Diagrammes](Database/Diagrams/README.md) |
 | Frontend (Angular) | [Frontend/readme.md](Frontend/readme.md) |
 | Docker, OpenBao, DevContainer | [docker.md](docker.md) |
 | Cahier des charges | [instructions.md](instructions.md) |

@@ -14,7 +14,7 @@ All these files are written in **French**.
 | `docs/changelog.md` | Done work, dated, newest first | Open work |
 | `docs/decisions.md` | Pending decisions (table) and taken decisions with their reason | Implementation details |
 | `docs/tests/scalar-checklist.md` | Reusable manual test procedure, one group per area, one checkbox per case | Unit tests to write (those are tasks in `todo.md`) |
-| `docs/shop-schema-review.md` | Issues found in `Db_Schema_Shop.sql` (draft schema, not used yet) | Anything not about the Shop schema |
+| `docs/shop-schema-review.md` | Issues found in `Database/init/init_Shop.sql` (draft schema, not used yet) | Anything not about the Shop schema |
 
 > The golden rule of `bikeshop-backend-overview` still applies: update these files only when the user asked for the change or approved it (finishing a task they asked for counts as approval to record it).
 
