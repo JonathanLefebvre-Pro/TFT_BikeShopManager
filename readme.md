@@ -1,6 +1,6 @@
 # 🚲 Bike Shop Manager
 
-API REST sécurisée pour la gestion commerciale d'un magasin de vélos, accompagnée de son client web Angular.
+API REST sécurisée pour la gestion d'un magasin de vélos (clients, employés, stock, commandes et ventes), accompagnée de son client web Angular.
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-DD0031?logo=angular&logoColor=white)

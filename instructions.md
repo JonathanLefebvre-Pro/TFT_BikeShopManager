@@ -21,7 +21,7 @@
 ### 🎨 Thème
 
 > [!TIP]
-> - Plateforme de gestion commerciale d'un magasin de vélos
+> - Plateforme de gestion d'un magasin de vélos : clients et employés, stock, gestion commerciale
 
 ---
 
