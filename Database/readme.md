@@ -1,5 +1,23 @@
 # Database Description
 
+Description de la base de données : création par Docker, conventions, tables et règles métier. Les fonctionnalités du projet et leur avancement sont décrites dans le [readme racine](../readme.md#-fonctionnalités).
+
+## Sommaire
+
+- [Informations générales](#informations-générales)
+- [Contenu du dossier](#contenu-du-dossier)
+- [Initialisation par Docker](#initialisation-par-docker)
+- [Conventions](#conventions)
+  - [Nommage](#nommage)
+  - [Types](#types)
+  - [Contraintes et index](#contraintes-et-index)
+- [Magasin](#magasin)
+  - [Tables du Schéma Persons](#tables-du-schéma-persons)
+  - [Tables du Schéma Stock](#tables-du-schéma-stock)
+  - [Tables du Schéma Gestion commerciale (`Shop`)](#tables-du-schéma-gestion-commerciale-shop)
+  - [Audit Logs](#audit-logs)
+  - [Règles métier](#règles-métier)
+
 ## Informations générales
 
     Database : bikeshopmanager
@@ -82,19 +100,6 @@ Toutes les contraintes et tous les index sont nommés :
 | `IX_<Table>_<Colonnes>` | Index de recherche (clés étrangères les plus consultées, nom des utilisateurs) | `IX_Articles_BrandId` |
 
 Les clés étrangères n'ont pas de suppression en cascade, sauf `RefreshTokens` → `Employees`. Les clients, employés, articles et modèles de vélos ont une colonne `IsActive` : on les archive (`IsActive = 0`) au lieu de les supprimer.
-
-## Features
-
-    1. Authentification et rôles : Connexion des employés (JWT), autorisations par rôle. Ex : un vendeur ne peut modifier que ses propres devis et commandes.
-    2. Catalogue et stock : Gestion des articles, modèles de vélos et leurs exemplaires.
-    3. Clients - Création et recherche de clients.
-    4. Devis -> Commande -> Bon de livraison : Confirmation d'un devis avec réservation d'un vélo, création du bon de livraison.
-    5. Facturation et paiement : Création de la vente et de la facture depuis le bon de livraison, numérotation continue, facture immuable, acomptes et paiement final.
-    6. (Bonus) Vente au comptoir d'accessoires : Vente sans commande ni facture avec modification du stock
-
-    INFOS : 
-    - L'ajout d'images n'ajoute rien pour l'instant à la démonstration.
-    - L'envoi d'un e-mail au client peut être simulé via l'utilisation d'un faux service qui écrit dans les logs.
 
 ## Magasin
 
@@ -352,7 +357,7 @@ Cette section décrit le modèle **visé**, pas encore le script `init_Shop.sql`
 ### Audit Logs
     C'est le journal des actions importantes : qui a fait quoi, sur quel objet, et quand. 
     Si une facture est annulée ou un vélo disparaît de la réserve, on peut retrouver l'auteur et le moment. 
-    La consigne demande des « logs d'audit », et c'est aussi un argument concret pour le jury, car le Manager peut contrôler l'activité de son équipe.
+    La consigne demande des « logs d'audit ». Le Manager peut ainsi contrôler l'activité de son équipe.
 
 ### Règles métier
 
@@ -366,12 +371,3 @@ Cette section décrit le modèle **visé**, pas encore le script `init_Shop.sql`
 - Totaux de ligne, totaux de commande, montant payé et reste à payer sont calculés, jamais stockés. (Sauf les totaux de Ventes ?)
 - Chaque action sensible écrit une entrée dans AuditLogs, dans la même transaction.
 - Une sous-catégorie doit avoir le même Domain que son parent.
-
-
-### Trucs en plus
-
-- Note de crédit (Pour corriger une facture émise)
-- Fournisseurs et commandes fournisseurs
-- Mouvements de stock détaillés
-- Garanties, retours et atelier
-- Livraisons partielles
