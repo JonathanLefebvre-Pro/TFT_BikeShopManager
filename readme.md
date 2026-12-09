@@ -15,39 +15,51 @@ Projet réalisé dans le cadre d'une formation .NET : une **API REST** complète
 > ⚠️ **Environnement de développement uniquement** : les mots de passe, jetons et clés présents dans ce dépôt (notamment dans les fichiers de documentation) ne servent qu'au développement local. Ne les réutilisez jamais en production.
 
 ## ✨ Fonctionnalités
- 
-- **Clients** : gestion de la clientèle
-- **Utilisateurs et rôles** : employés, contrôle d'accès par rôle
-- **Stock** : articles, vélos et leur disponibilité
-- **Commandes** : création et suivi des commandes
-- **Sécurité** : authentification JWT et autorisation par rôle
+
+| | Fonctionnalité | Détail | Backend | Frontend |
+| --- | --- | --- | :---: | :---: |
+| 🔐 | Authentification | Connexion, renouvellement automatique du jeton, déconnexion | 🟢 | 🟢 |
+| 👥 | Clients | Liste paginée, ajout, modification, activation et désactivation | 🟢 | 🟢 |
+| 🧑‍💼 | Employés et rôles | Liste, ajout, modification, mot de passe, contrôle d'accès par rôle (Admin, Manager, Seller, Mechanic) | 🟢 | 🟢 |
+| 📦 | Stock | Articles, modèles et exemplaires de vélos, marques, catégories, emplacements, taux de TVA, images | 🚧 | 🚧 |
+| 🧾 | Devis, commandes et livraison | Devis confirmé en commande avec réservation d'un vélo, bon de livraison | 📋 | 📋 |
+| 💶 | Facturation et paiement | Vente et facture depuis le bon de livraison, acomptes, paiement final | 📋 | 📋 |
+| 🛒 | Vente au comptoir *(bonus)* | Vente d'accessoires sans commande ni facture | 📋 | 📋 |
+
+🟢 disponible · 🚧 en cours · 📋 à développer
+
+> [!WARNING]
+> Les routes du stock ne sont pas encore protégées par authentification : voir le [readme du backend](Backend/readme.md#stock-endpoints).
 
 ## 🧱 Stack technique
- 
+
 | Couche | Technologies |
 | --- | --- |
-| Frontend | Angular, TypeScript |
-| Backend | .NET 10, C#, Clean Architecture |
-| Base de données | SQL Server |
-| Gestion des secrets | OpenBao |
+| Frontend | Angular 22, TypeScript 6, Tailwind CSS 4, Vitest, servi par Nginx en production |
+| Backend | ASP.NET Core 10, C#, Clean Architecture, CQS (dispatcher maison), Dapper, FluentValidation, JWT (refresh token en cookie), Argon2, Serilog, xUnit |
+| Documentation de l'API | OpenAPI et Scalar |
+| Base de données | SQL Server 2019 |
+| Gestion des secrets | OpenBao (AppRole) |
 | Infrastructure | Docker, Docker Compose, Dev Containers |
 
 ## 📁 Structure du dépôt
  
 ```text
 .
-├── Backend/        # API .NET 10 (Clean Architecture)
-├── Frontend/       # Client Angular
-├── Database/       # Base de données
-│   ├── init/       # Scripts d'init SQL (exécutés par le conteneur d'initialisation)
-│   ├── Diagrams/   # Diagrammes du schéma (draw.io, dbml) et leur générateur
-│   └── readme.md   # Description de la base
-├── openbao/        # Configuration et policies OpenBao
-├── .vscode/        # Configuration de l'éditeur
-├── compose.yml     # Orchestration Docker (API, SQL Server, init DB, OpenBao)
-├── .env.sample     # Modèle des variables d'environnement
-├── docker.md       # Guide Docker, OpenBao et DevContainer
-└── instructions.md # Cahier des charges du projet
+├── Backend/          # API .NET 10 (Clean Architecture), avec son DevContainer et sa doc (docs/, todo.md)
+├── Frontend/         # Client Angular, avec son DevContainer
+├── Database/         # Base de données
+│   ├── init/         # Scripts d'init SQL (exécutés par le conteneur d'initialisation)
+│   ├── Diagrams/     # Diagrammes du schéma (draw.io, dbml) et leur générateur
+│   └── readme.md     # Description de la base
+├── openbao/          # Configuration et policies OpenBao
+├── certs/            # Certificat HTTPS de l'API (généré, non versionné)
+├── .vscode/          # Configuration de l'éditeur
+├── compose.yml       # Orchestration Docker (SQL Server, init DB, OpenBao, API, client)
+├── .env.sample       # Modèle des variables d'environnement
+├── unseal_vault.sh   # Descellement d'OpenBao (clés de dev)
+├── docker.md         # Guide Docker, OpenBao et DevContainer
+└── instructions.md   # Cahier des charges du projet
 ```
 
 ## 🚀 Démarrage rapide
@@ -131,6 +143,16 @@ npm start
 ```
 
 3. Ouvrir le client sur [http://localhost:8080](http://localhost:8080). Les appels `/api` sont redirigés vers l'API du DevContainer Backend, qui doit donc être démarrée.
+
+### 👑 Première connexion
+
+Au démarrage, l'API crée un compte administrateur s'il n'existe pas encore, à partir de la section `AdminSeeder` de sa configuration (`appsettings.json`). Avec la configuration de développement :
+
+| Identifiant | Mot de passe |
+| --- | --- |
+| `admin@bikeshop.be` | `Test1234=` |
+
+Ce compte permet ensuite de créer les autres employés.
 
 Le détail des commandes Docker, d'OpenBao, de la restauration de son volume et des DevContainers se trouve dans [docker.md](docker.md). Les étapes propres à chaque partie sont décrites dans [Backend/readme.md](Backend/readme.md#-démarrage-avec-le-devcontainer) et [Frontend/readme.md](Frontend/readme.md#-démarrage).
  

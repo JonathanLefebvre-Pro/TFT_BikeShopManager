@@ -13,4 +13,9 @@ Contient des méthodes utilitaires pour l'ajout des services via l'injection de 
 
 ## Services
 
-Contient l'implémentation des repositories.
+Contient l'implémentation Dapper des repositories dont les interfaces sont définies dans `AppCore` :
+
+- `Services/Repositories` : authentification, clients, employés, rôles, utilisateurs ;
+- `Services/Repositories/Stock` : un repository par entité du stock, construit sur les classes de base de `Stock/Abstraction` (`StockRepositoryBase`, et une variante pour les entités activables).
+
+Les repositories sont enregistrés automatiquement dans l'injection de dépendances (Scrutor).
