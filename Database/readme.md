@@ -4,7 +4,7 @@
 
     Database : bikeshopmanager
     ORM : Dapper
-    Backend : ASP .Net 10 Core
+    Backend : ASP.NET Core 10
     Système de database : SqlServer 2019
 
 ## Contenu du dossier
@@ -48,7 +48,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
     Id : INT IDENTITY(1,1)
     DateAjout : DATETIME2 DEFAULT SYSUTCDATETIME()
     DateMiseAJour : DATETIME2 DEFAULT SYSUTCDATETIME()
-    Montants : DECIMAl(12,2) et TVA DECIMAL(5,2)
+    Montants : DECIMAL(12,2) et TVA DECIMAL(5,2)
     Status : NVARCHAR(20) avec contrainte CHECK sur les valeurs listées, mappés en enum C#.
 
 ## Features
@@ -58,11 +58,11 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
     3. Clients - Création et recherche de clients.
     4. Devis -> Commande -> Bon de livraison : Confirmation d'un devis avec réservation d'un vélo, création du bon de livraison.
     5. Facturation et paiement : Création de la vente et de la facture depuis le bon de livraison, numérotation continue, facture immuable, acomptes et paiement final.
-    6. (Bonus) Vente comptoire d'accessoires : Vente sans commande ni facture avec modification du stock
+    6. (Bonus) Vente au comptoir d'accessoires : Vente sans commande ni facture avec modification du stock
 
     INFOS : 
     - L'ajout d'images n'ajoute rien pour l'instant à la démonstration.
-    - L'envoi d'un emaikl au client peut $etre simulé via l'utilisation d'un faux service qui écrit dans les logs.
+    - L'envoi d'un e-mail au client peut être simulé via l'utilisation d'un faux service qui écrit dans les logs.
 
 ## Magasin
 
@@ -79,31 +79,31 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Code postal (Null)
         - Pays (Null)
         - Date de naissance (Null)
-        - Accepte de recevoir des infos marketing (Bit Non Null Defaut 0)
+        - Accepte de recevoir des infos marketing (Bit Non Null défaut 0)
         - Date d'ajout
         - Date de mise à jour
 
-    Personnes.Clients - Liste des utilisateurs étants des clients
+    Personnes.Clients - Liste des utilisateurs étant des clients
         - Id (PK)
         - Id utilisateur (FK UQ Non Null)
         - Numéro de TVA (Null, pour les clients pro)
-        - Est actif (Bit Non Null defaut 1) (Pour archiver un client)
+        - Est actif (Bit Non Null défaut 1) (Pour archiver un client)
         - Date d'ajout
         - Date de mise à jour
 
-    Personnes.Employés - Liste des utilisateurs étants des employés
+    Personnes.Employés - Liste des utilisateurs étant des employés
         - Id (PK)
         - Id utilisateur (FK UQ Non Null)
 
         INFO Utiliser Identity ou KeyCloak définit les champs d'authentification
-        - Id du role (Admin, Manager, Vendeur, Mécanicien)
+        - Id du rôle (Admin, Manager, Vendeur, Mécanicien)
         - Login (UQ, basé sur l'email ?)
         - Mot de passe (Hashé)
         
-        SI Identity (Pas d'id de role et de login, les rôles passent par les tables Roles et EmployeRoles)
+        SI Identity (Pas d'id de rôle et de login, les rôles passent par les tables Roles et EmployeRoles)
         - Hash du mot de passe (Non Null)
         - Security stamp (NVARCHAR(64) Non Null)
-        - Access failed count (Int Non Null defaut 0)
+        - Access failed count (Int Non Null défaut 0)
         - Lockout fin (DatetimeOffset Null)
 
         - Date d'embauche (Non Null)
@@ -112,7 +112,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date d'ajout
         - Date de mise à jour
 
-    Personnes.Roles - Liste des roles (Admin, Manager, Vendeur, Mécanicien, ...)
+    Personnes.Roles - Liste des rôles (Admin, Manager, Vendeur, Mécanicien, ...)
         - Id (PK)
         - Nom (Non Null, UQ)
         - Nom normalisé (Non Null UQ)
@@ -121,7 +121,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
     
     Personnes.EmployéRoles
         - Id de l'employé (Non Null)
-        - Id du role (Non Null)
+        - Id du rôle (Non Null)
         - Clé primaire composite (EmployeId, RoleId)
         - Date d'ajout
         - Date de mise à jour
@@ -132,7 +132,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Hash du token (Non Null)
         - Date d'expiration (Non Null)
         - Date de révocation (Nullable)
-        - RemplaceParTokenHash (Non Nul) (Rotation des tokens)
+        - RemplaceParTokenHash (Non Null) (Rotation des tokens)
         - Date d'ajout (Non Null)
 
 
@@ -140,7 +140,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
     Stock.TauxTva
         - Id (PK)
-        - Libellé (Non Null) (Standard, alimentaire, main d'oeuvre, ...)
+        - Libellé (Non Null) (Standard, alimentaire, main-d'œuvre, ...)
         - Taux (Non Null) (6, 21, ...)
 
     Stock.Marques - Liste des marques d'articles
@@ -153,7 +153,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Id (PK)
         - Nom (Non Null)
         - Description (Null)
-        - Id de la catégorie parent (FK Null)
+        - Id de la catégorie parente (FK Null)
         - Domain (Non Null) (Article ou Vélo)
         - Date d'ajout
         - Date de mise à jour
@@ -167,7 +167,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Id de l'article (Null) ??
         - Id du vélo (Null) ??
         - Url (Non Null)
-        - Nom de l'image (Non Null) (Au cas ou l'image n'apparait pas)
+        - Nom de l'image (Non Null) (Au cas où l'image n'apparaît pas)
         - Date d'ajout
         - Date de mise à jour
         **Contrainte** : L'un des deux champs (ArticleId/VeloId) doit être renseigné.
@@ -180,9 +180,9 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Id de la catégorie d'article (Non Null)
         - Prix d'achat (HTVA) (Non Null)
         - Prix de vente (HTVA/TVAC ?) (Non Null)
-        - Id du taux de TVA (Non Null) (Diffère en fonction du type d'article, nouritture 6%, vêtements ou autres 21%)
-        - Quantité disponible (Non Null defaut 0)
-        - Quantité min (Non Null defaut 0)
+        - Id du taux de TVA (Non Null) (Diffère en fonction du type d'article, nourriture 6%, vêtements ou autres 21%)
+        - Quantité disponible (Non Null défaut 0)
+        - Quantité min (Non Null défaut 0)
         - Quantité max (Null)
         - EAN (Null, Index unique filtré)
         - Date d'ajout
@@ -199,7 +199,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Prix de vente (HTVA/TVAC ?) (Non Null)
         - Id du taux de TVA (Non Null)
         - EAN (Null, UQ, Index unique filtré ???)
-        - Est actif (bit Non Null defaut 1)
+        - Est actif (bit Non Null défaut 1)
         - Date d'ajout
         - Date de mise à jour
 
@@ -208,7 +208,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Id du modèle de vélo (FK Non Null)
         - Numéro de série (UQ Non Null)
         - Id de l'emplacement (Non Null) (Réserve, Showroom, ...)
-        - Status ou Id du status ? (Non Null) (En stock, Reserve, Vendu)
+        - Status ou Id du status ? (Non Null) (En stock, Réservé, Vendu)
         - Date d'ajout
         - Date de mise à jour
 
@@ -229,21 +229,21 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
     Magasin.CommandeLignes - Lignes d'une commande
         - Id (PK)
         - Id de la commande (Non Null)
-        - Type de ligne (Non Null) (Article, vélo, main d'oeuvre ?)
+        - Type de ligne (Non Null) (Article, vélo, main-d'œuvre ?)
         - Id de l'article (Null)
         - Id du vélo (Null)
         - Id de l'exemplaire physique du vélo (Null) (renseigné à la confirmation, quand le vélo est réservé)
-        - Libellé (Null) (obligatoire pour la main d'oeuvre)
+        - Libellé (Null) (obligatoire pour la main-d'œuvre)
         - Quantité (Non null, CHECK > 0)
         - Prix unitaire (HTVA) (Non Null)
         - Id du taux de TVA (Non Null)
         - Status de l'article (Non Null) (En stock, en commande, inconnu, ...)
-        **Check** selon le type de ligne : Article exige l'id de l'article, Vélo exige l'id du vélo et Main d'oeuvre exige le libellé sans id d'article ni de vélo.
+        **Check** selon le type de ligne : Article exige l'id de l'article, Vélo exige l'id du vélo et Main-d'œuvre exige le libellé sans id d'article ni de vélo.
 
     Magasin.BonLivraison - Bons de livraison d'un client
         - Id (PK)
         - Id de la commande (UQ, Non Null)
-        - Status (Non Null) (Pret, Facturé, Annulé)
+        - Status (Non Null) (Prêt, Facturé, Annulé)
         - Date de notification au client (Null)
         - Date d'ajout
         - Date de mise à jour
@@ -262,15 +262,15 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date de mise à jour
 
     **Info** : 
-        - Une vente qui contient une ligne avec l'id d'un exemplaire de vélo (voir ci-dessous) ne peut pas passer au status 'Payé' tant qu'aucune facture n'y est rattachée.
+        - Une vente qui contient une ligne avec l'id d'un exemplaire de vélo (voir ci-dessous) ne peut pas passer au statut 'Payée' tant qu'aucune facture n'y est rattachée.
         - Une vente qui contient un vélo doit avoir un id client
-        - Le status de la ligne VeloExemplaire (physique) passe à 'Vendu' uniquement à l'émission de la facture et pas à la création de la vente.
+        - Le statut de la ligne VeloExemplaire (physique) passe à 'Vendu' uniquement à l'émission de la facture et pas à la création de la vente.
     
     Magasin.VenteLignes - Lignes d'une vente
         - Id (PK)
         - Id de la vente (Non Null)
         - Libellé (Non Null)
-        - Quantité (Non Null, CHECK < 0>)
+        - Quantité (Non Null, CHECK > 0)
         - Prix unitaire HTVA (Non Null)
         - Id du taux de TVA ou copie du taux ? (Non Null)
         - Id de l'article (Null)
@@ -279,13 +279,13 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
     Magasin.Factures - Factures d'un client
         - Id (PK)
         - Numéro de facture (UQ, Non Null)
-        - Status (Non Null) (Emise, payée, annulée)
+        - Status (Non Null) (Émise, payée, annulée)
         - Date d'émission (Non Null)
         - Date d'ajout
         - Date de mise à jour
         - INFO : Retirer le droit DELETE
 
-    Magasin.paiements - Paiements d'un client
+    Magasin.Paiements - Paiements d'un client
         - Id (PK)
         - Id de la vente (Null)
         - Id d'une commande (Null) (Pour acomptes)
@@ -294,21 +294,21 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date de paiement (Non Null)
     **Contrainte** : L'un des deux champs (VenteId/CommandeId) doit être renseigné.
 
-    **Info** : Les commandes sont converties en bon de livraison puis en factures. Une facture ne peux pas être supprimée.
+    **Info** : Les commandes sont converties en bon de livraison puis en factures. Une facture ne peut pas être supprimée.
 
-    **Info** : Le total d'une ligne et d'une commande ne sont pas stockés mais calculé (quantité * prix)
+    **Info** : Le total d'une ligne et d'une commande ne sont pas stockés mais calculés (quantité * prix)
 
-    **Info** : Le montant déja payé et le reste à payer sont également calculés sur base de la somme des paiements
+    **Info** : Le montant déjà payé et le reste à payer sont également calculés sur base de la somme des paiements
 
     Magasin.AuditLogs - Journal des actions importantes
         - Id (PK)
         - Id de l'employé (Null) Auteur de l'action
-        - Action effectuée (Non Null) (Confirmation d'une commande, Emission d'une facture, Annulation d'une facture, ...)
-        - Entitée (Non Null) (L'objet concerné, par exemple le commande 42)
-        - Id de l'entitée (Null)
-        - Details (Null) Json ?
-        - Adresse ip (Null)
-        - Date de l'action (Non Null, Defaut SysUTCDatetime())
+        - Action effectuée (Non Null) (Confirmation d'une commande, Émission d'une facture, Annulation d'une facture, ...)
+        - Entité (Non Null) (L'objet concerné, par exemple la commande 42)
+        - Id de l'entité (Null)
+        - Détails (Null) JSON ?
+        - Adresse IP (Null)
+        - Date de l'action (Non Null, défaut SysUTCDatetime())
 
 ### Audit Logs
     C'est le journal des actions importantes : qui a fait quoi, sur quel objet, et quand. 
@@ -317,11 +317,11 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
 ### Règles métier
 
-- Un devis confirmé réserve les exemplaires d'un vélo (Status Réservé).
-- Un devis expiré ou annulé libère le status d'un exemplaire de vélo.
+- Un devis confirmé réserve les exemplaires d'un vélo (statut Réservé).
+- Un devis expiré ou annulé libère le statut d'un exemplaire de vélo.
 - Un bon de livraison se crée uniquement depuis une commande Confirmée, puis le client est prévenu.
 - Facturer depuis un bon de livraison crée la **"Vente"**, ses lignes et la facture.
-- Le bon passe à **"Facturé"**, la commande à **"Facturée"**et les exemplaires à **"Vendu"**.
+- Le bon passe à **"Facturé"**, la commande à **"Facturée"** et les exemplaires à **"Vendu"**.
 - Une vente contenant un vélo exige l'id du bon de livraison et l'id du client, et ne passe à **"Payée"** qu'avec une facture.
 - Les acomptes sont déduits du solde au paiement final.
 - Totaux de ligne, totaux de commande, montant payé et reste à payer sont calculés, jamais stockés. (Sauf les totaux de Ventes ?)
@@ -333,6 +333,6 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
 - Note de crédit (Pour corriger une facture émise)
 - Fournisseurs et commandes fournisseurs
-- Mouvement de stock détaillés
+- Mouvements de stock détaillés
 - Garanties, retours et atelier
 - Livraisons partielles

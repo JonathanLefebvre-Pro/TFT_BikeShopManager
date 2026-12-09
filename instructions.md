@@ -21,19 +21,19 @@
 ### 🎨 Thème
 
 > [!TIP]
-> - Plateforme de gestion commerciale d'un magasin de vélo
+> - Plateforme de gestion commerciale d'un magasin de vélos
 
 ---
 
 ## 📋 Exigences Fonctionnelles
 
-Le projet doit comporter au minimum 5 fonctionnalités majeurs liées à votre thème :
+Le projet doit comporter au minimum 5 fonctionnalités majeures liées à votre thème :
 
 ### 👥 Fonctionnalité 1
 Gestion des clients
 
 ### 🧑‍💼 Fonctionnalité 2
-Gestion des utilisateurs (employés) et des roles
+Gestion des utilisateurs (employés) et des rôles
 
 ### 📦 Fonctionnalité 3
 Gestion du stock
@@ -92,14 +92,14 @@ Description générale des interactions/relations entre utilisateurs et ressourc
 
 ## 📦 Architecture Technique
 
-### 🧰 Stack Requis
+### 🧰 Stack requise
 - 🧩 **Framework** : ASP.NET Core 10
 - 🗃️ **ORM/Accès données** : Entity Framework Core 10 **OU** Dapper
 - 💽 **Base de données** : SQL Server
 - 🔑 **Authentification** : Keycloak OU ASP.NET Core Identity
 - ✔️ **Validation** : FluentValidation ou Data Annotations
 - 📖 **Documentation** : Swagger/Scalar/OpenAPI
-- 📨 **Serialization** : JSON
+- 📨 **Sérialisation** : JSON
 
 ## 🧪 Validation et Gestion des Erreurs
 

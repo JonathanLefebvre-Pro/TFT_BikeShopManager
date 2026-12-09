@@ -12,6 +12,7 @@ Environnement Docker Compose composé de :
 - 🗄️ un conteneur **SQL Server** (base de données)
 - 🛠️ un conteneur d'**initialisation SQL** (création du schéma)
 - 🔑 un conteneur **OpenBao** (gestion des secrets)
+- 🎨 un conteneur **client Angular**, servi par Nginx sur le port `8080`
   
 > [!NOTE]
 > Projet de formation : les clés, tokens et identifiants ci-dessous ne servent qu'au développement local.
@@ -61,7 +62,7 @@ docker compose exec bikeshopmanager-vault bao operator unseal
 ```
 `operator init` affiche 5 clés d'unseal et un root token. Relancez `operator unseal` avec une clé différente à chaque fois, jusqu'à ce que le coffre soit descellé (3 clés suffisent avec la configuration par défaut).
 
-| Element            | Valeur                                          |
+| Élément            | Valeur                                          |
 |--------------------|-------------------------------------------------|
 | Unseal Key 1       | `kV99kZi/b/kmPsm/zu6iRXzutrOeWFtnc5PtOrBegEFI`  |
 | Unseal Key 2       | `GJz6OrXwceyYxRFhYZiLfv2riNaOLSwKftTBBoT8YoiJ`  |
@@ -99,14 +100,15 @@ docker compose exec -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vaul
 ```
 
 ### 📜 3. Créer la policy
+
+La policy [`openbao/policies/bikeshopmanager-vault-read.hcl`](openbao/policies/bikeshopmanager-vault-read.hcl) donne à l'API un accès en lecture seule à ses secrets :
+
 ```bash
-docker compose exec -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault bao secrets enable -path=secret kv-v2
+docker compose exec -T -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault bao policy write bikeshopmanager-vault-read - < ./openbao/policies/bikeshopmanager-vault-read.hcl
 ```
 
 ### 🤖 4. Configurer AppRole
 ```bash
-docker compose exec -T -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault bao policy write bikeshopmanager-vault-read - < ./openbao/policies/bikeshopmanager-vault-read.hcl
-
 docker compose exec -e BAO_TOKEN=s.gn1bj6Q3RYC073vUNCYoZatM bikeshopmanager-vault sh -c '
 bao auth enable approle &&
 bao write auth/approle/role/bikeshopmanager-api token_policies=bikeshopmanager-vault-read token_ttl=1h token_max_ttl=4h &&

@@ -59,9 +59,7 @@
 - [ ] `1.11` 🟢 **Nommage et coquilles du script** :
   - contraintes sans nom (noms générés par SQL Server, messages d'erreur illisibles) : `CHECK(Quantity > 0)` de `SaleLines`, `CHECK(Amount > 0)` de `Payments`, `UNIQUE` de `Invoices.InvoiceNumber` → `CK_SaleLines_Quantity`, `CK_Payments_Amount`, `UQ_Invoices_InvoiceNumber` ;
   - `CH_OrderLines_Quantity` → `CK_OrderLines_Quantity` (préfixe utilisé partout ailleurs) ;
-  - `DECIMAl(12,2)` → `DECIMAL(12,2)` ; virgules en trop après `PRIMARY KEY (Id),` (`SaleLines`, `Invoices`, `Payments`, `AuditLogs`) ;
-  - commentaire `--Delete StoShopck schema` → `Shop` ;
-  - bloc `DROP` en commentaire dans le mauvais ordre (`Orders` avant `OrderLines` → échec sur la clé étrangère) : supprimer les enfants d'abord (`Payments`, `Invoices`, `SaleLines`, `Sales`, `DeliveryNotes`, `OrderLines`, `Orders`, `AuditLogs`).
+  - `DECIMAl(12,2)` → `DECIMAL(12,2)` ; virgules en trop après `PRIMARY KEY (Id),` (`SaleLines`, `Invoices`, `Payments`, `AuditLogs`).
 
 ## 2. 💡 Optionnel
 

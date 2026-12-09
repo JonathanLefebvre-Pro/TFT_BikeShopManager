@@ -271,6 +271,12 @@ L'API renvoie deux formats d'erreur :
 
     Le `code` est de la forme `<Catalogue>Error.<Type>` ; le front doit se baser sur le **type** (après le dernier `.`), pas sur le message.
 
+    Pour une `422` (validateur d'entité) ou une `409 InUse`, l'objet contient aussi une propriété `errors`, de la même forme que dans le `ValidationProblem` : les erreurs par champ pour une `422`, le nombre de lignes qui utilisent l'élément, par table, pour une `409 InUse` :
+
+    ```json
+    { "code": "StockArticleError.ValidationError", "message": "Article entity validation failed !", "errors": { "CategoryId": ["Category id does not exists."] } }
+    ```
+
 ### Code → statut HTTP
 
 | Type d'erreur (`code`) | Statut | Cas |
@@ -278,7 +284,7 @@ L'API renvoie deux formats d'erreur :
 | `NotFound` | `404` | id inconnu |
 | `AlreadyExists` | `409` | doublon sur un champ unique |
 | `InUse` | `409` | suppression d'un élément du stock encore référencé (ex : une marque utilisée par un article) |
-| `ValidationError` | `422` | validateur d'entité : id référencé inconnu, mauvais domaine de catégorie, cycle… (détails dans `message`) |
+| `ValidationError` | `422` | validateur d'entité : id référencé inconnu, mauvais domaine de catégorie, cycle… (détails dans `errors`) |
 | `InvalidPassword` | `400` | mauvais mot de passe actuel lors du changement |
 | `AuthError.*` | `401` | identifiants ou jeton invalides |
 | `Error.Exception` | `500` | erreur inattendue (ex : erreur SQL) |
