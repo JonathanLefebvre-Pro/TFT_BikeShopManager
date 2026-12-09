@@ -53,9 +53,9 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
       - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PASSWORD}
-      - DB_HOST=bikeshopmanager-db
-      - DB_NAME=bikeshopmanager
-      - DB_MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
+      # - DB_HOST=bikeshopmanager-db
+      # - DB_NAME=bikeshopmanager
+      # - DB_MSSQL_SA_PASSWORD=${MSSQL_SA_PASSWORD}
       - BAO_ADDR=${BAO_ADDR}
       - BAO_ROLE_ID=${BAO_ROLE_ID}
       - BAO_SECRET_ID=${BAO_SECRET_ID}
