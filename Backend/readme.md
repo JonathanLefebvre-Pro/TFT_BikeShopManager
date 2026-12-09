@@ -57,7 +57,7 @@ API REST du projet Bike Shop Manager, construite avec **ASP.NET Core 10** selon 
 
 ### 📋 À développer
 
-Ces fonctionnalités s'appuient sur le schéma `Shop`, encore en brouillon (voir la [revue du schéma Shop](docs/shop-schema-review.md)). Le détail est dans les [règles métier de la base](../Database/readme.md#règles-métier).
+Ces fonctionnalités s'appuient sur le schéma `Shop`, encore en brouillon (voir la [revue du schéma Shop](docs/shop-schema-review.md)). Le détail est dans les [règles métier de la base](../Database/readme.md#-règles-métier).
 
 1. **Devis → commande → bon de livraison** : confirmation d'un devis avec réservation d'un vélo, puis création du bon de livraison
 2. **Facturation et paiement** : vente et facture créées depuis le bon de livraison, numérotation continue, facture immuable, acomptes et paiement final

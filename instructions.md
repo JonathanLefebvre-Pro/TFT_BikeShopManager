@@ -46,7 +46,7 @@ Description générale des interactions/relations entre utilisateurs et ressourc
 
 ---
 
-## 🗄️ Structure de Base de Données
+## 💾 Structure de Base de Données
 
 ### ✅ Exigences minimales
 - 🟦 **5 tables minimum** (hors tables de jointure)

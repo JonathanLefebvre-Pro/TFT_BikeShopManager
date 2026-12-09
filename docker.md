@@ -20,13 +20,13 @@ Environnement Docker Compose composé de :
 > [!IMPORTANT]
 > Si vous réutilisez ce projet, initialisez votre propre instance OpenBao : les clés, le root token, le `role_id` et le `secret_id` seront différents. Mettez à jour les valeurs dans votre configuration et ne les ajoutez pas aux fichiers de documentation.
 
-## Sommaire
+## 📑 Sommaire
  
 - [🚀 Docker Compose](#-docker-compose)
 - [🔐 Générer les certificats](#-générer-les-certificats)
 - [🔑 OpenBao](#-openbao)
 - [💻 Travailler avec un DevContainer](#-travailler-avec-un-devcontainer)
-- [💾 Importer une sauvegarde du volume OpenBao](#-importer-une-sauvegarde-du-volume-openbao-powershell)
+- [💾 Importer une sauvegarde du volume OpenBao (PowerShell)](#-importer-une-sauvegarde-du-volume-openbao-powershell)
 - [🔧 Paramètres utilisateur VS Code](#-paramètres-utilisateur-vs-code)
 
 ## 🚀 Docker Compose
@@ -52,7 +52,7 @@ dotnet dev-certs https -ep ./certs/aspnetapp.pfx -p <Password>
 dotnet dev-certs https --trust
 ```
 
-## 🔐 OpenBao
+## 🔑 OpenBao
 
 ### 🔓 1. Initialiser et desceller (unseal)
 

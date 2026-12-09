@@ -8,6 +8,16 @@ API REST sécurisée pour la gestion d'un magasin de vélos (clients, employés,
 ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 
+## 📑 Sommaire
+
+- [📋 Contexte](#-contexte)
+- [✨ Fonctionnalités](#-fonctionnalités)
+- [🧱 Stack technique](#-stack-technique)
+- [📁 Structure du dépôt](#-structure-du-dépôt)
+- [🚀 Démarrage rapide](#-démarrage-rapide)
+- [📖 Documentation](#-documentation)
+- [📄 Licence](#-licence)
+
 ## 📋 Contexte
 
 Projet réalisé dans le cadre d'une formation .NET : une **API REST** complète, protégée par **authentification JWT**, destinée à gérer un magasin de vélos. Le client qui consomme l'API est développé avec **Angular**.
