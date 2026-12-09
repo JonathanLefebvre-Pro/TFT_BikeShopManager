@@ -64,7 +64,7 @@ Projet réalisé dans le cadre d'une formation .NET : une **API REST** complète
 │   └── readme.md     # Description de la base
 ├── openbao/          # Configuration et policies OpenBao
 ├── certs/            # Certificat HTTPS de l'API (généré, non versionné)
-├── .vscode/          # Configuration de l'éditeur
+├── .vscode/          # Tâches VS Code lancées depuis la racine (Docker, descellement d'OpenBao)
 ├── compose.yml       # Orchestration Docker (SQL Server, init DB, OpenBao, API, client)
 ├── .env.sample       # Modèle des variables d'environnement
 ├── unseal_vault.sh   # Descellement d'OpenBao (clés de dev)
