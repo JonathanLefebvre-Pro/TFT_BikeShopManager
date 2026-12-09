@@ -1,3 +1,4 @@
+using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using Microsoft.AspNetCore.Mvc;
 
@@ -10,7 +11,7 @@ public static class ControllerBaseExtensions
         if (result.IsSuccess)
             return controller.NoContent();
 
-        return controller.NotFound(result.Error);
+        return controller.FromError(result.Error);
     }
 
     public static IActionResult FromResult<TResult>(
@@ -21,7 +22,38 @@ public static class ControllerBaseExtensions
         if (result.IsSuccess)
             return controller.Ok(result.Data);
 
-        return controller.NotFound(result.Error);
+        return controller.FromError(result.Error);
+    }
+
+    /// <summary>
+    /// Failed result : the Error (code + message) is the body, the status code depends on the error kind.
+    /// </summary>
+    public static IActionResult FromError(this ControllerBase controller, Error error) =>
+        new ObjectResult(error) { StatusCode = error.ToStatusCode() };
+
+    /// <summary>
+    /// Status code from the error code "&lt;Catalog&gt;Error.&lt;Kind&gt;" (ex : "StockBrandError.AlreadyExists").
+    /// A new error kind falls back to 500 : add it here (StatusCodeTest checks every catalog).
+    /// </summary>
+    public static int ToStatusCode(this Error error)
+    {
+        if (error.Code.StartsWith("AuthError.", StringComparison.Ordinal))
+            return StatusCodes.Status401Unauthorized;
+
+        string kind = error.Code[(error.Code.LastIndexOf('.') + 1)..];
+
+        return kind switch
+        {
+            "NotFound" or "TableIsEmpty" => StatusCodes.Status404NotFound,
+            "AlreadyExists" or "InUse" => StatusCodes.Status409Conflict,
+            // Entity validators (DB checks : unknown id, wrong category domain, cycle…)
+            "ValidationError" => StatusCodes.Status422UnprocessableEntity,
+            // Wrong current password when changing it
+            "InvalidPassword" => StatusCodes.Status400BadRequest,
+            // Exception, NotInserted, NotUpdated, NotDeleted, NotEnabled, NotDisabled, Null, None :
+            // the request was valid but the server could not complete it
+            _ => StatusCodes.Status500InternalServerError,
+        };
     }
 
     public static void SetRefreshTokenCookie(

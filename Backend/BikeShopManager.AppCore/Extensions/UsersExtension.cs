@@ -1,6 +1,6 @@
 using BikeShopManager.Domain.Entities;
 
-namespace BikeShopManager.AppCore.Extensions.Users;
+namespace BikeShopManager.AppCore.Extensions;
 
 public static class UsersExtension
 {

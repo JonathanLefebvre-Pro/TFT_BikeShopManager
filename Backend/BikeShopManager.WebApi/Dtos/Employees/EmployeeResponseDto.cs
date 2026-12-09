@@ -4,9 +4,6 @@ public class EmployeeResponseDto
 {
     #region Employee
     public int EmployeeId { get; set; }
-
-    //public required string PasswordHash { get; set; }
-    //public required string SecurityStamp { get; set; }
     public required DateOnly HiredAt { get; set; }
     public DateOnly? ContractEndAt { get; set; }
     public bool IsActive { get; set; } = true;

@@ -9,7 +9,7 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
 {
     private const string _tableName = @"Persons.Users";
 
-    public async Task<int> CreateUser(User user)
+    public async Task<int> CreateUser(User user, CancellationToken cancellationToken)
     {
         string insertUserSqlQuery =
             @$"INSERT INTO {_tableName} (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate, AllowMarketing) 
@@ -27,14 +27,15 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         insertUserParameters.Add("@BirthDate", user.BirthDate);
         insertUserParameters.Add("@AllowMarketing", user.AllowMarketing);
 
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             insertUserSqlQuery,
             insertUserParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<User?> GetUserById(int id)
+    public async Task<User?> GetUserById(int id, CancellationToken cancellationToken)
     {
         string userSqlQuery =
             @$"SELECT Id, FirstName, LastName , Email , PhoneNumber , Address , City , ZipCode , Country , BirthDate , AllowMarketing, CreatedAt, UpdatedAt
@@ -42,14 +43,15 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         DynamicParameters userParameters = new DynamicParameters();
         userParameters.Add("@UserId", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<User>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<User>(new CommandDefinition(
             userSqlQuery,
             userParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<ExistingUser?> GetUserByMail(string email)
+    public async Task<ExistingUser?> GetUserByMail(string email, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(email))
             return null;
@@ -61,14 +63,15 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         DynamicParameters getUserParameters = new DynamicParameters();
         getUserParameters.Add("@Email", email);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<ExistingUser>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<ExistingUser>(new CommandDefinition(
             getUserSqlQuery,
             getUserParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<IEnumerable<User>> GetUsers(int offset, int limit, string[]? keywords = null)
+    public async Task<IEnumerable<User>> GetUsers(int offset, int limit, string[]? keywords = null, CancellationToken cancellationToken = default)
     {
         string getUserSqlQuery = @$"SELECT Id, ";
 
@@ -130,14 +133,15 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
                 getUserParameters.Add(@$"@Keyword{k}", "%" + keywords[k] + "%");
         }
 
-        return await DbSession.Connection.QueryAsync<User>(
+        return await DbSession.Connection.QueryAsync<User>(new CommandDefinition(
             getUserSqlQuery,
             getUserParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<int> GetUsersCount(string[] keywords)
+    public async Task<int> GetUsersCount(string[] keywords, CancellationToken cancellationToken)
     {
         if (keywords is null || keywords.Length is 0)
             return 0;
@@ -185,40 +189,41 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         for (int k = 0; k < keywords.Length; k++)
             getUserParameters.Add(@$"@Keyword{k}", "%" + keywords[k] + "%");
 
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             getUserSqlQuery,
             getUserParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<int> GetUsersCount()
+    public async Task<int> GetUsersCount(CancellationToken cancellationToken)
     {
         string getUserSqlQuery = @$"SELECT COUNT(*) FROM {_tableName}";
-
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             getUserSqlQuery,
-            null,
-            DbSession.Transaction
+            transaction: DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
-    public async Task<bool> IsUserExist(int id)
+    public async Task<bool> IsUserExist(int id, CancellationToken cancellationToken)
     {
         string userSqlQuery = @$"SELECT Id FROM {_tableName} WHERE {_tableName}.Id = @UserId";
         DynamicParameters userParameters = new DynamicParameters();
         userParameters.Add("@UserId", id);
 
-        int userId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(
+        int userId = await DbSession.Connection.QuerySingleOrDefaultAsync<int>(new CommandDefinition(
             userSqlQuery,
             userParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return userId is not 0;
     }
 
-    public async Task<bool> UpdateUser(int id, User user)
+    public async Task<bool> UpdateUser(int id, User user, CancellationToken cancellationToken)
     {
         string userSqlQuery =
             @$"UPDATE {_tableName} 
@@ -250,10 +255,11 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
         userParameters.Add("@AllowMarketing", user.AllowMarketing);
         userParameters.Add("@UpdatedAt", DateTime.UtcNow);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             userSqlQuery,
             userParameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;

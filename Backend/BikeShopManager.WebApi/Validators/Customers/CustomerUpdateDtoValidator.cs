@@ -27,17 +27,18 @@ public class CustomerUpdateDtoValidator : AbstractValidator<CustomerUpdateDto>
             .MaximumLength(100)
             .Matches(@"^(?=.{2,100}$)\p{L}+(?:[ '’-]\p{L}+)*$");
 
+        // Optional : a customer does not need an email (SQL : Email NULL)
         RuleFor(dto => dto.Email)
             .Cascade(CascadeMode.Stop)
-            .NotEmpty()
             .EmailAddress()
             .MaximumLength(254)
             .Matches(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$");
 
+        // Belgian and foreign numbers (SQL : NVARCHAR(20))
         RuleFor(dto => dto.PhoneNumber)
             .Cascade(CascadeMode.Stop)
             .MaximumLength(20)
-            .Matches(@"^(?:(?:\+|00)32|0)\s?(?:[1-9]\d?)(?:[\s./-]?\d{2,3}){3,4}$");
+            .MustBeValidPhoneNumber();
 
         RuleFor(dto => dto.Address).Cascade(CascadeMode.Stop).MaximumLength(200);
 

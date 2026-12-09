@@ -10,19 +10,22 @@ namespace BikeShopManager.AppCore.Features.Commands.Auth;
 public class LogoutUserCommandHandler(IAuthRepository AuthRepository, IJwtProvider JwtProvider)
     : ICommandHandlerAsync<LogoutUserCommand>
 {
-    public async Task<Result> HandleAsync(LogoutUserCommand command)
+    public async Task<Result> HandleAsync(
+        LogoutUserCommand command,
+        CancellationToken cancellationToken
+    )
     {
         if (string.IsNullOrWhiteSpace(command.RefreshToken))
             return Result.Failure(AuthError.NotValidToken);
 
-        //TODO : Replace SecurityStamp
+#warning //TODO : Replace SecurityStamp
         string securityStamp = SecurityStampExtension.GenerateSecurityStamp();
 
-        //TODO : Revoke all refresh tokens for this employee ?
+#warning //TODO : Revoke all refresh tokens for this employee ?
         //AuthRepository.RevokeAllActiveTokensAsync(employee.Id);
 
         string refreshTokenHash = JwtProvider.HashRefreshToken(command.RefreshToken);
-        bool result = await AuthRepository.RevokeRefreshTokenAsync(refreshTokenHash);
+        bool result = await AuthRepository.RevokeRefreshTokenAsync(refreshTokenHash, cancellationToken);
         return result ? Result.Success() : Result.Failure(AuthError.NotValidToken);
     }
 }

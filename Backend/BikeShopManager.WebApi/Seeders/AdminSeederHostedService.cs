@@ -1,4 +1,5 @@
 using BikeShopManager.AppCore.Features.Commands.Employees;
+using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Options;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
@@ -9,7 +10,8 @@ namespace BikeShopManager.WebApi.Seeders;
 
 public sealed class AdminSeederHostedService(
     IServiceScopeFactory ServiceScopeFactory,
-    IOptions<AdminSeederOptions> Options
+    IOptions<AdminSeederOptions> Options,
+    ILogger<AdminSeederHostedService> Logger
 ) : IHostedService
 {
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -38,8 +40,26 @@ public sealed class AdminSeederHostedService(
         };
 
         Result<int> result = await dispatcher.SendCommandAsync<AddEmployeeCommand, int>(
-            new AddEmployeeCommand(employee, user, seed.RoleId)
+            new AddEmployeeCommand(employee, user, seed.RoleId),
+            cancellationToken
         );
+
+        if (result.IsSuccess)
+            Logger.LogInformation(
+                "A new employee has been created with id {EmployeeId}",
+                result.Data
+            );
+        else
+        {
+            if (result.Error.Code == EmployeeError.AlreadyExists.Code)
+                Logger.LogInformation("The admin employee already exists.");
+            else
+                Logger.LogError(
+                    "Admin seeding failed : {ErrorCode} {ErrorMessage}",
+                    result.Error.Code,
+                    result.Error.Message
+                );
+        }
     }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;

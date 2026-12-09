@@ -1,0 +1,411 @@
+// Généré automatiquement par docs/database/GenerateDiagrams.cs à partir des scripts Db_Schema_*.sql
+// Ne pas modifier à la main : relancer `dotnet run docs/database/GenerateDiagrams.cs` après un changement de schéma.
+// À coller sur https://dbdiagram.io/d
+
+Project BikeShopManager {
+  database_type: 'SQLServer'
+  Note: 'Base TFT_BikeShopManager_WebApi : schémas Persons, Stock et Shop'
+}
+
+Table Persons.Users [headercolor: #3B82F6] {
+  Id int [pk, increment, not null]
+  FirstName nvarchar(100) [not null]
+  LastName nvarchar(100) [not null]
+  Email nvarchar(256) [null]
+  PhoneNumber nvarchar(20) [null]
+  Address nvarchar(200) [null]
+  City nvarchar(50) [null]
+  ZipCode nvarchar(10) [null]
+  Country nvarchar(50) [null]
+  BirthDate date [null]
+  AllowMarketing bit [not null, default: 0]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    Email [unique, name: 'UX_Users_Email', note: 'WHERE Email IS NOT NULL']
+    (LastName, FirstName) [name: 'IX_Users_LastName_FirstName']
+  }
+}
+
+Table Persons.Customers [headercolor: #3B82F6] {
+  Id int [pk, increment, not null]
+  UserId int [not null]
+  VatNumber nvarchar(20) [null]
+  IsActive bit [not null, default: 1]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    UserId [unique, name: 'UQ_Customers_UserId']
+  }
+}
+
+Table Persons.Roles [headercolor: #3B82F6] {
+  Id int [pk, increment, not null]
+  Name nvarchar(50) [not null]
+  NormalizedName nvarchar(50) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    Name [unique, name: 'UQ_Roles_Name']
+    NormalizedName [unique, name: 'UQ_Roles_NormalizedName']
+  }
+
+  Note: 'Données initiales : (\'Admin\', \'ADMIN\'), (\'Manager\', \'MANAGER\'), (\'Seller\', \'SELLER\'), (\'Mechanic\', \'MECHANIC\')'
+}
+
+Table Persons.Employees [headercolor: #3B82F6] {
+  Id int [pk, increment, not null]
+  UserId int [not null]
+  PasswordHash nvarchar(255) [not null]
+  SecurityStamp nvarchar(64) [not null]
+  AccessFailedCount int [not null, default: 0]
+  LockoutEnd datetimeoffset [null]
+  HiredAt date [not null]
+  ContractEndAt date [null]
+  IsActive bit [not null, default: 1]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    UserId [unique, name: 'UQ_Employees_UserId']
+  }
+
+  Note: 'CHECK CK_Employees_Contract : ContractEndAt IS NULL OR ContractEndAt >= HiredAt'
+}
+
+Table Persons.EmployeeRoles [headercolor: #3B82F6] {
+  EmployeeId int [not null]
+  RoleId int [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    (EmployeeId, RoleId) [pk]
+    RoleId [name: 'IX_EmployeeRoles_RoleId']
+  }
+}
+
+Table Persons.RefreshTokens [headercolor: #3B82F6] {
+  Id int [pk, increment, not null]
+  EmployeeId int [not null]
+  TokenHash nvarchar(255) [not null]
+  ExpiresAt datetime2 [not null]
+  RevokedAt datetime2 [null]
+  ReplacedByTokenHash nvarchar(255) [null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    TokenHash [unique, name: 'UQ_RefreshTokens_TokenHash']
+    EmployeeId [name: 'IX_RefreshTokens_EmployeeId']
+  }
+}
+
+Table Stock.VatRates [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Label nvarchar(50) [not null]
+  Rate decimal(5,2) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    Label [unique, name: 'UQ_VatRates_Label']
+  }
+
+  Note: 'CHECK CK_VatRates_Rate : Rate >= 0 AND Rate <= 100\nDonnées initiales : (\'Standard\', 21.00), (\'Reduced\', 6.00)'
+}
+
+Table Stock.Brands [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Name nvarchar(50) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    Name [unique, name: 'UQ_Brands_Name']
+  }
+}
+
+Table Stock.Categories [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Name nvarchar(50) [not null]
+  Description nvarchar(255) [null]
+  ParentCategoryId int [null]
+  Domain nvarchar(50) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    (Domain, ParentCategoryId, Name) [unique, name: 'UQ_Categories_Domain_ParentCategoryId_Name']
+  }
+
+  Note: 'CHECK CK_Categories_Domain : Domain IN (\'Article\', \'Bike\')\nCHECK CK_Categories_NotOwnParent : ParentCategoryId IS NULL OR ParentCategoryId <> Id'
+}
+
+Table Stock.Locations [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Name nvarchar(50) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    Name [unique, name: 'UQ_Locations_Name']
+  }
+
+  Note: 'Données initiales : (\'Showroom\'), (\'Stock\')'
+}
+
+Table Stock.Articles [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Name nvarchar(100) [not null]
+  BrandId int [not null]
+  Description nvarchar(255) [null]
+  CategoryId int [not null]
+  PurchasePriceExclVat decimal(10,2) [not null]
+  SalePriceInclVat decimal(10,2) [not null]
+  VatRateId int [not null]
+  AvailableQuantity int [not null, default: 0]
+  MinQuantity int [not null, default: 0]
+  MaxQuantity int [null]
+  EAN nvarchar(13) [null]
+  IsActive bit [not null, default: 1]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    EAN [unique, name: 'UX_Articles_EAN', note: 'WHERE EAN IS NOT NULL']
+    BrandId [name: 'IX_Articles_BrandId']
+    CategoryId [name: 'IX_Articles_CategoryId']
+  }
+
+  Note: 'CHECK CK_Articles_Prices : PurchasePriceExclVat >= 0 AND SalePriceInclVat >= 0\nCHECK CK_Articles_EAN : EAN NOT LIKE \'%[^0-9]%\'\nCHECK CK_Articles_Quantities : AvailableQuantity >= 0 AND MinQuantity >= 0 AND (MaxQuantity IS NULL OR MaxQuantity >= MinQuantity)'
+}
+
+Table Stock.BikeModels [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  Name nvarchar(100) [not null]
+  BrandId int [not null]
+  Model nvarchar(100) [not null]
+  Description nvarchar(255) [null]
+  CategoryId int [not null]
+  PurchasePriceExclVat decimal(10,2) [not null]
+  SalePriceInclVat decimal(10,2) [not null]
+  VatRateId int [not null]
+  EAN nvarchar(13) [null]
+  IsActive bit [not null, default: 1]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    EAN [unique, name: 'UX_BikeModels_EAN', note: 'WHERE EAN IS NOT NULL']
+    BrandId [name: 'IX_BikeModels_BrandId']
+    CategoryId [name: 'IX_BikeModels_CategoryId']
+  }
+
+  Note: 'CHECK CK_BikeModels_EAN : EAN NOT LIKE \'%[^0-9]%\'\nCHECK CK_BikeModels_Prices : PurchasePriceExclVat >= 0 AND SalePriceInclVat >= 0'
+}
+
+Table Stock.BikeUnits [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  BikeModelId int [not null]
+  SerialNumber nvarchar(100) [not null]
+  LocationId int [not null]
+  Status nvarchar(50) [not null, default: 'InStock']
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    SerialNumber [unique, name: 'UQ_BikeUnits_SerialNumber']
+    BikeModelId [name: 'IX_BikeUnits_BikeModelId']
+  }
+
+  Note: 'CHECK CK_BikeUnits_Status : Status IN (\'InStock\', \'Reserved\', \'Sold\')'
+}
+
+Table Stock.Images [headercolor: #10B981] {
+  Id int [pk, increment, not null]
+  ArticleId int [null]
+  BikeModelId int [null]
+  Url nvarchar(255) [not null]
+  ImageName nvarchar(100) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    ArticleId [name: 'IX_Images_ArticleId']
+    BikeModelId [name: 'IX_Images_BikeModelId']
+  }
+
+  Note: 'CHECK CK_Images_SingleOwner : (ArticleId IS NOT NULL AND BikeModelId IS NULL) OR (ArticleId IS NULL AND BikeModelId IS NOT NULL)'
+}
+
+Table Shop.Orders [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  CustomerId int [not null]
+  EmployeeId int [not null]
+  Status nvarchar(50) [not null]
+  QuoteNumber nvarchar(50) [not null]
+  CommandNumber nvarchar(50) [null]
+  QuoteValidUntil datetime2 [null]
+  ConfirmedAt datetime2 [null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    QuoteNumber [unique, name: 'UQ_Orders_QuoteNumber']
+  }
+}
+
+Table Shop.OrderLines [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  OrderId int [not null]
+  Type nvarchar(50) [not null]
+  ArticleId int [null]
+  BikeModelId int [null]
+  BikeUnitId int [null]
+  Label nvarchar(50) [null]
+  Quantity int [not null]
+  UnitPriceExclVat decimal(12,2) [not null]
+  VatRateId int [not null, note: '⚠ pas de contrainte FK (référence attendue : Stock.VatRates.Id)']
+  Status nvarchar(50) [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  Note: 'CHECK CH_OrderLines_Quantity : Quantity > 0'
+}
+
+Table Shop.DeliveryNotes [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  OrderId int [not null]
+  Status nvarchar(50) [not null]
+  CustomerNotifiedDate datetime2 [null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  indexes {
+    OrderId [unique, name: 'UQ_DeliveryNotes_OrderId']
+  }
+}
+
+Table Shop.Sales [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  CustomerId int [null]
+  EmployeeId int [not null]
+  DeliveryNoteId int [null]
+  Status nvarchar(50) [not null]
+  TotalExclVat decimal(12,2) [not null]
+  TotalVat decimal(12,2) [not null]
+  TotalInclVat decimal(12,2) [not null]
+  SaleDate datetime2 [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+}
+
+Table Shop.SaleLines [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  SaleId int [not null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Sales.Id)']
+  Label nvarchar(50) [not null]
+  Quantity int [not null]
+  UnitPriceExclVat decimal(12,2) [not null]
+  VatRate decimal(5,2) [not null]
+  ArticleId int [null, note: '⚠ pas de contrainte FK (référence attendue : Stock.Articles.Id)']
+  BikeUnitId int [null, note: '⚠ pas de contrainte FK (référence attendue : Stock.BikeUnits.Id)']
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  Note: 'CHECK (inline Quantity) : Quantity > 0'
+}
+
+Table Shop.Invoices [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  InvoiceNumber nvarchar(20) [not null, unique]
+  Status nvarchar(20) [not null]
+  IssuedDate datetime2 [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+}
+
+Table Shop.Payments [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  SaleId int [null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Sales.Id)']
+  OrderId int [null, note: '⚠ pas de contrainte FK (référence attendue : Shop.Orders.Id)']
+  Amount decimal(12,2) [not null]
+  PaymentMethod nvarchar(20) [not null]
+  PaymentDate datetime2 [not null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+  UpdatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+
+  Note: 'CHECK (inline Amount) : Amount > 0'
+}
+
+Table Shop.AuditLogs [headercolor: #F59E0B] {
+  Id int [pk, increment, not null]
+  EmployeeId int [null, note: '⚠ pas de contrainte FK (référence attendue : Persons.Employees.Id)']
+  Action nvarchar(50) [not null]
+  EntityName nvarchar(50) [not null]
+  EntityId int [null]
+  Details nvarchar(max) [null]
+  IpAddress nvarchar(45) [null]
+  CreatedAt datetime2 [not null, default: `SYSUTCDATETIME()`]
+}
+
+// ---------- Relations (contraintes FOREIGN KEY réelles)
+Ref FK_Customers_Users: Persons.Customers.UserId - Persons.Users.Id
+Ref FK_Employees_Users: Persons.Employees.UserId - Persons.Users.Id
+Ref FK_EmployeeRoles_Employees: Persons.EmployeeRoles.EmployeeId > Persons.Employees.Id
+Ref FK_EmployeeRoles_Roles: Persons.EmployeeRoles.RoleId > Persons.Roles.Id
+Ref FK_RefreshTokens_Employees: Persons.RefreshTokens.EmployeeId > Persons.Employees.Id [delete: cascade]
+Ref FK_Categories_ParentCategories: Stock.Categories.ParentCategoryId > Stock.Categories.Id
+Ref FK_Articles_Brands: Stock.Articles.BrandId > Stock.Brands.Id
+Ref FK_Articles_Categories: Stock.Articles.CategoryId > Stock.Categories.Id
+Ref FK_Articles_VatRates: Stock.Articles.VatRateId > Stock.VatRates.Id
+Ref FK_BikeModels_Brands: Stock.BikeModels.BrandId > Stock.Brands.Id
+Ref FK_BikeModels_Categories: Stock.BikeModels.CategoryId > Stock.Categories.Id
+Ref FK_BikeModels_VatRates: Stock.BikeModels.VatRateId > Stock.VatRates.Id
+Ref FK_BikeUnits_BikeModels: Stock.BikeUnits.BikeModelId > Stock.BikeModels.Id
+Ref FK_BikeUnits_Locations: Stock.BikeUnits.LocationId > Stock.Locations.Id
+Ref FK_Images_Articles: Stock.Images.ArticleId > Stock.Articles.Id
+Ref FK_Images_BikeModels: Stock.Images.BikeModelId > Stock.BikeModels.Id
+Ref FK_Orders_Customers: Shop.Orders.CustomerId > Persons.Customers.Id
+Ref FK_Orders_Employees: Shop.Orders.EmployeeId > Persons.Employees.Id
+Ref FK_OrderLines_Orders: Shop.OrderLines.OrderId > Shop.Orders.Id
+Ref FK_OrderLines_Articles: Shop.OrderLines.ArticleId > Stock.Articles.Id
+Ref FK_OrderLines_BikeModels: Shop.OrderLines.BikeModelId > Stock.BikeModels.Id
+Ref FK_OrderLines_BikeUnits: Shop.OrderLines.BikeUnitId > Stock.BikeUnits.Id
+Ref FK_DeliveryNotes_Orders: Shop.DeliveryNotes.OrderId - Shop.Orders.Id
+Ref FK_Sales_Customers: Shop.Sales.CustomerId > Persons.Customers.Id
+Ref FK_Sales_Employees: Shop.Sales.EmployeeId > Persons.Employees.Id
+Ref FK_Sales_DeliveryNotes: Shop.Sales.DeliveryNoteId > Shop.DeliveryNotes.Id
+
+TableGroup Persons [color: #3B82F6] {
+  Persons.Users
+  Persons.Customers
+  Persons.Roles
+  Persons.Employees
+  Persons.EmployeeRoles
+  Persons.RefreshTokens
+}
+
+TableGroup Stock [color: #10B981] {
+  Stock.VatRates
+  Stock.Brands
+  Stock.Categories
+  Stock.Locations
+  Stock.Articles
+  Stock.BikeModels
+  Stock.BikeUnits
+  Stock.Images
+}
+
+TableGroup Shop [color: #F59E0B] {
+  Shop.Orders
+  Shop.OrderLines
+  Shop.DeliveryNotes
+  Shop.Sales
+  Shop.SaleLines
+  Shop.Invoices
+  Shop.Payments
+  Shop.AuditLogs
+}
+

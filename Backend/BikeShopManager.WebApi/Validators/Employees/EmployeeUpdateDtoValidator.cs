@@ -8,11 +8,10 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
 {
     public EmployeeUpdateDtoValidator()
     {
-        //TODO : Check validation
-        RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop);
+        RuleFor(dto => dto.HiredAt).Cascade(CascadeMode.Stop).NotEmpty();
 
-        //TODO : Check validation
-        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop);
+        // SQL : CK_Employees_Contract (ContractEndAt >= HiredAt) => a one-day contract is allowed
+        RuleFor(dto => dto.ContractEndAt).Cascade(CascadeMode.Stop).GreaterThanOrEqualTo(dto => dto.HiredAt);
 
         RuleFor(dto => dto.FirstName)
             .Cascade(CascadeMode.Stop)
@@ -28,6 +27,7 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
             .MaximumLength(100)
             .Matches(@"^(?=.{2,100}$)\p{L}+(?:[ '’-]\p{L}+)*$");
 
+        // Required : the email is the employee login
         RuleFor(dto => dto.Email)
             .Cascade(CascadeMode.Stop)
             .NotEmpty()
@@ -35,10 +35,11 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
             .MaximumLength(254)
             .Matches(@"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$");
 
+        // Belgian and foreign numbers (SQL : NVARCHAR(20))
         RuleFor(dto => dto.PhoneNumber)
             .Cascade(CascadeMode.Stop)
             .MaximumLength(20)
-            .Matches(@"^(?:(?:\+|00)32|0)\s?(?:[1-9]\d?)(?:[\s./-]?\d{2,3}){3,4}$");
+            .MustBeValidPhoneNumber();
 
         RuleFor(dto => dto.Address).Cascade(CascadeMode.Stop).MaximumLength(200);
 
@@ -61,7 +62,6 @@ public class EmployeeUpdateDtoValidator : AbstractValidator<EmployeeUpdateDto>
             .Cascade(CascadeMode.Stop)
             .Must(ValidatorExtensions.BeValidBirthDate);
 
-        //TODO : Check validation
-        RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty();
+        RuleFor(dto => dto.RoleId).Cascade(CascadeMode.Stop).NotEmpty().GreaterThan(0);
     }
 }

@@ -1,5 +1,4 @@
-using BikeShopManager.AppCore.Extensions.Argon2;
-using BikeShopManager.AppCore.Extensions.Users;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
@@ -13,26 +12,35 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
     private readonly IEmployeeRepository _employeeRepository;
     private readonly IUserRepository _userRepository;
     private readonly IEmployeeRoleRepository _employeeRoleRepository;
+    private readonly IRoleRepository _roleRepository;
 
     public AddEmployeeCommandHandler(
         IEmployeeRepository employeeRepository,
         IUserRepository userRepository,
-        IEmployeeRoleRepository employeeRoleRepository
+        IEmployeeRoleRepository employeeRoleRepository,
+        IRoleRepository roleRepository
     )
     {
         _employeeRepository = employeeRepository;
         _userRepository = userRepository;
         _employeeRoleRepository = employeeRoleRepository;
+        _roleRepository = roleRepository;
     }
 
-    public async Task<Result<int>> HandleAsync(AddEmployeeCommand command)
+    public async Task<Result<int>> HandleAsync(
+        AddEmployeeCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Check if user already exist or not
         //If the user exist -> check values with the values inputed by the user
         //  if ok -> use the existing user
         //  if nok -> create a new user
         //If not -> create a new user
-        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!);
+        ExistingUser? existingUser = await _userRepository.GetUserByMail(
+            command.User.Email!,
+            cancellationToken
+        );
 
         int userRowId = 0;
         bool isSameIdentity = false;
@@ -42,7 +50,17 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
             isSameIdentity = UsersExtension.IsSameIdentity(existingUser, command.User);
 
             if (isSameIdentity)
+            {
                 userRowId = existingUser.Id;
+                //Check if this user id match to an existing employee
+                Employee? employee = await _employeeRepository.GetEmployeeByUserId(
+                    existingUser.Id,
+                    cancellationToken
+                );
+                //If employee already exists, return failure to avoid UNIQUE constraint error
+                if (employee is not null)
+                    return Result<int>.Failure(EmployeeError.AlreadyExists);
+            }
         }
 
         if (!isSameIdentity)
@@ -51,7 +69,7 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
             try
             {
                 //Avoid crash if query failed (I.E : user with same email already exist !)
-                userRowId = await _userRepository.CreateUser(command.User);
+                userRowId = await _userRepository.CreateUser(command.User, cancellationToken);
                 if (userRowId is 0)
                     return Result<int>.Failure(UserError.NotInserted);
             }
@@ -69,11 +87,20 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         Guid guid = Guid.NewGuid();
         command.Employee.SecurityStamp = guid.ToString("N");
 
+        //Check if the role to add exist in the role table
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
+        if (!isRoleExist)
+            return Result<int>.Failure(RoleError.NotFound);
+
         //Insert Employee data in Employee table and recover row id
         int employeeRowId;
         try
         {
-            employeeRowId = await _employeeRepository.CreateEmployee(userRowId, command.Employee);
+            employeeRowId = await _employeeRepository.CreateEmployee(
+                userRowId,
+                command.Employee,
+                cancellationToken
+            );
             if (employeeRowId is 0)
                 return Result<int>.Failure(EmployeeError.NotInserted);
         }
@@ -83,13 +110,15 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         }
 
         //Insert a row on the Persons.EmployeeRoles table
-        bool result = await _employeeRoleRepository.CreateEmployeeRole(
+        bool insertRoleResult = await _employeeRoleRepository.CreateEmployeeRole(
             employeeRowId,
-            command.RoleId
+            command.RoleId,
+            cancellationToken
         );
 
-        return result
-            ? Result<int>.Success(employeeRowId)
-            : Result<int>.Failure(EmployeeRoleError.NotInserted);
+        if (!insertRoleResult)
+            return Result<int>.Failure(EmployeeRoleError.NotInserted);
+
+        return Result<int>.Success(employeeRowId);
     }
 }

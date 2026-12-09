@@ -14,7 +14,7 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
     /// </summary>
     /// <param name="employeeId"></param>
     /// <returns></returns>
-    public async Task<bool> RevokeAllActiveTokensAsync(int employeeId)
+    public async Task<bool> RevokeAllActiveTokensAsync(int employeeId, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} SET RevokedAt=@RevokedAt 
@@ -24,10 +24,11 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
         parameters.Add("@RevokedAt", DateTime.UtcNow);
         parameters.Add("@EmployeeId", employeeId);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
@@ -38,7 +39,7 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
     /// </summary>
     /// <param name="refreshTokenHash"></param>
     /// <returns></returns>
-    public async Task<RefreshToken?> GetRefreshTokenAsync(string refreshTokenHash)
+    public async Task<RefreshToken?> GetRefreshTokenAsync(string refreshTokenHash, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"SELECT Id, EmployeeId, TokenHash, ExpiresAt, RevokedAt, ReplacedByTokenHash, CreatedAt 
@@ -47,10 +48,11 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
         DynamicParameters parameters = new DynamicParameters();
         parameters.Add("@TokenHash", refreshTokenHash);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<RefreshToken>(
+        return await DbSession.Connection.QuerySingleOrDefaultAsync<RefreshToken>(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
@@ -59,7 +61,7 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
     /// </summary>
     /// <param name="refreshToken"></param>
     /// <returns></returns>
-    public async Task<int> CreateRefreshToken(RefreshToken refreshToken)
+    public async Task<int> CreateRefreshToken(RefreshToken refreshToken, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"INSERT INTO {_tableName} (EmployeeId, TokenHash, ExpiresAt, CreatedAt) 
@@ -72,10 +74,11 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
         parameters.Add("@ExpiresAt", refreshToken.ExpiresAt);
         parameters.Add("@CreatedAt", refreshToken.CreatedAt);
 
-        return await DbSession.Connection.ExecuteScalarAsync<int>(
+        return await DbSession.Connection.ExecuteScalarAsync<int>(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
     }
 
@@ -84,7 +87,7 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
     /// </summary>
     /// <param name="refreshTokenHash"></param>
     /// <returns></returns>
-    public async Task<bool> RevokeRefreshTokenAsync(string refreshTokenHash)
+    public async Task<bool> RevokeRefreshTokenAsync(string refreshTokenHash, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} SET RevokedAt=@RevokedAt WHERE TokenHash=@TokenHash";
@@ -92,10 +95,11 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
         parameters.Add("@RevokedAt", DateTime.UtcNow);
         parameters.Add("@TokenHash", refreshTokenHash);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
@@ -107,7 +111,7 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
     /// <param name="oldTokenHash"></param>
     /// <param name="newTokenHash"></param>
     /// <returns></returns>
-    public async Task<bool> ReplaceTokenHash(string oldTokenHash, string newTokenHash)
+    public async Task<bool> ReplaceTokenHash(string oldTokenHash, string newTokenHash, CancellationToken cancellationToken)
     {
         string sqlQuery =
             @$"UPDATE {_tableName} SET ReplacedByTokenHash=@ReplacedByTokenHash, RevokedAt=@RevokedAt WHERE TokenHash=@TokenHash";
@@ -118,10 +122,11 @@ public class AuthRepository(IDbSession DbSession) : IAuthRepository
         parameters.Add("@RevokedAt", DateTime.UtcNow);
         parameters.Add("@TokenHash", oldTokenHash);
 
-        int rows = await DbSession.Connection.ExecuteAsync(
+        int rows = await DbSession.Connection.ExecuteAsync(new CommandDefinition(
             sqlQuery,
             parameters,
-            DbSession.Transaction
+            DbSession.Transaction,
+            cancellationToken: cancellationToken)
         );
 
         return rows is not 0;
