@@ -1,4 +1,4 @@
-using BikeShopManager.AppCore.Extensions.Users;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
@@ -21,14 +21,17 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
         _userRepository = userRepository;
     }
 
-    public async Task<Result<int>> HandleAsync(AddCustomerCommand command)
+    public async Task<Result<int>> HandleAsync(
+        AddCustomerCommand command,
+        CancellationToken cancellationToken
+    )
     {
         //Check if user already exist or not
         //If the user exist -> check values with the values inputed by the user
         //  if ok -> use the existing user
         //  if nok -> create a new user
         //If not -> create a new user
-        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!);
+        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!, cancellationToken);
 
         int userRowId = 0;
         bool isSameIdentity = false;
@@ -47,7 +50,7 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
             try
             {
                 //Avoid crash if query failed (I.E : user with same email already exist !)
-                userRowId = await _userRepository.CreateUser(command.User);
+                userRowId = await _userRepository.CreateUser(command.User, cancellationToken);
                 if (userRowId is 0)
                     return Result<int>.Failure(UserError.NotInserted);
             }
@@ -63,7 +66,8 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
         {
             customerRowId = await _customerRepository.CreateCustomer(
                 userRowId,
-                command.Customer.VatNumber
+                command.Customer.VatNumber,
+                cancellationToken
             );
             if (customerRowId is 0)
                 return Result<int>.Failure(CustomerError.NotInserted);

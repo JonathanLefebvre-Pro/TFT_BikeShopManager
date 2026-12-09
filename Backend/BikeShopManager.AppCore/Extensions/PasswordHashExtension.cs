@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Konscious.Security.Cryptography;
 
-namespace BikeShopManager.AppCore.Extensions.Argon2;
+namespace BikeShopManager.AppCore.Extensions;
 
 public class PasswordHashExtension
 {

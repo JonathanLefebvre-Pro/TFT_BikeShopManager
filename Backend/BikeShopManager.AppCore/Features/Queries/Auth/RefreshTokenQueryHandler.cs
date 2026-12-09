@@ -17,7 +17,10 @@ public class RefreshTokenQueryHandler(
     IRoleRepository RoleRepository
 ) : IQueryHandlerAsync<RefreshTokenQuery, AuthUser>
 {
-    public async Task<Result<AuthUser>> HandleAsync(RefreshTokenQuery query)
+    public async Task<Result<AuthUser>> HandleAsync(
+        RefreshTokenQuery query,
+        CancellationToken cancellationToken
+    )
     {
         try
         {
@@ -25,7 +28,7 @@ public class RefreshTokenQueryHandler(
             //  if the token does not exist : return unauthorized
             string refreshTokenHash = JwtProvider.HashRefreshToken(query.RefreshToken);
             RefreshToken? existingRefreshToken = await AuthRepository.GetRefreshTokenAsync(
-                refreshTokenHash
+                refreshTokenHash, cancellationToken
             );
             if (existingRefreshToken is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
@@ -37,7 +40,7 @@ public class RefreshTokenQueryHandler(
                 //If refresh token revoked date is not null -> Revoke all refresh tokens for that user
                 if (existingRefreshToken.RevokedAt is not null)
                     await AuthRepository.RevokeAllActiveTokensAsync(
-                        existingRefreshToken.EmployeeId
+                        existingRefreshToken.EmployeeId, cancellationToken
                     );
 
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
@@ -46,7 +49,7 @@ public class RefreshTokenQueryHandler(
             //Now that we are sur that the token exist and is still active
             //  Get the employee by employeeId
             Employee? employee = await EmployeeRepository.GetEmployeeById(
-                existingRefreshToken.EmployeeId
+                existingRefreshToken.EmployeeId, cancellationToken
             );
             //If the employee is null -> Reject
             if (employee is null)
@@ -57,7 +60,7 @@ public class RefreshTokenQueryHandler(
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Get user data by id
-            User? user = await UserRepository.GetUserById(employee.UserId);
+            User? user = await UserRepository.GetUserById(employee.UserId, cancellationToken);
             if (user is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -65,8 +68,8 @@ public class RefreshTokenQueryHandler(
             employee.User = user;
 
             //Get role data by employee id
-            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id);
-            Role? role = await RoleRepository.GetRoleById(roleId);
+            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+            Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
             if (role is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -92,11 +95,12 @@ public class RefreshTokenQueryHandler(
             //Replace the old token by the new one
             await AuthRepository.ReplaceTokenHash(
                 existingRefreshToken.TokenHash,
-                refreshToken.TokenHash
+                refreshToken.TokenHash,
+                cancellationToken
             );
 
             //Store the new refresh token object on DB
-            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken);
+            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken, cancellationToken);
             if (newRefreshTokenId is 0)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 

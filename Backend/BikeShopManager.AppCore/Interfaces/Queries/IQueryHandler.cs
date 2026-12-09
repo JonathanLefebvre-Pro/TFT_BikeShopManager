@@ -11,5 +11,5 @@ public interface IQueryHandler<TQuery, TResult>
 public interface IQueryHandlerAsync<TQuery, TResult>
     where TQuery : IQueryDefinition<TResult>
 {
-    Task<Result<TResult>> HandleAsync(TQuery query);
+    Task<Result<TResult>> HandleAsync(TQuery query, CancellationToken cancellationToken);
 }

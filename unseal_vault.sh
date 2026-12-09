@@ -1,0 +1,3 @@
+docker compose exec bikeshopmanager-vault bao operator unseal kV99kZi/b/kmPsm/zu6iRXzutrOeWFtnc5PtOrBegEFI
+docker compose exec bikeshopmanager-vault bao operator unseal GJz6OrXwceyYxRFhYZiLfv2riNaOLSwKftTBBoT8YoiJ
+docker compose exec bikeshopmanager-vault bao operator unseal 70mBF3Rj9+frOnF06SdihkY77IvgKsPPTktgaHWC95/8

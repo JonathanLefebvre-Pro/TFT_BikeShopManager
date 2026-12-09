@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace BikeShopManager.WebApi.Dtos;
 
 public class CustomerAddDto
@@ -9,27 +7,15 @@ public class CustomerAddDto
     #endregion
 
     #region User
-    [Required]
     public required string FirstName { get; set; }
-
-    [Required]
     public required string LastName { get; set; }
-
-    [EmailAddress]
     public string? Email { get; set; }
-
-    [Phone]
     public string? PhoneNumber { get; set; }
     public string? Address { get; set; }
     public string? City { get; set; }
-    
     public string? ZipCode { get; set; }
     public string? Country { get; set; }
-
-    [DataType(DataType.Date)]
     public DateOnly? BirthDate { get; set; }
-
-    [Required]
     public bool AllowMarketing { get; set; }
     #endregion
 }

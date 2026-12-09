@@ -28,7 +28,10 @@ public class GetEmployeesQueryHandler
         _roleRepository = roleRepository;
     }
 
-    public async Task<Result<PageResponse<Employee>>> HandleAsync(GetEmployeesQuery query)
+    public async Task<Result<PageResponse<Employee>>> HandleAsync(
+        GetEmployeesQuery query,
+        CancellationToken cancellationToken
+    )
     {
         int pageNumber = Math.Max(1, query.PageNumber);
         int pageSize = Math.Clamp(query.PageSize, 1, 50);
@@ -38,9 +41,9 @@ public class GetEmployeesQueryHandler
 
         //Is search keywords used or not ?
         if (query.Keywords == null || query.Keywords.Length is 0)
-            return await GetWithoutSearch(offset, limit, pageSize, pageNumber);
+            return await GetWithoutSearch(offset, limit, pageSize, pageNumber, cancellationToken);
         else
-            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber);
+            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber, cancellationToken);
     }
 
     private async Task<Result<PageResponse<Employee>>> GetWithSearch(
@@ -48,13 +51,13 @@ public class GetEmployeesQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber
+        int pageNumber, CancellationToken cancellationToken
     )
     {
         string keyword = Regex.Replace(keywordString.Trim(), @"\s+", " ");
         string[] keywords = keyword.Split(' ');
 
-        int totalRecords = await _userRepository.GetUsersCount(keywords);
+        int totalRecords = await _userRepository.GetUsersCount(keywords, cancellationToken);
         IEnumerable<User> users = await _userRepository.GetUsers(offset, limit, keywords);
         if (users is null || users.Count() <= 0)
             return Result<PageResponse<Employee>>.Failure(UserError.NotFound);
@@ -63,17 +66,17 @@ public class GetEmployeesQueryHandler
         List<Employee> employees = new List<Employee>();
         foreach (User user in users)
         {
-            Employee? employee = await _employeeRepository.GetEmployeeByUserId(user.Id);
+            Employee? employee = await _employeeRepository.GetEmployeeByUserId(user.Id, cancellationToken);
             if (employee is not null)
             {
                 employee.User = user;
 
                 //Get employee role
-                int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id);
+                int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
                 if (roleId is 0)
                     return Result<PageResponse<Employee>>.Failure(EmployeeRoleError.NotFound);
 
-                Role? role = await _roleRepository.GetRoleById(roleId);
+                Role? role = await _roleRepository.GetRoleById(roleId, cancellationToken);
                 if (role is null)
                     return Result<PageResponse<Employee>>.Failure(RoleError.NotFound);
 
@@ -102,11 +105,11 @@ public class GetEmployeesQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber
+        int pageNumber, CancellationToken cancellationToken
     )
     {
-        int totalRecords = await _employeeRepository.GetEmployeesCount();
-        IEnumerable<Employee> employees = await _employeeRepository.GetEmployees(offset, limit);
+        int totalRecords = await _employeeRepository.GetEmployeesCount(cancellationToken);
+        IEnumerable<Employee> employees = await _employeeRepository.GetEmployees(offset, limit, cancellationToken);
 
         if (employees is null || employees.Count() <= 0)
             return Result<PageResponse<Employee>>.Failure(EmployeeError.NotFound);
@@ -114,18 +117,18 @@ public class GetEmployeesQueryHandler
         foreach (Employee employee in employees)
         {
             //TODO : Cancel query if one employee has no user ???? This could be a problem - other solution ?
-            User? user = await _userRepository.GetUserById(employee.UserId);
+            User? user = await _userRepository.GetUserById(employee.UserId, cancellationToken);
             //if (user is null)
             //return Result<IEnumerable<Employee>>.Failure(UserError.NotFound);
             if (user is not null)
                 employee.User = user;
 
             //Get employee role
-            int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id);
+            int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
             if (roleId is 0)
                 return Result<PageResponse<Employee>>.Failure(EmployeeRoleError.NotFound);
 
-            Role? role = await _roleRepository.GetRoleById(roleId);
+            Role? role = await _roleRepository.GetRoleById(roleId, cancellationToken);
             if (role is null)
                 return Result<PageResponse<Employee>>.Failure(RoleError.NotFound);
 

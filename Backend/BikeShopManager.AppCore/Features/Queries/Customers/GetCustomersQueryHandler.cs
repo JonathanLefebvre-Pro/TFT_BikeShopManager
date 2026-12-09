@@ -22,7 +22,10 @@ public class GetCustomersQueryHandler
         _userRepository = userRepository;
     }
 
-    public async Task<Result<PageResponse<Customer>>> HandleAsync(GetCustomersQuery query)
+    public async Task<Result<PageResponse<Customer>>> HandleAsync(
+        GetCustomersQuery query,
+        CancellationToken cancellationToken
+    )
     {
         int pageNumber = Math.Max(1, query.PageNumber);
         int pageSize = Math.Clamp(query.PageSize, 1, 50);
@@ -31,9 +34,9 @@ public class GetCustomersQueryHandler
         int limit = pageSize;
 
         if (query.Keywords == null || query.Keywords.Length is 0)
-            return await GetWithoutSearch(offset, limit, pageSize, pageNumber);
+            return await GetWithoutSearch(offset, limit, pageSize, pageNumber, cancellationToken);
         else
-            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber);
+            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber, cancellationToken);
     }
 
     private async Task<Result<PageResponse<Customer>>> GetWithSearch(
@@ -41,13 +44,14 @@ public class GetCustomersQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber
+        int pageNumber,
+        CancellationToken cancellationToken
     )
     {
         string keyword = Regex.Replace(keywordString.Trim(), @"\s+", " ");
         string[] keywords = keyword.Split(' ');
 
-        int totalRecords = await _userRepository.GetUsersCount(keywords);
+        int totalRecords = await _userRepository.GetUsersCount(keywords, cancellationToken);
         IEnumerable<User> users = await _userRepository.GetUsers(offset, limit, keywords);
         if (users is null || users.Count() <= 0)
             return Result<PageResponse<Customer>>.Failure(UserError.NotFound);
@@ -56,7 +60,7 @@ public class GetCustomersQueryHandler
         List<Customer> customers = new List<Customer>();
         foreach (User user in users)
         {
-            Customer? customer = await _customerRepository.GetCustomerByUserId(user.Id);
+            Customer? customer = await _customerRepository.GetCustomerByUserId(user.Id, cancellationToken);
             if (customer is not null)
             {
                 customer.User = user;
@@ -83,11 +87,11 @@ public class GetCustomersQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber
+        int pageNumber, CancellationToken cancellationToken
     )
     {
-        int totalRecords = await _customerRepository.GetCustomersCount();
-        IEnumerable<Customer> customers = await _customerRepository.GetCustomers(offset, limit);
+        int totalRecords = await _customerRepository.GetCustomersCount(cancellationToken);
+        IEnumerable<Customer> customers = await _customerRepository.GetCustomers(offset, limit, cancellationToken);
 
         if (customers is null || customers.Count() <= 0)
             return Result<PageResponse<Customer>>.Failure(CustomerError.NotFound);
@@ -95,7 +99,7 @@ public class GetCustomersQueryHandler
         foreach (Customer customer in customers)
         {
             //TODO : Cancel query if one customer has no user ???? This could be a problem - other solution ?
-            User? user = await _userRepository.GetUserById(customer.UserId);
+            User? user = await _userRepository.GetUserById(customer.UserId, cancellationToken);
             //if (user is null)
             //return Result<IEnumerable<Customer>>.Failure(UserError.NotFound);
             if (user is not null)

@@ -12,20 +12,23 @@ public class GetRoleByEmployeeIdQueryHandler(
     IRoleRepository RoleRepository
 ) : IQueryHandlerAsync<GetRoleByEmployeeIdQuery, Role>
 {
-    public async Task<Result<Role>> HandleAsync(GetRoleByEmployeeIdQuery query)
+    public async Task<Result<Role>> HandleAsync(
+        GetRoleByEmployeeIdQuery query,
+        CancellationToken cancellationToken
+    )
     {
         //Check if employee exist
-        bool isEmployeeExist = await EmployeeRepository.IsEmployeeExist(query.Id);
+        bool isEmployeeExist = await EmployeeRepository.IsEmployeeExist(query.Id, cancellationToken);
         if (!isEmployeeExist)
             return Result<Role>.Failure(EmployeeError.NotFound);
 
         //Get roleId from the Persons.EmployeeRole table
-        int roleId = await EmployeeRoleRepository.GetEmployeeRole(query.Id);
+        int roleId = await EmployeeRoleRepository.GetEmployeeRole(query.Id, cancellationToken);
         if (roleId is 0)
             Result<Role>.Failure(RoleError.NotFound);
 
         //Get the role from the Persons.Role table
-        Role? role = await RoleRepository.GetRoleById(roleId);
+        Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
 
         return role is not null
             ? Result<Role>.Success(role)

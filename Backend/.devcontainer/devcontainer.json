@@ -40,7 +40,8 @@
 		"vscode": {
 			"extensions": [
 				"ms-dotnettools.csdevkit",
-				"csharpier.csharpier-vscode"
+				"csharpier.csharpier-vscode",
+				"Anthropic.claude-code"
 			],
 			"settings": {
 				"remote.autoForwardPorts": false

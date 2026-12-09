@@ -1,11 +1,11 @@
-using BikeShopManager.AppCore.Extensions.DependencyInjection;
+using BikeShopManager.AppCore.Extensions;
 using BikeShopManager.Infrastructure.Extensions;
 using BikeShopManager.WebApi.Extensions;
 using BikeShopManager.WebApi.Extensions.Connection;
 using BikeShopManager.WebApi.Extensions.Cors;
+using BikeShopManager.WebApi.Extensions.Exceptions;
 using BikeShopManager.WebApi.Extensions.Jwt;
 using BikeShopManager.WebApi.Extensions.Seeding;
-using FluentValidation;
 using MicroElements.AspNetCore.OpenApi.FluentValidation;
 using Scalar.AspNetCore;
 using Serilog;
@@ -22,7 +22,8 @@ try
     var builder = WebApplication.CreateBuilder(args);
 
     //Change this (in development) to use the Vault (the vault container have to be started and unsealed !!!)
-    //False => use jwt and connection secrets from appSettings.development.json sections as IOptions<JwtOptions> or IOptions<ConnectionOptions>
+    //False => use jwt and connection secrets from appSettin
+    // gs.development.json sections as IOptions<JwtOptions> or IOptions<ConnectionOptions>
     //True => use secrets from Vault
     //bool useVault = !builder.Environment.IsDevelopment();
 
@@ -30,6 +31,15 @@ try
         (services, lc) =>
             lc.ReadFrom.Configuration(builder.Configuration).ReadFrom.Services(services)
     );
+
+    //Add generic Mappers
+    builder.Services.AddMapperServices();
+
+    //Add dto validator services
+    builder.Services.AddDtoValidatorServices();
+
+    //Add entity validator services
+    builder.Services.AddEntityValidatorServices();
 
     //Add CORS config
     builder.Services.AddCorsConfiguration();
@@ -59,11 +69,9 @@ try
 
     builder.Services.AddControllers();
 
-    // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-    builder.Services.AddOpenApi();
-
-    // Register FluentValidation validators
-    builder.Services.AddValidatorsFromAssembly(typeof(Program).Assembly);
+    //Add custom exceptions handler
+    builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+    builder.Services.AddProblemDetails();
 
     // Register FluentValidation rules for OpenAPI
     builder.Services.AddFluentValidationRulesToOpenApi();
@@ -72,9 +80,13 @@ try
     builder.Services.AddOpenApi(options =>
     {
         options.AddFluentValidationRules();
+        options.AddOpenApiTagGroups();
     });
 
     var app = builder.Build();
+
+    // First middleware : catches the exceptions of everything after it
+    app.UseExceptionHandler();
 
     // Configure the HTTP request pipeline.
     if (app.Environment.IsDevelopment())
