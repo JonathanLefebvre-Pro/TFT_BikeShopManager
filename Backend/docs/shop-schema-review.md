@@ -64,4 +64,4 @@
 ## 2. 💡 Optionnel
 
 - [ ] `2.1` ⚪ **Totaux des ventes** — `CHECK (TotalInclVat = TotalExclVat + TotalVat)` sur `Sales`, ou totaux calculés à partir des lignes plutôt qu'enregistrés.
-- [ ] `2.2` ⚪ **`AuditLogs` dans son propre schéma** (ex : `Audit`) — le journal concerne aussi le stock et les personnes, pas seulement la boutique.
+- [ ] `2.2` ⚪ **`AuditLogs` dans son propre schéma** (ex : `Audit`) — le journal concerne aussi le stock et les personnes, pas seulement la gestion commerciale.

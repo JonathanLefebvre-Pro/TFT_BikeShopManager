@@ -107,55 +107,55 @@ WebApi  →  Infrastructure  →  AppCore  →  Domain
  
 Toutes les routes suivent le format `api/<Contrôleur>/<Action>`.
  
-### 🔓 Auth (`api/Auth`) : accès libre
+### 🔓 Auth (`api/Auth`)
  
-| Méthode | Route | Description |
-| --- | --- | --- |
-| `POST` | `LoginAsync` | Connexion |
-| `POST` | `RefreshAsync` | Renouvellement du token d'accès |
-| `POST` | `LogoutAsync` | Déconnexion |
+| Méthode | Route | Description | Rôles autorisés |
+| --- | --- | --- | --- |
+| `POST` | `LoginAsync` | Connexion | 🔓 Accès libre |
+| `POST` | `RefreshAsync` | Renouvellement du token d'accès | 🔓 Accès libre |
+| `POST` | `LogoutAsync` | Déconnexion | 🔓 Accès libre |
  
-### 👤 AuthUser (`api/AuthUser`) : utilisateur authentifié
+### 👤 AuthUser (`api/AuthUser`)
  
-| Méthode | Route | Description |
-| --- | --- | --- |
-| `GET` | `GetUserAsync` | Informations de profil |
-| `PATCH` | `UpdatePasswordAsync` | Changement de mot de passe |
-| `GET` | `GetRoleAsync` | Rôle de l'utilisateur |
+| Méthode | Route | Description | Rôles autorisés |
+| --- | --- | --- | --- |
+| `GET` | `GetUserAsync` | Informations de profil | 👤 Tout utilisateur authentifié |
+| `PATCH` | `UpdatePasswordAsync` | Changement de mot de passe | 👤 Tout utilisateur authentifié |
+| `GET` | `GetRoleAsync` | Rôle de l'utilisateur | 👤 Tout utilisateur authentifié |
  
 ### 👥 Customer (`api/Customer`)
  
-| Méthode | Route | Rôles autorisés |
-| --- | --- | --- |
-| `GET` | `GetAsync` | Admin, Manager, Seller, Mechanic |
-| `GET` | `GetCountAsync` | Admin, Manager, Seller, Mechanic |
-| `GET` | `GetAsync/{id}` | Admin, Manager, Seller, Mechanic |
-| `POST` | `AddAsync` | Admin, Manager, Seller |
-| `PUT` | `UpdateAsync/{id}` | Admin, Manager, Seller |
-| `PATCH` | `DisableAsync/{id}` | Admin, Manager, Seller |
-| `PATCH` | `EnableAsync/{id}` | Admin, Manager, Seller |
+| Méthode | Route | Description | Rôles autorisés |
+| --- | --- | --- | --- |
+| `GET` | `GetAsync` | Liste des clients | Admin, Manager, Seller, Mechanic |
+| `GET` | `GetCountAsync` | Nombre de clients | Admin, Manager, Seller, Mechanic |
+| `GET` | `GetAsync/{id}` | Détail d'un client | Admin, Manager, Seller, Mechanic |
+| `POST` | `AddAsync` | Ajout | Admin, Manager, Seller |
+| `PUT` | `UpdateAsync/{id}` | Modification | Admin, Manager, Seller |
+| `PATCH` | `DisableAsync/{id}` | Désactivation | Admin, Manager, Seller |
+| `PATCH` | `EnableAsync/{id}` | Activation | Admin, Manager, Seller |
  
-### 🧑‍💼 Employee (`api/Employee`) : rôles Admin et Manager
+### 🧑‍💼 Employee (`api/Employee`)
  
-| Méthode | Route | Description |
-| --- | --- | --- |
-| `GET` | `GetAsync` | Liste des employés |
-| `GET` | `GetByRoleIdAsync/{id}` | Employés d'un rôle |
-| `GET` | `GetCountAsync` | Nombre d'employés |
-| `GET` | `GetAsync/{id}` | Détail d'un employé |
-| `POST` | `AddAsync` | Ajout |
-| `PUT` | `UpdateAsync/{id}` | Modification |
-| `PATCH` | `UpdatePasswordAsync/{id}` | Changement de mot de passe |
-| `PATCH` | `DisableAsync/{id}` | Désactivation |
-| `PATCH` | `EnableAsync/{id}` | Activation |
+| Méthode | Route | Description | Rôles autorisés |
+| --- | --- | --- | --- |
+| `GET` | `GetAsync` | Liste des employés | Admin, Manager |
+| `GET` | `GetByRoleIdAsync/{id}` | Liste des employés pour un rôle | Admin, Manager |
+| `GET` | `GetCountAsync` | Nombre d'employés | Admin, Manager |
+| `GET` | `GetAsync/{id}` | Détail d'un employé | Admin, Manager |
+| `POST` | `AddAsync` | Ajout | Admin, Manager |
+| `PUT` | `UpdateAsync/{id}` | Modification | Admin, Manager |
+| `PATCH` | `UpdatePasswordAsync/{id}` | Changement de mot de passe | Admin, Manager |
+| `PATCH` | `DisableAsync/{id}` | Désactivation | Admin, Manager |
+| `PATCH` | `EnableAsync/{id}` | Activation | Admin, Manager |
  
 ### 🏷️ Role (`api/Role`)
  
-| Méthode | Route | Rôles autorisés |
-| --- | --- | --- |
-| `GET` | `GetAsync` | Admin, Manager, Seller, Mechanic |
-| `GET` | `GetByIdAsync/{id}` | Admin, Manager, Seller, Mechanic |
-| `GET` | `GetByEmployeeIdAsync/{id}` | Admin, Manager |
+| Méthode | Route | Description | Rôles autorisés |
+| --- | --- | --- | --- |
+| `GET` | `GetAsync` | Liste des rôles | Admin, Manager, Seller, Mechanic |
+| `GET` | `GetByIdAsync/{id}` | Détail d'un rôle | Admin, Manager, Seller, Mechanic |
+| `GET` | `GetByEmployeeIdAsync/{id}` | Rôle d'un employé | Admin, Manager |
 
 <a id="stock-endpoints"></a>
 
@@ -238,7 +238,7 @@ L'initialisation d'OpenBao est décrite dans [docker.md](../docker.md#-openbao).
 
 ## 💾 Base de données
 
-Les scripts SQL ne sont plus dans le backend : ils se trouvent dans le dossier [`Database/`](../Database/readme.md) à la racine du dépôt.
+Les scripts SQL se trouvent dans le dossier [`Database/`](../Database/readme.md) à la racine du dépôt.
 
 - [`Database/init/`](../Database/init/) : `init.sql` crée la base `bikeshopmanager` puis exécute `init_Persons.sql` et `init_Stock.sql`, dans cet ordre (`init_Shop.sql` est encore désactivé). Les scripts sont idempotents (`IF OBJECT_ID(...) IS NULL`) et sont lancés par le conteneur `bikeshopmanager-db-init`.
 - [`Database/Diagrams/`](../Database/Diagrams/README.md) : diagrammes du schéma, à régénérer avec `dotnet run Database/Diagrams/GenerateDiagrams.cs` après une modification du SQL.

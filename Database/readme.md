@@ -212,9 +212,9 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date d'ajout
         - Date de mise à jour
 
-### Tables du Schéma Magasin
+### Tables du Schéma Gestion commerciale (`Shop`)
 
-    Magasin.Commandes - Fiches de commande d'un client (Devis=Commande avec status Devis)
+    GestionCommerciale.Commandes - Fiches de commande d'un client (Devis=Commande avec status Devis)
         - Id (PK)
         - Id du client (Non Null)
         - Id de l'employé en charge de la commande (Non Null)
@@ -226,7 +226,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date d'ajout
         - Date de mise à jour
     
-    Magasin.CommandeLignes - Lignes d'une commande
+    GestionCommerciale.CommandeLignes - Lignes d'une commande
         - Id (PK)
         - Id de la commande (Non Null)
         - Type de ligne (Non Null) (Article, vélo, main-d'œuvre ?)
@@ -240,7 +240,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Status de l'article (Non Null) (En stock, en commande, inconnu, ...)
         **Check** selon le type de ligne : Article exige l'id de l'article, Vélo exige l'id du vélo et Main-d'œuvre exige le libellé sans id d'article ni de vélo.
 
-    Magasin.BonLivraison - Bons de livraison d'un client
+    GestionCommerciale.BonLivraison - Bons de livraison d'un client
         - Id (PK)
         - Id de la commande (UQ, Non Null)
         - Status (Non Null) (Prêt, Facturé, Annulé)
@@ -248,7 +248,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date d'ajout
         - Date de mise à jour
 
-    Magasin.Ventes
+    GestionCommerciale.Ventes
         - Id (PK)
         - Id du client (Null) (normalement nullable mais devient obligatoire lors de la vente d'un vélo, une facture et une garantie ont besoin d'un client identifié.)
         - Id de l'employé en charge de la vente (Non Null)
@@ -266,7 +266,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Une vente qui contient un vélo doit avoir un id client
         - Le statut de la ligne VeloExemplaire (physique) passe à 'Vendu' uniquement à l'émission de la facture et pas à la création de la vente.
     
-    Magasin.VenteLignes - Lignes d'une vente
+    GestionCommerciale.VenteLignes - Lignes d'une vente
         - Id (PK)
         - Id de la vente (Non Null)
         - Libellé (Non Null)
@@ -276,7 +276,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Id de l'article (Null)
         - Id d'un vélo (physique) (Null) (Un vélo ne peut pas être vendu hors facture)
 
-    Magasin.Factures - Factures d'un client
+    GestionCommerciale.Factures - Factures d'un client
         - Id (PK)
         - Numéro de facture (UQ, Non Null)
         - Status (Non Null) (Émise, payée, annulée)
@@ -285,7 +285,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
         - Date de mise à jour
         - INFO : Retirer le droit DELETE
 
-    Magasin.Paiements - Paiements d'un client
+    GestionCommerciale.Paiements - Paiements d'un client
         - Id (PK)
         - Id de la vente (Null)
         - Id d'une commande (Null) (Pour acomptes)
@@ -300,7 +300,7 @@ dotnet run Database/Diagrams/GenerateDiagrams.cs
 
     **Info** : Le montant déjà payé et le reste à payer sont également calculés sur base de la somme des paiements
 
-    Magasin.AuditLogs - Journal des actions importantes
+    GestionCommerciale.AuditLogs - Journal des actions importantes
         - Id (PK)
         - Id de l'employé (Null) Auteur de l'action
         - Action effectuée (Non Null) (Confirmation d'une commande, Émission d'une facture, Annulation d'une facture, ...)
