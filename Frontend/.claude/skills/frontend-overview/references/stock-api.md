@@ -60,8 +60,26 @@ Les référentiels (Brand, Category, VatRate, Location) doivent donc être charg
 
 ## Interfaces de repository (frontend)
 
-Dans `src/app/appCore/abstraction/repositories/` :
-- `IStockRepository<TResponseDto, TAddDto, TUpdateDto = TAddDto>` : `get`, `getById`, `getByName`, `add`, `update`, `delete`. Implémentée par **toutes** les ressources du stock.
-- `IStockActivableRepository` : `enable`, `disable`. Implémentée **uniquement par Article et BikeModel**.
+Dans `src/app/appCore/abstraction/repositories/stock/` :
+- `base/istock-repository.ts` → `IStockRepository<TResponseDto, TAddDto, TUpdateDto = TAddDto>` : `get`, `getById`, `getByName`, `add`, `update`, `delete`. Implémentée par **toutes** les ressources du stock.
+- `base/istock-activable-repository.ts` → `IStockActivableRepository` : `enable`, `disable`. Implémentée **uniquement par Article et BikeModel**.
+
+Interfaces concrètes : `istock-<resource>-repository.ts` → `IStock<Resource>Repository extends IStockRepository<Stock<Resource>ResponseDto, Stock<Resource>AddDto, Stock<Resource>UpdateDto>` (+ `IStockActivableRepository` pour Article et BikeModel). Correspondance méthode → action : `get`→`GetAsync`, `getById`→`GetByIdAsync/{id}`, `getByName`→`GetByNameAsync/{name}`, `add`→`AddAsync`, `update`→`UpdateAsync/{id}`, `delete`→`DeleteAsync/{id}`, `enable`/`disable`→`EnableAsync`/`DisableAsync/{id}`.
 
 Les méthodes C# internes au backend (`ExistAsync`, `ExistAndDifAsync`, `GetCount`, `GetReferencesAsync`) ne sont pas exposées par l'API, donc absentes côté frontend.
+
+## Services HTTP (frontend)
+
+`src/app/infrastructure/services/stock/stock-<resource>-service.ts` → `Stock<Resource>Service implements IStock<Resource>Repository`, même style que `customer-service.ts` (URL écrite en entier dans chaque méthode, `{ observe: "response" }` pour update/delete/enable/disable, `encodeURIComponent` sur le nom de `getByName`). Les 52 appels ont été vérifiés contre l'OpenAPI le 2026-12-09.
+
+## Types de réponse (confirmés par l'utilisateur, identiques pour toutes les ressources)
+
+| Action | Corps de la réponse | Type côté service |
+| --- | --- | --- |
+| `GetAsync` | tableau de DTOs | `Observable<Stock<Resource>ResponseDto[]>` |
+| `GetByIdAsync/{id}` | un DTO | `Observable<Stock<Resource>ResponseDto>` |
+| `GetByNameAsync/{name}` | tableau de DTOs | `Observable<Stock<Resource>ResponseDto[]>` |
+| `AddAsync` | `int` : id créé | `Observable<number>` |
+| `UpdateAsync`, `DeleteAsync`, `EnableAsync`, `DisableAsync` | `bool` | `Observable<HttpResponse<boolean>>` (`observe: "response"`) |
+
+Codes d'erreur (404, 400, 409…) : non encore documentés.

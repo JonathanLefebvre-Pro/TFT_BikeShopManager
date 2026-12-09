@@ -1,4 +1,4 @@
-import { IStockRepository } from "./istock-repository";
+import { IStockRepository } from "./base/istock-repository";
 import { StockVatRateResponseDto } from "@appCore/dtos/stock/vat-rates/stockVatRateResponseDto";
 import { StockVatRateAddDto } from "@appCore/dtos/stock/vat-rates/stockVatRateAddDto";
 import { StockVatRateUpdateDto } from "@appCore/dtos/stock/vat-rates/stockVatRateUpdateDto";
