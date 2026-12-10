@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 📍 **Revue Shop** | 📜 [Changelog](changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 9 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>48 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 > [!NOTE]

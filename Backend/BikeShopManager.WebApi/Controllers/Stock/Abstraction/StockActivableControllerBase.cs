@@ -6,6 +6,7 @@ using BikeShopManager.AppCore.Interfaces.Mappers;
 using BikeShopManager.Domain.Entities.Shared;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Extensions.Controller;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
@@ -24,7 +25,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("EnableAsync/{id}")]
         [HttpPatch]
-        //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
+        [Authorize(Roles = ("Admin, Manager, Seller"))]
         public virtual async Task<IActionResult> EnableAsync(
             int id,
             CancellationToken cancellationToken
@@ -40,7 +41,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("DisableAsync/{id}")]
         [HttpPatch]
-        //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
+        [Authorize(Roles = ("Admin, Manager, Seller"))]
         public virtual async Task<IActionResult> DisableAsync(
             int id,
             CancellationToken cancellationToken

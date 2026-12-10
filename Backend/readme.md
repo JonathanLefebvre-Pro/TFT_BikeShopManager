@@ -161,9 +161,6 @@ Toutes les routes suivent le format `api/<Contrôleur>/<Action>`.
 
 ### 📦 Stock (`api/Stock/<Entité>`)
 
-> [!WARNING]
-> Les routes du stock sont actuellement **accessibles sans authentification** : les attributs `[Authorize]` sont en commentaire dans `StockControllerBase` et `StockActivableControllerBase`. La colonne « Rôles prévus » donne les rôles [décidés](docs/decisions.md#prises), qui seront appliqués par la tâche [Remettre `[Authorize]` sur le stock](todo.md#d-authorize).
-
 Huit contrôleurs partagent les mêmes routes, héritées de `StockControllerBase` :
 
 | Entité | Route de base | Activation / désactivation |
@@ -177,7 +174,7 @@ Huit contrôleurs partagent les mêmes routes, héritées de `StockControllerBas
 | Emplacement | `api/Stock/Location` | |
 | Taux de TVA | `api/Stock/VatRate` | |
 
-| Méthode | Route | Description | Rôles prévus |
+| Méthode | Route | Description | Rôles autorisés |
 | --- | --- | --- | --- |
 | `GET` | `GetAsync` | Liste complète | Admin, Manager, Seller, Mechanic |
 | `GET` | `GetByIdAsync/{id}` | Détail | Admin, Manager, Seller, Mechanic |
@@ -185,8 +182,8 @@ Huit contrôleurs partagent les mêmes routes, héritées de `StockControllerBas
 | `POST` | `AddAsync` | Ajout | Admin, Manager, Seller |
 | `PUT` | `UpdateAsync/{id}` | Modification | Admin, Manager, Seller |
 | `DELETE` | `DeleteAsync/{id}` | Suppression, refusée (`409 InUse`) si l'élément est encore référencé | Admin |
-| `PATCH` | `EnableAsync/{id}` | Activation (Article et BikeModel uniquement) | ⏸️ à préciser |
-| `PATCH` | `DisableAsync/{id}` | Désactivation (Article et BikeModel uniquement) | ⏸️ à préciser |
+| `PATCH` | `EnableAsync/{id}` | Activation (Article et BikeModel uniquement) | Admin, Manager, Seller |
+| `PATCH` | `DisableAsync/{id}` | Désactivation (Article et BikeModel uniquement) | Admin, Manager, Seller |
 
 > [!NOTE]
 > Le stock utilise `GetByIdAsync/{id}` pour le détail, alors que Customer et Employee utilisent `GetAsync/{id}`.
@@ -198,7 +195,7 @@ Huit contrôleurs partagent les mêmes routes, héritées de `StockControllerBas
  
 - 🔑 **JWT** : un token d'accès de courte durée et un refresh token (cookie `refreshToken`, `HttpOnly`, `Secure`, `SameSite=Strict`).
 - 🔄 **Rotation** : les refresh tokens sont stockés sous forme de hash et remplacés à chaque renouvellement.
-- 🛡️ **Rôles** : `Admin`, `Manager`, `Seller` et `Mechanic`, appliqués par `[Authorize(Roles = ...)]` sur chaque endpoint, **sauf ceux du stock** pour l'instant : voir l'[avertissement](#stock-endpoints) dans les endpoints.
+- 🛡️ **Rôles** : `Admin`, `Manager`, `Seller` et `Mechanic`, appliqués par `[Authorize(Roles = ...)]` sur chaque endpoint, stock compris (rôles du stock : voir les [endpoints](#stock-endpoints)).
 - 🔒 **Mots de passe** hachés avec Argon2.
 - 🌍 **CORS** : seules les origines du client sont autorisées (`localhost` et `127.0.0.1` sur les ports `4200` et `8080`, ainsi que `bikeshopmanager-client:8080`), avec les cookies.
 - 🔐 **HTTPS** : redirection HTTPS activée.

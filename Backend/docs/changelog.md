@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📍 **Changelog** |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 9 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>48 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-09 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans le [todo](../todo.md), les choix et leurs raisons dans les [décisions](decisions.md).
@@ -13,6 +13,10 @@ Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans 
 **Format d'une nouvelle entrée :** sous un titre `## AAAA-MM-JJ` (le créer en haut s'il n'existe pas), une ligne `- [x] **Titre** — ce qui a changé, fichiers principaux, tests.` Pas de roman : 1 à 3 lignes.
 
 ---
+
+## 2026-12-10
+
+- [x] **`[Authorize]` remis sur les routes du stock** — lecture : `Admin, Manager, Seller, Mechanic` ; ajout, modification, activation et désactivation : `Admin, Manager, Seller` ; suppression : `Admin` (`StockControllerBase`, `StockActivableControllerBase`, 8 contrôleurs du stock). Rôles de l'activation décidés le jour même. Reste à vérifier dans [Scalar](tests/scalar-checklist.md#stock-roles).
 
 ## 2026-12-09
 
