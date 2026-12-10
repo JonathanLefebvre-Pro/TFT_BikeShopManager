@@ -25,9 +25,9 @@ function getDeniedReason(roles: readonly UserRoles[]): string {
 export class StockPermissions {
   private readonly authService = inject(AuthService);
 
-  public readonly canAccessReferenceData = computed(() => this.hasAnyRoles(STOCK_REFERENCE_DATA_ROLES));
-  public readonly canWrite = computed(() => this.hasAnyRoles(STOCK_WRITE_ROLES));
-  public readonly canDelete = computed(() => this.hasAnyRoles(STOCK_DELETE_ROLES));
+  public readonly canAccessReferenceData = computed(() => this.authService.hasAnyRoles(STOCK_REFERENCE_DATA_ROLES));
+  public readonly canWrite = computed(() => this.authService.hasAnyRoles(STOCK_WRITE_ROLES));
+  public readonly canDelete = computed(() => this.authService.hasAnyRoles(STOCK_DELETE_ROLES));
 
   // Tooltip of an action button disabled by the role, or null when the role allows the action.
   public readonly writeDeniedReason = computed(() =>
@@ -36,8 +36,4 @@ export class StockPermissions {
   public readonly deleteDeniedReason = computed(() =>
     this.canDelete() ? null : getDeniedReason(STOCK_DELETE_ROLES),
   );
-
-  private hasAnyRoles(roles: readonly UserRoles[]): boolean {
-    return this.authService.hasAnyRoles<UserRoles>(roles);
-  }
 }
