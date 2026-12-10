@@ -98,6 +98,11 @@ Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-0
 - Seule clé unique : l'**EAN** quand il est renseigné (`UX_BikeModels_EAN ... WHERE EAN IS NOT NULL`) ; nom et modèle peuvent être en double. EAN vide → `null` (indispensable : plusieurs `NULL` permis, pas plusieurs `""`).
 - Pas de règle « vente ≥ achat » (contrairement à Article). FK vers Brands, Categories, VatRates ; supprimer un modèle ayant des BikeUnits → 409 `InUse` (supposé).
 
+### Règles BikeUnit (schéma SQL fourni par l'utilisateur, 2026-12-10)
+- `UQ_BikeUnits_SerialNumber` : numéro de série unique sur **toute** la table → message `The serial number "x" is already used by another bike unit !`.
+- `CK_BikeUnits_Status IN ('InStock', 'Reserved', 'Sold')` (sensible à la casse, défaut `InStock`) ; libellés UI via `getStockBikeUnitStatusLabel` (`infrastructure/utilities/stock-bike-unit-utility.ts`).
+- FK vers BikeModels et Locations (pas de `isActive` sur une unité).
+
 ### Règles Category (relevées en appelant l'API)
 - Unicité : **nom + domaine** (`409 AlreadyExists` dans le même domaine, accepté dans l'autre).
 - `domain` insensible à la casse en entrée, renvoyé normalisé (`"article"` → `"Article"`) ; valeurs `Article` | `Bike`.

@@ -1,0 +1,15 @@
+<h1>Add Bike unit</h1>
+
+@if (referentials(); as referentials) {
+  <app-stock-bike-unit-add-panel
+    [bikeModels]="referentials.bikeModels"
+    [brands]="referentials.brands"
+    [locations]="referentials.locations"
+    (onAddStockBikeUnitEvent)="handleAddStockBikeUnit($event)"
+    (onCancelAddStockBikeUnitEvent)="handleCancelAddStockBikeUnit()"
+  />
+} @else if (loadingError()) {
+  <p>Bike models and locations could not be loaded !</p>
+} @else {
+  <p>Loading...</p>
+}

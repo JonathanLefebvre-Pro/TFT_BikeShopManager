@@ -4,6 +4,7 @@ import { User } from '@domain/Shared/user';
 import { StockBrand } from '@domain/Stock/stock-brand';
 import { StockArticle } from '@domain/Stock/stock-article';
 import { StockBikeModel } from '@domain/Stock/stock-bike-model';
+import { StockBikeUnit } from '@domain/Stock/stock-bike-unit';
 import { StockCategory } from '@domain/Stock/stock-category';
 import { StockLocation } from '@domain/Stock/stock-location';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -92,4 +93,12 @@ export const TEST_STOCK_BIKE_MODEL: StockBikeModel = {
   vatRateId: TEST_STOCK_VAT_RATE.id,
   ean: null,
   isActive: true,
+};
+
+export const TEST_STOCK_BIKE_UNIT: StockBikeUnit = {
+  id: 1,
+  bikeModelId: TEST_STOCK_BIKE_MODEL.id,
+  serialNumber: 'WTU123456',
+  locationId: TEST_STOCK_LOCATION.id,
+  status: 'InStock',
 };

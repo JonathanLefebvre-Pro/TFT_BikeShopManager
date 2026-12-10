@@ -1,0 +1,18 @@
+<h1>Edit Bike unit</h1>
+
+@if (editedBikeUnit(); as bikeUnit) {
+  @if (referentials(); as referentials) {
+    <app-stock-bike-unit-edit-panel
+      [bikeUnit]="bikeUnit"
+      [bikeModels]="referentials.bikeModels"
+      [brands]="referentials.brands"
+      [locations]="referentials.locations"
+      (onUpdateStockBikeUnitEvent)="handleUpdateStockBikeUnit($event)"
+      (onCancelUpdateStockBikeUnitEvent)="handleCancelUpdateStockBikeUnit()"
+    />
+  }
+} @else if (loadingError()) {
+  <p>This bike unit could not be loaded !</p>
+} @else {
+  <p>Bike unit details are loading !</p>
+}
