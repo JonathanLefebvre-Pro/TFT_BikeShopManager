@@ -1,0 +1,21 @@
+<form method="post" class="form-panel" [formRoot]="imageForm">
+  <app-form-text-input label="Name : " id="ImageName" [field]="imageForm.imageName" [fieldState]="imageForm.imageName()" />
+  <app-form-text-input label="Url : " id="ImageUrl" [field]="imageForm.url" [fieldState]="imageForm.url()" />
+
+  <div class="preview">
+    @if (previewUrl() === null) {
+      <span>Preview : enter a valid url</span>
+    } @else if (isPreviewBroken()) {
+      <span>Image unavailable</span>
+    } @else {
+      <img [src]="previewUrl()" alt="Preview" referrerpolicy="no-referrer" (error)="handlePreviewError()" />
+    }
+  </div>
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" [value]="submitLabel()" [disabled]="imageForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

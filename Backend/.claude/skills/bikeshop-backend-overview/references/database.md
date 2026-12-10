@@ -1,7 +1,7 @@
 # Database reference
 
-SQL Server 2019, database `TFT_BikeShopManager_WebApi`, accessed with Dapper (raw SQL).
-Scripts : `BikeShopManager.Infrastructure/Database/Db_Schema_{Persons,Stock,Shop}.sql` (+ `readme.md`, in French).
+SQL Server 2019, database `bikeshopmanager`, accessed with Dapper (raw SQL).
+Scripts : `Database/init/init_{Persons,Stock,Shop}.sql` at the repo root, run in that order by `Database/init/init.sql` (idempotent, `IF OBJECT_ID(...) IS NULL`). Description in `Database/readme.md` (in French), diagrams in `Database/Diagrams/`.
 The scripts are the **source of truth** for constraints : re-read the relevant `CREATE TABLE` before
 changing a validator or a query, because this summary can lag behind.
 

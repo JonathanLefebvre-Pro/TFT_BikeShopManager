@@ -1,0 +1,27 @@
+<table>
+  <thead>
+    <tr>
+      @for (header of headers; track $index) {
+        <th scope="col">{{ header }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (vatRate of vatRates(); track vatRate.id) {
+      <app-stock-vat-rate-table-row
+        [vatRate]="vatRate"
+        (onEditStockVatRateEvent)="handleEditStockVatRate($event)"
+        (onDeleteStockVatRateEvent)="handleDeleteStockVatRate($event)"
+      />
+    } @empty {
+      <p>{{ emptyMessage }}</p>
+    }
+  </tbody>
+  <tfoot>
+    @if (maxPagesNumber() > 1) {
+      <input type="button" value="<" [disabled]="currentPageNumber() <= 1" (click)="handleToPreviousPage()" />
+      {{ currentPageNumber() }}/{{ maxPagesNumber() }}
+      <input type="button" value=">" [disabled]="currentPageNumber() >= maxPagesNumber()" (click)="handleToNextPage()" />
+    }
+  </tfoot>
+</table>

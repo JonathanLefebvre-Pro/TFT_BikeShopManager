@@ -1,0 +1,18 @@
+<h1>Edit Bike model</h1>
+
+@if (editedBikeModel(); as bikeModel) {
+  @if (referenceData(); as referenceData) {
+    <app-stock-bike-model-edit-panel
+      [bikeModel]="bikeModel"
+      [brands]="referenceData.brands"
+      [categories]="referenceData.categories"
+      [vatRates]="referenceData.vatRates"
+      (onUpdateStockBikeModelEvent)="handleUpdateStockBikeModel($event)"
+      (onCancelUpdateStockBikeModelEvent)="handleCancelUpdateStockBikeModel()"
+    />
+  }
+} @else if (loadingError()) {
+  <p>This bike model could not be loaded !</p>
+} @else {
+  <p>Bike model details are loading !</p>
+}

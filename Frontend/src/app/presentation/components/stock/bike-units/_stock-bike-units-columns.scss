@@ -1,0 +1,3 @@
+// Grid columns shared by the bike units table header and its rows :
+// Serial number, Bike model, Brand, Location, Status, Actions.
+$columns: minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 7rem 5rem;

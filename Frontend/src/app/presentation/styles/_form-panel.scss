@@ -1,0 +1,40 @@
+// Shared layout for add / edit form panels.
+// Usage : @use 'form-panel' as fp; @include fp.form-panel;
+// The <form> must carry the class "form-panel".
+
+@mixin form-panel($max-width: 500px) {
+    :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        margin-top: 1rem;
+    }
+
+    .form-panel {
+        display: flex;
+        flex-direction: column;
+        max-width: $max-width;
+        gap: 0.5rem;
+        background-color: rgb(204, 204, 204);
+        border-radius: 1rem;
+        padding: 1rem;
+    }
+
+    .form-group-submit {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .error-message {
+        color: red;
+        font-size: 0.8rem;
+        display: none;
+        margin-top: 0.5rem;
+
+        &.active {
+            display: block;
+        }
+    }
+}

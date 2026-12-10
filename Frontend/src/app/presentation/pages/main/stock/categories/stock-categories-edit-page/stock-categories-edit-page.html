@@ -1,0 +1,14 @@
+<h1>Edit Category</h1>
+
+@if (editedCategory(); as category) {
+  <app-stock-category-edit-panel
+    [category]="category"
+    [categories]="categories()"
+    (onUpdateStockCategoryEvent)="handleUpdateStockCategory($event)"
+    (onCancelUpdateStockCategoryEvent)="handleCancelUpdateStockCategory()"
+  />
+} @else if (loadingError()) {
+  <p>This category could not be loaded !</p>
+} @else {
+  <p>Category details are loading !</p>
+}

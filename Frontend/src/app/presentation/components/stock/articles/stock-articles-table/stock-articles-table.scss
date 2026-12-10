@@ -1,0 +1,8 @@
+@use 'data-table' as dt;
+@use '../stock-articles-columns' as cols;
+
+@include dt.table('app-stock-article-table-row', cols.$columns);
+
+:host(.show-purchase-prices) table thead tr {
+    grid-template-columns: cols.$columns-with-purchase;
+}

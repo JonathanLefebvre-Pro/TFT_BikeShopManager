@@ -1,50 +1,66 @@
 ## Project : Backend - AppCore
 
+Cœur applicatif : la logique métier, sans dépendance vers l'Infrastructure ni vers la WebApi. Il ne dépend que de `Domain`.
+
 ## Structure
 
 1. Extensions
 2. Features
     - Commands
-    - Queries
-    - Tokens
-    - Results
-    - Options
-    - Errors
-    - Dispatcher
     - Connection
+    - Dispatcher
+    - Errors
+    - Options
+    - Queries
+    - Results
+    - Tokens
+    - Validators
+    - Vault
 3. Interfaces
+    - Behaviors (pas encore implémenté ni utilisé)
     - Commands
+    - Connection
+    - Controllers
+    - Dispatcher
+    - Dtos
+    - Mappers
     - Queries
     - Repositories
     - Tokens
-    - Dispatcher
-    - Connection
-    - Behaviors (Pas encore implémenté ni utilisé !)
 
 ## Extensions
 
-- DependencyInjection : Utilitaires pour l'ajour des services via l'injection de dépendances.
-- PasswordHash : Utilitaires pour le hashing et la vérification des password.
-- SecurityStamp : Utilitaire permettant de generer un SecurityStamp.
-- UserIdentity : Utilitaires pour la vérification et la comparaison de données utilisateur.
+- **DependencyInjection** : enregistrement des services d'AppCore (dispatcher et décorateurs, handlers…).
+- **EntityValidator** : enregistrement des validateurs d'entité.
+- **PasswordHash** : hachage et vérification des mots de passe (Argon2).
+- **SecurityStamp** : génération d'un security stamp.
+- **Users** : vérification et comparaison des données d'un utilisateur (même identité ou non).
+- **Vault** : lecture d'un secret dans OpenBao.
 
 ## Features
 
-- Commands : Commandes CQS.
-- Queries : Requêtes CQS.
-- Tokens : Services et utilitaires pour le JWT.
-- Results : Implémentation du Result pattern.
-- Options : Modèles de données pour l'Option pattern.
-- Errors : Modèles de données pour l'Error pattern.
-- Dispatcher : Implémentation du service Dispatcher et de ses des decorateurs, permettant l'envoie de commandes et requêtes CQS.
-- Connection : Implémentation du DbSession service permettant la gestion transactionnelle d'actions comme les commandes et requêtes CQS via le TransactionalDispatcherDecorator.
+- **Commands** : commandes CQS (une commande et son handler par fichier), rangées par domaine : `Auth`, `Customers`, `Employees`, `Stock`.
+- **Connection** : `DbSession`, qui partage la connexion et la transaction entre les handlers.
+- **Dispatcher** : le `Dispatcher`, qui envoie les commandes et les requêtes à leur handler, et ses décorateurs :
+    - `TransactionalDispatcherDecorator` : ouvre une transaction, puis la valide ou l'annule selon le résultat ;
+    - `LoggingDispatcherDecorator` : journalise les exceptions attrapées par les handlers.
+- **Errors** : catalogues d'erreurs par domaine (`<Catalogue>Error.<Type>`), convertis en statut HTTP par la WebApi.
+- **Options** : modèles de configuration pour l'Options pattern (JWT, chaînes de connexion, seeder de l'admin).
+- **Queries** : requêtes CQS (une requête et son handler par fichier), rangées par domaine : `Auth`, `Customers`, `Employees`, `Roles`, `Stock`.
+- **Results** : implémentation du Result pattern.
+- **Tokens** : services et utilitaires pour le JWT.
+- **Validators** : validateurs d'entité du stock. Ils vérifient en base l'existence des clés étrangères et les règles métier (domaine d'une catégorie, cycle de catégories…) et produisent une erreur `ValidationError` (`422`).
+- **Vault** : `VaultConfigurationProvider`, qui injecte les secrets d'OpenBao dans la configuration de l'application.
 
 ## Interfaces
 
-- Commands : Interfaces de base pour le système de commandes CQS.
-- Queries : Interfaces de base pour le système de requêtes CQS.
-- Repositories : Interfaces des repositories qui sont implémentés dans la couche Infrastructure.
-- Tokens : Interfaces pour les utilitaires et services JWT.
-- Dispatcher : Interfaces pour le service Dispatcher.
-- Connection : Interface pour le service DbSession.
-- Behaviors : Interface pour le système de behaviors. (Pas encore fonctionnel !)
+- **Behaviors** : interface du système de behaviors (`IPipelineBehavior`). **Pas encore fonctionnel.**
+- **Commands** : interfaces de base des commandes CQS.
+- **Connection** : interface du service `DbSession`.
+- **Controllers** : contrats `AddAsync` et `UpdateAsync` des contrôleurs.
+- **Dispatcher** : interface du dispatcher.
+- **Dtos** : interfaces de base des DTO (ajout, modification, réponse).
+- **Mappers** : interfaces des mappers DTO ↔ entité.
+- **Queries** : interfaces de base des requêtes CQS.
+- **Repositories** : interfaces des repositories, implémentées dans la couche Infrastructure.
+- **Tokens** : interfaces des utilitaires et services JWT.

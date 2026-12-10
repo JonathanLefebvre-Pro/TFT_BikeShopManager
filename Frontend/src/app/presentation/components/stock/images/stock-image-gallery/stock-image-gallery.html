@@ -1,0 +1,80 @@
+<div class="header">
+  <span class="title">Images ({{ images().length }})</span>
+  @if (formMode() === 'closed') {
+    <button
+      type="button"
+      class="add"
+      [disabled]="permissions.writeDeniedReason() !== null"
+      [title]="permissions.writeDeniedReason() ?? 'Add an image'"
+      (click)="handleOpenAddForm()"
+    >
+      + Add image
+    </button>
+  }
+</div>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<ul class="images">
+  @for (image of images(); track image.id) {
+    <li [class.selected]="imageToEdit()?.id === image.id">
+      <a class="thumbnail" [href]="image.url" target="_blank" rel="noopener noreferrer" [title]="image.url">
+        @if (brokenUrls().has(image.url)) {
+          <span class="broken">Image unavailable</span>
+        } @else {
+          <img
+            [src]="image.url"
+            [alt]="image.imageName"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            (error)="handleImageError(image.url)"
+          />
+        }
+      </a>
+      <div class="footer">
+        <span class="name" [title]="image.imageName">{{ image.imageName }}</span>
+        <button
+          type="button"
+          class="edit"
+          [disabled]="permissions.writeDeniedReason() !== null"
+          [title]="permissions.writeDeniedReason() ?? 'Edit'"
+          (click)="handleEditStockImage(image)"
+        >
+          <ng-icon name="matEdit" />
+        </button>
+        <button
+          type="button"
+          class="delete"
+          [disabled]="permissions.deleteDeniedReason() !== null"
+          [title]="permissions.deleteDeniedReason() ?? 'Delete'"
+          (click)="handleDeleteStockImage(image)"
+        >
+          <ng-icon name="matDelete" />
+        </button>
+      </div>
+    </li>
+  } @empty {
+    <li class="empty">No image</li>
+  }
+</ul>
+
+@if (formMode() !== 'closed') {
+  <app-stock-image-form-panel
+    [owner]="owner()"
+    [image]="imageToEdit()"
+    (onSaveStockImageEvent)="handleSaveStockImage($event)"
+    (onCancelStockImageEvent)="handleCancelStockImageForm()"
+  />
+}
+
+<app-confirm-dialog
+  [isOpen]="imageToDelete() !== null"
+  title="Delete image"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockImage()"
+  (onCancelEvent)="handleCancelDeleteStockImage()"
+/>

@@ -1,0 +1,11 @@
+<form method="post" class="form-panel" [formRoot]="vatRateForm">
+  <app-form-text-input label="Label : " id="Label" [field]="vatRateForm.label" [fieldState]="vatRateForm.label()" />
+  <app-form-number-input label="Rate (%) : " id="Rate" [field]="vatRateForm.rate" [fieldState]="vatRateForm.rate()" />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Save" [disabled]="vatRateForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

@@ -1,0 +1,46 @@
+@use 'stock-list-page';
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.status-filters {
+    display: flex;
+    gap: 0.25rem;
+
+    button {
+        border: none;
+        border-radius: 1rem;
+        padding: 0.3rem 0.9rem;
+        cursor: pointer;
+        background-color: rgb(204, 204, 204);
+
+        &:hover {
+            background-color: rgb(170, 170, 170);
+        }
+
+        &.active {
+            color: rgb(240, 240, 240);
+            background-color: grey;
+
+            &[data-status='InStock'] {
+                background-color: oklch(0.5 0.13 150.58);
+            }
+
+            &[data-status='Reserved'] {
+                background-color: oklch(0.6 0.15 60);
+            }
+        }
+    }
+}
+
+.location-filter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}

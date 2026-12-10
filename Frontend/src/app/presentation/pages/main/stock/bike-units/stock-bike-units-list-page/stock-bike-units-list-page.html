@@ -1,0 +1,65 @@
+<div class="title">
+  <h1>Bike units</h1>
+  @if (permissions.canWrite()) {
+    <a class="add-button" [routerLink]="['add']">+ Add</a>
+  }
+</div>
+
+<app-search-input
+  placeholder="Serial number or bike model"
+  (onSearchEvent)="handleSearchStockBikeUnits($event)"
+  (onClearSearchEvent)="handleClearSearchStockBikeUnits()"
+/>
+
+<div class="filters">
+  <div class="status-filters" role="group" aria-label="Status filter">
+    <button type="button" [class.active]="statusFilter() === null" (click)="handleFilterStatus(null)">All</button>
+    @for (filter of statusFilters(); track filter.status) {
+      <button
+        type="button"
+        [class.active]="statusFilter() === filter.status"
+        [attr.data-status]="filter.status"
+        (click)="handleFilterStatus(filter.status)"
+      >
+        {{ filter.label }} ({{ filter.count }})
+      </button>
+    }
+  </div>
+
+  <label class="location-filter">
+    Location :
+    <select (change)="handleFilterLocation($event)">
+      <option value="" [selected]="locationFilter() === null">All locations</option>
+      @for (location of sortedLocations(); track location.id) {
+        <option [value]="location.id" [selected]="locationFilter() === location.id">{{ location.name }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-bike-units-table
+  [bikeUnits]="pagedBikeUnits()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  [bikeModelLabels]="bikeModelLabels()"
+  [bikeModelBrandNames]="bikeModelBrandNames()"
+  [locationNames]="locationNames()"
+  (onEditStockBikeUnitEvent)="handleEditStockBikeUnit($event)"
+  (onDeleteStockBikeUnitEvent)="handleDeleteStockBikeUnit($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="bikeUnitToDelete() !== null"
+  title="Delete bike unit"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockBikeUnit()"
+  (onCancelEvent)="handleCancelDeleteStockBikeUnit()"
+/>

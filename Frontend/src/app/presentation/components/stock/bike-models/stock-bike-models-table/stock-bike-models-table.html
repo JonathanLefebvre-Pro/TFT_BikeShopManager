@@ -1,0 +1,36 @@
+<table>
+  <thead>
+    <tr>
+      @for (header of headers(); track $index) {
+        <th scope="col">{{ header }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (bikeModel of bikeModels(); track bikeModel.id) {
+      <app-stock-bike-model-table-row
+        [bikeModel]="bikeModel"
+        [brandName]="brandNames().get(bikeModel.brandId) ?? null"
+        [categoryPath]="categoryPaths().get(bikeModel.categoryId) ?? null"
+        [vatRate]="vatRates().get(bikeModel.vatRateId) ?? null"
+        [unitsCount]="unitsCounts().get(bikeModel.id) ?? 0"
+        [showPurchasePrices]="showPurchasePrices()"
+        [images]="images().get(bikeModel.id) ?? []"
+        (onStockImagesChangedEvent)="handleStockImagesChanged()"
+        (onEditStockBikeModelEvent)="handleEditStockBikeModel($event)"
+        (onDeleteStockBikeModelEvent)="handleDeleteStockBikeModel($event)"
+        (onEnableStockBikeModelEvent)="handleEnableStockBikeModel($event)"
+        (onDisableStockBikeModelEvent)="handleDisableStockBikeModel($event)"
+      />
+    } @empty {
+      <p>{{ emptyMessage }}</p>
+    }
+  </tbody>
+  <tfoot>
+    @if (maxPagesNumber() > 1) {
+      <input type="button" value="<" [disabled]="currentPageNumber() <= 1" (click)="handleToPreviousPage()" />
+      {{ currentPageNumber() }}/{{ maxPagesNumber() }}
+      <input type="button" value=">" [disabled]="currentPageNumber() >= maxPagesNumber()" (click)="handleToNextPage()" />
+    }
+  </tfoot>
+</table>

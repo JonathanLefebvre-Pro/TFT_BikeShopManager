@@ -1,0 +1,21 @@
+@use 'data-table' as dt;
+@use '../stock-bike-units-columns' as cols;
+
+@include dt.row(cols.$columns);
+
+// Status badge : green = in stock, orange = reserved, grey = sold.
+.status {
+    padding: 0.15rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    color: rgb(240, 240, 240);
+    background-color: grey;
+
+    &[data-status='InStock'] {
+        background-color: oklch(0.5 0.13 150.58);
+    }
+
+    &[data-status='Reserved'] {
+        background-color: oklch(0.6 0.15 60);
+    }
+}

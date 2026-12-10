@@ -1,0 +1,18 @@
+<dialog
+  #dialog
+  aria-labelledby="confirm-dialog-title"
+  (cancel)="handleNativeCancel($event)"
+  (click)="handleBackdropClick($event)"
+>
+  <div class="content">
+    <h2 id="confirm-dialog-title">{{ title() }}</h2>
+    <p>{{ message() }}</p>
+
+    <div class="buttons">
+      <button type="button" class="cancel" (click)="handleCancel()">{{ cancelLabel() }}</button>
+      <button type="button" class="confirm" [class.danger]="danger()" (click)="handleConfirm()">
+        {{ confirmLabel() }}
+      </button>
+    </div>
+  </div>
+</dialog>

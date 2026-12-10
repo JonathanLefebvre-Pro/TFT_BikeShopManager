@@ -1,0 +1,5 @@
+// Grid columns shared by the bike models table header and its rows :
+// Name, Model, Brand, Category, Sale price (incl. VAT), Units, Active, Actions.
+$columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 4rem 7rem;
+// Same + Purchase price (excl. VAT) and VAT rate before the sale price (purchase prices shown).
+$columns-with-purchase: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 4rem 4rem 7rem;

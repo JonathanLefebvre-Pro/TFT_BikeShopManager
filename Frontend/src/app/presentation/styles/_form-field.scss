@@ -1,0 +1,30 @@
+// Shared layout of the form inputs (text, number, select, date) :
+// [label 200px][* 1rem][input / select stretched], validation errors below.
+// Usage : @use 'form-field';
+
+:host {
+    display: flex;
+    flex-direction: column;
+}
+
+div {
+    display: flex;
+    flex: 1;
+    align-items: center;
+}
+
+label {
+    min-width: 200px;
+}
+
+// Always rendered (empty for an optional field) so that the inputs stay aligned.
+.required-mark {
+    width: 1rem;
+    flex-shrink: 0;
+    color: red;
+    font-weight: 600;
+}
+
+input, select {
+    flex-grow: 1;
+}

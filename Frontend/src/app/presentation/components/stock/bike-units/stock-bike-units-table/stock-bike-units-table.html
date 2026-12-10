@@ -1,0 +1,30 @@
+<table>
+  <thead>
+    <tr>
+      @for (header of headers; track $index) {
+        <th scope="col">{{ header }}</th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (bikeUnit of bikeUnits(); track bikeUnit.id) {
+      <app-stock-bike-unit-table-row
+        [bikeUnit]="bikeUnit"
+        [bikeModelLabel]="bikeModelLabels().get(bikeUnit.bikeModelId) ?? null"
+        [brandName]="bikeModelBrandNames().get(bikeUnit.bikeModelId) ?? null"
+        [locationName]="locationNames().get(bikeUnit.locationId) ?? null"
+        (onEditStockBikeUnitEvent)="handleEditStockBikeUnit($event)"
+        (onDeleteStockBikeUnitEvent)="handleDeleteStockBikeUnit($event)"
+      />
+    } @empty {
+      <p>{{ emptyMessage }}</p>
+    }
+  </tbody>
+  <tfoot>
+    @if (maxPagesNumber() > 1) {
+      <input type="button" value="<" [disabled]="currentPageNumber() <= 1" (click)="handleToPreviousPage()" />
+      {{ currentPageNumber() }}/{{ maxPagesNumber() }}
+      <input type="button" value=">" [disabled]="currentPageNumber() >= maxPagesNumber()" (click)="handleToNextPage()" />
+    }
+  </tfoot>
+</table>

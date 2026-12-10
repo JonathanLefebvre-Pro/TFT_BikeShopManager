@@ -1,0 +1,13 @@
+<h1>Edit Brand</h1>
+
+@if (editedBrand(); as brand) {
+  <app-stock-brand-edit-panel
+    [brand]="brand"
+    (onUpdateStockBrandEvent)="handleUpdateStockBrand($event)"
+    (onCancelUpdateStockBrandEvent)="handleCancelUpdateStockBrand()"
+  />
+} @else if (loadingError()) {
+  <p>This brand could not be loaded !</p>
+} @else {
+  <p>Brand details are loading !</p>
+}

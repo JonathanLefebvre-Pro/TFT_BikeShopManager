@@ -1,0 +1,10 @@
+<form (submit)="handleSubmit($event)">
+  <input
+    type="text"
+    [placeholder]="placeholder()"
+    [value]="inputValue()"
+    (input)="inputValue.set($any($event.target).value)"
+  />
+  <input type="submit" value="Search" />
+  <input type="button" value="Clear" (click)="handleClear()" />
+</form>

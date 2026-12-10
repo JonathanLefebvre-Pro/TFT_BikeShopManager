@@ -1,12 +1,13 @@
-<div class="formNumberInput-{{id()}}">
-    <label [for]="id()">{{label()}}</label>
+<div class="formNumberInput-{{ id() }}">
+  <label [for]="id()">{{ label() }}</label>
+  <span class="required-mark" aria-hidden="true">{{ fieldState().required() ? '*' : '' }}</span>
 
-    <input type="number" [id]="id()" [formField]="field()"/>
+  <input type="number" [id]="id()" [step]="step()" [formField]="field()" />
 </div>
 @if (fieldState().invalid() && fieldState().touched()) {
-    <div class="error">
+  <div class="error">
     @for (error of fieldState().errors(); track error.kind) {
-        <span class="error-message">{{ error.message }}</span>
+      <span class="error-message">{{ error.message }}</span>
     }
-    </div>
+  </div>
 }

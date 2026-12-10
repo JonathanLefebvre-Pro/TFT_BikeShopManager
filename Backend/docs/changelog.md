@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📍 **Changelog** |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans le [todo](../todo.md), les choix et leurs raisons dans les [décisions](decisions.md).
@@ -13,6 +13,18 @@ Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans 
 **Format d'une nouvelle entrée :** sous un titre `## AAAA-MM-JJ` (le créer en haut s'il n'existe pas), une ligne `- [x] **Titre** — ce qui a changé, fichiers principaux, tests.` Pas de roman : 1 à 3 lignes.
 
 ---
+
+## 2026-12-10
+
+- [x] **`[Authorize]` remis sur les routes du stock** — lecture : `Admin, Manager, Seller, Mechanic` ; ajout, modification, activation et désactivation : `Admin, Manager, Seller` ; suppression : `Admin` (`StockControllerBase`, `StockActivableControllerBase`, 8 contrôleurs du stock). Rôles de l'activation décidés le jour même. Reste à vérifier dans [Scalar](tests/scalar-checklist.md#stock-roles).
+
+## 2026-12-09
+
+- [x] **Contraintes du schéma Shop corrigées** — `init_Shop.sql` : montants en `DECIMAL(10,2)` comme le stock ; clés étrangères ajoutées (`OrderLines.VatRateId`, `SaleLines.SaleId/ArticleId/BikeUnitId`, `Payments.SaleId/OrderId`) ; contraintes nommées (`CK_OrderLines_Quantity`, `CK_SaleLines_Quantity`, `CK_Payments_Amount`, `UQ_Invoices_InvoiceNumber`) ; nouveaux `CK_SaleLines_SingleProduct`, `CK_Payments_Reference` et index unique filtré `UX_Orders_CommandNumber` ; virgules en trop retirées. Diagrammes régénérés. Revue Shop : points 1.2, 1.6, 1.9 réduits, 1.11 clos.
+- [x] **`Database/readme.md` aligné sur les scripts SQL** — conventions réécrites (nommage, types, préfixes des contraintes et index), tables Persons et Stock décrites avec les vrais noms de colonnes et contraintes.
+- [x] **`init_Shop.sql` idempotent** — schéma créé seulement s'il n'existe pas, chaque `CREATE TABLE` protégé par `IF OBJECT_ID(...) IS NULL`, comme Persons et Stock. Définition des tables inchangée.
+- [x] **Base renommée `BikeShopManagerWebApp` → `bikeshopmanager`** — `Database/init/init*.sql` (aligné sur `DB_NAME` de `compose.yml`), secret OpenBao `bikeshopmanager/db` et docs (Database/readme, Backend/readme, skill backend). Diagrammes régénérés.
+- [x] **Scripts SQL et diagrammes déplacés à la racine** — `sql/` → `Database/init/` (`init.sql`, `init_{Persons,Stock,Shop}.sql`), les anciens `Db_Schema_*.sql` sont supprimés, et les diagrammes sont dans `Database/Diagrams/`. `compose.yml`, `GenerateDiagrams.cs` et les docs (README racine et backend, readme Infrastructure, revue Shop, skills) ont été mis à jour.
 
 ## Historique jusqu'au 2026-12-08 (par thème)
 

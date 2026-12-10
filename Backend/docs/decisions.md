@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📍 **Décisions** | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📜 [Changelog](changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois une décision prise : la déplacer dans [Prises](#prises) avec sa date, et mettre à jour la tâche liée dans le [todo](../todo.md).
@@ -20,6 +20,7 @@ Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois 
 | `1.2` **Erreurs des validateurs d'entité** | Garder `422`, ou `400` comme les erreurs de format ? | — *(une ligne dans `ToStatusCode`)* | — |
 | `1.3` **Suppression d'un article / modèle encore utilisé** | `409` simple (actuel), ou message qui propose de le désactiver (`DisableAsync`) ? | — | — |
 | `1.4` **Déconnexion** | Révoquer les refresh tokens de tous les appareils, ou seulement de l'appareil courant ? | — | Déconnexion incomplète 🟠 |
+| `1.5` **E-mail au client** (bon de livraison prêt) | Envoyer un vrai e-mail, ou le simuler ? | Faux service qui écrit le message dans les logs | Schéma Shop |
 
 Les décisions propres au schéma `Shop` (factures, paiements, FK de `AuditLogs`…) sont dans la [revue du schéma Shop](shop-schema-review.md).
 
@@ -40,4 +41,6 @@ Le détail de chaque mise en œuvre est dans le [changelog](changelog.md).
 | `2.7` **Recherche par nom** | `GetByNameAsync/{name}` renvoie une liste (correspondance exacte) | Plusieurs éléments peuvent porter le même nom |
 | `2.8` **Liste vide** | `200 []` au lieu de `404` (`GetAsync` et `GetByNameAsync`) | Harmoniser les deux routes |
 | `2.9` **Suppression d'un élément encore utilisé** | Vérifier les références avant de supprimer → `409` avec le détail par table | Éviter le `500` de la violation de clé étrangère |
-| `2.10` **Rôles du stock** *(2026-12-08)* | Connexion obligatoire sur toutes les routes du stock. **Lecture** (`GetAsync`, `GetByIdAsync`, `GetByNameAsync`) : `Admin, Manager, Seller, Mechanic` · **ajout et modification** (`AddAsync`, `UpdateAsync`) : `Admin, Manager, Seller` · **suppression** (`DeleteAsync`) : `Admin` seul | — |
+| `2.10` **Rôles du stock** *(2026-12-08)* | Connexion obligatoire sur toutes les routes du stock. **Lecture** (`GetAsync`, `GetByIdAsync`, `GetByNameAsync`) : `Admin, Manager, Seller, Mechanic` · **ajout et modification** (`AddAsync`, `UpdateAsync`) : `Admin, Manager, Seller` · **activation et désactivation** (`EnableAsync`, `DisableAsync`, *2026-12-10*) : `Admin, Manager, Seller`, comme l'ajout et la modification · **suppression** (`DeleteAsync`) : `Admin` seul | — |
+| `2.11` **Devis et commandes d'un vendeur** | Un `Seller` ne modifie que ses propres devis et commandes | Règle d'autorisation du futur schéma `Shop`, à mettre en œuvre avec ses routes |
+| `2.12` **Images du stock** | Priorité basse | N'apportent rien à la démonstration |

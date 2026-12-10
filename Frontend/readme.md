@@ -13,7 +13,7 @@ Client web **Angular** de l'API REST Bike Shop Manager : authentification JWT, g
 > Pour la vue d'ensemble du projet, voir le [README principal](../readme.md). Pour l'API consommée par ce client, voir la [documentation du Backend](../Backend/readme.md).
  
 > [!IMPORTANT]
-> Les pages **Stock** et **Boutique** sont des squelettes en cours de développement.
+> Les pages **Stock** et **Gestion commerciale** sont des squelettes en cours de développement.
 
 ## 📑 Sommaire
  
@@ -35,7 +35,7 @@ Client web **Angular** de l'API REST Bike Shop Manager : authentification JWT, g
 | 👥 | Clients | Liste, ajout, édition | 🟢 Disponible |
 | 🧑‍💼 | Employés | Liste, ajout, édition, profil | 🟢 Disponible |
 | 📦 | Stock | Page squelette | 🚧 En cours |
-| 🛒 | Boutique | Page squelette | 🚧 En cours |
+| 🛒 | Gestion commerciale | Page squelette (devis, commandes, ventes, factures, paiements) | 🚧 En cours |
 
 ## 🧱 Stack technique
  
@@ -85,7 +85,7 @@ Des alias de chemins sont définis dans `tsconfig.json` : `@/`, `@appCore/`, `@d
 | `/main/customers` | Clients : `list`, `add`, `edit/:id` | `AuthGuard` |
 | `/main/employees` | Employés : `list`, `add`, `edit/:id`, `profile` | `AuthGuard` |
 | `/main/stock` | Stock | `AuthGuard` |
-| `/main/shop` | Boutique | `AuthGuard` |
+| `/main/shop` | Gestion commerciale | `AuthGuard` |
 | `/error` | Page d'erreur | Aucune |
  
 `/main` redirige par défaut vers la liste des clients.

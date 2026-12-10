@@ -1,0 +1,68 @@
+<tr [class.inactive]="!article().isActive" (click)="handleToggleDetails()">
+  <th scope="row">{{ article().name }}</th>
+  <td>{{ brandName() | emptyStringPlaceholder }}</td>
+  <td>{{ categoryPath() | emptyStringPlaceholder }}</td>
+  @if (showPurchasePrices()) {
+    <td class="purchase">{{ article().purchasePriceExclVat | currency: 'EUR' }}</td>
+    <td class="purchase">{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</td>
+  }
+  <td>{{ article().salePriceInclVat | currency: 'EUR' }}</td>
+  <td [class.low-stock]="isLowStock()" [title]="isLowStock() ? 'At or below the minimum quantity (' + article().minQuantity + ')' : ''">
+    {{ article().availableQuantity }}
+  </td>
+  <td><input type="checkbox" disabled [checked]="article().isActive" /></td>
+  <td class="actionButtons">
+    @if (article().isActive) {
+      <button
+        type="button"
+        class="disable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Disable'"
+        (click)="handleDisableStockArticle($event)"
+      >
+        <ng-icon name="matToggleOff" />
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="enable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Enable'"
+        (click)="handleEnableStockArticle($event)"
+      >
+        <ng-icon name="matToggleOn" />
+      </button>
+    }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null || !article().isActive"
+      [title]="permissions.writeDeniedReason() ?? (article().isActive ? 'Edit' : 'Enable the article before editing it')"
+      (click)="handleEditStockArticle($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteBlockedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteBlockedReason() ?? 'Delete'"
+      (click)="handleDeleteStockArticle($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
+  </td>
+</tr>
+@if (displayDetails()) {
+  <div class="details">
+    <label>Description : <span>{{ article().description | emptyStringPlaceholder }}</span></label>
+    <label>EAN : <span>{{ article().ean | emptyStringPlaceholder }}</span></label>
+    <label>Min quantity : <span>{{ article().minQuantity }}</span></label>
+    <label>Max quantity : <span>{{ article().maxQuantity ?? '-' }}</span></label>
+    <app-stock-image-gallery
+      [images]="images()"
+      [owner]="imageOwner()"
+      (onStockImagesChangedEvent)="handleStockImagesChanged()"
+    />
+  </div>
+}

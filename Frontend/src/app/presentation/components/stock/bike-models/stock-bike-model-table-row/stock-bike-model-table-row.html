@@ -1,0 +1,65 @@
+<tr [class.inactive]="!bikeModel().isActive" (click)="handleToggleDetails()">
+  <th scope="row">{{ bikeModel().name }}</th>
+  <td>{{ bikeModel().model }}</td>
+  <td>{{ brandName() | emptyStringPlaceholder }}</td>
+  <td>{{ categoryPath() | emptyStringPlaceholder }}</td>
+  @if (showPurchasePrices()) {
+    <td class="purchase">{{ bikeModel().purchasePriceExclVat | currency: 'EUR' }}</td>
+    <td class="purchase">{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</td>
+  }
+  <td>{{ bikeModel().salePriceInclVat | currency: 'EUR' }}</td>
+  <td>{{ unitsCount() }}</td>
+  <td><input type="checkbox" disabled [checked]="bikeModel().isActive" /></td>
+  <td class="actionButtons">
+    @if (bikeModel().isActive) {
+      <button
+        type="button"
+        class="disable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Disable'"
+        (click)="handleDisableStockBikeModel($event)"
+      >
+        <ng-icon name="matToggleOff" />
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="enable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Enable'"
+        (click)="handleEnableStockBikeModel($event)"
+      >
+        <ng-icon name="matToggleOn" />
+      </button>
+    }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null || !bikeModel().isActive"
+      [title]="permissions.writeDeniedReason() ?? (bikeModel().isActive ? 'Edit' : 'Enable the bike model before editing it')"
+      (click)="handleEditStockBikeModel($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteBlockedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteBlockedReason() ?? 'Delete'"
+      (click)="handleDeleteStockBikeModel($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
+  </td>
+</tr>
+@if (displayDetails()) {
+  <div class="details">
+    <label>Description : <span>{{ bikeModel().description | emptyStringPlaceholder }}</span></label>
+    <label>EAN : <span>{{ bikeModel().ean | emptyStringPlaceholder }}</span></label>
+    <app-stock-image-gallery
+      [images]="images()"
+      [owner]="imageOwner()"
+      (onStockImagesChangedEvent)="handleStockImagesChanged()"
+    />
+  </div>
+}

@@ -1,0 +1,10 @@
+<form method="post" class="form-panel" [formRoot]="brandForm">
+  <app-form-text-input label="Name : " id="Name" [field]="brandForm.name" [fieldState]="brandForm.name()" />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Add" [disabled]="brandForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

@@ -41,7 +41,10 @@
 	// Configure tool-specific properties.
 	"customizations": {
 		"vscode": {
-			"extensions": ["Angular.ng-template"],
+			"extensions": [
+				"Angular.ng-template", 
+				"Anthropic.claude-code"
+			],
 			"settings": {
 				"remote.autoForwardPorts": false
 			}

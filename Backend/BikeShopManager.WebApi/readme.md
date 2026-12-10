@@ -1,5 +1,7 @@
 # Project : Backend - WebApi
 
+Projet de démarrage de l'API (`Program.cs`).
+
 ## Structure
 
 1. Controllers
@@ -7,48 +9,62 @@
 3. Extensions
 4. Mappers
 5. Properties
-6. Seeders
+6. ScalarAttributes
+7. Seeders
+8. Validators
 
-## Controlleurs
+## Contrôleurs
 
-Les controlleurs sont les point d'entrée de l'API.
+Les contrôleurs sont les points d'entrée de l'API. La liste des routes et des rôles est dans le [readme du backend](../readme.md#-endpoints).
 
-L'AuthController contient les endpoints d'authentification (Login, Logout, Refresh) qui n'ont pas besoin d'un role pour être accessibles ni d'être authentifié.
+- **AuthController** : endpoints d'authentification (Login, Logout, Refresh). Ils sont accessibles sans être authentifié et sans rôle.
+- **AuthUserController** : données de l'utilisateur authentifié, par exemple récupérer ses informations de profil ou changer son mot de passe. L'utilisateur doit être authentifié, mais aucun rôle particulier n'est requis : il est identifié par son token.
+- **EmployeeController** : données des employés. Réservé aux rôles Admin et Manager.
+- **CustomerController** : gestion des clients, accessible aux utilisateurs authentifiés disposant du rôle adéquat pour chaque endpoint.
+- **RoleController** : données des rôles, accessible aux utilisateurs authentifiés disposant du rôle adéquat.
+- **Stock** : un contrôleur par entité du stock (`api/Stock/<Entité>`). Les routes communes sont héritées de deux classes de base dans `Stock/Abstraction` :
+    - `StockControllerBase` : lecture, recherche par nom et suppression ;
+    - `StockActivableControllerBase` : ajoute l'activation et la désactivation (Article et BikeModel).
 
-L'AuthUserController gère les accès pour les données relative à l'utilisateur authentifié. Par exemple, récuperer ses informations de profil et changer son mot de passe. L'utilisateur à besoin d'être authentifié, n'a pas besoin de rôle ou permission spécifique, mais sera identifié via son token.
-
-L'EmployeeController permet l'accès aux données des employés. Seul les utilisateur authentifiés et disposant du role et des permissions suffisantes sont autorisé à y faire appel.
-
-Le CustomerController permet la gestion des données clients et est accessible aux utilisateurs authentifiés et disposant du rôle et ou des permissions adéquates à chaque endpoint.
-
-Le RoleController gère l'accès aux données de rôles et n'est accessible qu'aux utilisateurs authentifiés et disposant du rôle et ou des permissions adéquates.
+> [!WARNING]
+> Les routes du stock ne sont pas encore protégées par `[Authorize]` : voir le [readme du backend](../readme.md#stock-endpoints).
 
 ## DTO
 
-Les DTO sont les modèles de données d'entrée ou de sortie de l'API.
-Un DTO est converti en Json par le backend et envoyé vers le client.
-Quand le backend reçoit un Json en retour, il converti les données du body sous forme de DTO.
+Les DTO sont les modèles de données d'entrée ou de sortie de l'API, rangés par domaine (`Auth`, `AuthUser`, `Customers`, `Employees`, `Roles`, `Shared`, `Stock`). Chaque entité a des DTO séparés pour l'ajout, la modification et la réponse.
+
+Le backend convertit un DTO en JSON avant de l'envoyer au client. À l'inverse, il convertit le JSON reçu dans le body d'une requête en DTO.
 
 ## Extensions
 
-Connection : Ajout des options et de la configuration de connection.
-
-Controller : Méthodes utilitaires pour ControllerBase. (Classe de base pour les controlleurs)
-
-Cors : Configuration du système CORS. (Cross Origin Resource Sharing)
-
-Jwt : Ajout des options et de la configuration pour le Json Web Token.
-
-Seeding : Ajout des options et des services pour le seeding de données au démarrage de l'application.
+- **Connection** : options et configuration de la connexion à la base.
+- **ControllerBase** : méthodes utilitaires pour les contrôleurs, dont la conversion d'une erreur en statut HTTP.
+- **Cors** : configuration du CORS (Cross-Origin Resource Sharing).
+- **DtoValidator** : enregistrement des validateurs de DTO.
+- **GlobalExceptionHandler** : rattrape les exceptions non gérées, les journalise et renvoie une `500` générique.
+- **Jwt** : options et configuration du JSON Web Token.
+- **Mappers** : enregistrement des mappers.
+- **OpenApi** : regroupement des contrôleurs par thème (tag groups) dans le document OpenAPI affiché par Scalar.
+- **Seeding** : options et services de seeding des données au démarrage.
+- **Validator** : règles de validation réutilisables par les validateurs de DTO (date de naissance, EAN-13, URL…).
+- **Vault** : chargement des secrets depuis OpenBao au démarrage.
 
 ## Mappers
 
-Classes utilitaires permettants la conversion de DTO en Entité ou l'inverse.
+Classes utilitaires qui convertissent un DTO en entité, ou l'inverse. Les mappers du stock sont dans `Mappers/Stock`.
 
 ## Properties
 
-Json contenant les settings de démarrage de l'application.
+`launchSettings.json` : profils de démarrage de l'application.
+
+## ScalarAttributes
+
+`TagGroupAttribute` : regroupe les contrôleurs par thème dans l'interface Scalar.
 
 ## Seeders
 
-Services permettant l'injection de données dans la DB au démarrage de l'application.
+Services qui insèrent des données en base au démarrage de l'application. `AdminSeederHostedService` crée le compte administrateur à partir de la section `AdminSeeder` de la configuration.
+
+## Validators
+
+Validateurs FluentValidation des DTO, rangés par domaine. Ils vérifient le format des données (champs obligatoires, longueurs, EAN, URL…) et renvoient `400` en cas d'erreur. Les règles qui demandent un accès à la base sont vérifiées ensuite par les validateurs d'entité d'`AppCore`.

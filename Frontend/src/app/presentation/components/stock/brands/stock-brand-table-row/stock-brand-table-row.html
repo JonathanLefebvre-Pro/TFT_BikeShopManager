@@ -1,0 +1,23 @@
+<tr>
+  <th scope="row">{{ brand().name }}</th>
+  <td class="actionButtons">
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null"
+      [title]="permissions.writeDeniedReason() ?? 'Edit'"
+      (click)="handleEditStockBrand($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? 'Delete'"
+      (click)="handleDeleteStockBrand($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
+  </td>
+</tr>

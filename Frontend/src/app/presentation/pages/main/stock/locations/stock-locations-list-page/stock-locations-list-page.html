@@ -1,0 +1,36 @@
+<div class="title">
+  <h1>Locations</h1>
+  @if (permissions.canWrite()) {
+    <a class="add-button" [routerLink]="['add']">+ Add</a>
+  }
+</div>
+
+<app-search-input
+  placeholder="Location name"
+  (onSearchEvent)="handleSearchStockLocations($event)"
+  (onClearSearchEvent)="handleClearSearchStockLocations()"
+/>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-locations-table
+  [locations]="pagedLocations()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  (onEditStockLocationEvent)="handleEditStockLocation($event)"
+  (onDeleteStockLocationEvent)="handleDeleteStockLocation($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="locationToDelete() !== null"
+  title="Delete location"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockLocation()"
+  (onCancelEvent)="handleCancelDeleteStockLocation()"
+/>

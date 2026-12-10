@@ -20,6 +20,7 @@
       "@infrastructure/*": ["./src/app/infrastructure/*"],
       "@presentation/*": ["./src/app/presentation/*"],
       "@components/*": ["./src/app/presentation/components/*"],
+      "@pages/*": ["./src/app/presentation/pages/*"],
       "@directives/*": ["./src/app/presentation/directives/*"],
       "@forms/*": ["./src/app/presentation/forms/*"],
       "@mappers/*": ["./src/app/presentation/mappers/*"],

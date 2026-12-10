@@ -48,7 +48,7 @@ WebApi ──► Infrastructure ──► AppCore ──► Domain
 
 - **Domain** : entities only (`Entities/{Auth,Customers,Employees,Roles,Shared,Stock}`). `EntityBase` (Id), `IAudit` (CreatedAt/UpdatedAt), `IActivable` (IsActive), `StockEntityBase`. Stock entities implement `IEquatable<T>` + `==` / `!=`. Enums live next to their entity (`ECategoryDomain`, `EBikeUnitStatus`), but the entity stores the **string**.
 - **AppCore** : `Features/{Commands,Queries}/<Area>/` (one record + one handler per file), `Features/{Dispatcher,Results,Errors,Validators,Connection,Tokens,Vault,Options}`, `Interfaces/*`. Repository **interfaces** live here.
-- **Infrastructure** : repository implementations (`Services/Repositories`, `Services/Repositories/Stock` + `Abstraction` base classes) and the SQL schema scripts (`Database/*.sql`).
+- **Infrastructure** : repository implementations (`Services/Repositories`, `Services/Repositories/Stock` + `Abstraction` base classes). The SQL scripts are **not** in the backend: they live at the repo root in `Database/init/` (see `references/database.md`).
 - **WebApi** : `Controllers` (+ `Controllers/Stock/Abstraction`), `Dtos/<Area>`, `Mappers/<Area>`, `Validators/<Area>`, `Extensions` (DI, Vault, JWT, CORS, OpenAPI, `ValidatorExtensions`), `Seeders` (default admin), `ScalarAttributes` (`[TagGroup]`).
 
 ## 3. Request flow (the thing to keep in mind)
@@ -113,7 +113,7 @@ A new stock entity therefore needs **no manual DI registration**; a new Persons 
 - **Nullable optional fields** : `null` means "not provided"; an empty string is usually rejected.
 - **Line endings** : most `.cs` / `.md` files are **CRLF**. Prefer the Edit tool; `sed` patterns anchored on `$` silently miss. Keep CRLF when rewriting a file.
 - **Formatting** : CSharpier style (4 spaces, trailing commas in multi-line initializers).
-- **Schema changes** (`Database/*.sql`) and anything touching existing data : propose and ask before doing it.
+- **Schema changes** (`Database/init/*.sql` at the repo root) and anything touching existing data : propose and ask before doing it.
 
 ## 7. Tests
 
@@ -130,7 +130,7 @@ A new stock entity therefore needs **no manual DI registration**; a new Persons 
 
 ## 8. Running the app
 
-Inside the dev container : unseal the Vault, then
+Inside the dev container : unseal the Vault (the user runs `./unseal_vault.sh` from the repo root on the host; it holds the dev unseal keys and must be edited if they change), then
 `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile` → `https://localhost:7105/scalar`.
 Never copy secrets (JWT secret, connection strings, Vault tokens) from `readme.md` or settings into code, docs or messages.
 

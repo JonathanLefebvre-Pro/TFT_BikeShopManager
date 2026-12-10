@@ -8,6 +8,7 @@ using BikeShopManager.AppCore.Interfaces.Mappers;
 using BikeShopManager.Domain.Entities.Stock;
 using BikeShopManager.WebApi.Extensions.Controller;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
@@ -25,7 +26,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("GetAsync")]
         [HttpGet]
-        //[Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
+        [Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
         public virtual async Task<IActionResult> GetAsync(
             [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
             CancellationToken cancellationToken
@@ -47,6 +48,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("GetByIdAsync/{id}")]
         [HttpGet]
+        [Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
         public virtual async Task<IActionResult> GetByIdAsync(
             int id,
             [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
@@ -69,6 +71,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("GetByNameAsync/{name}")]
         [HttpGet]
+        [Authorize(Roles = ("Admin, Manager, Seller, Mechanic"))]
         public virtual async Task<IActionResult> GetByNameAsync(
             string name,
             [FromServices] IDtoMapper<TEntity, IResponseDto<TEntity>> ResponseDtoMapper,
@@ -92,6 +95,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock.Abstraction
 
         [Route("DeleteAsync/{id}")]
         [HttpDelete]
+        [Authorize(Roles = ("Admin"))]
         public virtual async Task<IActionResult> DeleteAsync(
             int id,
             CancellationToken cancellationToken

@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📍 **To-do** | ⚖️ [Décisions](docs/decisions.md) | 🧪 [Tests Scalar](docs/tests/scalar-checklist.md) | 🛒 [Revue Shop](docs/shop-schema-review.md) | 📜 [Changelog](docs/changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 8 · ⚪ 3</sub> | <sub>4 en attente</sub> | <sub>3 / 50 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>43 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-08 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 > **Objectif de la phase actuelle : stabiliser le backend avant la gestion du stock dans le frontend.**
@@ -18,7 +18,7 @@
 
 ## 1. 🔴 Maintenant
 
-- [ ] `1.1` **Remettre `[Authorize]` sur les routes du stock** — rôles [décidés](docs/decisions.md#prises) · [détail](#d-authorize)
+- [ ] `1.1` **Scalar : rôles du stock** — `[Authorize]` remis, vérifier `401` sans jeton et `403` avec un mauvais rôle · [checklist](docs/tests/scalar-checklist.md#stock-roles)
 - [ ] `1.2` **Scalar : suppression dans le stock** — les 6 requêtes `GetReferencesAsync` n'ont jamais tourné sur SQL Server · [checklist](docs/tests/scalar-checklist.md#delete)
 - [ ] `1.3` **Scalar : catégories** — propre parent, doublons, domaine, cycles, éléments rattachés · [checklist](docs/tests/scalar-checklist.md#categories)
 - [ ] `1.4` **Scalar : authentification** · [checklist](docs/tests/scalar-checklist.md#auth)
@@ -31,7 +31,7 @@
 - [ ] `2.4` **Filtre actif / inactif** des articles et des modèles — `GetAsync` renvoie aussi les éléments désactivés
 - [ ] `2.5` **Déconnexion incomplète** (`LogoutUserCommandHandler`, deux `#warning`) · [détail](#d-logout)
 - [ ] `2.6` **Tests unitaires des validateurs Persons : compléter la couverture** · [détail](#d-tests-persons)
-- [ ] `2.7` **Ordre d'exécution des scripts SQL** — Shop doit passer après Stock et Persons, l'ordre alphabétique fait l'inverse · [détail](docs/shop-schema-review.md#sql-order)
+- [ ] `2.7` **Ordre d'exécution des scripts SQL** — Shop doit passer après Stock et Persons : `Database/init/init.sql` les enchaîne déjà dans cet ordre, à vérifier en activant Shop · [détail](docs/shop-schema-review.md#sql-order)
 - [ ] `2.8` **Scalar : article / modèle, image, recherche par nom** · [checklist](docs/tests/scalar-checklist.md#article)
 - [ ] `2.9` **Scalar : client / employé** (3 cas sur 8 déjà vérifiés) · [checklist](docs/tests/scalar-checklist.md#persons)
 
@@ -44,31 +44,22 @@
 - [ ] `3.5` **Listes paginées clients / employés : `User` manquant et N+1** · [détail](#d-n-plus-1)
 - [ ] `3.6` **Pagination et recherche partielle dans les listes du stock** · [détail](#d-pagination)
 - [ ] `3.7` **Scalar : taux de TVA / exemplaire** · [checklist](docs/tests/scalar-checklist.md#vat)
-- [ ] `3.8` **Revue du schéma Shop** — 10 points (+ 2 idées) à reprendre avant d'écrire le code du Shop · [revue](docs/shop-schema-review.md)
+- [ ] `3.8` **Revue du schéma Shop** — 11 points (+ 2 idées) à reprendre avant d'écrire le code du Shop · [revue](docs/shop-schema-review.md)
+- [ ] `3.9` **Index manquants sur des clés étrangères du stock** — `Stock.Articles(VatRateId)`, `Stock.BikeModels(VatRateId)`, `Stock.BikeUnits(LocationId)` (sans effet sur une base existante : script idempotent, voir `Database/readme.md`)
+- [ ] `3.10` **Protéger les exemplaires vendus ou réservés dans l'API** — supprimer / désactiver un `BikeUnit` `Sold`, ou supprimer un `BikeUnit` `Reserved`, n'est empêché que par le front · [détail](#d-bikeunit-sold)
 
 ## 4. ⚪ Idées (seulement si besoin)
 
 - [ ] `4.1` **Validateur de catégorie : performances** — charge des tables entières puis filtre en mémoire · [détail](#d-category-perf)
 - [ ] `4.2` **Aligner le SQL sur `SalePriceInclVat > 0`** · [détail](#d-sale-price)
 - [ ] `4.3` **`AuthUserUpdatePasswordDto`** — refuser un `NewPassword` identique à `OldPassword`
+- [ ] `4.4` **Extensions de la gestion commerciale** — notes de crédit (corriger une facture émise), fournisseurs et commandes fournisseurs, mouvements de stock détaillés, garanties / retours / atelier, livraisons partielles
 
 ---
 
 <a id="details"></a>
 
 ## 5. 📎 Détails
-
-<a id="d-authorize"></a>
-
-### 1.1 Remettre `[Authorize]` sur le stock
-
-`[Authorize]` est en commentaire dans `StockControllerBase` et `StockActivableControllerBase`, et absent des `AddAsync` / `UpdateAsync` des 8 contrôleurs du stock : n'importe qui peut ajouter, modifier, supprimer, activer ou désactiver du stock sans jeton.
-- Remettre les attributs selon la [décision](docs/decisions.md#prises) du 2026-12-08 :
-  - lecture (`GetAsync`, `GetByIdAsync`, `GetByNameAsync`) : `Admin, Manager, Seller, Mechanic` ;
-  - ajout et modification (`AddAsync`, `UpdateAsync`) : `Admin, Manager, Seller` ;
-  - suppression (`DeleteAsync`) : `Admin` seul ;
-  - activation / désactivation (`EnableAsync`, `DisableAsync`) : ⏸️ rôles à préciser.
-- Puis refaire la [checklist Scalar](docs/tests/scalar-checklist.md) en étant connecté, et vérifier `401` (sans jeton) et `403` (mauvais rôle).
 
 <a id="d-email"></a>
 
@@ -118,6 +109,16 @@ Seul le refresh token envoyé est révoqué :
 
 Elles existent pour les clients et les employés (`PageResponse`), pas pour le stock. Pas gênant tant qu'il y a quelques centaines d'articles.
 - Recherche partielle : `LIKE '%name%'` au lieu de la correspondance exacte de `GetByNameAsync/{name}`.
+
+<a id="d-bikeunit-sold"></a>
+
+### 3.10 Exemplaire vendu ou réservé : suppression et désactivation
+
+Aujourd'hui, seule l'interface du front protège ces exemplaires : un appel direct à l'API (`DeleteAsync`, `DisableAsync` de `StockBikeUnitController`) passe.
+- `Sold` : un `BikeUnit` vendu ne doit être ni supprimé ni désactivé (il devra rester lié à sa vente).
+- `Reserved` : un `BikeUnit` réservé ne doit pas être supprimé.
+- Vérifier le statut côté API avant ces actions, et renvoyer une erreur métier claire (`409`) au lieu de les exécuter.
+- Ajouter les tests unitaires et les cas Scalar correspondants.
 
 <a id="d-category-perf"></a>
 
