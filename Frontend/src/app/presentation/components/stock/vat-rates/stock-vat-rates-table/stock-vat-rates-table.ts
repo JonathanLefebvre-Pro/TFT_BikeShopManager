@@ -19,7 +19,7 @@ export class StockVatRatesTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Label', 'Rate', 'Actions'];
+  protected readonly headers: string[] = ['Label', 'Rate', 'Actions'];
 
   protected handleEditStockVatRate(id: number) {
     this.onEditStockVatRateEvent.emit(id);

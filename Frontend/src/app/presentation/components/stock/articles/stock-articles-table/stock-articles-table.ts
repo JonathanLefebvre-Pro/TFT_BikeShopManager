@@ -34,7 +34,6 @@ export class StockArticlesTable {
 
   protected readonly emptyMessage = 'There is nothing to display !';
   protected readonly headers = computed<string[]>(() => [
-    '#',
     'Name',
     'Brand',
     'Category',

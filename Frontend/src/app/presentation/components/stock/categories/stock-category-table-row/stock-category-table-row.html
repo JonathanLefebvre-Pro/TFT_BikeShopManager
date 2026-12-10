@@ -1,6 +1,5 @@
 <tr>
-  <th scope="row">{{ category().id }}</th>
-  <td>{{ category().name }}</td>
+  <th scope="row">{{ category().name }}</th>
   <td>{{ category().domain }}</td>
   <td>{{ parentPath() | emptyStringPlaceholder }}</td>
   <td class="description" [title]="category().description ?? ''">{{ category().description | emptyStringPlaceholder }}</td>

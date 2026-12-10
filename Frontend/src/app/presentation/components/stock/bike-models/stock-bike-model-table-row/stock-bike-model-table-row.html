@@ -1,6 +1,5 @@
 <tr [class.inactive]="!bikeModel().isActive" (click)="handleToggleDetails()">
-  <th scope="row">{{ bikeModel().id }}</th>
-  <td>{{ bikeModel().name }}</td>
+  <th scope="row">{{ bikeModel().name }}</th>
   <td>{{ bikeModel().model }}</td>
   <td>{{ brandName() | emptyStringPlaceholder }}</td>
   <td>{{ categoryPath() | emptyStringPlaceholder }}</td>

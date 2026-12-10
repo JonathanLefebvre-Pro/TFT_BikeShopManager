@@ -22,8 +22,8 @@ describe('StockArticleTableRow', () => {
     await fixture.whenStable();
   });
 
-  // td : Name, Brand, Category, [Purchase, VAT], Price, Stock... (purchase columns shown by default)
-  const stockCell = () => fixture.nativeElement.querySelectorAll('td')[6] as HTMLElement;
+  // th : Name ; td : Brand, Category, [Purchase, VAT], Price, Stock... (purchase columns shown by default)
+  const stockCell = () => fixture.nativeElement.querySelectorAll('td')[5] as HTMLElement;
   const purchaseCells = () => fixture.nativeElement.querySelectorAll('td.purchase') as NodeListOf<HTMLElement>;
 
   it('should create', () => {

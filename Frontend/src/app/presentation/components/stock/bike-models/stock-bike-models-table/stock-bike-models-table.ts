@@ -36,7 +36,6 @@ export class StockBikeModelsTable {
 
   protected readonly emptyMessage = 'There is nothing to display !';
   protected readonly headers = computed<string[]>(() => [
-    '#',
     'Name',
     'Model',
     'Brand',

@@ -23,7 +23,7 @@ export class StockBikeUnitsTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Serial number', 'Bike model', 'Brand', 'Location', 'Status', 'Actions'];
+  protected readonly headers: string[] = ['Serial number', 'Bike model', 'Brand', 'Location', 'Status', 'Actions'];
 
   protected handleEditStockBikeUnit(id: number) {
     this.onEditStockBikeUnitEvent.emit(id);

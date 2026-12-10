@@ -1,5 +1,5 @@
 // Grid columns shared by the articles table header and its rows :
-// #, Name, Brand, Category, Sale price (incl. VAT), Stock, Active, Actions.
-$columns: 3rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 5rem 4rem 7rem;
+// Name, Brand, Category, Sale price (incl. VAT), Stock, Active, Actions.
+$columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 5rem 4rem 7rem;
 // Same + Purchase price (excl. VAT) and VAT rate before the sale price (purchase prices shown).
-$columns-with-purchase: 3rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 5rem 4rem 7rem;
+$columns-with-purchase: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 5rem 4rem 7rem;

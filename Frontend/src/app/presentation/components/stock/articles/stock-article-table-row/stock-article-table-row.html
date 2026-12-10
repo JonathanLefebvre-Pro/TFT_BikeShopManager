@@ -1,6 +1,5 @@
 <tr [class.inactive]="!article().isActive" (click)="handleToggleDetails()">
-  <th scope="row">{{ article().id }}</th>
-  <td>{{ article().name }}</td>
+  <th scope="row">{{ article().name }}</th>
   <td>{{ brandName() | emptyStringPlaceholder }}</td>
   <td>{{ categoryPath() | emptyStringPlaceholder }}</td>
   @if (showPurchasePrices()) {

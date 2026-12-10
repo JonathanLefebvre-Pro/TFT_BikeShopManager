@@ -19,7 +19,7 @@ export class StockLocationsTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Name', 'Actions'];
+  protected readonly headers: string[] = ['Name', 'Actions'];
 
   protected handleEditStockLocation(id: number) {
     this.onEditStockLocationEvent.emit(id);

@@ -19,7 +19,7 @@ export class StockBrandsTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Name', 'Actions'];
+  protected readonly headers: string[] = ['Name', 'Actions'];
 
   protected handleEditStockBrand(id: number) {
     this.onEditStockBrandEvent.emit(id);

@@ -23,7 +23,7 @@ export class StockCategoriesTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Name', 'Domain', 'Parent', 'Description', 'Actions'];
+  protected readonly headers: string[] = ['Name', 'Domain', 'Parent', 'Description', 'Actions'];
 
   protected handleEditStockCategory(id: number) {
     this.onEditStockCategoryEvent.emit(id);
