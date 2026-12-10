@@ -29,7 +29,7 @@ export class StockPermissions {
   public readonly canWrite = computed(() => this.authService.hasAnyRoles(STOCK_WRITE_ROLES));
   public readonly canDelete = computed(() => this.authService.hasAnyRoles(STOCK_DELETE_ROLES));
 
-  // Tooltip of an action button disabled by the role, or null when the role allows the action.
+  // Tooltip (string or null) of an action button disabled by the role, or null when the role allows the action.
   public readonly writeDeniedReason = computed(() =>
     this.canWrite() ? null : getDeniedReason(STOCK_WRITE_ROLES),
   );
