@@ -6,27 +6,23 @@
   <td>{{ locationName() | emptyStringPlaceholder }}</td>
   <td><span class="status" [attr.data-status]="bikeUnit().status">{{ statusLabel() }}</span></td>
   <td class="actionButtons">
-    @if (permissions.canWrite()) {
-      <button
-        type="button"
-        class="edit"
-        [disabled]="isSold()"
-        [title]="isSold() ? 'A sold bike unit cannot be edited' : 'Edit'"
-        (click)="handleEditStockBikeUnit($event)"
-      >
-        <ng-icon name="matEdit" />
-      </button>
-    }
-    @if (permissions.canDelete()) {
-      <button
-        type="button"
-        class="delete"
-        [disabled]="deleteDisabledReason() !== null"
-        [title]="deleteDisabledReason() ?? 'Delete'"
-        (click)="handleDeleteStockBikeUnit($event)"
-      >
-        <ng-icon name="matDelete" />
-      </button>
-    }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null || isSold()"
+      [title]="permissions.writeDeniedReason() ?? (isSold() ? 'A sold bike unit cannot be edited' : 'Edit')"
+      (click)="handleEditStockBikeUnit($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteDisabledReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteDisabledReason() ?? 'Delete'"
+      (click)="handleDeleteStockBikeUnit($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
   </td>
 </tr>

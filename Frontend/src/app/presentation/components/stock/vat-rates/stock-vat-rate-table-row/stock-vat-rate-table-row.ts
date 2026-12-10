@@ -13,7 +13,7 @@ import { StockPermissions } from '@infrastructure/services/stock/stock-permissio
   providers: [provideIcons({ matEdit, matDelete })],
 })
 export class StockVatRateTableRow {
-  // Buttons shown according to the role of the connected user.
+  // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
   protected readonly permissions = inject(StockPermissions);
   public readonly vatRate = input.required<StockVatRate>();
 

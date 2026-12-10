@@ -13,34 +13,44 @@
   <td><input type="checkbox" disabled [checked]="bikeModel().isActive" /></td>
   <td class="actionButtons">
     @if (bikeModel().isActive) {
-      @if (permissions.canWrite()) {
-        <button type="button" class="disable" title="Disable" (click)="handleDisableStockBikeModel($event)">
-          <ng-icon name="matToggleOff" />
-        </button>
-      }
-    } @else {
-      @if (permissions.canWrite()) {
-        <button type="button" class="enable" title="Enable" (click)="handleEnableStockBikeModel($event)">
-          <ng-icon name="matToggleOn" />
-        </button>
-      }
-    }
-    @if (permissions.canWrite()) {
-      <button type="button" class="edit" title="Edit" [disabled]="!bikeModel().isActive" (click)="handleEditStockBikeModel($event)">
-        <ng-icon name="matEdit" />
-      </button>
-    }
-    @if (permissions.canDelete()) {
       <button
         type="button"
-        class="delete"
-        [disabled]="unitsCount() > 0"
-        [title]="unitsCount() > 0 ? 'Delete its ' + unitsCount() + ' bike units first' : 'Delete'"
-        (click)="handleDeleteStockBikeModel($event)"
+        class="disable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Disable'"
+        (click)="handleDisableStockBikeModel($event)"
       >
-        <ng-icon name="matDelete" />
+        <ng-icon name="matToggleOff" />
+      </button>
+    } @else {
+      <button
+        type="button"
+        class="enable"
+        [disabled]="permissions.writeDeniedReason() !== null"
+        [title]="permissions.writeDeniedReason() ?? 'Enable'"
+        (click)="handleEnableStockBikeModel($event)"
+      >
+        <ng-icon name="matToggleOn" />
       </button>
     }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null || !bikeModel().isActive"
+      [title]="permissions.writeDeniedReason() ?? (bikeModel().isActive ? 'Edit' : 'Enable the bike model before editing it')"
+      (click)="handleEditStockBikeModel($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || unitsCount() > 0"
+      [title]="permissions.deleteDeniedReason() ?? (unitsCount() > 0 ? 'Delete its ' + unitsCount() + ' bike units first' : 'Delete')"
+      (click)="handleDeleteStockBikeModel($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
   </td>
 </tr>
 @if (displayDetails()) {

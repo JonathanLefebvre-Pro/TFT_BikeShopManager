@@ -16,7 +16,7 @@ import { StockPermissions } from '@infrastructure/services/stock/stock-permissio
   host: { '[class.show-purchase-prices]': 'showPurchasePrices()' },
 })
 export class StockBikeModelTableRow {
-  // Buttons shown according to the role of the connected user.
+  // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
   protected readonly permissions = inject(StockPermissions);
   public readonly bikeModel = input.required<StockBikeModel>();
   // Labels resolved by the page from the referentials (the API only returns the ids).

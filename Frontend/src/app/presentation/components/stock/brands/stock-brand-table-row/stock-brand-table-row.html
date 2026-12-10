@@ -2,15 +2,23 @@
   <th scope="row">{{ brand().id }}</th>
   <td>{{ brand().name }}</td>
   <td class="actionButtons">
-    @if (permissions.canWrite()) {
-      <button type="button" class="edit" title="Edit" (click)="handleEditStockBrand($event)">
-        <ng-icon name="matEdit" />
-      </button>
-    }
-    @if (permissions.canDelete()) {
-      <button type="button" class="delete" title="Delete" (click)="handleDeleteStockBrand($event)">
-        <ng-icon name="matDelete" />
-      </button>
-    }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null"
+      [title]="permissions.writeDeniedReason() ?? 'Edit'"
+      (click)="handleEditStockBrand($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? 'Delete'"
+      (click)="handleDeleteStockBrand($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
   </td>
 </tr>

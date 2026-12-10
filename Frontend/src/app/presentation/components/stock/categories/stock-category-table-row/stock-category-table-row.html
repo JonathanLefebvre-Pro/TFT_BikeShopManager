@@ -5,21 +5,23 @@
   <td>{{ parentPath() | emptyStringPlaceholder }}</td>
   <td class="description" [title]="category().description ?? ''">{{ category().description | emptyStringPlaceholder }}</td>
   <td class="actionButtons">
-    @if (permissions.canWrite()) {
-      <button type="button" class="edit" title="Edit" (click)="handleEditStockCategory($event)">
-        <ng-icon name="matEdit" />
-      </button>
-    }
-    @if (permissions.canDelete()) {
-      <button
-        type="button"
-        class="delete"
-        [disabled]="childrenCount() > 0"
-        [title]="childrenCount() > 0 ? 'Delete or move its ' + childrenCount() + ' sub-categories first' : 'Delete'"
-        (click)="handleDeleteStockCategory($event)"
-      >
-        <ng-icon name="matDelete" />
-      </button>
-    }
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null"
+      [title]="permissions.writeDeniedReason() ?? 'Edit'"
+      (click)="handleEditStockCategory($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || childrenCount() > 0"
+      [title]="permissions.deleteDeniedReason() ?? (childrenCount() > 0 ? 'Delete or move its ' + childrenCount() + ' sub-categories first' : 'Delete')"
+      (click)="handleDeleteStockCategory($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
   </td>
 </tr>
