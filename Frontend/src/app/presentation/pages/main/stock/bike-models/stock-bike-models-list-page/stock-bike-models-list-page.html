@@ -34,6 +34,8 @@
   [vatRates]="vatRates()"
   [unitsCounts]="unitsCounts()"
   [showPurchasePrices]="displaySettings.showPurchasePrices()"
+  [images]="imagesByBikeModel()"
+  (onStockImagesChangedEvent)="handleStockImagesChanged()"
   (onEditStockBikeModelEvent)="handleEditStockBikeModel($event)"
   (onDeleteStockBikeModelEvent)="handleDeleteStockBikeModel($event)"
   (onEnableStockBikeModelEvent)="handleEnableStockBikeModel($event)"

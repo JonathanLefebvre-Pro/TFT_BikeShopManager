@@ -1,4 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
+import { StockImage } from '@domain/Stock/stock-image';
 import { StockBikeModelTableRow } from '@components/stock/bike-models/stock-bike-model-table-row/stock-bike-model-table-row';
 import { StockBikeModel } from '@domain/Stock/stock-bike-model';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -22,11 +23,14 @@ export class StockBikeModelsTable {
   public readonly unitsCounts = input.required<ReadonlyMap<number, number>>();
   // Purchase price and VAT rate columns (hidden when the screen is shown to a customer).
   public readonly showPurchasePrices = input<boolean>(true);
+  // bike model id => its images (products without images are absent).
+  public readonly images = input<ReadonlyMap<number, StockImage[]>>(new Map());
 
   public onEditStockBikeModelEvent = output<number>();
   public onDeleteStockBikeModelEvent = output<StockBikeModel>();
   public onEnableStockBikeModelEvent = output<number>();
   public onDisableStockBikeModelEvent = output<number>();
+  public onStockImagesChangedEvent = output();
   public onNextPageEvent = output();
   public onPreviousPageEvent = output();
 
@@ -55,6 +59,9 @@ export class StockBikeModelsTable {
   }
   protected handleDisableStockBikeModel(id: number) {
     this.onDisableStockBikeModelEvent.emit(id);
+  }
+  protected handleStockImagesChanged() {
+    this.onStockImagesChangedEvent.emit();
   }
   protected handleToNextPage() {
     this.onNextPageEvent.emit();

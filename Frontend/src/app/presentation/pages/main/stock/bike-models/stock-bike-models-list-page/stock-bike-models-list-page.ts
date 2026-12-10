@@ -17,6 +17,9 @@ import { StockBikeUnitDtoMapper } from '@mappers/stock/bike-units/stock-bike-uni
 import { StockBikeUnit } from '@domain/Stock/stock-bike-unit';
 import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 import { StockDisplaySettings } from '@pages/main/stock/stock-display-settings';
+import { StockImage } from '@domain/Stock/stock-image';
+import { StockImageService } from '@infrastructure/services/stock/stock-image-service';
+import { StockImageDtoMapper } from '@mappers/stock/images/stock-image-dto-mapper';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseline';
 
@@ -44,9 +47,22 @@ export class StockBikeModelsListPage implements OnInit {
   private readonly bikeUnitService = inject(StockBikeUnitService);
   private readonly bikeUnitDtoMapper = inject(StockBikeUnitDtoMapper);
 
+  private readonly imageService = inject(StockImageService);
+  private readonly imageDtoMapper = inject(StockImageDtoMapper);
+
   protected readonly pageSize: number = 10;
 
   private readonly bikeModels = signal<StockBikeModel[]>([]);
+  // All the images (API : no filter by owner), grouped per product for the details of the rows.
+  private readonly images = signal<StockImage[]>([]);
+  protected readonly imagesByBikeModel = computed<ReadonlyMap<number, StockImage[]>>(() => {
+    const images = new Map<number, StockImage[]>();
+    for (const image of this.images()) {
+      if (image.bikeModelId === null) continue;
+      images.set(image.bikeModelId, [...(images.get(image.bikeModelId) ?? []), image]);
+    }
+    return images;
+  });
   // All the bike units, only to count them per model.
   private readonly bikeUnits = signal<StockBikeUnit[]>([]);
   private readonly referenceData = signal<StockProductReferenceData>({ brands: [], categories: [], vatRates: [] });
@@ -103,6 +119,7 @@ export class StockBikeModelsListPage implements OnInit {
     this.displayErrorMessage.set(false);
     forkJoin({
       bikeModels: this.bikeModelService.get(),
+      images: this.imageService.get(),
       bikeUnits: this.bikeUnitService.get(),
       referenceData: this.referenceDataLoader.loadProductReferenceData(),
     })
@@ -110,6 +127,7 @@ export class StockBikeModelsListPage implements OnInit {
       .subscribe({
         next: (res) => {
           this.referenceData.set(res.referenceData);
+          this.images.set(this.imageDtoMapper.ToStockImageEntities(res.images));
           this.bikeUnits.set(this.bikeUnitDtoMapper.ToStockBikeUnitEntities(res.bikeUnits));
           this.bikeModels.set(this.bikeModelDtoMapper.ToStockBikeModelEntities(res.bikeModels));
         },
@@ -160,6 +178,21 @@ export class StockBikeModelsListPage implements OnInit {
     this.runThenReload(this.bikeModelService.delete(bikeModel.id), (error) =>
       getDeleteErrorMessage(error, bikeModel.name),
     );
+  }
+
+  // An image was added, updated or deleted in the details of a row.
+  protected handleStockImagesChanged() {
+    this.displayErrorMessage.set(false);
+    this.imageService
+      .get()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.images.set(this.imageDtoMapper.ToStockImageEntities(res)),
+        error: (error) => {
+          console.error(error);
+          this.showError(getErrorMessage(error));
+        },
+      });
   }
 
   private runThenReload(

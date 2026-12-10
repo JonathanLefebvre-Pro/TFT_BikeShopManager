@@ -6,9 +6,12 @@ import { matDelete, matEdit, matToggleOff, matToggleOn } from '@ng-icons/materia
 import { StockArticle } from '@domain/Stock/stock-article';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
 import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
+import { StockImage } from '@domain/Stock/stock-image';
+import { StockImageGallery } from '@components/stock/images/stock-image-gallery/stock-image-gallery';
+import { StockImageOwner } from '@components/stock/images/stock-image-form-panel/stock-image-form-panel';
 
 @Component({
-  imports: [NgIcon, CurrencyPipe, EmptyStringPlaceholderPipe],
+  imports: [NgIcon, CurrencyPipe, EmptyStringPlaceholderPipe, StockImageGallery],
   selector: 'app-stock-article-table-row',
   styleUrl: './stock-article-table-row.scss',
   templateUrl: './stock-article-table-row.html',
@@ -25,18 +28,32 @@ export class StockArticleTableRow {
   public readonly vatRate = input<StockVatRate | null>(null);
   // Purchase price and VAT rate columns (hidden when the screen is shown to a customer).
   public readonly showPurchasePrices = input<boolean>(true);
+  // Images of this article, shown (and managed) in the details.
+  public readonly images = input<StockImage[]>([]);
+  protected readonly imageOwner = computed<StockImageOwner>(() => ({ articleId: this.article().id, bikeModelId: null }));
 
   public onEditStockArticleEvent = output<number>();
   public onDeleteStockArticleEvent = output<StockArticle>();
   public onEnableStockArticleEvent = output<number>();
   public onDisableStockArticleEvent = output<number>();
+  public onStockImagesChangedEvent = output();
 
   protected readonly displayDetails = signal<boolean>(false);
+
+  // An article with images cannot be deleted (API : 409 StockArticleError.InUse "Article is used by 1 Images !").
+  protected readonly deleteBlockedReason = computed<string | null>(() => {
+    const images = this.images().length;
+    return images > 0 ? `Delete its ${images} image${images > 1 ? 's' : ''} first` : null;
+  });
 
   // Stock at or below the minimum quantity : to reorder.
   protected readonly isLowStock = computed(
     () => this.article().availableQuantity <= this.article().minQuantity,
   );
+
+  protected handleStockImagesChanged() {
+    this.onStockImagesChangedEvent.emit();
+  }
 
   protected handleToggleDetails() {
     this.displayDetails.update((display) => !display);
@@ -49,6 +66,7 @@ export class StockArticleTableRow {
 
   protected handleDeleteStockArticle(event: Event) {
     event.stopPropagation();
+    if (this.deleteBlockedReason() !== null) return;
     this.onDeleteStockArticleEvent.emit(this.article());
   }
 

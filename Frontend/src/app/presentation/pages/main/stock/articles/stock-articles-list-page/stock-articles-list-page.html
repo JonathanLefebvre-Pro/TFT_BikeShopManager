@@ -33,6 +33,8 @@
   [categoryPaths]="categoryPaths()"
   [vatRates]="vatRates()"
   [showPurchasePrices]="displaySettings.showPurchasePrices()"
+  [images]="imagesByArticle()"
+  (onStockImagesChangedEvent)="handleStockImagesChanged()"
   (onEditStockArticleEvent)="handleEditStockArticle($event)"
   (onDeleteStockArticleEvent)="handleDeleteStockArticle($event)"
   (onEnableStockArticleEvent)="handleEnableStockArticle($event)"

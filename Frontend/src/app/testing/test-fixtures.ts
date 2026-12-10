@@ -8,6 +8,7 @@ import { StockBikeUnit } from '@domain/Stock/stock-bike-unit';
 import { StockCategory } from '@domain/Stock/stock-category';
 import { StockLocation } from '@domain/Stock/stock-location';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
+import { StockImage } from '@domain/Stock/stock-image';
 
 export const TEST_USER: User = {
   id: 1,
@@ -101,4 +102,12 @@ export const TEST_STOCK_BIKE_UNIT: StockBikeUnit = {
   serialNumber: 'WTU123456',
   locationId: TEST_STOCK_LOCATION.id,
   status: 'InStock',
+};
+
+export const TEST_STOCK_IMAGE: StockImage = {
+  id: 1,
+  articleId: TEST_STOCK_ARTICLE.id,
+  bikeModelId: null,
+  url: 'https://www.example.com/inner-tube.jpg',
+  imageName: 'Inner tube front',
 };

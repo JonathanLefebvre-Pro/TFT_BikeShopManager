@@ -1,7 +1,7 @@
 import { UserRoles } from '@appCore/enum/role-enum';
 import { provideTestAuthRole } from '@/app/testing/test-auth';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TEST_STOCK_BIKE_MODEL } from '@/app/testing/test-fixtures';
+import { TEST_STOCK_BIKE_MODEL, TEST_STOCK_IMAGE } from '@/app/testing/test-fixtures';
 import { StockBikeModelTableRow } from './stock-bike-model-table-row';
 
 describe('StockBikeModelTableRow', () => {
@@ -47,5 +47,13 @@ describe('StockBikeModelTableRow', () => {
     await fixture.whenStable();
     expect(deleteButton().disabled).toBe(true);
     expect(deleteButton().title).toBe('Delete its 3 bike units first');
+  });
+
+  it('should disable delete while it has images', async () => {
+    const button = () => fixture.nativeElement.querySelector('button.delete') as HTMLButtonElement;
+    fixture.componentRef.setInput('images', [TEST_STOCK_IMAGE, { ...TEST_STOCK_IMAGE, id: 2 }]);
+    await fixture.whenStable();
+    expect(button().disabled).toBe(true);
+    expect(button().title).toBe('Delete its 2 images first');
   });
 });

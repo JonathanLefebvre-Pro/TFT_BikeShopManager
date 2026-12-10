@@ -1,7 +1,9 @@
 import { UserRoles } from '@appCore/enum/role-enum';
 import { provideTestAuthRole } from '@/app/testing/test-auth';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TEST_STOCK_ARTICLE } from '@/app/testing/test-fixtures';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TEST_STOCK_ARTICLE, TEST_STOCK_IMAGE } from '@/app/testing/test-fixtures';
 import { StockArticleTableRow } from './stock-article-table-row';
 
 describe('StockArticleTableRow', () => {
@@ -11,7 +13,7 @@ describe('StockArticleTableRow', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [StockArticleTableRow],
-      providers: [provideTestAuthRole(UserRoles.Admin)],
+      providers: [provideTestAuthRole(UserRoles.Admin), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StockArticleTableRow);
@@ -47,5 +49,21 @@ describe('StockArticleTableRow', () => {
     fixture.componentRef.setInput('article', { ...TEST_STOCK_ARTICLE, availableQuantity: 5, minQuantity: 5 });
     await fixture.whenStable();
     expect(stockCell().classList).toContain('low-stock');
+  });
+
+  it('should display the images of the article in the details', async () => {
+    fixture.componentRef.setInput('images', [TEST_STOCK_IMAGE]);
+    fixture.nativeElement.querySelector('tr').click();
+    await fixture.whenStable();
+    const thumbnail = fixture.nativeElement.querySelector('.details app-stock-image-gallery img') as HTMLImageElement;
+    expect(thumbnail.getAttribute('src')).toBe(TEST_STOCK_IMAGE.url);
+  });
+
+  it('should disable delete while it has images', async () => {
+    const button = () => fixture.nativeElement.querySelector('button.delete') as HTMLButtonElement;
+    fixture.componentRef.setInput('images', [TEST_STOCK_IMAGE, { ...TEST_STOCK_IMAGE, id: 2 }]);
+    await fixture.whenStable();
+    expect(button().disabled).toBe(true);
+    expect(button().title).toBe('Delete its 2 images first');
   });
 });

@@ -45,8 +45,8 @@
     <button
       type="button"
       class="delete"
-      [disabled]="permissions.deleteDeniedReason() !== null || unitsCount() > 0"
-      [title]="permissions.deleteDeniedReason() ?? (unitsCount() > 0 ? 'Delete its ' + unitsCount() + ' bike units first' : 'Delete')"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteBlockedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteBlockedReason() ?? 'Delete'"
       (click)="handleDeleteStockBikeModel($event)"
     >
       <ng-icon name="matDelete" />
@@ -57,5 +57,10 @@
   <div class="details">
     <label>Description : <span>{{ bikeModel().description | emptyStringPlaceholder }}</span></label>
     <label>EAN : <span>{{ bikeModel().ean | emptyStringPlaceholder }}</span></label>
+    <app-stock-image-gallery
+      [images]="images()"
+      [owner]="imageOwner()"
+      (onStockImagesChangedEvent)="handleStockImagesChanged()"
+    />
   </div>
 }

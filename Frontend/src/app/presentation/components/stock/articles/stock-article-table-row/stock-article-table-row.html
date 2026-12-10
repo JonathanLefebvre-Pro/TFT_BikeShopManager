@@ -46,8 +46,8 @@
     <button
       type="button"
       class="delete"
-      [disabled]="permissions.deleteDeniedReason() !== null"
-      [title]="permissions.deleteDeniedReason() ?? 'Delete'"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteBlockedReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteBlockedReason() ?? 'Delete'"
       (click)="handleDeleteStockArticle($event)"
     >
       <ng-icon name="matDelete" />
@@ -60,5 +60,10 @@
     <label>EAN : <span>{{ article().ean | emptyStringPlaceholder }}</span></label>
     <label>Min quantity : <span>{{ article().minQuantity }}</span></label>
     <label>Max quantity : <span>{{ article().maxQuantity ?? '-' }}</span></label>
+    <app-stock-image-gallery
+      [images]="images()"
+      [owner]="imageOwner()"
+      (onStockImagesChangedEvent)="handleStockImagesChanged()"
+    />
   </div>
 }

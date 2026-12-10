@@ -32,3 +32,8 @@ tr {
         font-size: 0.85rem;
     }
 }
+
+.details app-stock-image-gallery {
+    grid-column: 1 / -1;
+    margin-top: 0.5rem;
+}

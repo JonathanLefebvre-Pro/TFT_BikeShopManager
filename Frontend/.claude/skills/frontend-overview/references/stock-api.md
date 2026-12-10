@@ -86,6 +86,7 @@ Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-0
 - Doublon sur `AddAsync` **et** `UpdateAsync` → `409` + `Stock<Resource>Error.AlreadyExists` (vérifié pour Brand, Location, VatRate). Champ unique : `name` (Brand, Location), `label` (VatRate, le `rate` n'entre pas en compte).
 - 409 n'est donc **pas** réservé à « ressource référencée » : tester le `code`, pas seulement le statut (`isAlreadyExistsError` / `getApiErrorCode` dans `infrastructure/utilities/api-error-utility.ts`).
 - Suppression d'une ressource référencée → `409` + `Stock<Resource>Error.InUse`, `errors` = `{ "<EntitésLiées>": ["<nombre>"] }` (relevé sur Category : `{"Categories":["1"]}` ; supposé identique pour les autres).
+- Suppression d'un Article qui a des images → `409` + `StockArticleError.InUse`, message `"Article is used by 1 Images !"` (relevé par l'utilisateur le 2026-12-10 ; pas de cascade). Idem pour un BikeModel qui a des images → `409` + `StockBikeModelError.InUse` (vérifié par l'utilisateur le 2026-12-10). Le frontend désactive donc Delete d'un Article / BikeModel qui a des images.
 - Validation métier → `422` + `Stock<Resource>Error.ValidationError`, `errors` = `{ "<Champ>": ["message", …] }`.
 - Validation des DTOs (FluentValidation, avant le métier) → `400` au format ASP.NET ProblemDetails : `{"title":"One or more validation errors occurred.","status":400,"errors":{"EAN":["EAN check digit is invalid."]}}` (sans `code`). `getSaveErrorMessage` lit les deux formats.
 - `DeleteAsync` réussi → `204` (sans corps).

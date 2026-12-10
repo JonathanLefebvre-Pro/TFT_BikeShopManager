@@ -14,6 +14,9 @@ import { getStockCategoryPath } from '@infrastructure/utilities/stock-category-u
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
 import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 import { StockDisplaySettings } from '@pages/main/stock/stock-display-settings';
+import { StockImage } from '@domain/Stock/stock-image';
+import { StockImageService } from '@infrastructure/services/stock/stock-image-service';
+import { StockImageDtoMapper } from '@mappers/stock/images/stock-image-dto-mapper';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseline';
 
@@ -39,9 +42,22 @@ export class StockArticlesListPage implements OnInit {
   private readonly referenceDataLoader = inject(StockReferenceDataLoader);
   protected readonly displaySettings = inject(StockDisplaySettings);
 
+  private readonly imageService = inject(StockImageService);
+  private readonly imageDtoMapper = inject(StockImageDtoMapper);
+
   protected readonly pageSize: number = 10;
 
   private readonly articles = signal<StockArticle[]>([]);
+  // All the images (API : no filter by owner), grouped per product for the details of the rows.
+  private readonly images = signal<StockImage[]>([]);
+  protected readonly imagesByArticle = computed<ReadonlyMap<number, StockImage[]>>(() => {
+    const images = new Map<number, StockImage[]>();
+    for (const image of this.images()) {
+      if (image.articleId === null) continue;
+      images.set(image.articleId, [...(images.get(image.articleId) ?? []), image]);
+    }
+    return images;
+  });
   private readonly referenceData = signal<StockProductReferenceData>({ brands: [], categories: [], vatRates: [] });
   protected readonly keywords = signal<string>('');
   protected readonly pageNumber = signal<number>(1);
@@ -86,12 +102,14 @@ export class StockArticlesListPage implements OnInit {
     this.displayErrorMessage.set(false);
     forkJoin({
       articles: this.articleService.get(),
+      images: this.imageService.get(),
       referenceData: this.referenceDataLoader.loadProductReferenceData(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
           this.referenceData.set(res.referenceData);
+          this.images.set(this.imageDtoMapper.ToStockImageEntities(res.images));
           this.articles.set(this.articleDtoMapper.ToStockArticleEntities(res.articles));
         },
         error: (error) => {
@@ -141,6 +159,21 @@ export class StockArticlesListPage implements OnInit {
     this.runThenReload(this.articleService.delete(article.id), (error) =>
       getDeleteErrorMessage(error, article.name),
     );
+  }
+
+  // An image was added, updated or deleted in the details of a row.
+  protected handleStockImagesChanged() {
+    this.displayErrorMessage.set(false);
+    this.imageService
+      .get()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => this.images.set(this.imageDtoMapper.ToStockImageEntities(res)),
+        error: (error) => {
+          console.error(error);
+          this.showError(getErrorMessage(error));
+        },
+      });
   }
 
   private runThenReload(

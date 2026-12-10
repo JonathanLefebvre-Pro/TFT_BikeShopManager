@@ -1,0 +1,100 @@
+@use 'data-table' as dt;
+
+@include dt.action-buttons;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    .title {
+        font-weight: 500;
+    }
+
+    .add {
+        border: none;
+        border-radius: 0.5rem;
+        padding: 0.25rem 0.75rem;
+        color: rgb(220, 220, 220);
+        background-color: oklch(0.4023 0.1518 150.58);
+
+        &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    }
+}
+
+.error-message {
+    color: red;
+    font-size: 0.8rem;
+}
+
+.images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+        display: flex;
+        flex-direction: column;
+        width: 150px;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background-color: rgb(235, 235, 235);
+        border: 2px solid transparent;
+
+        &.selected {
+            border-color: oklch(0.4023 0.1518 258.91);
+        }
+
+        &.empty {
+            width: auto;
+            padding: 0.5rem 1rem;
+            color: rgb(105, 105, 105);
+            font-size: 0.85rem;
+        }
+    }
+
+    .thumbnail {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 110px;
+
+        img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .broken {
+            color: rgb(105, 105, 105);
+            font-size: 0.8rem;
+        }
+    }
+
+    .footer {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.25rem;
+
+        .name {
+            flex: 1;
+            font-size: 0.8rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
