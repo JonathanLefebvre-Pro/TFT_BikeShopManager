@@ -3,6 +3,10 @@
   <td>{{ article().name }}</td>
   <td>{{ brandName() | emptyStringPlaceholder }}</td>
   <td>{{ categoryPath() | emptyStringPlaceholder }}</td>
+  @if (showPurchasePrices()) {
+    <td class="purchase">{{ article().purchasePriceExclVat | currency: 'EUR' }}</td>
+    <td class="purchase">{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</td>
+  }
   <td>{{ article().salePriceInclVat | currency: 'EUR' }}</td>
   <td [class.low-stock]="isLowStock()" [title]="isLowStock() ? 'At or below the minimum quantity (' + article().minQuantity + ')' : ''">
     {{ article().availableQuantity }}
@@ -30,8 +34,6 @@
   <div class="details">
     <label>Description : <span>{{ article().description | emptyStringPlaceholder }}</span></label>
     <label>EAN : <span>{{ article().ean | emptyStringPlaceholder }}</span></label>
-    <label>Purchase price (excl. VAT) : <span>{{ article().purchasePriceExclVat | currency: 'EUR' }}</span></label>
-    <label>VAT rate : <span>{{ vatRate() ? vatRate()!.label + ' (' + vatRate()!.rate + ' %)' : '-' }}</span></label>
     <label>Min quantity : <span>{{ article().minQuantity }}</span></label>
     <label>Max quantity : <span>{{ article().maxQuantity ?? '-' }}</span></label>
   </div>

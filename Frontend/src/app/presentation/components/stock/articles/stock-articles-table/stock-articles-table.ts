@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { StockArticleTableRow } from '@components/stock/articles/stock-article-table-row/stock-article-table-row';
 import { StockArticle } from '@domain/Stock/stock-article';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -8,6 +8,7 @@ import { StockVatRate } from '@domain/Stock/stock-vat-rate';
   selector: 'app-stock-articles-table',
   styleUrl: './stock-articles-table.scss',
   templateUrl: './stock-articles-table.html',
+  host: { '[class.show-purchase-prices]': 'showPurchasePrices()' },
 })
 export class StockArticlesTable {
   public readonly articles = input.required<StockArticle[]>();
@@ -17,6 +18,8 @@ export class StockArticlesTable {
   public readonly brandNames = input.required<ReadonlyMap<number, string>>();
   public readonly categoryPaths = input.required<ReadonlyMap<number, string>>();
   public readonly vatRates = input.required<ReadonlyMap<number, StockVatRate>>();
+  // Purchase price and VAT rate columns (hidden when the screen is shown to a customer).
+  public readonly showPurchasePrices = input<boolean>(true);
 
   public onEditStockArticleEvent = output<number>();
   public onDeleteStockArticleEvent = output<StockArticle>();
@@ -26,7 +29,17 @@ export class StockArticlesTable {
   public onPreviousPageEvent = output();
 
   protected readonly emptyMessage = 'There is nothing to display !';
-  protected readonly headers: string[] = ['#', 'Name', 'Brand', 'Category', 'Price', 'Stock', 'Active', 'Actions'];
+  protected readonly headers = computed<string[]>(() => [
+    '#',
+    'Name',
+    'Brand',
+    'Category',
+    ...(this.showPurchasePrices() ? ['Purchase price', 'VAT'] : []),
+    'Sale price',
+    'Stock',
+    'Active',
+    'Actions',
+  ]);
 
   protected handleEditStockArticle(id: number) {
     this.onEditStockArticleEvent.emit(id);

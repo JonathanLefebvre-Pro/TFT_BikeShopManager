@@ -1,0 +1,15 @@
+<h1>Add Bike model</h1>
+
+@if (referentials(); as referentials) {
+  <app-stock-bike-model-add-panel
+    [brands]="referentials.brands"
+    [categories]="referentials.categories"
+    [vatRates]="referentials.vatRates"
+    (onAddStockBikeModelEvent)="handleAddStockBikeModel($event)"
+    (onCancelAddStockBikeModelEvent)="handleCancelAddStockBikeModel()"
+  />
+} @else if (loadingError()) {
+  <p>Brands, categories and VAT rates could not be loaded !</p>
+} @else {
+  <p>Loading...</p>
+}

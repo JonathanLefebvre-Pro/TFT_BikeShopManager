@@ -12,6 +12,7 @@ import { StockVatRate } from '@domain/Stock/stock-vat-rate';
   styleUrl: './stock-article-table-row.scss',
   templateUrl: './stock-article-table-row.html',
   providers: [provideIcons({ matEdit, matDelete, matToggleOn, matToggleOff })],
+  host: { '[class.show-purchase-prices]': 'showPurchasePrices()' },
 })
 export class StockArticleTableRow {
   public readonly article = input.required<StockArticle>();
@@ -19,6 +20,8 @@ export class StockArticleTableRow {
   public readonly brandName = input<string | null>(null);
   public readonly categoryPath = input<string | null>(null);
   public readonly vatRate = input<StockVatRate | null>(null);
+  // Purchase price and VAT rate columns (hidden when the screen is shown to a customer).
+  public readonly showPurchasePrices = input<boolean>(true);
 
   public onEditStockArticleEvent = output<number>();
   public onDeleteStockArticleEvent = output<StockArticle>();

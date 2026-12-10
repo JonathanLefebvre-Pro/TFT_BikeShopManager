@@ -9,6 +9,10 @@ export const routes: Routes = [
     loadChildren: () => import('@pages/main/stock/articles/stock-articles.routes').then((m) => m.routes),
   },
   {
+    path: 'bike-models',
+    loadChildren: () => import('@pages/main/stock/bike-models/stock-bike-models.routes').then((m) => m.routes),
+  },
+  {
     path: 'brands',
     loadChildren: () => import('@pages/main/stock/brands/stock-brands.routes').then((m) => m.routes),
   },

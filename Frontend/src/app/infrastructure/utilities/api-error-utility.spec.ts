@@ -4,6 +4,7 @@ import {
   getApiErrorCode,
   getApiValidationMessages,
   getDeleteErrorMessage,
+  getEanAlreadyExistsMessage,
   getSaveErrorMessage,
   isAlreadyExistsError,
   isInUseError,
@@ -60,6 +61,13 @@ describe('api-error-utility', () => {
       '"Road" cannot be deleted : it is still used by 1 categories, 2 bike models !',
     );
     expect(getDeleteErrorMessage(httpError(500, null), 'Road')).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+
+  it('should build the EAN already exists message', () => {
+    expect(getEanAlreadyExistsMessage('article', '3012345678902')).toBe(
+      'The EAN "3012345678902" is already used by another article !',
+    );
+    expect(getEanAlreadyExistsMessage('bike model', null)).toBe('This bike model already exists !');
   });
 
   it('should build a save error message', () => {

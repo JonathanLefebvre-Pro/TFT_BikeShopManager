@@ -1,7 +1,7 @@
 <table>
   <thead>
     <tr>
-      @for (header of headers; track $index) {
+      @for (header of headers(); track $index) {
         <th scope="col">{{ header }}</th>
       }
     </tr>
@@ -13,6 +13,7 @@
         [brandName]="brandNames().get(article.brandId) ?? null"
         [categoryPath]="categoryPaths().get(article.categoryId) ?? null"
         [vatRate]="vatRates().get(article.vatRateId) ?? null"
+        [showPurchasePrices]="showPurchasePrices()"
         (onEditStockArticleEvent)="handleEditStockArticle($event)"
         (onDeleteStockArticleEvent)="handleDeleteStockArticle($event)"
         (onEnableStockArticleEvent)="handleEnableStockArticle($event)"

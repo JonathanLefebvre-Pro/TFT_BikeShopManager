@@ -6,7 +6,7 @@ import { StockArticleUpdateDto } from '@appCore/dtos/stock/articles/stockArticle
 import { StockArticleEditPanel } from '@components/stock/articles/stock-article-edit-panel/stock-article-edit-panel';
 import { StockArticle } from '@domain/Stock/stock-article';
 import { StockArticleService } from '@infrastructure/services/stock/stock-article-service';
-import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getEanAlreadyExistsMessage, getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
 import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
 
@@ -65,7 +65,7 @@ export class StockArticlesEditPage implements OnInit {
           console.error(error);
           this.articleEditPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
-              ? `Another article is already named "${event.obj.name}" !`
+              ? getEanAlreadyExistsMessage('article', event.obj.ean)
               : getSaveErrorMessage(error),
           );
         },

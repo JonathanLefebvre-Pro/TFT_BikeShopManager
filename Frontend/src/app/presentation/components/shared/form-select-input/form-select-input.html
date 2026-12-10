@@ -1,5 +1,6 @@
 <div class="formSelectInput-{{ id() }}">
   <label [for]="id()">{{ label() }}</label>
+  <span class="required-mark" aria-hidden="true">{{ fieldState().required() ? '*' : '' }}</span>
 
   <select [id]="id()" (change)="handleChange($event)" (blur)="fieldState().markAsTouched()">
     @for (option of allOptions(); track $index) {

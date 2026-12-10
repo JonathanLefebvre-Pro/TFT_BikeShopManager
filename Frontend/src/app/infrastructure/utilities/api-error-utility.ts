@@ -59,6 +59,14 @@ export function getDeleteErrorMessage(error: unknown, displayName: string): stri
     : `"${displayName}" cannot be deleted : it is still used by ${details} !`;
 }
 
+// 409 AlreadyExists for a resource whose only unique key is the EAN (SQL : UX_Articles_EAN, UX_BikeModels_EAN,
+// unique only when the EAN is not null). Same message for add and edit.
+export function getEanAlreadyExistsMessage(resourceLabel: string, ean: string | null): string {
+  return ean
+    ? `The EAN "${ean}" is already used by another ${resourceLabel} !`
+    : `This ${resourceLabel} already exists !`;
+}
+
 // Message displayed by an add / edit panel : validation messages of a 422, else the default message.
 export function getSaveErrorMessage(error: unknown): string {
   const messages = getApiValidationMessages(error);

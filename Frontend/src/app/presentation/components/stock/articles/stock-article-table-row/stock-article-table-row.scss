@@ -3,11 +3,19 @@
 
 @include dt.row(cols.$columns);
 
+:host(.show-purchase-prices) tr {
+    grid-template-columns: cols.$columns-with-purchase;
+}
+
 tr {
     cursor: pointer;
 
     &.inactive td {
         color: rgb(130, 130, 130);
+    }
+
+    td.purchase {
+        color: rgb(105, 105, 105);
     }
 
     td.low-stock {

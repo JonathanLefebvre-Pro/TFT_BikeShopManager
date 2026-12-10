@@ -17,10 +17,23 @@ describe('StockArticleTableRow', () => {
     await fixture.whenStable();
   });
 
-  const stockCell = () => fixture.nativeElement.querySelectorAll('td')[4] as HTMLElement;
+  // td : Name, Brand, Category, [Purchase, VAT], Price, Stock... (purchase columns shown by default)
+  const stockCell = () => fixture.nativeElement.querySelectorAll('td')[6] as HTMLElement;
+  const purchaseCells = () => fixture.nativeElement.querySelectorAll('td.purchase') as NodeListOf<HTMLElement>;
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should display the purchase price and the VAT rate by default', () => {
+    expect(purchaseCells().length).toBe(2);
+    expect(purchaseCells()[0].textContent).toContain('€4.50');
+  });
+
+  it('should hide the purchase price and the VAT rate', async () => {
+    fixture.componentRef.setInput('showPurchasePrices', false);
+    await fixture.whenStable();
+    expect(purchaseCells().length).toBe(0);
   });
 
   it('should not flag a stock above the minimum quantity', () => {

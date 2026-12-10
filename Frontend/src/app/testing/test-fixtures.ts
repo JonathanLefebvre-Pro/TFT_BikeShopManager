@@ -3,6 +3,7 @@ import { Employee } from '@domain/Employees/employee';
 import { User } from '@domain/Shared/user';
 import { StockBrand } from '@domain/Stock/stock-brand';
 import { StockArticle } from '@domain/Stock/stock-article';
+import { StockBikeModel } from '@domain/Stock/stock-bike-model';
 import { StockCategory } from '@domain/Stock/stock-category';
 import { StockLocation } from '@domain/Stock/stock-location';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
@@ -75,6 +76,20 @@ export const TEST_STOCK_ARTICLE: StockArticle = {
   availableQuantity: 12,
   minQuantity: 5,
   maxQuantity: null,
+  ean: null,
+  isActive: true,
+};
+
+export const TEST_STOCK_BIKE_MODEL: StockBikeModel = {
+  id: 1,
+  name: 'Domane',
+  brandId: TEST_STOCK_BRAND.id,
+  model: 'SL 5 Gen 4',
+  description: null,
+  categoryId: TEST_STOCK_CATEGORY.id,
+  purchasePriceExclVat: 1800,
+  salePriceInclVat: 2999,
+  vatRateId: TEST_STOCK_VAT_RATE.id,
   ean: null,
   isActive: true,
 };

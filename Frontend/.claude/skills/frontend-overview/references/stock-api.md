@@ -90,8 +90,13 @@ Erreurs métier (absentes de l'OpenAPI, relevées en appelant l'API le 2026-12-0
 - Validation des DTOs (FluentValidation, avant le métier) → `400` au format ASP.NET ProblemDetails : `{"title":"One or more validation errors occurred.","status":400,"errors":{"EAN":["EAN check digit is invalid."]}}` (sans `code`). `getSaveErrorMessage` lit les deux formats.
 - `DeleteAsync` réussi → `204` (sans corps).
 
-### Règles Article (relevées en appelant l'API)
+### Règles Article (relevées en appelant l'API + schéma SQL fourni par l'utilisateur, 2026-12-10)
+- Seule clé unique : l'**EAN** quand il est renseigné (`UX_Articles_EAN ... WHERE EAN IS NOT NULL`), comme BikeModel ; le nom peut être en double. Message : `getEanAlreadyExistsMessage('article', ean)`.
 - `maxQuantity` : `null` = pas de maximum ; **0 est un vrai maximum pour l'API** (400 si `availableQuantity > 0` ou `minQuantity > 0`). Le frontend traite 0 comme « pas de maximum » (validations qui ignorent 0, mapper `maxQuantity || null`) : choix de l'utilisateur.
+
+### Règles BikeModel (schéma SQL fourni par l'utilisateur, 2026-12-10)
+- Seule clé unique : l'**EAN** quand il est renseigné (`UX_BikeModels_EAN ... WHERE EAN IS NOT NULL`) ; nom et modèle peuvent être en double. EAN vide → `null` (indispensable : plusieurs `NULL` permis, pas plusieurs `""`).
+- Pas de règle « vente ≥ achat » (contrairement à Article). FK vers Brands, Categories, VatRates ; supprimer un modèle ayant des BikeUnits → 409 `InUse` (supposé).
 
 ### Règles Category (relevées en appelant l'API)
 - Unicité : **nom + domaine** (`409 AlreadyExists` dans le même domaine, accepté dans l'autre).

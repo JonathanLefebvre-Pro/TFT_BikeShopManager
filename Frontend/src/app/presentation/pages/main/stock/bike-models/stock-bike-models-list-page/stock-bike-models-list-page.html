@@ -1,0 +1,51 @@
+<div class="title">
+  <h1>Bike models</h1>
+  <a class="add-button" [routerLink]="['add']">+ Add</a>
+</div>
+
+<app-search-input
+  placeholder="Name, model or EAN"
+  (onSearchEvent)="handleSearchStockBikeModels($event)"
+  (onClearSearchEvent)="handleClearSearchStockBikeModels()"
+/>
+
+<div class="toolbar">
+  <button type="button" class="toggle-purchase" (click)="displaySettings.toggleShowPurchasePrices()">
+    @if (displaySettings.showPurchasePrices()) {
+      <ng-icon name="matVisibilityOff" /> Hide purchase prices
+    } @else {
+      <ng-icon name="matVisibility" /> Show purchase prices
+    }
+  </button>
+</div>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-bike-models-table
+  [bikeModels]="pagedBikeModels()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  [brandNames]="brandNames()"
+  [categoryPaths]="categoryPaths()"
+  [vatRates]="vatRates()"
+  [unitsCounts]="unitsCounts()"
+  [showPurchasePrices]="displaySettings.showPurchasePrices()"
+  (onEditStockBikeModelEvent)="handleEditStockBikeModel($event)"
+  (onDeleteStockBikeModelEvent)="handleDeleteStockBikeModel($event)"
+  (onEnableStockBikeModelEvent)="handleEnableStockBikeModel($event)"
+  (onDisableStockBikeModelEvent)="handleDisableStockBikeModel($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="bikeModelToDelete() !== null"
+  title="Delete bike model"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockBikeModel()"
+  (onCancelEvent)="handleCancelDeleteStockBikeModel()"
+/>

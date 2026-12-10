@@ -25,3 +25,26 @@
     font-size: 0.8rem;
     margin-top: 1rem;
 }
+
+// "Hide / Show purchase prices" button above the Articles and Bike models tables.
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.toggle-purchase {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.4rem 1rem;
+    cursor: pointer;
+    background-color: rgb(185, 185, 185);
+
+    &:hover {
+        background-color: rgb(105, 105, 105);
+        color: rgb(220, 220, 220);
+    }
+}

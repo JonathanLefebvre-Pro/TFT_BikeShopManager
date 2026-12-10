@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { StockArticleAddDto } from '@appCore/dtos/stock/articles/stockArticleAddDto';
 import { StockArticleAddPanel } from '@components/stock/articles/stock-article-add-panel/stock-article-add-panel';
 import { StockArticleService } from '@infrastructure/services/stock/stock-article-service';
-import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
+import { getEanAlreadyExistsMessage, getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
 
 @Component({
@@ -51,7 +51,7 @@ export class StockArticlesAddPage implements OnInit {
           console.error(error);
           this.articleAddPanel()?.handleDisplayErrorMessage(
             isAlreadyExistsError(error)
-              ? `An article named "${dto.name}" already exists !`
+              ? getEanAlreadyExistsMessage('article', dto.ean)
               : getSaveErrorMessage(error),
           );
         },

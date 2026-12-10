@@ -13,14 +13,18 @@ import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/ut
 import { getStockCategoryPath } from '@infrastructure/utilities/stock-category-utility';
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
 import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockDisplaySettings } from '@pages/main/stock/stock-display-settings';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseline';
 
 // The API returns the whole list (no pagination, no keywords) :
 // search and pagination are done client-side (server pagination planned later).
 @Component({
-  imports: [StockArticlesTable, SearchInput, ConfirmDialog, RouterLink],
+  imports: [StockArticlesTable, SearchInput, ConfirmDialog, RouterLink, NgIcon],
   selector: 'app-stock-articles-list-page',
   styleUrl: './stock-articles-list-page.scss',
   templateUrl: './stock-articles-list-page.html',
+  providers: [provideIcons({ matVisibility, matVisibilityOff })],
 })
 export class StockArticlesListPage implements OnInit {
   private readonly routerService = inject(Router);
@@ -29,6 +33,7 @@ export class StockArticlesListPage implements OnInit {
   private readonly articleService = inject(StockArticleService);
   private readonly articleDtoMapper = inject(StockArticleDtoMapper);
   private readonly referentialsLoader = inject(StockReferentialsLoader);
+  protected readonly displaySettings = inject(StockDisplaySettings);
 
   protected readonly pageSize: number = 10;
 
