@@ -8,7 +8,7 @@ import { StockArticle } from '@domain/Stock/stock-article';
 import { StockArticleService } from '@infrastructure/services/stock/stock-article-service';
 import { getEanAlreadyExistsMessage, getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
-import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 
 @Component({
   imports: [StockArticleEditPanel],
@@ -22,11 +22,11 @@ export class StockArticlesEditPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly articleService = inject(StockArticleService);
   private readonly articleDtoMapper = inject(StockArticleDtoMapper);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
 
   protected readonly articleEditPanel = viewChild(StockArticleEditPanel);
   protected readonly editedArticle = signal<StockArticle | null>(null);
-  protected readonly referentials = signal<StockProductReferentials | null>(null);
+  protected readonly referenceData = signal<StockProductReferenceData | null>(null);
   protected readonly loadingError = signal<boolean>(false);
 
   public ngOnInit(): void {
@@ -39,12 +39,12 @@ export class StockArticlesEditPage implements OnInit {
 
       forkJoin({
         article: this.articleService.getById(id),
-        referentials: this.referentialsLoader.loadProductReferentials(),
+        referenceData: this.referenceDataLoader.loadProductReferenceData(),
       })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res) => {
-            this.referentials.set(res.referentials);
+            this.referenceData.set(res.referenceData);
             this.editedArticle.set(this.articleDtoMapper.ToStockArticleEntity(res.article));
           },
           error: (error) => {

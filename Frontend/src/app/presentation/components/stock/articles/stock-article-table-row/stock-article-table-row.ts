@@ -19,7 +19,7 @@ export class StockArticleTableRow {
   // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
   protected readonly permissions = inject(StockPermissions);
   public readonly article = input.required<StockArticle>();
-  // Labels resolved by the page from the referentials (the API only returns the ids).
+  // Labels resolved by the page from the reference data (the API only returns the ids).
   public readonly brandName = input<string | null>(null);
   public readonly categoryPath = input<string | null>(null);
   public readonly vatRate = input<StockVatRate | null>(null);

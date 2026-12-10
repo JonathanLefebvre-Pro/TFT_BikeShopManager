@@ -7,7 +7,7 @@ const permissionsOf = (role: UserRoles) => {
   TestBed.configureTestingModule({ providers: [provideTestAuthRole(role)] });
   const permissions = TestBed.inject(StockPermissions);
   return {
-    referentials: permissions.canAccessReferentials(),
+    referenceData: permissions.canAccessReferenceData(),
     write: permissions.canWrite(),
     delete: permissions.canDelete(),
   };
@@ -15,16 +15,16 @@ const permissionsOf = (role: UserRoles) => {
 
 describe('StockPermissions', () => {
   it('Admin : everything', () => {
-    expect(permissionsOf(UserRoles.Admin)).toEqual({ referentials: true, write: true, delete: true });
+    expect(permissionsOf(UserRoles.Admin)).toEqual({ referenceData: true, write: true, delete: true });
   });
 
   it('Manager and Seller : everything but delete', () => {
-    expect(permissionsOf(UserRoles.Manager)).toEqual({ referentials: true, write: true, delete: false });
+    expect(permissionsOf(UserRoles.Manager)).toEqual({ referenceData: true, write: true, delete: false });
     TestBed.resetTestingModule();
-    expect(permissionsOf(UserRoles.Seller)).toEqual({ referentials: true, write: true, delete: false });
+    expect(permissionsOf(UserRoles.Seller)).toEqual({ referenceData: true, write: true, delete: false });
   });
 
-  it('Mechanic : read only, no referentials', () => {
-    expect(permissionsOf(UserRoles.Mechanic)).toEqual({ referentials: false, write: false, delete: false });
+  it('Mechanic : read only, no reference data', () => {
+    expect(permissionsOf(UserRoles.Mechanic)).toEqual({ referenceData: false, write: false, delete: false });
   });
 });

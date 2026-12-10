@@ -14,7 +14,7 @@ export class StockBikeModelsTable {
   public readonly bikeModels = input.required<StockBikeModel[]>();
   public readonly currentPageNumber = input.required<number>();
   public readonly maxPagesNumber = input.required<number>();
-  // id => label maps built by the page from the referentials.
+  // id => label maps built by the page from the reference data.
   public readonly brandNames = input.required<ReadonlyMap<number, string>>();
   public readonly categoryPaths = input.required<ReadonlyMap<number, string>>();
   public readonly vatRates = input.required<ReadonlyMap<number, StockVatRate>>();

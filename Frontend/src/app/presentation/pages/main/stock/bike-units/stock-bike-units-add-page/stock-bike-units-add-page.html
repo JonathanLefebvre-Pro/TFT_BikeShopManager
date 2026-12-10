@@ -1,10 +1,10 @@
 <h1>Add Bike unit</h1>
 
-@if (referentials(); as referentials) {
+@if (referenceData(); as referenceData) {
   <app-stock-bike-unit-add-panel
-    [bikeModels]="referentials.bikeModels"
-    [brands]="referentials.brands"
-    [locations]="referentials.locations"
+    [bikeModels]="referenceData.bikeModels"
+    [brands]="referenceData.brands"
+    [locations]="referenceData.locations"
     (onAddStockBikeUnitEvent)="handleAddStockBikeUnit($event)"
     (onCancelAddStockBikeUnitEvent)="handleCancelAddStockBikeUnit()"
   />

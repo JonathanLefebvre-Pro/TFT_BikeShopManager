@@ -1,12 +1,12 @@
 <h1>Edit Bike model</h1>
 
 @if (editedBikeModel(); as bikeModel) {
-  @if (referentials(); as referentials) {
+  @if (referenceData(); as referenceData) {
     <app-stock-bike-model-edit-panel
       [bikeModel]="bikeModel"
-      [brands]="referentials.brands"
-      [categories]="referentials.categories"
-      [vatRates]="referentials.vatRates"
+      [brands]="referenceData.brands"
+      [categories]="referenceData.categories"
+      [vatRates]="referenceData.vatRates"
       (onUpdateStockBikeModelEvent)="handleUpdateStockBikeModel($event)"
       (onCancelUpdateStockBikeModelEvent)="handleCancelUpdateStockBikeModel()"
     />

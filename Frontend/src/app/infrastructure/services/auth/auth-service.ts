@@ -65,7 +65,7 @@ export class AuthService implements IAuthRepository {
         this.routerService.navigate(['/']);
     }
 
-    public hasAnyRoles<T>(roles: T[]): boolean {
+    public hasAnyRoles<T>(roles: readonly T[]): boolean {
         return roles.includes(this._role() as T)
     }
 }

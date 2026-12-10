@@ -1,10 +1,10 @@
 <h1>Add Bike model</h1>
 
-@if (referentials(); as referentials) {
+@if (referenceData(); as referenceData) {
   <app-stock-bike-model-add-panel
-    [brands]="referentials.brands"
-    [categories]="referentials.categories"
-    [vatRates]="referentials.vatRates"
+    [brands]="referenceData.brands"
+    [categories]="referenceData.categories"
+    [vatRates]="referenceData.vatRates"
     (onAddStockBikeModelEvent)="handleAddStockBikeModel($event)"
     (onCancelAddStockBikeModelEvent)="handleCancelAddStockBikeModel()"
   />

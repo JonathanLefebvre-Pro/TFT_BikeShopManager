@@ -8,5 +8,5 @@ export interface IAuthRepository {
     refreshToken() : Observable<LoginResponseDto>;
     logout() : Observable<HttpResponse<Object>>;
     clearSession() : void;
-    hasAnyRoles<T>(roles: T[]): boolean;
+    hasAnyRoles<T>(roles: readonly T[]): boolean;
 }

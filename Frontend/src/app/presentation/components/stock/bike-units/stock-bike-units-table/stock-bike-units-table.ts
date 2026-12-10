@@ -12,7 +12,7 @@ export class StockBikeUnitsTable {
   public readonly bikeUnits = input.required<StockBikeUnit[]>();
   public readonly currentPageNumber = input.required<number>();
   public readonly maxPagesNumber = input.required<number>();
-  // id => label maps built by the page from the referentials.
+  // id => label maps built by the page from the reference data.
   public readonly bikeModelLabels = input.required<ReadonlyMap<number, string>>();
   public readonly bikeModelBrandNames = input.required<ReadonlyMap<number, string>>();
   public readonly locationNames = input.required<ReadonlyMap<number, string>>();

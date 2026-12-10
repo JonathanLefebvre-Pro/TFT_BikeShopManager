@@ -16,35 +16,40 @@ import { StockCategoryDtoMapper } from '@mappers/stock/categories/stock-category
 import { StockLocationDtoMapper } from '@mappers/stock/locations/stock-location-dto-mapper';
 import { StockVatRateDtoMapper } from '@mappers/stock/vat-rates/stock-vat-rate-dto-mapper';
 
-// Referentials needed by the Article and BikeModel screens (select lists, labels in the tables).
-// The API only returns ids (brandId, categoryId, vatRateId) : the labels come from these lists.
-export interface StockProductReferentials {
+// Reference data needed by the Article and BikeModel screens.
+// The API only returns ids (brandId, categoryId, vatRateId) : the labels are constructed from these lists.
+export interface StockProductReferenceData {
   brands: StockBrand[];
   categories: StockCategory[];
   vatRates: StockVatRate[];
 }
 
-// Referentials needed by the BikeUnit screens : models (with their brand for the label) and locations.
-export interface StockBikeUnitReferentials {
+// Reference data needed by the BikeUnit screens : models (with their brand for the label) and locations.
+export interface StockBikeUnitReferenceData {
   bikeModels: StockBikeModel[];
   brands: StockBrand[];
   locations: StockLocation[];
 }
 
 @Service()
-export class StockReferentialsLoader {
+export class StockReferenceDataLoader {
+  //Services
   private readonly brandService = inject(StockBrandService);
   private readonly categoryService = inject(StockCategoryService);
   private readonly vatRateService = inject(StockVatRateService);
+  private readonly bikeModelService = inject(StockBikeModelService);
+  private readonly locationService = inject(StockLocationService);
+  //Dto mappers
   private readonly brandDtoMapper = inject(StockBrandDtoMapper);
   private readonly categoryDtoMapper = inject(StockCategoryDtoMapper);
   private readonly vatRateDtoMapper = inject(StockVatRateDtoMapper);
-  private readonly bikeModelService = inject(StockBikeModelService);
-  private readonly locationService = inject(StockLocationService);
   private readonly bikeModelDtoMapper = inject(StockBikeModelDtoMapper);
   private readonly locationDtoMapper = inject(StockLocationDtoMapper);
 
-  public loadProductReferentials(): Observable<StockProductReferentials> {
+  public loadProductReferenceData(): Observable<StockProductReferenceData> {
+    //Send 3 calls at the same time
+    //Convert each dto to entity in a map loop
+    //And return on object at the end
     return forkJoin({
       brands: this.brandService.get().pipe(map((dtos) => this.brandDtoMapper.ToStockBrandEntities(dtos))),
       categories: this.categoryService.get().pipe(map((dtos) => this.categoryDtoMapper.ToStockCategoryEntities(dtos))),
@@ -52,7 +57,7 @@ export class StockReferentialsLoader {
     });
   }
 
-  public loadBikeUnitReferentials(): Observable<StockBikeUnitReferentials> {
+  public loadBikeUnitReferenceData(): Observable<StockBikeUnitReferenceData> {
     return forkJoin({
       bikeModels: this.bikeModelService.get().pipe(map((dtos) => this.bikeModelDtoMapper.ToStockBikeModelEntities(dtos))),
       brands: this.brandService.get().pipe(map((dtos) => this.brandDtoMapper.ToStockBrandEntities(dtos))),

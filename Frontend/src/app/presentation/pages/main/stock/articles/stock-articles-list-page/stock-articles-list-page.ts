@@ -12,7 +12,7 @@ import { StockArticleService } from '@infrastructure/services/stock/stock-articl
 import { getDeleteErrorMessage, getErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { getStockCategoryPath } from '@infrastructure/utilities/stock-category-utility';
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
-import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 import { StockDisplaySettings } from '@pages/main/stock/stock-display-settings';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseline';
@@ -36,13 +36,13 @@ export class StockArticlesListPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly articleService = inject(StockArticleService);
   private readonly articleDtoMapper = inject(StockArticleDtoMapper);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
   protected readonly displaySettings = inject(StockDisplaySettings);
 
   protected readonly pageSize: number = 10;
 
   private readonly articles = signal<StockArticle[]>([]);
-  private readonly referentials = signal<StockProductReferentials>({ brands: [], categories: [], vatRates: [] });
+  private readonly referenceData = signal<StockProductReferenceData>({ brands: [], categories: [], vatRates: [] });
   protected readonly keywords = signal<string>('');
   protected readonly pageNumber = signal<number>(1);
   protected readonly displayErrorMessage = signal<boolean>(false);
@@ -55,14 +55,14 @@ export class StockArticlesListPage implements OnInit {
 
   // id => label, the API only returns the ids.
   protected readonly brandNames = computed<ReadonlyMap<number, string>>(
-    () => new Map(this.referentials().brands.map((b) => [b.id, b.name])),
+    () => new Map(this.referenceData().brands.map((b) => [b.id, b.name])),
   );
   protected readonly categoryPaths = computed<ReadonlyMap<number, string>>(() => {
-    const categories = this.referentials().categories;
+    const categories = this.referenceData().categories;
     return new Map(categories.map((c) => [c.id, getStockCategoryPath(c, categories)]));
   });
   protected readonly vatRates = computed<ReadonlyMap<number, StockVatRate>>(
-    () => new Map(this.referentials().vatRates.map((v) => [v.id, v])),
+    () => new Map(this.referenceData().vatRates.map((v) => [v.id, v])),
   );
 
   // Search on the name or the EAN.
@@ -86,12 +86,12 @@ export class StockArticlesListPage implements OnInit {
     this.displayErrorMessage.set(false);
     forkJoin({
       articles: this.articleService.get(),
-      referentials: this.referentialsLoader.loadProductReferentials(),
+      referenceData: this.referenceDataLoader.loadProductReferenceData(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.referentials.set(res.referentials);
+          this.referenceData.set(res.referenceData);
           this.articles.set(this.articleDtoMapper.ToStockArticleEntities(res.articles));
         },
         error: (error) => {

@@ -8,7 +8,7 @@ import { StockBikeModel } from '@domain/Stock/stock-bike-model';
 import { StockBikeModelService } from '@infrastructure/services/stock/stock-bike-model-service';
 import { getEanAlreadyExistsMessage, getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
 import { StockBikeModelDtoMapper } from '@mappers/stock/bike-models/stock-bike-model-dto-mapper';
-import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 
 @Component({
   imports: [StockBikeModelEditPanel],
@@ -22,11 +22,11 @@ export class StockBikeModelsEditPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly bikeModelService = inject(StockBikeModelService);
   private readonly bikeModelDtoMapper = inject(StockBikeModelDtoMapper);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
 
   protected readonly bikeModelEditPanel = viewChild(StockBikeModelEditPanel);
   protected readonly editedBikeModel = signal<StockBikeModel | null>(null);
-  protected readonly referentials = signal<StockProductReferentials | null>(null);
+  protected readonly referenceData = signal<StockProductReferenceData | null>(null);
   protected readonly loadingError = signal<boolean>(false);
 
   public ngOnInit(): void {
@@ -39,12 +39,12 @@ export class StockBikeModelsEditPage implements OnInit {
 
       forkJoin({
         bikeModel: this.bikeModelService.getById(id),
-        referentials: this.referentialsLoader.loadProductReferentials(),
+        referenceData: this.referenceDataLoader.loadProductReferenceData(),
       })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: (res) => {
-            this.referentials.set(res.referentials);
+            this.referenceData.set(res.referenceData);
             this.editedBikeModel.set(this.bikeModelDtoMapper.ToStockBikeModelEntity(res.bikeModel));
           },
           error: (error) => {

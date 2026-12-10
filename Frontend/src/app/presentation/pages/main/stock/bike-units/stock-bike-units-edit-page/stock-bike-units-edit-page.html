@@ -1,12 +1,12 @@
 <h1>Edit Bike unit</h1>
 
 @if (editedBikeUnit(); as bikeUnit) {
-  @if (referentials(); as referentials) {
+  @if (referenceData(); as referenceData) {
     <app-stock-bike-unit-edit-panel
       [bikeUnit]="bikeUnit"
-      [bikeModels]="referentials.bikeModels"
-      [brands]="referentials.brands"
-      [locations]="referentials.locations"
+      [bikeModels]="referenceData.bikeModels"
+      [brands]="referenceData.brands"
+      [locations]="referenceData.locations"
       (onUpdateStockBikeUnitEvent)="handleUpdateStockBikeUnit($event)"
       (onCancelUpdateStockBikeUnitEvent)="handleCancelUpdateStockBikeUnit()"
     />

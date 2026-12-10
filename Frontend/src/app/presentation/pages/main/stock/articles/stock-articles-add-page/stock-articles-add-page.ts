@@ -5,7 +5,7 @@ import { StockArticleAddDto } from '@appCore/dtos/stock/articles/stockArticleAdd
 import { StockArticleAddPanel } from '@components/stock/articles/stock-article-add-panel/stock-article-add-panel';
 import { StockArticleService } from '@infrastructure/services/stock/stock-article-service';
 import { getEanAlreadyExistsMessage, getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
-import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockProductReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 
 @Component({
   imports: [StockArticleAddPanel],
@@ -18,19 +18,19 @@ export class StockArticlesAddPage implements OnInit {
   private readonly routeService = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly articleService = inject(StockArticleService);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
 
   protected readonly articleAddPanel = viewChild(StockArticleAddPanel);
   // Brands, categories and VAT rates for the select lists (null while loading).
-  protected readonly referentials = signal<StockProductReferentials | null>(null);
+  protected readonly referenceData = signal<StockProductReferenceData | null>(null);
   protected readonly loadingError = signal<boolean>(false);
 
   public ngOnInit(): void {
-    this.referentialsLoader
-      .loadProductReferentials()
+    this.referenceDataLoader
+      .loadProductReferenceData()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => this.referentials.set(res),
+        next: (res) => this.referenceData.set(res),
         error: (error) => {
           console.error(error);
           this.loadingError.set(true);

@@ -30,7 +30,7 @@ describe('StockPage', () => {
     expect(menuLabels()).toEqual(['Articles', 'Bike models', 'Bike units', 'Brands', 'Categories', 'Locations', 'VAT rates']);
   });
 
-  it('should hide the referentials to a mechanic', async () => {
+  it('should hide the reference data to a mechanic', async () => {
     await createAs(UserRoles.Mechanic);
     expect(menuLabels()).toEqual(['Articles', 'Bike models', 'Bike units']);
   });

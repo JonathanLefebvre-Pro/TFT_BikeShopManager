@@ -5,7 +5,7 @@ import { StockBikeUnitAddDto } from '@appCore/dtos/stock/bike-units/stockBikeUni
 import { StockBikeUnitAddPanel } from '@components/stock/bike-units/stock-bike-unit-add-panel/stock-bike-unit-add-panel';
 import { StockBikeUnitService } from '@infrastructure/services/stock/stock-bike-unit-service';
 import { getSaveErrorMessage, isAlreadyExistsError } from '@infrastructure/utilities/api-error-utility';
-import { StockBikeUnitReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockBikeUnitReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 
 // SQL : UQ_BikeUnits_SerialNumber, the serial number is unique among all the bike units.
 const serialNumberAlreadyExistsMessage = (serialNumber: string) =>
@@ -22,19 +22,19 @@ export class StockBikeUnitsAddPage implements OnInit {
   private readonly routeService = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   private readonly bikeUnitService = inject(StockBikeUnitService);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
 
   protected readonly bikeUnitAddPanel = viewChild(StockBikeUnitAddPanel);
   // Bike models (+ brands for their label) and locations for the select lists (null while loading).
-  protected readonly referentials = signal<StockBikeUnitReferentials | null>(null);
+  protected readonly referenceData = signal<StockBikeUnitReferenceData | null>(null);
   protected readonly loadingError = signal<boolean>(false);
 
   public ngOnInit(): void {
-    this.referentialsLoader
-      .loadBikeUnitReferentials()
+    this.referenceDataLoader
+      .loadBikeUnitReferenceData()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => this.referentials.set(res),
+        next: (res) => this.referenceData.set(res),
         error: (error) => {
           console.error(error);
           this.loadingError.set(true);

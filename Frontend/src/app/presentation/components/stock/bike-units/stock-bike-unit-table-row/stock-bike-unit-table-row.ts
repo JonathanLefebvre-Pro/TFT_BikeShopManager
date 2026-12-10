@@ -17,7 +17,7 @@ export class StockBikeUnitTableRow {
   // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
   protected readonly permissions = inject(StockPermissions);
   public readonly bikeUnit = input.required<StockBikeUnit>();
-  // Labels resolved by the page from the referentials (the API only returns the ids).
+  // Labels resolved by the page from the reference data (the API only returns the ids).
   public readonly bikeModelLabel = input<string | null>(null);
   public readonly brandName = input<string | null>(null);
   public readonly locationName = input<string | null>(null);

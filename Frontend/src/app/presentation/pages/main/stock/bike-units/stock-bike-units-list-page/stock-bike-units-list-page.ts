@@ -14,7 +14,7 @@ import {
   getStockBikeUnitStatusLabel,
 } from '@infrastructure/utilities/stock-bike-unit-utility';
 import { StockBikeUnitDtoMapper } from '@mappers/stock/bike-units/stock-bike-unit-dto-mapper';
-import { StockBikeUnitReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
+import { StockBikeUnitReferenceData, StockReferenceDataLoader } from '@pages/main/stock/stock-reference-data-loader';
 
 // The API returns the whole list (no pagination, no keywords) :
 // search, status / location filters and pagination are done client-side (server pagination planned later).
@@ -34,12 +34,12 @@ export class StockBikeUnitsListPage implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly bikeUnitService = inject(StockBikeUnitService);
   private readonly bikeUnitDtoMapper = inject(StockBikeUnitDtoMapper);
-  private readonly referentialsLoader = inject(StockReferentialsLoader);
+  private readonly referenceDataLoader = inject(StockReferenceDataLoader);
 
   protected readonly pageSize: number = 10;
 
   private readonly bikeUnits = signal<StockBikeUnit[]>([]);
-  protected readonly referentials = signal<StockBikeUnitReferentials>({ bikeModels: [], brands: [], locations: [] });
+  protected readonly referenceData = signal<StockBikeUnitReferenceData>({ bikeModels: [], brands: [], locations: [] });
   protected readonly keywords = signal<string>('');
   // null = all statuses / all locations.
   protected readonly statusFilter = signal<string | null>(null);
@@ -56,19 +56,19 @@ export class StockBikeUnitsListPage implements OnInit {
 
   // id => label, the API only returns the ids.
   protected readonly bikeModelLabels = computed<ReadonlyMap<number, string>>(() => {
-    const { bikeModels } = this.referentials();
+    const { bikeModels } = this.referenceData();
     return new Map(bikeModels.map((m) => [m.id, `${m.name} ${m.model}`]));
   });
   protected readonly bikeModelBrandNames = computed<ReadonlyMap<number, string>>(() => {
-    const { bikeModels, brands } = this.referentials();
+    const { bikeModels, brands } = this.referenceData();
     const brandNames = new Map(brands.map((b) => [b.id, b.name]));
     return new Map(bikeModels.map((m) => [m.id, brandNames.get(m.brandId) ?? '']));
   });
   protected readonly locationNames = computed<ReadonlyMap<number, string>>(
-    () => new Map(this.referentials().locations.map((l) => [l.id, l.name])),
+    () => new Map(this.referenceData().locations.map((l) => [l.id, l.name])),
   );
   protected readonly sortedLocations = computed(() =>
-    [...this.referentials().locations].sort((a, b) => a.name.localeCompare(b.name)),
+    [...this.referenceData().locations].sort((a, b) => a.name.localeCompare(b.name)),
   );
 
   // Status filter buttons, with the number of units of each status (all locations, no search).
@@ -83,7 +83,7 @@ export class StockBikeUnitsListPage implements OnInit {
   // Search on the serial number or the bike model (brand + name + model), then status and location filters.
   private readonly filteredBikeUnits = computed(() => {
     const keywords = this.keywords().toLowerCase();
-    const { bikeModels, brands } = this.referentials();
+    const { bikeModels, brands } = this.referenceData();
     const searchLabels = new Map(bikeModels.map((m) => [m.id, getStockBikeModelLabel(m, brands).toLowerCase()]));
     return this.bikeUnits().filter(
       (u) =>
@@ -106,12 +106,12 @@ export class StockBikeUnitsListPage implements OnInit {
     this.displayErrorMessage.set(false);
     forkJoin({
       bikeUnits: this.bikeUnitService.get(),
-      referentials: this.referentialsLoader.loadBikeUnitReferentials(),
+      referenceData: this.referenceDataLoader.loadBikeUnitReferenceData(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.referentials.set(res.referentials);
+          this.referenceData.set(res.referenceData);
           this.bikeUnits.set(this.bikeUnitDtoMapper.ToStockBikeUnitEntities(res.bikeUnits));
         },
         error: (error) => {
