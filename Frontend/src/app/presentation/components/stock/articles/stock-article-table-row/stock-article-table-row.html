@@ -14,20 +14,28 @@
   <td><input type="checkbox" disabled [checked]="article().isActive" /></td>
   <td class="actionButtons">
     @if (article().isActive) {
-      <button type="button" class="disable" title="Disable" (click)="handleDisableStockArticle($event)">
-        <ng-icon name="matToggleOff" />
-      </button>
+      @if (permissions.canWrite()) {
+        <button type="button" class="disable" title="Disable" (click)="handleDisableStockArticle($event)">
+          <ng-icon name="matToggleOff" />
+        </button>
+      }
     } @else {
-      <button type="button" class="enable" title="Enable" (click)="handleEnableStockArticle($event)">
-        <ng-icon name="matToggleOn" />
+      @if (permissions.canWrite()) {
+        <button type="button" class="enable" title="Enable" (click)="handleEnableStockArticle($event)">
+          <ng-icon name="matToggleOn" />
+        </button>
+      }
+    }
+    @if (permissions.canWrite()) {
+      <button type="button" class="edit" title="Edit" [disabled]="!article().isActive" (click)="handleEditStockArticle($event)">
+        <ng-icon name="matEdit" />
       </button>
     }
-    <button type="button" class="edit" title="Edit" [disabled]="!article().isActive" (click)="handleEditStockArticle($event)">
-      <ng-icon name="matEdit" />
-    </button>
-    <button type="button" class="delete" title="Delete" (click)="handleDeleteStockArticle($event)">
-      <ng-icon name="matDelete" />
-    </button>
+    @if (permissions.canDelete()) {
+      <button type="button" class="delete" title="Delete" (click)="handleDeleteStockArticle($event)">
+        <ng-icon name="matDelete" />
+      </button>
+    }
   </td>
 </tr>
 @if (displayDetails()) {

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { RoleGuard } from '@infrastructure/guards/RoleGuards';
-import { STOCK_REFERENTIAL_ROLES } from '@pages/main/stock/stock-roles';
+import { STOCK_REFERENTIAL_ROLES } from '@infrastructure/services/stock/stock-permissions-service';
 
 // Child routes of /main/stock, one per entry of the sub-menu (stock-page.html):
 // articles, bike-models, bike-units, brands, categories, locations, vat-rates.

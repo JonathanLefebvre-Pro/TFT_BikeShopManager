@@ -1,27 +1,17 @@
-import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { UserRoles } from '@appCore/enum/role-enum';
-import { AuthService } from '@infrastructure/services/auth/auth-service';
+import { provideTestAuthRole } from '@/app/testing/test-auth';
 import { StockPage } from './stock-page';
 
 describe('StockPage', () => {
   let component: StockPage;
   let fixture: ComponentFixture<StockPage>;
-  const role = signal<string>(UserRoles.Admin);
-
-  beforeEach(async () => {
+  const createAs = async (userRole: UserRoles) => {
     await TestBed.configureTestingModule({
       imports: [StockPage],
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: { hasAnyRoles: <T>(roles: T[]) => roles.includes(role() as T) } },
-      ],
+      providers: [provideRouter([]), provideTestAuthRole(userRole)],
     }).compileComponents();
-  });
-
-  const createAs = async (userRole: UserRoles) => {
-    role.set(userRole);
     fixture = TestBed.createComponent(StockPage);
     component = fixture.componentInstance;
     await fixture.whenStable();

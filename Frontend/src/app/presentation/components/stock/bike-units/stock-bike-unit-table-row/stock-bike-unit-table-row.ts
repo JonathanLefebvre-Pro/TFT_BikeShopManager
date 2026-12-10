@@ -1,9 +1,10 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
 import { StockBikeUnit } from '@domain/Stock/stock-bike-unit';
 import { getStockBikeUnitStatusLabel } from '@infrastructure/utilities/stock-bike-unit-utility';
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
 
 @Component({
   imports: [NgIcon, EmptyStringPlaceholderPipe],
@@ -13,6 +14,8 @@ import { getStockBikeUnitStatusLabel } from '@infrastructure/utilities/stock-bik
   providers: [provideIcons({ matEdit, matDelete })],
 })
 export class StockBikeUnitTableRow {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   public readonly bikeUnit = input.required<StockBikeUnit>();
   // Labels resolved by the page from the referentials (the API only returns the ids).
   public readonly bikeModelLabel = input<string | null>(null);

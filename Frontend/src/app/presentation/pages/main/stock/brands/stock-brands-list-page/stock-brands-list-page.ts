@@ -1,7 +1,7 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
+import { getDeleteErrorMessage, getErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { ConfirmDialog } from '@components/shared/confirm-dialog/confirm-dialog';
 import { SearchInput } from '@components/shared/search-input/search-input';
 import { StockBrandsTable } from '@components/stock/brands/stock-brands-table/stock-brands-table';
@@ -11,6 +11,8 @@ import { StockBrandDtoMapper } from '@mappers/stock/brands/stock-brand-dto-mappe
 
 // The API returns the whole list (no pagination, no keywords) :
 // search and pagination are done client-side.
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
+
 @Component({
   imports: [StockBrandsTable, SearchInput, ConfirmDialog, RouterLink],
   selector: 'app-stock-brands-list-page',
@@ -18,6 +20,8 @@ import { StockBrandDtoMapper } from '@mappers/stock/brands/stock-brand-dto-mappe
   templateUrl: './stock-brands-list-page.html',
 })
 export class StockBrandsListPage implements OnInit {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   private readonly routerService = inject(Router);
   private readonly routeService = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -114,7 +118,7 @@ export class StockBrandsListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.brands.set([]);
-          this.showError(DEFAULT_ERROR_MESSAGE);
+          this.showError(getErrorMessage(error));
         },
       });
   }

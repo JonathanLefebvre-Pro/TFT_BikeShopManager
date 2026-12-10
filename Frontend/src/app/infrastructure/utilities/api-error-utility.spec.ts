@@ -1,12 +1,15 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   DEFAULT_ERROR_MESSAGE,
+  FORBIDDEN_ERROR_MESSAGE,
   getApiErrorCode,
   getApiValidationMessages,
   getDeleteErrorMessage,
   getEanAlreadyExistsMessage,
+  getErrorMessage,
   getSaveErrorMessage,
   isAlreadyExistsError,
+  isForbiddenError,
   isInUseError,
 } from './api-error-utility';
 
@@ -32,7 +35,23 @@ const dtoValidation = httpError(400, {
   errors: { EAN: ['EAN check digit is invalid.'] },
 });
 
+// 403 returned by the [Authorize] rules of the API (no body).
+const forbidden = httpError(403, null);
+
 describe('api-error-utility', () => {
+  it('detects a 403 and returns the forbidden message', () => {
+    expect(isForbiddenError(forbidden)).toBe(true);
+    expect(isForbiddenError(alreadyExists)).toBe(false);
+    expect(getErrorMessage(forbidden)).toBe(FORBIDDEN_ERROR_MESSAGE);
+    expect(getErrorMessage(httpError(500, null))).toBe(DEFAULT_ERROR_MESSAGE);
+    expect(getErrorMessage(new Error('x'))).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+
+  it('returns the forbidden message for a forbidden save or delete', () => {
+    expect(getSaveErrorMessage(forbidden)).toBe(FORBIDDEN_ERROR_MESSAGE);
+    expect(getDeleteErrorMessage(forbidden, 'Trek')).toBe(FORBIDDEN_ERROR_MESSAGE);
+  });
+
   it('should read the business error code', () => {
     expect(getApiErrorCode(alreadyExists)).toBe('StockCategoryError.AlreadyExists');
     expect(getApiErrorCode(httpError(500, 'Server error'))).toBeNull();

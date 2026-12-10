@@ -1,6 +1,8 @@
 <div class="title">
   <h1>Articles</h1>
-  <a class="add-button" [routerLink]="['add']">+ Add</a>
+  @if (permissions.canWrite()) {
+    <a class="add-button" [routerLink]="['add']">+ Add</a>
+  }
 </div>
 
 <app-search-input

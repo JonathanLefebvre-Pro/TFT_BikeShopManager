@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { ApiErrorDto } from '@appCore/dtos/shared/apiErrorDto';
 
 export const DEFAULT_ERROR_MESSAGE: string = 'Something went wrong !';
+export const FORBIDDEN_ERROR_MESSAGE: string = 'You are not allowed to do this action !';
 
 function getApiErrorBody(error: unknown): Partial<ApiErrorDto> | null {
   if (!(error instanceof HttpErrorResponse)) return null;
@@ -33,6 +34,16 @@ export function isInUseError(error: unknown): boolean {
   return hasCodeReason(error, 409, 'InUse');
 }
 
+// 403 : the role of the user is not allowed to call this endpoint (API [Authorize] rules).
+export function isForbiddenError(error: unknown): boolean {
+  return error instanceof HttpErrorResponse && error.status === 403;
+}
+
+// Generic message for an error without a more specific handling : forbidden message on a 403, else the default one.
+export function getErrorMessage(error: unknown): string {
+  return isForbiddenError(error) ? FORBIDDEN_ERROR_MESSAGE : DEFAULT_ERROR_MESSAGE;
+}
+
 // Flattened messages of "errors" for the two validation formats of the API :
 // - 422 "<Entity>Error.ValidationError" (business rules), ex : ["ParentCategory must belong to the same domain."]
 // - 400 ASP.NET ProblemDetails (DTO validators), ex : {"title":"One or more validation errors occurred.","errors":{"EAN":["EAN check digit is invalid."]}}
@@ -52,7 +63,7 @@ export function getApiInUseDetails(error: unknown): string {
 
 // Message displayed by a list page when a delete fails.
 export function getDeleteErrorMessage(error: unknown, displayName: string): string {
-  if (!isInUseError(error)) return DEFAULT_ERROR_MESSAGE;
+  if (!isInUseError(error)) return getErrorMessage(error);
   const details = getApiInUseDetails(error);
   return details === ''
     ? `"${displayName}" is still used and cannot be deleted !`
@@ -67,8 +78,8 @@ export function getEanAlreadyExistsMessage(resourceLabel: string, ean: string | 
     : `This ${resourceLabel} already exists !`;
 }
 
-// Message displayed by an add / edit panel : validation messages of a 422, else the default message.
+// Message displayed by an add / edit panel : validation messages of a 400 / 422, else the generic message.
 export function getSaveErrorMessage(error: unknown): string {
   const messages = getApiValidationMessages(error);
-  return messages.length > 0 ? messages.join(' ') : DEFAULT_ERROR_MESSAGE;
+  return messages.length > 0 ? messages.join(' ') : getErrorMessage(error);
 }

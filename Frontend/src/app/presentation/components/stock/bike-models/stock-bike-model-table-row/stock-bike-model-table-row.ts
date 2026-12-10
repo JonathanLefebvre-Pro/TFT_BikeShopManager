@@ -1,10 +1,11 @@
 import { CurrencyPipe } from '@angular/common';
-import { Component, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit, matToggleOff, matToggleOn } from '@ng-icons/material-icons/baseline';
 import { StockBikeModel } from '@domain/Stock/stock-bike-model';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
 
 @Component({
   imports: [NgIcon, CurrencyPipe, EmptyStringPlaceholderPipe],
@@ -15,6 +16,8 @@ import { StockVatRate } from '@domain/Stock/stock-vat-rate';
   host: { '[class.show-purchase-prices]': 'showPurchasePrices()' },
 })
 export class StockBikeModelTableRow {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   public readonly bikeModel = input.required<StockBikeModel>();
   // Labels resolved by the page from the referentials (the API only returns the ids).
   public readonly brandName = input<string | null>(null);

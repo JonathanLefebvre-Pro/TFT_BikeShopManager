@@ -1,8 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
 import { StockCategory } from '@domain/Stock/stock-category';
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
 
 @Component({
   imports: [NgIcon, EmptyStringPlaceholderPipe],
@@ -12,6 +13,8 @@ import { StockCategory } from '@domain/Stock/stock-category';
   providers: [provideIcons({ matEdit, matDelete })],
 })
 export class StockCategoryTableRow {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   public readonly category = input.required<StockCategory>();
   // Full path of the parent ("Components > Brakes"), null for a root category.
   public readonly parentPath = input<string | null>(null);

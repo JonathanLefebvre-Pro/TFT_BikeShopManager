@@ -3,11 +3,15 @@
   <td>{{ vatRate().label }}</td>
   <td>{{ vatRate().rate | number: '1.0-2' }} %</td>
   <td class="actionButtons">
-    <button type="button" class="edit" title="Edit" (click)="handleEditStockVatRate($event)">
-      <ng-icon name="matEdit" />
-    </button>
-    <button type="button" class="delete" title="Delete" (click)="handleDeleteStockVatRate($event)">
-      <ng-icon name="matDelete" />
-    </button>
+    @if (permissions.canWrite()) {
+      <button type="button" class="edit" title="Edit" (click)="handleEditStockVatRate($event)">
+        <ng-icon name="matEdit" />
+      </button>
+    }
+    @if (permissions.canDelete()) {
+      <button type="button" class="delete" title="Delete" (click)="handleDeleteStockVatRate($event)">
+        <ng-icon name="matDelete" />
+      </button>
+    }
   </td>
 </tr>

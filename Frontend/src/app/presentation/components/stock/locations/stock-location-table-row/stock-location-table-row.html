@@ -2,11 +2,15 @@
   <th scope="row">{{ location().id }}</th>
   <td>{{ location().name }}</td>
   <td class="actionButtons">
-    <button type="button" class="edit" title="Edit" (click)="handleEditStockLocation($event)">
-      <ng-icon name="matEdit" />
-    </button>
-    <button type="button" class="delete" title="Delete" (click)="handleDeleteStockLocation($event)">
-      <ng-icon name="matDelete" />
-    </button>
+    @if (permissions.canWrite()) {
+      <button type="button" class="edit" title="Edit" (click)="handleEditStockLocation($event)">
+        <ng-icon name="matEdit" />
+      </button>
+    }
+    @if (permissions.canDelete()) {
+      <button type="button" class="delete" title="Delete" (click)="handleDeleteStockLocation($event)">
+        <ng-icon name="matDelete" />
+      </button>
+    }
   </td>
 </tr>

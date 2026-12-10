@@ -1,7 +1,8 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
 import { StockLocation } from '@domain/Stock/stock-location';
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
 
 @Component({
   imports: [NgIcon],
@@ -11,6 +12,8 @@ import { StockLocation } from '@domain/Stock/stock-location';
   providers: [provideIcons({ matEdit, matDelete })],
 })
 export class StockLocationTableRow {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   public readonly location = input.required<StockLocation>();
 
   public onEditStockLocationEvent = output<number>();

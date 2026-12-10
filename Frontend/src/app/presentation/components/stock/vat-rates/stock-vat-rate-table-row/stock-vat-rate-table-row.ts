@@ -1,8 +1,9 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
 
 @Component({
   imports: [NgIcon, DecimalPipe],
@@ -12,6 +13,8 @@ import { StockVatRate } from '@domain/Stock/stock-vat-rate';
   providers: [provideIcons({ matEdit, matDelete })],
 })
 export class StockVatRateTableRow {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   public readonly vatRate = input.required<StockVatRate>();
 
   public onEditStockVatRateEvent = output<number>();

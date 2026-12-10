@@ -1,3 +1,5 @@
+import { UserRoles } from '@appCore/enum/role-enum';
+import { provideTestAuthRole } from '@/app/testing/test-auth';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TEST_STOCK_CATEGORY } from '@/app/testing/test-fixtures';
 import { StockCategoryTableRow } from './stock-category-table-row';
@@ -9,6 +11,7 @@ describe('StockCategoryTableRow', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [StockCategoryTableRow],
+      providers: [provideTestAuthRole(UserRoles.Admin)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(StockCategoryTableRow);

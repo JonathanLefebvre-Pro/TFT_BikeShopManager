@@ -8,7 +8,7 @@ import { StockBikeUnitsTable } from '@components/stock/bike-units/stock-bike-uni
 import { StockBikeUnit } from '@domain/Stock/stock-bike-unit';
 import { STOCK_BIKE_UNIT_STATUSES } from '@forms/validations/stock/stockBikeUnitValidationSchema';
 import { StockBikeUnitService } from '@infrastructure/services/stock/stock-bike-unit-service';
-import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
+import { getDeleteErrorMessage, getErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import {
   getStockBikeModelLabel,
   getStockBikeUnitStatusLabel,
@@ -18,6 +18,8 @@ import { StockBikeUnitReferentials, StockReferentialsLoader } from '@pages/main/
 
 // The API returns the whole list (no pagination, no keywords) :
 // search, status / location filters and pagination are done client-side (server pagination planned later).
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
+
 @Component({
   imports: [StockBikeUnitsTable, SearchInput, ConfirmDialog, RouterLink],
   selector: 'app-stock-bike-units-list-page',
@@ -25,6 +27,8 @@ import { StockBikeUnitReferentials, StockReferentialsLoader } from '@pages/main/
   templateUrl: './stock-bike-units-list-page.html',
 })
 export class StockBikeUnitsListPage implements OnInit {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   private readonly routerService = inject(Router);
   private readonly routeService = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -112,7 +116,7 @@ export class StockBikeUnitsListPage implements OnInit {
         },
         error: (error) => {
           console.error(error);
-          this.showError(DEFAULT_ERROR_MESSAGE);
+          this.showError(getErrorMessage(error));
         },
       });
   }
@@ -184,7 +188,7 @@ export class StockBikeUnitsListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.bikeUnits.set([]);
-          this.showError(DEFAULT_ERROR_MESSAGE);
+          this.showError(getErrorMessage(error));
         },
       });
   }

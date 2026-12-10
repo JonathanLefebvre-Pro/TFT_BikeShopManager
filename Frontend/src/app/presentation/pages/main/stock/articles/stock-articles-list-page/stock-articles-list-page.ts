@@ -9,7 +9,7 @@ import { StockArticlesTable } from '@components/stock/articles/stock-articles-ta
 import { StockArticle } from '@domain/Stock/stock-article';
 import { StockVatRate } from '@domain/Stock/stock-vat-rate';
 import { StockArticleService } from '@infrastructure/services/stock/stock-article-service';
-import { DEFAULT_ERROR_MESSAGE, getDeleteErrorMessage } from '@infrastructure/utilities/api-error-utility';
+import { getDeleteErrorMessage, getErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { getStockCategoryPath } from '@infrastructure/utilities/stock-category-utility';
 import { StockArticleDtoMapper } from '@mappers/stock/articles/stock-article-dto-mapper';
 import { StockProductReferentials, StockReferentialsLoader } from '@pages/main/stock/stock-referentials-loader';
@@ -19,6 +19,8 @@ import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseli
 
 // The API returns the whole list (no pagination, no keywords) :
 // search and pagination are done client-side (server pagination planned later).
+import { StockPermissions } from '@infrastructure/services/stock/stock-permissions-service';
+
 @Component({
   imports: [StockArticlesTable, SearchInput, ConfirmDialog, RouterLink, NgIcon],
   selector: 'app-stock-articles-list-page',
@@ -27,6 +29,8 @@ import { matVisibility, matVisibilityOff } from '@ng-icons/material-icons/baseli
   providers: [provideIcons({ matVisibility, matVisibilityOff })],
 })
 export class StockArticlesListPage implements OnInit {
+  // Buttons shown according to the role of the connected user.
+  protected readonly permissions = inject(StockPermissions);
   private readonly routerService = inject(Router);
   private readonly routeService = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
@@ -92,7 +96,7 @@ export class StockArticlesListPage implements OnInit {
         },
         error: (error) => {
           console.error(error);
-          this.showError(DEFAULT_ERROR_MESSAGE);
+          this.showError(getErrorMessage(error));
         },
       });
   }
@@ -141,7 +145,7 @@ export class StockArticlesListPage implements OnInit {
 
   private runThenReload(
     request: Observable<HttpResponse<boolean>>,
-    errorMessage: (error: unknown) => string = () => DEFAULT_ERROR_MESSAGE,
+    errorMessage: (error: unknown) => string = getErrorMessage,
   ) {
     this.displayErrorMessage.set(false);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -167,7 +171,7 @@ export class StockArticlesListPage implements OnInit {
         error: (error) => {
           console.error(error);
           this.articles.set([]);
-          this.showError(DEFAULT_ERROR_MESSAGE);
+          this.showError(getErrorMessage(error));
         },
       });
   }
