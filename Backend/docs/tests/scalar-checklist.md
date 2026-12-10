@@ -49,7 +49,7 @@ Vérifier aussi le **message d'erreur**, pas seulement le code.
 - [ ] `3.1` Sans jeton : `GetAsync`, `AddAsync`, `DeleteAsync` → `401`.
 - [ ] `3.2` `Mechanic` : `GetAsync`, `GetByIdAsync`, `GetByNameAsync` → `200`.
 - [ ] `3.3` `Mechanic` : `AddAsync`, `UpdateAsync`, `EnableAsync`, `DisableAsync` (Article ou BikeModel) → `403`, rien n'est modifié.
-- [ ] `3.4` `Mechanic` : `DeleteAsync` sur les 8 entités → `403`, l'élément est toujours là. *(2026-12-10 : `403` vérifié sur VatRate, Location, Category, Brand, BikeUnit, BikeModel, Article ; reste Image.)*
+- [ ] `3.4` `Mechanic` : `DeleteAsync` sur les 8 entités → `403`, l'élément est toujours là. *(2026-12-10 : `403` et élément toujours présent vérifiés sur VatRate, Location, Category, Brand, BikeUnit, BikeModel, Article ; reste Image.)*
 - [ ] `3.5` `Seller` (ou `Manager`) : `AddAsync`, `UpdateAsync`, `EnableAsync`, `DisableAsync` → `200` / `204`.
 - [ ] `3.6` `Seller` (ou `Manager`) : `DeleteAsync` → `403`, l'élément est toujours là.
 - [ ] `3.7` `Admin` : `DeleteAsync` d'un élément libre → `204`.
