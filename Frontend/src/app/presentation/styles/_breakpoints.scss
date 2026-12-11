@@ -23,3 +23,29 @@ $breakpoints: (
         @content;
     }
 }
+
+// Styles applied only between two breakpoints ($from included, $to excluded).
+// `null` (or `default` for $from) means no lower / upper limit.
+// Prefer `up` : use a range only for styles that must not leak to larger screens
+// (e.g. hiding a table column that a larger breakpoint shows again).
+@mixin range($from, $to) {
+    $min: null;
+    $max: null;
+
+    @if $from and $from != default {
+        $min: map.get($breakpoints, $from);
+    }
+    @if $to {
+        $max: map.get($breakpoints, $to) - 0.02px;
+    }
+
+    @if $min and $max {
+        @media (min-width: $min) and (max-width: $max) { @content; }
+    } @else if $min {
+        @media (min-width: $min) { @content; }
+    } @else if $max {
+        @media (max-width: $max) { @content; }
+    } @else {
+        @content;
+    }
+}

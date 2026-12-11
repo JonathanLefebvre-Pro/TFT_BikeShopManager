@@ -1,7 +1,7 @@
 @use 'data-table' as dt;
 @use '../stock-categories-columns' as cols;
 
-@include dt.row(cols.$columns);
+@include dt.row(cols.$layout);
 
 // Long descriptions stay on one line, the full text is in the title tooltip.
 td.description {

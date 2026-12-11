@@ -7,6 +7,7 @@
 @use 'spacing' as s;
 @use 'sizes' as sz;
 @use 'messages' as msg;
+@use 'breakpoints' as bp;
 
 @mixin form-panel($max-width: sz.$size-form-max) {
     :host {
@@ -25,6 +26,10 @@
         border: s.$border-width solid c.$color-border;
         border-radius: s.$radius-lg;
         padding: s.$space-md;
+
+        @include bp.up(md) {
+            padding: s.$space-lg;
+        }
     }
 
     .form-group-submit {

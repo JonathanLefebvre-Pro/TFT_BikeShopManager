@@ -1,2 +1,8 @@
-// Grid columns shared by the employees table header and its rows : Id, First name, Last name, Email, Active, Role, Actions.
-$columns: 0.5rem repeat(7, minmax(0, 1fr));
+@use 'data-table' as dt;
+
+// Employees table : 1 #, 2 First name, 3 Last name, 4 Email, 5 Active, 6 Role, 7 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) minmax(0, 1fr) dt.actions-width(2), hidden: (1, 4, 5, 6)),
+    md: (columns: repeat(3, minmax(0, 1fr)) dt.actions-width(2), hidden: (1, 4, 5)),
+    lg: (columns: 3rem repeat(2, minmax(0, 1fr)) minmax(0, 2fr) 4rem minmax(0, 1fr) dt.actions-width-compact(2)),
+);

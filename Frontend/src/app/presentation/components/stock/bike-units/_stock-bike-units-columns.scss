@@ -1,3 +1,8 @@
-// Grid columns shared by the bike units table header and its rows :
-// Serial number, Bike model, Brand, Location, Status, Actions.
-$columns: minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 7rem 5rem;
+@use 'data-table' as dt;
+
+// Bike units table : 1 Serial number, 2 Bike model, 3 Brand, 4 Location, 5 Status, 6 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) 6.5rem dt.actions-width(2), hidden: (2, 3, 4)),
+    md: (columns: minmax(0, 1fr) minmax(0, 1.5fr) 7rem dt.actions-width(2), hidden: (3, 4)),
+    lg: (columns: minmax(0, 1.5fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 7rem dt.actions-width-compact(2)),
+);

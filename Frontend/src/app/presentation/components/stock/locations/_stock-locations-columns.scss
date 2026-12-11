@@ -1,2 +1,7 @@
-// Grid columns shared by the locations table header and its rows : Name, Actions.
-$columns: minmax(0, 1fr) 6rem;
+@use 'data-table' as dt;
+
+// Locations table : 1 Name, 2 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) dt.actions-width(2)),
+    lg: (columns: minmax(0, 1fr) dt.actions-width-compact(2)),
+);

@@ -9,8 +9,10 @@
 .title {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: s.$space-xs;
 }
 
 .add-button {
@@ -29,7 +31,9 @@
 // "Hide / Show purchase prices" button above the Articles and Bike models tables.
 .toolbar {
     display: flex;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: s.$space-xs;
     margin-top: s.$space-md;
 }
 

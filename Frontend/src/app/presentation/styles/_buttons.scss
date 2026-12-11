@@ -3,6 +3,8 @@
 //   .save   { @include btn.filled; }                                       // primary
 //   .delete { @include btn.filled(c.$color-danger, c.$color-danger-hover); }
 //   .cancel { @include btn.outlined; }
+// To share the shape between several variants (smaller CSS), include `shape` once on a
+// selector list, then `filled-colors` on each variant.
 // Every <button> and <input type="submit|button|reset"> already gets these styles (styles.scss) :
 // include a mixin only to change the variant.
 
@@ -12,7 +14,8 @@
 @use 'sizes' as sz;
 @use 'breakpoints' as bp;
 
-@mixin -base {
+// Shape, spacing and disabled state, without colors.
+@mixin shape {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -41,7 +44,12 @@
 
 // Solid background : the main action of a group.
 @mixin filled($background: c.$color-primary, $hover: c.$color-primary-hover, $text: c.$color-text-inverse) {
-    @include -base;
+    @include shape;
+    @include filled-colors($background, $hover, $text);
+}
+
+// Colors only of a filled button (see `shape`).
+@mixin filled-colors($background: c.$color-primary, $hover: c.$color-primary-hover, $text: c.$color-text-inverse) {
     background-color: $background;
     color: $text;
 
@@ -52,7 +60,7 @@
 
 // Border only : secondary actions (cancel, clear, pagination).
 @mixin outlined($color: c.$color-primary) {
-    @include -base;
+    @include shape;
     background-color: c.$color-surface;
     border-color: $color;
     color: $color;

@@ -2,13 +2,14 @@
 @use 'colors' as c;
 @use 'typography' as t;
 @use 'spacing' as s;
+@use 'breakpoints' as bp;
 @use '../stock-articles-columns' as cols;
 
-@include dt.row(cols.$columns);
+@include dt.row(cols.$layout, ':host(:not(.show-purchase-prices))');
 @include dt.row-details;
 
 :host(.show-purchase-prices) tr {
-    grid-template-columns: cols.$columns-with-purchase;
+    @include dt.grid(cols.$layout-with-purchase);
 }
 
 tr {
@@ -30,7 +31,12 @@ tr {
 
 .details {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
+
+    @include bp.up(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
     gap: s.$space-2xs s.$space-md;
 }
 

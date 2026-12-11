@@ -1,4 +1,4 @@
 @use 'data-table' as dt;
 @use '../stock-bike-units-columns' as cols;
 
-@include dt.table('app-stock-bike-unit-table-row', cols.$columns);
+@include dt.table('app-stock-bike-unit-table-row', cols.$layout);

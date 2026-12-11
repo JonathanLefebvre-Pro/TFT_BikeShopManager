@@ -1,8 +1,31 @@
 @use 'spacing' as s;
+@use 'breakpoints' as bp;
 
 :host {
     display: flex;
     flex-direction: row;
+    flex-wrap: wrap;
     margin-top: s.$space-md;
     gap: s.$space-xs;
+
+    input[type='text'] {
+        flex: 1 1 100%;
+    }
+
+    input[type='submit'], input[type='button'] {
+        flex: 1 1 0;
+    }
+
+    @include bp.up(md) {
+        flex-wrap: nowrap;
+
+        input[type='text'] {
+            flex-basis: auto;
+            max-width: 24rem;
+        }
+
+        input[type='submit'], input[type='button'] {
+            flex: 0 0 auto;
+        }
+    }
 }

@@ -1,8 +1,8 @@
 @use 'data-table' as dt;
 @use '../stock-bike-models-columns' as cols;
 
-@include dt.table('app-stock-bike-model-table-row', cols.$columns);
+@include dt.table('app-stock-bike-model-table-row', cols.$layout, ':host(:not(.show-purchase-prices))');
 
 :host(.show-purchase-prices) table thead tr {
-    grid-template-columns: cols.$columns-with-purchase;
+    @include dt.grid(cols.$layout-with-purchase);
 }

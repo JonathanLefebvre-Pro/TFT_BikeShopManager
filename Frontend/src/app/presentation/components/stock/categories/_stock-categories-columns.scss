@@ -1,2 +1,8 @@
-// Grid columns shared by the categories table header and its rows : Name, Domain, Parent, Description, Actions.
-$columns: minmax(0, 1fr) 6rem minmax(0, 1.5fr) minmax(0, 2fr) 6rem;
+@use 'data-table' as dt;
+
+// Categories table : 1 Name, 2 Domain, 3 Parent, 4 Description, 5 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) dt.actions-width(2), hidden: (2, 3, 4)),
+    md: (columns: minmax(0, 1fr) 6rem minmax(0, 1fr) dt.actions-width(2), hidden: (4)),
+    lg: (columns: minmax(0, 1fr) 6rem minmax(0, 1.5fr) minmax(0, 2fr) dt.actions-width-compact(2)),
+);

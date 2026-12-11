@@ -4,7 +4,7 @@
 @use '../stock-bike-units-columns' as cols;
 @use 'stock-bike-unit-status' as status;
 
-@include dt.row(cols.$columns);
+@include dt.row(cols.$layout);
 
 .status {
     padding: s.$space-2xs s.$space-xs;

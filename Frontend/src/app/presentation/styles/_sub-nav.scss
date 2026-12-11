@@ -5,6 +5,7 @@
 @use 'typography' as t;
 @use 'spacing' as s;
 @use 'sizes' as sz;
+@use 'breakpoints' as bp;
 
 @mixin sub-nav($content-selector) {
     nav {
@@ -12,13 +13,24 @@
         flex-direction: row;
         background-color: c.$color-surface;
         border-bottom: s.$border-width solid c.$color-border;
+        // Mobile : the tabs keep their width and the bar scrolls horizontally.
+        overflow-x: auto;
+        scrollbar-width: thin;
     }
 
     a {
         display: flex;
-        flex: 1;
+        flex: 0 0 auto;
+        align-items: center;
         justify-content: center;
-        padding: s.$space-xs s.$space-lg;
+        min-height: sz.$size-touch-target;
+        padding: 0 s.$space-md;
+        white-space: nowrap;
+
+        @include bp.up(lg) {
+            flex: 1 0 auto;
+            padding: 0 s.$space-lg;
+        }
         border-bottom: s.$border-width-thick solid transparent;
         text-decoration: none;
         color: c.$color-text-muted;
@@ -38,7 +50,12 @@
     #{$content-selector} {
         width: 100%;
         max-width: sz.$size-content-max;
-        margin: s.$space-xl auto 0;
-        padding: 0 s.$space-xl;
+        margin: s.$space-md auto 0;
+        padding: 0 s.$space-md s.$space-md;
+
+        @include bp.up(md) {
+            margin-top: s.$space-xl;
+            padding: 0 s.$space-xl s.$space-xl;
+        }
     }
 }

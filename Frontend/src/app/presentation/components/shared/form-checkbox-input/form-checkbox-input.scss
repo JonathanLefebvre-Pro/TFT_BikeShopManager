@@ -1,4 +1,6 @@
 @use 'sizes' as sz;
+@use 'spacing' as s;
+@use 'breakpoints' as bp;
 
 :host {
     display: flex;
@@ -8,8 +10,12 @@
 div {
     display: flex;
     flex: 1;
+    align-items: center;
+    gap: s.$space-xs;
 }
 
 label {
-    min-width: sz.$size-form-label;
+    @include bp.up(md) {
+        min-width: sz.$size-form-label;
+    }
 }

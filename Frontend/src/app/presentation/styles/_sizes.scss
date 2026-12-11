@@ -9,8 +9,10 @@ $size-form-max: 500px;        // default add / edit panel
 $size-form-max-wide: 600px;   // panels with fieldsets (articles, bike models)
 $size-form-label: 200px;      // label column of a form field, from the `md` breakpoint
 
+// Narrow centered panel (login)
+$size-panel-narrow: 420px;
+
 // Dialogs
-$size-dialog-min: 320px;
 $size-dialog-max: 480px;
 
 // Controls (buttons, inputs) : height on screens used with a mouse, from the `lg` breakpoint.

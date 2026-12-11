@@ -1,9 +1,23 @@
 // Shared layout for list tables (thead + rows rendered by a child row component).
+//
+// Each table describes its columns per breakpoint (mobile first) in a `_xxx-columns.scss` file :
+//   $layout: (
+//       default: (columns: minmax(0, 1fr) dt.actions-width(2), hidden: (2, 3)),  // mobile
+//       md: (columns: ..., hidden: (3)),
+//       lg: (columns: ...),                                                       // all columns
+//   );
+// `columns` is the grid-template-columns value, `hidden` the numbers of the columns not shown
+// from this breakpoint up to the next one. Hidden information stays available in the row details.
+//
 // Usage :
-//   table component : @use 'data-table' as dt; @include dt.table('app-stock-brand-table-row', $columns);
-//   row component   : @use 'data-table' as dt; @include dt.row($columns);
-// $columns must be the same grid-template-columns value in both, so header and cells line up.
+//   table component : @use 'data-table' as dt; @include dt.table('app-stock-brand-table-row', cols.$layout);
+//   row component   : @use 'data-table' as dt; @include dt.row(cols.$layout);
+// Both must receive the same layout, so header and cells line up.
+// $host scopes the layout (e.g. ':host(.show-purchase-prices)' for a variant of the columns).
 
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
 @use 'colors' as c;
 @use 'typography' as t;
 @use 'spacing' as s;
@@ -12,7 +26,51 @@
 @use 'messages' as msg;
 @use 'buttons' as btn;
 
-@mixin table($row-selector, $columns) {
+// Width of an "Actions" column holding $count icon buttons.
+@function actions-width($count, $button-size: sz.$size-touch-target) {
+    @return calc(#{$count * $button-size} + #{($count - 1) * s.$space-2xs});
+}
+
+// Same, for screens from the `lg` breakpoint, where the icon buttons are smaller.
+@function actions-width-compact($count) {
+    @return actions-width($count, sz.$size-action-button);
+}
+
+@function -nth-selectors($numbers) {
+    $selectors: ();
+    @each $n in $numbers {
+        $selectors: list.append($selectors, string.unquote('> :nth-child(#{$n})'), $separator: comma);
+    }
+    @return $selectors;
+}
+
+// Grid columns and hidden cells of a `tr`, per breakpoint. Include it in a `tr` rule
+// to apply another layout (e.g. a variant of the columns).
+@mixin grid($layout) {
+    $steps: map.keys($layout);
+    $count: list.length($steps);
+
+    @for $i from 1 through $count {
+        $name: list.nth($steps, $i);
+        $step: map.get($layout, $name);
+        $next: null;
+        @if $i < $count {
+            $next: list.nth($steps, $i + 1);
+        }
+
+        @include bp.range($name, $next) {
+            grid-template-columns: map.get($step, columns);
+
+            @if map.has-key($step, hidden) {
+                #{-nth-selectors(map.get($step, hidden))} {
+                    display: none;
+                }
+            }
+        }
+    }
+}
+
+@mixin table($row-selector, $layout, $host: ':host') {
     :host {
         display: flex;
         flex-direction: column;
@@ -47,9 +105,12 @@
 
             tr {
                 display: grid;
-                grid-template-columns: $columns;
                 flex: 1;
-                gap: s.$space-md;
+                gap: s.$space-xs;
+
+                @include bp.up(md) {
+                    gap: s.$space-md;
+                }
 
                 th {
                     display: flex;
@@ -80,9 +141,13 @@
             border-top: s.$border-width solid c.$color-border;
         }
     }
+
+    #{$host} table thead tr {
+        @include grid($layout);
+    }
 }
 
-@mixin row($columns) {
+@mixin row($layout, $host: ':host') {
     :host {
         display: flex;
         flex-direction: column;
@@ -91,10 +156,13 @@
 
     tr {
         display: grid;
-        grid-template-columns: $columns;
-        gap: s.$space-md;
+        gap: s.$space-xs;
         padding: s.$space-2xs 0;
         margin: 0 s.$space-xs;
+
+        @include bp.up(md) {
+            gap: s.$space-md;
+        }
 
         th, td {
             display: flex;
@@ -107,6 +175,10 @@
             flex-direction: row;
             gap: s.$space-2xs;
         }
+    }
+
+    #{$host} tr {
+        @include grid($layout);
     }
 
     @include action-buttons;
@@ -126,20 +198,9 @@
 }
 
 @mixin action-buttons {
-    .edit {
-        @include btn.filled;
-    }
-
-    .delete, .disable {
-        @include btn.filled(c.$color-danger, c.$color-danger-hover);
-    }
-
-    .enable {
-        @include btn.filled(c.$color-success, c.$color-success-hover);
-    }
-
-    // Square icon buttons : after the variants, to override their padding and height.
+    // Square icon buttons.
     .edit, .delete, .disable, .enable {
+        @include btn.shape;
         width: sz.$size-touch-target;
         height: sz.$size-touch-target;
         min-height: 0;
@@ -150,5 +211,17 @@
             height: sz.$size-action-button;
             min-height: 0;
         }
+    }
+
+    .edit {
+        @include btn.filled-colors;
+    }
+
+    .delete, .disable {
+        @include btn.filled-colors(c.$color-danger, c.$color-danger-hover);
+    }
+
+    .enable {
+        @include btn.filled-colors(c.$color-success, c.$color-success-hover);
     }
 }

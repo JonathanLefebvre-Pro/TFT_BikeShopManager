@@ -1,18 +1,31 @@
 @use 'colors' as c;
 @use 'typography' as t;
 @use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
 
 nav {
     background-color: c.$color-nav;
     display: flex;
     flex-direction: row;
+    // Mobile : the links keep their width and the bar scrolls horizontally.
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 a {
-    padding: s.$space-md s.$space-lg;
     display: flex;
-    flex: 1;
+    flex: 1 0 auto;
+    align-items: center;
     justify-content: center;
+    min-height: sz.$size-touch-target;
+    padding: s.$space-sm s.$space-md;
+    white-space: nowrap;
+
+    @include bp.up(lg) {
+        padding: s.$space-md s.$space-lg;
+    }
+
     text-decoration: none;
     color: c.$color-nav-text;
 

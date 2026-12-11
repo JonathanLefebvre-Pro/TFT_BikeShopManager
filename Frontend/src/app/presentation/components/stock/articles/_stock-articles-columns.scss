@@ -1,5 +1,16 @@
-// Grid columns shared by the articles table header and its rows :
-// Name, Brand, Category, Sale price (incl. VAT), Stock, Active, Actions.
-$columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 5rem 4rem 7rem;
-// Same + Purchase price (excl. VAT) and VAT rate before the sale price (purchase prices shown).
-$columns-with-purchase: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 5rem 4rem 7rem;
+@use 'data-table' as dt;
+
+// Articles table : 1 Name, 2 Brand, 3 Category, 4 Sale price, 5 Stock, 6 Active, 7 Actions (3 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) 3.5rem dt.actions-width(3), hidden: (2, 3, 4, 6)),
+    md: (columns: minmax(0, 2fr) minmax(0, 1fr) 6rem 4rem dt.actions-width(3), hidden: (3, 6)),
+    lg: (columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 5rem 4rem dt.actions-width-compact(3)),
+);
+
+// Purchase prices shown : 1 Name, 2 Brand, 3 Category, 4 Purchase price, 5 VAT, 6 Sale price, 7 Stock, 8 Active, 9 Actions.
+$layout-with-purchase: (
+    default: (columns: minmax(0, 1fr) 5.5rem dt.actions-width(3), hidden: (2, 3, 5, 6, 7, 8)),
+    md: (columns: minmax(0, 1fr) 6rem 3.5rem 6rem 4rem dt.actions-width(3), hidden: (2, 3, 8)),
+    lg: (columns: minmax(0, 2fr) minmax(0, 1fr) 7rem 4rem 7rem 4rem 4rem dt.actions-width-compact(3), hidden: (3)),
+    xl: (columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 5rem 4rem dt.actions-width-compact(3)),
+);

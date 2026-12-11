@@ -2,10 +2,19 @@
 @use 'typography' as t;
 @use 'spacing' as s;
 @use 'messages' as msg;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
 
 :host {
+    width: 100%;
+    max-width: sz.$size-panel-narrow;
     background-color: c.$color-surface;
-    padding: s.$space-lg;
+    padding: s.$space-md;
+
+    @include bp.up(sm) {
+        padding: s.$space-lg;
+    }
+
     border-radius: s.$radius-lg;
     border: s.$border-width solid c.$color-border;
 }

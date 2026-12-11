@@ -5,6 +5,7 @@
 @use 'sizes' as sz;
 @use 'messages' as msg;
 @use 'buttons' as btn;
+@use 'breakpoints' as bp;
 
 @include dt.action-buttons;
 
@@ -43,7 +44,11 @@
     li {
         display: flex;
         flex-direction: column;
-        width: sz.$size-thumbnail-width;
+        width: calc(50% - #{s.$space-sm} / 2);
+
+        @include bp.up(sm) {
+            width: sz.$size-thumbnail-width;
+        }
         border-radius: s.$radius-md;
         overflow: hidden;
         background-color: c.$color-surface-alt;

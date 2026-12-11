@@ -9,7 +9,7 @@ dialog {
   padding: 0;
   border: s.$border-width solid c.$color-border;
   border-radius: s.$radius-lg;
-  min-width: sz.$size-dialog-min;
+  width: calc(100% - 2 * #{s.$space-md});
   max-width: sz.$size-dialog-max;
   color: c.$color-text;
 
@@ -32,6 +32,7 @@ h2 {
 
 .buttons {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: s.$space-xs;
 }

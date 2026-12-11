@@ -1,2 +1,8 @@
-// Grid columns shared by the customers table header and its rows : Id, First name, Last name, Email, Active, Actions.
-$columns: 0.5rem repeat(5, minmax(0, 1fr));
+@use 'data-table' as dt;
+
+// Customers table : 1 #, 2 First name, 3 Last name, 4 Email, 5 Active, 6 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) minmax(0, 1fr) dt.actions-width(2), hidden: (1, 4, 5)),
+    md: (columns: 3rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 4rem dt.actions-width(2)),
+    lg: (columns: 3rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) 4rem dt.actions-width-compact(2)),
+);

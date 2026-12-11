@@ -14,6 +14,7 @@
 
 .status-filters {
     display: flex;
+    flex-wrap: wrap;
     gap: s.$space-2xs;
 
     button {
@@ -35,6 +36,7 @@
 
 .location-filter {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: s.$space-xs;
 }

@@ -1,5 +1,16 @@
-// Grid columns shared by the bike models table header and its rows :
-// Name, Model, Brand, Category, Sale price (incl. VAT), Units, Active, Actions.
-$columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 4rem 7rem;
-// Same + Purchase price (excl. VAT) and VAT rate before the sale price (purchase prices shown).
-$columns-with-purchase: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 4rem 4rem 7rem;
+@use 'data-table' as dt;
+
+// Bike models table : 1 Name, 2 Model, 3 Brand, 4 Category, 5 Sale price, 6 Units, 7 Active, 8 Actions (3 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) 3.5rem dt.actions-width(3), hidden: (2, 3, 4, 5, 7)),
+    md: (columns: minmax(0, 1fr) minmax(0, 1fr) 6rem 3.5rem dt.actions-width(3), hidden: (3, 4, 7)),
+    lg: (columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 4rem dt.actions-width-compact(3)),
+);
+
+// Purchase prices shown : 1 Name, 2 Model, 3 Brand, 4 Category, 5 Purchase price, 6 VAT, 7 Sale price, 8 Units, 9 Active, 10 Actions.
+$layout-with-purchase: (
+    default: (columns: minmax(0, 1fr) 5.5rem dt.actions-width(3), hidden: (2, 3, 4, 6, 7, 8, 9)),
+    md: (columns: minmax(0, 1fr) 6rem 3.5rem 6rem 3.5rem dt.actions-width(3), hidden: (2, 3, 4, 9)),
+    lg: (columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) 7rem 4rem 7rem 4rem dt.actions-width-compact(3), hidden: (4, 9)),
+    xl: (columns: minmax(0, 1.5fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1.5fr) 7rem 4rem 7rem 4rem 4rem dt.actions-width-compact(3)),
+);

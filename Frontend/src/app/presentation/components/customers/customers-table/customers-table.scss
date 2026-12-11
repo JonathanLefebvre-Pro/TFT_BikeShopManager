@@ -1,4 +1,4 @@
 @use 'data-table' as dt;
 @use '../customers-columns' as cols;
 
-@include dt.table('app-customer-table-row', cols.$columns);
+@include dt.table('app-customer-table-row', cols.$layout);
