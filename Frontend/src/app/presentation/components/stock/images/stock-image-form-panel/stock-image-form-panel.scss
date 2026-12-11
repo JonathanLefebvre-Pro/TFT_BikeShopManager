@@ -4,7 +4,7 @@
 @use 'sizes' as sz;
 @use 'messages' as msg;
 
-@include fp.form-panel;
+@include fp.add-form-panel;
 
 :host {
     margin-top: 0;
