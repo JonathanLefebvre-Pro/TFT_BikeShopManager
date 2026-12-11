@@ -4,11 +4,11 @@ import { Customer } from '@domain/Customers/customer';
 import { CustomerService } from '@infrastructure/services/customers/customer-service';
 import { CustomerDtoMapper } from '@presentation/mappers/customers/customer-dto-mapper';
 import { CustomerSearchInput } from '@components/customers/customer-search-input/customer-search-input';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  imports: [CustomersTable, CustomerSearchInput],
+  imports: [CustomersTable, CustomerSearchInput, RouterLink],
   selector: 'app-customers-list-page',
   styleUrl: './customers-list-page.scss',
   templateUrl: './customers-list-page.html',

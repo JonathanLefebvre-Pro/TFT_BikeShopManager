@@ -4,11 +4,13 @@ import { EmployeeSearchInput } from '@components/employees/employee-search-input
 import { EmployeeService } from '@/app/infrastructure/services/employees/employee-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
 import { Employee } from '@/app/domain/Employees/employee';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthUserService } from '@/app/infrastructure/services/auth-user/auth-user-service';
+import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
+import { UserRoles } from '@/app/appCore/enum/role-enum';
 @Component({
-  imports: [EmployeesTable, EmployeeSearchInput],
+  imports: [EmployeesTable, EmployeeSearchInput, RouterLink],
   selector: 'app-employees-list-page',
   styleUrl: './employees-list-page.scss',
   templateUrl: './employees-list-page.html',
@@ -21,6 +23,8 @@ export class EmployeesListPage implements OnInit {
   protected readonly employeeService = inject(EmployeeService);
   protected readonly authUserService = inject(AuthUserService);
   protected readonly employeeDtoMapper = inject(EmployeeDtoMapper);
+  protected readonly authService = inject(AuthService);
+  protected readonly UserRolesEnum = UserRoles;
 
   protected readonly employees = signal<Employee[]>([]);
   protected readonly authUser = signal<Employee | null>(null);
@@ -33,6 +37,10 @@ export class EmployeesListPage implements OnInit {
   protected readonly pageSize: number = 2;
 
   protected readonly employeesTableElement = viewChild(EmployeesTable);
+
+  protected hasAnyRoles(roles: UserRoles[]): boolean {
+    return this.authService.hasAnyRoles<UserRoles>(roles);
+  }
 
   public ngOnInit(): void {
     this.init();

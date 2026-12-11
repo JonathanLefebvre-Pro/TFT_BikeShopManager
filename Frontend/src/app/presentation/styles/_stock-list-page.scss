@@ -1,27 +1,10 @@
-// Header of a stock list page : title + "Add" link, and the error message.
+// Stock list page : shared header (title + "Add" link), error message and toolbar.
 // Usage : @use 'stock-list-page';
 
-@use 'colors' as c;
 @use 'spacing' as s;
 @use 'messages' as msg;
+@use 'list-page-header';
 @use 'buttons' as btn;
-
-.title {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: s.$space-xs;
-}
-
-.add-button {
-    @include btn.filled(c.$color-success, c.$color-success-hover);
-
-    &:hover {
-        color: c.$color-text-inverse;
-    }
-}
 
 .error-message {
     @include msg.error-message;

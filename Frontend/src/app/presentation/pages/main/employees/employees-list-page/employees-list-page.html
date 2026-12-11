@@ -1,4 +1,9 @@
-<h1>View Employees</h1>
+<div class="title">
+  <h1>View Employees</h1>
+  @if (hasAnyRoles([UserRolesEnum.Admin])) {
+    <a class="add-button" [routerLink]="['..', 'add']">+ Add</a>
+  }
+</div>
 
 <app-employee-search-input 
 (onSearchEmployees)="handleSearchEmployees($event)" 

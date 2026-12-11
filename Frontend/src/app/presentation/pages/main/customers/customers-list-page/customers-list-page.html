@@ -1,4 +1,7 @@
-<h1>View Customers</h1>
+<div class="title">
+  <h1>View Customers</h1>
+  <a class="add-button" [routerLink]="['..', 'add']">+ Add</a>
+</div>
 
 <app-customer-search-input 
 (onSearchCustomers)="handleSearchCustomers($event)" 
