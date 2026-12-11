@@ -28,7 +28,7 @@ export class MainPage {
 
   constructor() {
     // The tab menus of the section pages stick just under the main menu : its height, which changes
-    // with the breakpoints and when the mobile menu opens, is given to them in `--main-nav-height`.
+    // with the breakpoints, is given to them in `--main-nav-height`.
     afterNextRender(() => {
       const navMenu = this.navMenu().nativeElement;
       const observer = new ResizeObserver(() => {

@@ -85,6 +85,27 @@
     }
 }
 
+// Mobile : the open links float over the page, under the bar, instead of pushing the content
+// down (the bar is sticky, so it stays in the flow). Taller than the screen, they scroll on their own.
+// `100%` is the height of the closed bar : for an absolute box, a percentage height is resolved
+// against its containing block, here the `nav`.
+@include bp.range(default, nav) {
+    :host(.bar) nav {
+        position: relative;
+    }
+
+    :host(.bar) .links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        max-height: calc(100vh - 100%);
+        max-height: calc(100dvh - 100%);
+        overflow-y: auto;
+        background-color: c.$color-nav;
+    }
+}
+
 // Mobile : the open tabs float in a panel under the square button.
 @include bp.range(default, nav) {
     :host(.tabs) .links {

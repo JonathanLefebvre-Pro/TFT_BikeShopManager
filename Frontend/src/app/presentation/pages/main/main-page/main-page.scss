@@ -12,18 +12,12 @@
 
 // The main menu stays at the top of the screen when the page scrolls.
 // `sticky` rather than `fixed` : the bar keeps its place in the flow, so the content
-// needs no offset whatever the height of the bar (one line, or the open mobile menu).
+// needs no offset whatever the height of the bar. The open mobile menu floats over the
+// content (see app-nav-menu).
 app-nav-menu {
     position: sticky;
     top: 0;
     z-index: 100;
-
-    // Mobile : the open menu scrolls on its own if it is taller than the screen.
-    @include bp.range(default, nav) {
-        max-height: 100vh;
-        max-height: 100dvh;
-        overflow-y: auto;
-    }
 }
 
 // Mobile : one link per line in the open menu.
