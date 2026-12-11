@@ -3,6 +3,7 @@
     #toggle
     type="button"
     class="toggle"
+    [attr.title]="variant() === 'tabs' ? label() : null"
     [attr.aria-expanded]="isOpen()"
     [attr.aria-controls]="linksId"
     (click)="handleToggleMenu()"

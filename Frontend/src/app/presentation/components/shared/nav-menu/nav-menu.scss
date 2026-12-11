@@ -19,9 +19,20 @@
 }
 
 :host(.tabs) nav {
-    background-color: c.$color-surface;
     color: c.$color-text;
-    border-bottom: s.$border-width solid c.$color-border;
+
+    // Mobile : a separate square button, the links open in a panel below it.
+    position: relative;
+    display: inline-block;
+    margin: s.$space-sm s.$space-md 0;
+
+    @include bp.up(nav) {
+        position: static;
+        display: block;
+        margin: 0;
+        background-color: c.$color-surface;
+        border-bottom: s.$border-width solid c.$color-border;
+    }
 }
 
 // Hamburger button : mobile only.
@@ -49,8 +60,44 @@
     background-color: c.$color-nav-hover;
 }
 
-:host(.tabs) .toggle:hover {
-    background-color: c.$color-surface-alt;
+:host(.tabs) .toggle {
+    justify-content: center;
+    width: sz.$size-touch-target;
+    height: sz.$size-touch-target;
+    padding: 0;
+    border: s.$border-width solid c.$color-border;
+    border-radius: s.$radius-md;
+    background-color: c.$color-surface;
+    color: c.$color-icon;
+
+    &:hover {
+        background-color: c.$color-surface-alt;
+    }
+
+    // Square button : the label is read by screen readers only.
+    span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+// Mobile : the open tabs float in a panel under the square button.
+@include bp.range(default, nav) {
+    :host(.tabs) .links {
+        position: absolute;
+        top: calc(100% + #{s.$space-2xs});
+        left: 0;
+        z-index: 10;
+        min-width: 14rem;
+        padding: s.$space-2xs 0;
+        border: s.$border-width solid c.$color-border;
+        border-radius: s.$radius-md;
+        background-color: c.$color-surface;
+    }
 }
 
 // Mobile : vertical list, shown when the menu is open.
