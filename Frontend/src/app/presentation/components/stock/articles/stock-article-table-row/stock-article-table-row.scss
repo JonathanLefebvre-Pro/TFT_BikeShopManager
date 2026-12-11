@@ -1,7 +1,11 @@
 @use 'data-table' as dt;
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
 @use '../stock-articles-columns' as cols;
 
 @include dt.row(cols.$columns);
+@include dt.row-details;
 
 :host(.show-purchase-prices) tr {
     grid-template-columns: cols.$columns-with-purchase;
@@ -11,33 +15,26 @@ tr {
     cursor: pointer;
 
     &.inactive td {
-        color: rgb(130, 130, 130);
+        color: c.$color-text-soft;
     }
 
     td.purchase {
-        color: rgb(105, 105, 105);
+        color: c.$color-text-muted;
     }
 
     td.low-stock {
-        color: red;
-        font-weight: 500;
+        color: c.$color-error;
+        font-weight: t.$font-weight-medium;
     }
 }
 
 .details {
-    background-color: rgb(211, 211, 211);
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.25rem 1rem;
-    padding: 1rem;
-
-    label span {
-        color: rgb(105, 105, 105);
-        font-size: 0.85rem;
-    }
+    gap: s.$space-2xs s.$space-md;
 }
 
 .details app-stock-image-gallery {
     grid-column: 1 / -1;
-    margin-top: 0.5rem;
+    margin-top: s.$space-xs;
 }

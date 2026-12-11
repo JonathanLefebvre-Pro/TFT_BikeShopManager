@@ -1,21 +1,36 @@
 @use 'reset.scss';
-@use 'fonts.scss' as *;
-@use 'variables.scss' as *;
+@use 'fonts.scss';
+@use 'form-controls';
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+
+:root {
+  @include t.root-properties;
+}
 
 html,
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  font-family: $primary-font-family, sans-serif;
+  font-family: t.$font-family-primary, sans-serif;
   font-optical-sizing: auto;
   font-style: normal;
-  font-weight: 300;
-  color: $default-text-color;
+  font-weight: t.$font-weight-light;
+  font-size: t.$text-base;
+  line-height: t.$line-height-body;
+  color: c.$color-text;
+  background-color: c.$color-background;
   font-variation-settings: "wdth" 100;
 }
 
-:root {
-  --primary-icon-color: #{$primary-icon-color};
-  --primary-font-family: #{$primary-font-family};
+h1, h2, h3, h4, h5, h6 {
+  line-height: t.$line-height-heading;
+}
+
+// Keyboard focus, visible on every focusable element.
+:focus-visible {
+  outline: s.$focus-ring-width solid c.$color-focus;
+  outline-offset: s.$focus-ring-offset;
 }

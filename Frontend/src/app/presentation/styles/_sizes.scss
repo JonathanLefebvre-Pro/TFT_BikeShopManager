@@ -1,0 +1,26 @@
+// Fixed sizes of interface elements.
+// Usage : @use 'sizes' as sz;  then  max-width: sz.$size-content-max;
+
+// Page content stops growing past this width on large screens (centered).
+$size-content-max: 1280px;
+
+// Forms
+$size-form-max: 500px;        // default add / edit panel
+$size-form-max-wide: 600px;   // panels with fieldsets (articles, bike models)
+$size-form-label: 200px;      // label column of a form field, from the `md` breakpoint
+
+// Dialogs
+$size-dialog-min: 320px;
+$size-dialog-max: 480px;
+
+// Controls (buttons, inputs) : height on screens used with a mouse, from the `lg` breakpoint.
+$size-control-height: 36px;
+
+// Buttons : 44px is the minimum touch target on mobile, reduced on screens used with a mouse.
+$size-touch-target: 44px;
+$size-action-button: 32px;    // icon buttons of the table rows, from the `lg` breakpoint
+
+// Images
+$size-thumbnail-width: 150px;
+$size-thumbnail-height: 110px;
+$size-image-preview-height: 120px;

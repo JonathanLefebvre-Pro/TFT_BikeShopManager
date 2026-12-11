@@ -1,25 +1,25 @@
-@use 'variables' as var;
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
 
 nav {
-    background-color: var.$primary-background-color;
+    background-color: c.$color-nav;
     display: flex;
     flex-direction: row;
-    box-shadow: 0px 5px 5px rgba(128, 128, 128, 0.5);
 }
 
 a {
-    padding: 1rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding: s.$space-md s.$space-lg;
     display: flex;
     flex: 1;
     justify-content: center;
     text-decoration: none;
-    color: var.$primary-text-color;
-}
+    color: c.$color-nav-text;
 
-a:hover {
-    background-color: rgba(167, 167, 167, 0.5);
+    &:hover {
+        background-color: c.$color-nav-hover;
+        color: c.$color-nav-text;
+    }
 }
 
 .content {
@@ -28,7 +28,8 @@ a:hover {
     min-height: 100vh;
 }
 
-.active {
-    color: var.$selected-text-color;
-    background-color: var.$selected-background-color;
+.active, .active:hover {
+    color: c.$color-on-accent;
+    background-color: c.$color-accent;
+    font-weight: t.$font-weight-semibold;
 }

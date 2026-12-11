@@ -1,0 +1,63 @@
+// Flat buttons. Also used for links that look like buttons.
+// Usage : @use 'buttons' as btn;
+//   .save   { @include btn.filled; }                                       // primary
+//   .delete { @include btn.filled(c.$color-danger, c.$color-danger-hover); }
+//   .cancel { @include btn.outlined; }
+// Every <button> and <input type="submit|button|reset"> already gets these styles (styles.scss) :
+// include a mixin only to change the variant.
+
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
+
+@mixin -base {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: s.$space-2xs;
+    min-height: sz.$size-touch-target;
+    padding: 0 s.$space-md;
+    border: s.$border-width solid transparent;
+    border-radius: s.$radius-md;
+    font: inherit;
+    font-weight: t.$font-weight-medium;
+    line-height: t.$line-height-heading;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+        background-color: c.$color-disabled-background;
+        border-color: c.$color-disabled-background;
+        color: c.$color-disabled-text;
+        cursor: not-allowed;
+    }
+
+    @include bp.up(lg) {
+        min-height: sz.$size-control-height;
+    }
+}
+
+// Solid background : the main action of a group.
+@mixin filled($background: c.$color-primary, $hover: c.$color-primary-hover, $text: c.$color-text-inverse) {
+    @include -base;
+    background-color: $background;
+    color: $text;
+
+    &:hover:not(:disabled) {
+        background-color: $hover;
+    }
+}
+
+// Border only : secondary actions (cancel, clear, pagination).
+@mixin outlined($color: c.$color-primary) {
+    @include -base;
+    background-color: c.$color-surface;
+    border-color: $color;
+    color: $color;
+
+    &:hover:not(:disabled) {
+        background-color: c.$color-primary-tint;
+    }
+}

@@ -4,39 +4,52 @@
 //   row component   : @use 'data-table' as dt; @include dt.row($columns);
 // $columns must be the same grid-template-columns value in both, so header and cells line up.
 
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
+@use 'messages' as msg;
+@use 'buttons' as btn;
+
 @mixin table($row-selector, $columns) {
     :host {
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
-        margin-top: 1rem;
-        gap: 2rem;
+        margin-top: s.$space-md;
+        gap: s.$space-xl;
     }
 
     #{$row-selector}:nth-child(odd) {
-        background-color: rgba(140, 140, 255, 0.144);
+        background-color: c.$color-row-stripe;
     }
 
     #{$row-selector}:hover {
-        background-color: rgb(219, 219, 219);
+        background-color: c.$color-row-hover;
     }
 
     table {
         display: flex;
         flex-direction: column;
-        background-color: grey;
-        border-radius: 1rem;
+        background-color: c.$color-surface;
+        border: s.$border-width solid c.$color-border;
+        border-radius: s.$radius-lg;
+        overflow: hidden;
 
         thead {
             display: flex;
             flex-direction: row;
-            padding: 0.2rem 0.4rem;
+            padding: s.$space-xs;
+            background-color: c.$color-table-header;
+            color: c.$color-text-muted;
+            font-weight: t.$font-weight-semibold;
 
             tr {
                 display: grid;
                 grid-template-columns: $columns;
                 flex: 1;
-                gap: 1rem;
+                gap: s.$space-md;
 
                 th {
                     display: flex;
@@ -48,13 +61,12 @@
         tbody {
             display: flex;
             flex-direction: column;
-            background-color: rgb(204, 204, 204);
-            padding: 0.2rem 0;
+            padding: s.$space-2xs 0;
 
             p {
                 display: flex;
                 justify-content: center;
-                margin: 1rem 0;
+                margin: s.$space-md 0;
             }
         }
 
@@ -63,8 +75,9 @@
             flex-direction: row;
             justify-content: center;
             align-items: center;
-            padding: 0.2rem 0;
-            gap: 1rem;
+            padding: s.$space-xs 0;
+            gap: s.$space-md;
+            border-top: s.$border-width solid c.$color-border;
         }
     }
 }
@@ -79,10 +92,9 @@
     tr {
         display: grid;
         grid-template-columns: $columns;
-        gap: 1rem;
-        max-height: 50px;
-        padding: 0.25rem 0;
-        margin: 0 0.4rem;
+        gap: s.$space-md;
+        padding: s.$space-2xs 0;
+        margin: 0 s.$space-xs;
 
         th, td {
             display: flex;
@@ -93,42 +105,50 @@
 
         td.actionButtons {
             flex-direction: row;
-            gap: 0.25rem;
+            gap: s.$space-2xs;
         }
     }
 
     @include action-buttons;
 }
 
-@mixin action-buttons {
-    .edit, .delete, .disable, .enable {
-        border: none;
-        color: rgb(220, 220, 220);
-        border-radius: 0.5rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 30px;
-        height: 30px;
+// Panel opened under a row. The component sets its own layout (display flex or grid).
+@mixin row-details {
+    .details {
+        background-color: c.$color-surface-alt;
+        border-top: s.$border-width solid c.$color-border;
+        padding: s.$space-md;
 
-        &:hover {
-            background-color: rgb(105, 105, 105);
-        }
-
-        &:disabled, &:disabled:hover {
-            background-color: grey;
+        label span {
+            @include msg.hint;
         }
     }
+}
 
+@mixin action-buttons {
     .edit {
-        background-color: oklch(0.4023 0.1518 258.91);
+        @include btn.filled;
     }
 
     .delete, .disable {
-        background-color: oklch(0.4023 0.1518 31.7);
+        @include btn.filled(c.$color-danger, c.$color-danger-hover);
     }
 
     .enable {
-        background-color: oklch(0.4023 0.1518 150.58);
+        @include btn.filled(c.$color-success, c.$color-success-hover);
+    }
+
+    // Square icon buttons : after the variants, to override their padding and height.
+    .edit, .delete, .disable, .enable {
+        width: sz.$size-touch-target;
+        height: sz.$size-touch-target;
+        min-height: 0;
+        padding: 0;
+
+        @include bp.up(lg) {
+            width: sz.$size-action-button;
+            height: sz.$size-action-button;
+            min-height: 0;
+        }
     }
 }

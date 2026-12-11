@@ -1,0 +1,25 @@
+// Screen breakpoints : the only place where their values are defined.
+// Mobile first : the base styles target mobile, and `up` adds styles from a breakpoint upward.
+// Usage : @use 'breakpoints' as bp;
+//         .x { flex-direction: column; @include bp.up(md) { flex-direction: row; } }
+// Media queries cannot read CSS custom properties : breakpoints must stay Sass variables.
+
+@use 'sass:map';
+
+$breakpoints: (
+    sm: 576px,   // large phones
+    md: 768px,   // tablets
+    lg: 1024px,  // small laptops, landscape tablets
+    xl: 1280px,  // desktops
+    2xl: 1536px, // large screens
+);
+
+@mixin up($name) {
+    @if not map.has-key($breakpoints, $name) {
+        @error "Unknown breakpoint `#{$name}`. Expected one of : #{map.keys($breakpoints)}.";
+    }
+
+    @media (min-width: map.get($breakpoints, $name)) {
+        @content;
+    }
+}

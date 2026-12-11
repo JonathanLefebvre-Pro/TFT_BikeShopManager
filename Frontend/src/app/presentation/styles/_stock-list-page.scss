@@ -1,6 +1,11 @@
 // Header of a stock list page : title + "Add" link, and the error message.
 // Usage : @use 'stock-list-page';
 
+@use 'colors' as c;
+@use 'spacing' as s;
+@use 'messages' as msg;
+@use 'buttons' as btn;
+
 .title {
     display: flex;
     flex-direction: row;
@@ -9,42 +14,25 @@
 }
 
 .add-button {
-    padding: 0.4rem 1rem;
-    border-radius: 0.5rem;
-    text-decoration: none;
-    color: rgb(220, 220, 220);
-    background-color: oklch(0.4023 0.1518 150.58);
+    @include btn.filled(c.$color-success, c.$color-success-hover);
 
     &:hover {
-        background-color: rgb(105, 105, 105);
+        color: c.$color-text-inverse;
     }
 }
 
 .error-message {
-    color: red;
-    font-size: 0.8rem;
-    margin-top: 1rem;
+    @include msg.error-message;
+    margin-top: s.$space-md;
 }
 
 // "Hide / Show purchase prices" button above the Articles and Bike models tables.
 .toolbar {
     display: flex;
     justify-content: flex-end;
-    margin-top: 1rem;
+    margin-top: s.$space-md;
 }
 
 .toggle-purchase {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
-    border: none;
-    border-radius: 0.5rem;
-    padding: 0.4rem 1rem;
-    cursor: pointer;
-    background-color: rgb(185, 185, 185);
-
-    &:hover {
-        background-color: rgb(105, 105, 105);
-        color: rgb(220, 220, 220);
-    }
+    @include btn.outlined;
 }

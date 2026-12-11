@@ -1,6 +1,8 @@
+@use 'spacing' as s;
+
 form {
   display: flex;
   flex-direction: row;
-  margin-top: 1rem;
-  gap: 0.5rem;
+  margin-top: s.$space-md;
+  gap: s.$space-xs;
 }

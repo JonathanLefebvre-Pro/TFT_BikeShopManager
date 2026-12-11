@@ -2,39 +2,72 @@
 // Usage : @use 'form-panel' as fp; @include fp.form-panel;
 // The <form> must carry the class "form-panel".
 
-@mixin form-panel($max-width: 500px) {
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'messages' as msg;
+
+@mixin form-panel($max-width: sz.$size-form-max) {
     :host {
         display: flex;
         flex-direction: column;
         flex: 1 1 auto;
-        margin-top: 1rem;
+        margin-top: s.$space-md;
     }
 
     .form-panel {
         display: flex;
         flex-direction: column;
         max-width: $max-width;
-        gap: 0.5rem;
-        background-color: rgb(204, 204, 204);
-        border-radius: 1rem;
-        padding: 1rem;
+        gap: s.$space-xs;
+        background-color: c.$color-surface;
+        border: s.$border-width solid c.$color-border;
+        border-radius: s.$radius-lg;
+        padding: s.$space-md;
     }
 
     .form-group-submit {
         display: grid;
         grid-template-columns: auto auto;
-        gap: 1rem;
-        margin-top: 0.5rem;
+        gap: s.$space-md;
+        margin-top: s.$space-xs;
     }
 
     .error-message {
-        color: red;
-        font-size: 0.8rem;
-        display: none;
-        margin-top: 0.5rem;
+        @include msg.error-message($toggleable: true);
+        margin-top: s.$space-xs;
+    }
+}
 
-        &.active {
-            display: block;
+// Fields grouped in <fieldset>s, with an optional ".info" hint (".negative" for a negative value).
+// Usage : @use 'form-panel' as fp; @include fp.fieldset-groups;
+@mixin fieldset-groups {
+    :host {
+        display: flex;
+        flex-direction: column;
+        gap: s.$space-md;
+    }
+
+    fieldset {
+        display: flex;
+        flex-direction: column;
+        gap: s.$space-xs;
+        border: s.$border-width solid c.$color-border;
+        border-radius: s.$radius-md;
+        padding: s.$space-xs s.$space-md s.$space-md;
+    }
+
+    legend {
+        padding: 0 s.$space-2xs;
+        font-weight: t.$font-weight-medium;
+    }
+
+    .info {
+        @include msg.hint;
+
+        .negative {
+            color: c.$color-error;
         }
     }
 }

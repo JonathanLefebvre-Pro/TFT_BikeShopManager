@@ -1,0 +1,25 @@
+// Spacing, border radius, border width and focus ring.
+// Usage : @use 'spacing' as s;  then  padding: s.$space-md; border-radius: s.$radius-lg;
+
+// Spacing (margins, paddings, gaps)
+$space-2xs: 0.25rem;
+$space-xs: 0.5rem;
+$space-sm: 0.75rem;
+$space-md: 1rem;
+$space-lg: 1.5rem;
+$space-xl: 2rem;
+
+// Border radius
+$radius-sm: 0.3rem;  // inputs
+$radius-md: 0.5rem;  // buttons, fieldsets, thumbnails
+$radius-lg: 1rem;    // panels, tables, dialogs
+$radius-pill: 999px; // badges, filter chips
+
+// Border width
+$border-width: 0.1rem;
+$border-width-thick: 0.2rem; // underline of the selected tab
+
+// Flat design : no drop shadows. Depth is given by colors and borders only.
+// Focus ring (keyboard navigation), drawn with `outline` so it never shifts the layout.
+$focus-ring-width: 2px;
+$focus-ring-offset: 1px;

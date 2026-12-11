@@ -1,0 +1,54 @@
+// Typography : font family, font weights and font sizes per screen size.
+// Usage : @use 'typography' as t;  then  font-size: t.$text-sm; font-weight: t.$font-weight-bold;
+//
+// Font sizes are steps that change at the breakpoints. The values live in $font-sizes only :
+// `root-properties` (included once in styles.scss) turns them into CSS custom properties,
+// and the $text-* variables below point to these properties.
+
+@use 'breakpoints' as bp;
+
+// Font family (imported in fonts.scss)
+$font-family-primary: 'Sora';
+
+// Font weights
+$font-weight-light: 300;
+$font-weight-regular: 400;
+$font-weight-medium: 500;
+$font-weight-semibold: 600;
+$font-weight-bold: 700;
+
+// Line heights
+$line-height-body: 1.5;
+$line-height-heading: 1.2;
+
+// Font sizes : `default` is the mobile value, each breakpoint overrides only the sizes that change.
+$font-sizes: (
+    default: (xs: 0.75rem, sm: 0.8rem, base: 1rem, lg: 1.1rem, xl: 1.3rem),
+    md: (xs: 0.8rem, sm: 0.85rem, lg: 1.2rem, xl: 1.5rem),
+    xl: (lg: 1.25rem, xl: 1.75rem),
+);
+
+$text-xs: var(--text-xs);     // error messages, small captions
+$text-sm: var(--text-sm);     // labels, hints, badges
+$text-base: var(--text-base); // body text
+$text-lg: var(--text-lg);     // panel and dialog titles
+$text-xl: var(--text-xl);     // page titles
+
+@mixin -declare-sizes($sizes) {
+    @each $name, $size in $sizes {
+        --text-#{$name}: #{$size};
+    }
+}
+
+// Declares the --text-* custom properties. Include it once, inside :root.
+@mixin root-properties {
+    @each $breakpoint, $sizes in $font-sizes {
+        @if $breakpoint == default {
+            @include -declare-sizes($sizes);
+        } @else {
+            @include bp.up($breakpoint) {
+                @include -declare-sizes($sizes);
+            }
+        }
+    }
+}

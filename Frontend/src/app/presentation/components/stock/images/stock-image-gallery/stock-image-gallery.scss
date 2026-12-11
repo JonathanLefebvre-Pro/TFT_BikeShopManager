@@ -1,45 +1,41 @@
 @use 'data-table' as dt;
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'messages' as msg;
+@use 'buttons' as btn;
 
 @include dt.action-buttons;
 
 :host {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    gap: s.$space-xs;
 }
 
 .header {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: s.$space-md;
 
     .title {
-        font-weight: 500;
+        font-weight: t.$font-weight-medium;
     }
 
     .add {
-        border: none;
-        border-radius: 0.5rem;
-        padding: 0.25rem 0.75rem;
-        color: rgb(220, 220, 220);
-        background-color: oklch(0.4023 0.1518 150.58);
-
-        &:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+        @include btn.filled(c.$color-success, c.$color-success-hover);
     }
 }
 
 .error-message {
-    color: red;
-    font-size: 0.8rem;
+    @include msg.error-message;
 }
 
 .images {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: s.$space-sm;
     list-style: none;
     padding: 0;
     margin: 0;
@@ -47,21 +43,20 @@
     li {
         display: flex;
         flex-direction: column;
-        width: 150px;
-        border-radius: 0.5rem;
+        width: sz.$size-thumbnail-width;
+        border-radius: s.$radius-md;
         overflow: hidden;
-        background-color: rgb(235, 235, 235);
-        border: 2px solid transparent;
+        background-color: c.$color-surface-alt;
+        border: s.$border-width-thick solid c.$color-border;
 
         &.selected {
-            border-color: oklch(0.4023 0.1518 258.91);
+            border-color: c.$color-primary;
         }
 
         &.empty {
             width: auto;
-            padding: 0.5rem 1rem;
-            color: rgb(105, 105, 105);
-            font-size: 0.85rem;
+            padding: s.$space-xs s.$space-md;
+            @include msg.hint;
         }
     }
 
@@ -69,7 +64,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        height: 110px;
+        height: sz.$size-thumbnail-height;
 
         img {
             max-width: 100%;
@@ -78,20 +73,20 @@
         }
 
         .broken {
-            color: rgb(105, 105, 105);
-            font-size: 0.8rem;
+            @include msg.hint;
+            font-size: t.$text-xs;
         }
     }
 
     .footer {
         display: flex;
         align-items: center;
-        gap: 0.25rem;
-        padding: 0.25rem;
+        gap: s.$space-2xs;
+        padding: s.$space-2xs;
 
         .name {
             flex: 1;
-            font-size: 0.8rem;
+            font-size: t.$text-xs;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;

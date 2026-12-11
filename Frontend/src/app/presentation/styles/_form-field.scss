@@ -1,6 +1,12 @@
 // Shared layout of the form inputs (text, number, select, date) :
-// [label 200px][* 1rem][input / select stretched], validation errors below.
+// [label][* 1rem][input / select stretched], validation errors below.
 // Usage : @use 'form-field';
+
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'messages' as msg;
 
 :host {
     display: flex;
@@ -14,17 +20,27 @@ div {
 }
 
 label {
-    min-width: 200px;
+    min-width: sz.$size-form-label;
 }
 
 // Always rendered (empty for an optional field) so that the inputs stay aligned.
 .required-mark {
-    width: 1rem;
+    width: s.$space-md;
     flex-shrink: 0;
-    color: red;
-    font-weight: 600;
+    color: c.$color-error;
+    font-weight: t.$font-weight-semibold;
 }
 
 input, select {
     flex-grow: 1;
+}
+
+.error {
+    display: flex;
+    flex-direction: column;
+    margin-top: s.$space-2xs;
+}
+
+.error-message {
+    @include msg.error-message;
 }

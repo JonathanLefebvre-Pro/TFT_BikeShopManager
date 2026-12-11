@@ -1,79 +1,64 @@
-
-@use 'variables' as var;
-@use 'fonts' as var-fonts;
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'messages' as msg;
 
 :host {
-    background-color: var.$primary-background-color;
-    padding: 1.5rem;
-    border-radius: 1rem;
-    border-style: solid;
-    border-color: var.$secondary-style-color;
-    border-width: 0.1rem;
+    background-color: c.$color-surface;
+    padding: s.$space-lg;
+    border-radius: s.$radius-lg;
+    border: s.$border-width solid c.$color-border;
 }
 
 .title {
-    font-weight: 700;
+    font-weight: t.$font-weight-bold;
 }
 
 .subtitle {
-    font-weight: 300;
-    margin-top: 0.5rem;
+    font-weight: t.$font-weight-light;
+    margin-top: s.$space-xs;
 }
 
 .form {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    margin-top: 1.5rem;
+    gap: s.$space-xs;
+    margin-top: s.$space-lg;
 
     input[type='submit'] {
-        margin-top: 1rem;
+        margin-top: s.$space-md;
     }
 }
 
 .input-group {
     display: flex;
     flex-direction: row;
-    gap: 1rem;
+    gap: s.$space-md;
     align-items: center;
 
     input {
-        border-radius: 0.3rem;
-        border-width: 0.1rem;
-        border-style: solid;
-        border-color: var.$secondary-style-color;
         display: flex;
         flex: 1;
-
-        &:focus {
-            border-style: solid;
-            border-color: var.$secondary-style-color;
-            outline: none;
-            box-shadow: 0 0 0 2px var.$secondary-style-color;
-        }
     }
 
     input.error {
-        border-radius: 0.3rem;
-        border-style: solid;
-        border-color: var.$primary-error-color;
+        border-color: c.$color-error;
     }
 }
 
 .error {
     display: flex;
     flex-direction: column;
-    gap: 0.2rem;
+    gap: s.$space-2xs;
 }
 
 .error-message, .global-error-message {
-    color: var.$primary-error-color;
-    font-size: var-fonts.$error-font-size;
+    @include msg.error-message;
 }
 
-.global-error-message{
+.global-error-message {
     display: none;
-    margin-top: 0.5rem;
+    margin-top: s.$space-xs;
     justify-content: center;
 }
 
@@ -82,5 +67,5 @@
 }
 
 ng-icon {
-    color: var.$primary-icon-color;
+    color: c.$color-icon;
 }

@@ -1,0 +1,27 @@
+// Text messages shared by the components.
+// Usage : @use 'messages' as msg;
+//   .error-message { @include msg.error-message($toggleable: true); }
+//   .info          { @include msg.hint; }
+
+@use 'colors' as c;
+@use 'typography' as t;
+
+// Validation / API error. With $toggleable, the message is hidden until it gets the class "active".
+@mixin error-message($toggleable: false) {
+    color: c.$color-error;
+    font-size: t.$text-xs;
+
+    @if $toggleable {
+        display: none;
+
+        &.active {
+            display: block;
+        }
+    }
+}
+
+// Secondary information : hints, detail values, empty states.
+@mixin hint {
+    color: c.$color-text-muted;
+    font-size: t.$text-sm;
+}

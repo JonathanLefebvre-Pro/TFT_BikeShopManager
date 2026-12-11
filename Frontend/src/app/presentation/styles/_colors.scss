@@ -1,0 +1,95 @@
+// Colors of the graphic charter (palette "Cobalt") : the only place where color values are defined.
+// Usage : @use 'colors' as c;  then  color: c.$color-text;
+// Components use the semantic colors (second part), never the palette directly :
+// changing the charter then means changing the palette only.
+//
+// Accessibility (WCAG AA), checked for every pair used by the interface :
+// text >= 4.5:1 against its background, form control borders and focus ring >= 3:1.
+
+// ---------------------------------------------------------------------------
+// Palette
+// ---------------------------------------------------------------------------
+$white: #FFFFFF;
+$black: #000000;
+
+// Warm neutrals
+$neutral-50: #FAFAF9;
+$neutral-100: #F5F5F4;
+$neutral-200: #E7E5E4;
+$neutral-500: #78716C;
+$neutral-550: #716B66;
+$neutral-600: #57534E;
+$neutral-900: #1C1917;
+
+// Brand
+$cobalt-100: #DBEAFE;
+$cobalt-700: #1D4ED8;
+$cobalt-800: #1E40AF;
+$cobalt-900: #1E3A8A;
+$orange-700: #C2410C;
+$orange-800: #9A3412;
+
+// States
+$green-700: #15803D;
+$green-800: #166534;
+$amber-700: #B45309;
+$amber-800: #92400E;
+$red-700: #B91C1C;
+$red-800: #991B1B;
+
+// ---------------------------------------------------------------------------
+// Semantic colors
+// ---------------------------------------------------------------------------
+
+// Text
+$color-text: $neutral-900;
+$color-text-muted: $neutral-600;   // secondary information (details, hints, purchase prices)
+$color-text-soft: $neutral-550;    // inactive rows, discreet labels
+$color-text-inverse: $white;       // text on a dark or colored background
+
+// Backgrounds
+$color-background: $neutral-50;    // page
+$color-surface: $white;            // panels, tables, dialogs, inputs
+$color-surface-alt: $neutral-100;  // alternate rows, row details, image thumbnails
+
+// Borders
+$color-border: $neutral-200;          // decorative : panels, tables, separators
+$color-border-control: $neutral-500;  // form controls (must reach 3:1)
+
+// Main actions (edit, confirm, save, links, selected tab)
+$color-primary: $cobalt-700;
+$color-primary-hover: $cobalt-800;
+$color-primary-tint: $cobalt-100;     // light background : hovered row, hovered outlined button
+
+// Accent (brand highlight : active main menu entry, icons)
+$color-accent: $orange-700;
+$color-accent-hover: $orange-800;
+$color-on-accent: $white;
+
+// States
+$color-success: $green-700;           // add, enable, in stock
+$color-success-hover: $green-800;
+$color-warning: $amber-700;           // reserved
+$color-warning-hover: $amber-800;
+$color-danger: $red-700;              // delete, disable
+$color-danger-hover: $red-800;
+$color-error: $red-700;               // validation errors, required mark, low stock
+
+// Disabled controls (exempt from contrast requirements, but kept readable)
+$color-disabled-background: $neutral-200;
+$color-disabled-text: $neutral-500;
+
+// Main navigation bar
+$color-nav: $cobalt-900;
+$color-nav-text: $white;
+$color-nav-hover: $cobalt-800;
+
+// Tables
+$color-table-header: $neutral-200;
+$color-row-stripe: $color-surface-alt;
+$color-row-hover: $color-primary-tint;
+
+// Misc
+$color-focus: $color-primary;         // keyboard focus ring
+$color-icon: $color-accent;
+$color-backdrop: rgba($black, 0.5);   // behind dialogs

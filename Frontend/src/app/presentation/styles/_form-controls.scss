@@ -1,0 +1,74 @@
+// Default look of the native form controls, included once by styles.scss.
+// Everything is inside the `base` cascade layer : any component style wins over it,
+// whatever its specificity.
+
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
+@use 'buttons' as btn;
+
+@layer base {
+    a {
+        color: c.$color-primary;
+
+        &:hover {
+            color: c.$color-primary-hover;
+        }
+    }
+
+    button,
+    input[type='submit'] {
+        @include btn.filled;
+    }
+
+    input[type='button'],
+    input[type='reset'] {
+        @include btn.outlined;
+    }
+
+    input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='file']),
+    select,
+    textarea {
+        min-height: sz.$size-touch-target;
+        padding: 0 s.$space-xs;
+        border: s.$border-width solid c.$color-border-control;
+        border-radius: s.$radius-sm;
+        background-color: c.$color-surface;
+        color: c.$color-text;
+        // 1rem minimum on mobile, otherwise iOS zooms in on focus.
+        font: inherit;
+        font-size: t.$text-base;
+
+        &:disabled {
+            background-color: c.$color-surface-alt;
+            color: c.$color-text-soft;
+            cursor: not-allowed;
+        }
+
+        &[aria-invalid='true'] {
+            border-color: c.$color-error;
+        }
+
+        @include bp.up(lg) {
+            min-height: sz.$size-control-height;
+        }
+    }
+
+    textarea {
+        padding: s.$space-xs;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        width: 1.25rem;
+        height: 1.25rem;
+        accent-color: c.$color-primary;
+    }
+
+    input[type='file']::file-selector-button {
+        @include btn.outlined;
+        margin-right: s.$space-xs;
+    }
+}

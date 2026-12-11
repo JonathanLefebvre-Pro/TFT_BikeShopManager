@@ -1,59 +1,49 @@
-@use 'variables' as var;
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'buttons' as btn;
+@use 'sizes' as sz;
 
 dialog {
   margin: auto;
   padding: 0;
-  border: none;
-  border-radius: 1rem;
-  min-width: 320px;
-  max-width: 480px;
-  color: var.$default-text-color;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  border: s.$border-width solid c.$color-border;
+  border-radius: s.$radius-lg;
+  min-width: sz.$size-dialog-min;
+  max-width: sz.$size-dialog-max;
+  color: c.$color-text;
 
   &::backdrop {
-    background-color: rgba(0, 0, 0, 0.4);
+    background-color: c.$color-backdrop;
   }
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.5rem;
-  background-color: var.$primary-background-color;
+  gap: s.$space-md;
+  padding: s.$space-lg;
+  background-color: c.$color-surface;
 }
 
 h2 {
-  font-size: 1.2rem;
+  font-size: t.$text-lg;
 }
 
 .buttons {
   display: flex;
   justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-button {
-  border: none;
-  border-radius: 0.5rem;
-  padding: 0.4rem 1rem;
-  cursor: pointer;
-
-  &:hover {
-    background-color: rgb(105, 105, 105);
-    color: rgb(220, 220, 220);
-  }
+  gap: s.$space-xs;
 }
 
 .cancel {
-  background-color: var.$secondary-style-color;
+  @include btn.outlined;
 }
 
 .confirm {
-  color: rgb(220, 220, 220);
-  background-color: oklch(0.4023 0.1518 258.91);
+  @include btn.filled;
 
   &.danger {
-    background-color: oklch(0.4023 0.1518 31.7);
+    @include btn.filled(c.$color-danger, c.$color-danger-hover);
   }
 }

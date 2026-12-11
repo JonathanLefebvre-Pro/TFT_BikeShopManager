@@ -173,9 +173,17 @@ Routes : `main.routes.ts` déclare `{ path: 'customers', component: CustomersPag
 
 ## Styles
 
-- Global : `presentation/styles/styles.scss` (reset + police `Radio Canada`). `stylePreprocessorOptions.includePaths` permet `@use 'variables' as var;` dans tout composant.
-- Variables (`_variables.scss`) : `$primary-background-color`, `$primary-text-color`, `$selected-text-color`, `$selected-background-color`, `$hover-background-color`, `$primary-error-color`, `$error-font-size`, etc.
-- Tableaux : `display: grid` sur `tr` avec `grid-template-columns` identiques entre `thead` et la ligne ; boutons d'action 30×30 colorés en `oklch` (`.edit`, `.enable`, `.disable`).
+- Global : `presentation/styles/styles.scss` (reset, police Sora via `fonts.scss`, `:root` avec les tailles de texte). `reset.scss` ne doit jamais être modifié. `stylePreprocessorOptions.includePaths` permet `@use 'colors' as c;` etc. dans tout composant.
+- **Aucune valeur en dur** dans les composants : couleurs, tailles/graisses de texte, espacements, arrondis et ombres passent par les fichiers de variables :
+  - `_colors.scss` (`c.`) : palette **Cobalt** (choisie par l'utilisateur pour son contraste : bleu cobalt, orange brûlé, neutres chauds) puis couleurs sémantiques (`$color-text|-muted|-soft|-inverse`, `$color-background`, `$color-surface|-alt`, `$color-border|-control`, `$color-primary|-hover|-tint`, `$color-accent`, `$color-success|warning|danger` + `-hover`, `$color-error`, `$color-nav*`, `$color-table-header`…). Les composants n'utilisent que les sémantiques.
+  - `_typography.scss` (`t.`) : `$font-family-primary`, `$font-weight-*`, `$line-height-body|heading`, `$text-xs|sm|base|lg|xl` (= `var(--text-*)`, paliers par breakpoint définis dans la map `$font-sizes`).
+  - `_spacing.scss` (`s.`) : `$space-2xs…xl`, `$radius-sm|md|lg|pill`, `$border-width`, `$focus-ring-width|offset`.
+  - `_sizes.scss` (`sz.`) : largeur max du contenu, des formulaires, des dialogues, colonne de libellé, cible tactile 44px / bouton d'action 32px (dès `lg`), images.
+- **Flat design** : aplats de couleur, pas de dégradé ni d'ombre portée (séparation par bordures/couleurs). Focus clavier global via `:focus-visible` dans `styles.scss`. Contraste WCAG AA obligatoire (4.5:1 texte, 3:1 bordures de champs/éléments d'interface).
+  - `_breakpoints.scss` (`bp.`) : `sm 576 / md 768 / lg 1024 / xl 1280 / 2xl 1536`, mixin `bp.up(md) { … }`. **Mobile first** : style de base = mobile, media queries `min-width` uniquement.
+- Contrôles natifs : `_form-controls.scss` (inclus par `styles.scss`) style tous les `button`, `input`, `select`, `textarea`, `a` dans `@layer base` → un style de composant gagne toujours, quelle que soit sa spécificité. `<input type=submit>`/`<button>` = bouton plein primaire, `<input type=button|reset>` = bouton contour. Pour une autre variante : `@use 'buttons' as btn;` puis `@include btn.filled($bg, $hover)` ou `btn.outlined`.
+- Mixins partagés : `_data-table.scss` (`table`, `row`, `row-details`, `action-buttons`), `_form-panel.scss` (`form-panel`, `fieldset-groups`), `_form-field.scss`, `_messages.scss` (`error-message($toggleable)`, `hint`), `_sub-nav.scss` (onglets des pages Stock/Customers/Employees), `_stock-list-page.scss`, `_stock-bike-unit-status.scss`.
+- Tableaux : `display: grid` sur `tr` avec `$columns` défini dans un `_xxx-columns.scss` à côté des composants, partagé entre le tableau et la ligne.
 - **Budget de build** : `anyComponentStyle` avertissement à 4 kB, erreur à 8 kB par composant. Factoriser les styles communs si un composant grossit.
 
 ## Pièges connus

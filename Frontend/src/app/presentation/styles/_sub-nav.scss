@@ -1,0 +1,44 @@
+// Tab navigation of a section page (Stock, Customers, Employees) and its content area.
+// Usage : @use 'sub-nav' as sn; @include sn.sub-nav('.stock-content');
+
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+
+@mixin sub-nav($content-selector) {
+    nav {
+        display: flex;
+        flex-direction: row;
+        background-color: c.$color-surface;
+        border-bottom: s.$border-width solid c.$color-border;
+    }
+
+    a {
+        display: flex;
+        flex: 1;
+        justify-content: center;
+        padding: s.$space-xs s.$space-lg;
+        border-bottom: s.$border-width-thick solid transparent;
+        text-decoration: none;
+        color: c.$color-text-muted;
+
+        &:hover {
+            background-color: c.$color-surface-alt;
+            color: c.$color-text;
+        }
+
+        &.active {
+            color: c.$color-primary;
+            border-bottom-color: c.$color-primary;
+            font-weight: t.$font-weight-semibold;
+        }
+    }
+
+    #{$content-selector} {
+        width: 100%;
+        max-width: sz.$size-content-max;
+        margin: s.$space-xl auto 0;
+        padding: 0 s.$space-xl;
+    }
+}

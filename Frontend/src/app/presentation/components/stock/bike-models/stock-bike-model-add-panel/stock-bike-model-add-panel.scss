@@ -1,3 +1,4 @@
 @use 'form-panel' as fp;
+@use 'sizes' as sz;
 
-@include fp.form-panel(600px);
+@include fp.form-panel(sz.$size-form-max-wide);

@@ -1,4 +1,8 @@
 @use 'form-panel' as fp;
+@use 'colors' as c;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'messages' as msg;
 
 @include fp.form-panel;
 
@@ -10,11 +14,10 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 120px;
-    border-radius: 0.5rem;
-    background-color: rgb(235, 235, 235);
-    color: rgb(105, 105, 105);
-    font-size: 0.85rem;
+    height: sz.$size-image-preview-height;
+    border-radius: s.$radius-md;
+    background-color: c.$color-surface-alt;
+    @include msg.hint;
 
     img {
         max-width: 100%;

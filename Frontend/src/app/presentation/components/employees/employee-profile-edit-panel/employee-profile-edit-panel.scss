@@ -1,11 +1,17 @@
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'messages' as msg;
+
 :host {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
-
-    background-color: rgb(204, 204, 204);
-    border-radius: 1rem;
-    padding: 1rem;
+    gap: s.$space-md;
+    background-color: c.$color-surface;
+    border: s.$border-width solid c.$color-border;
+    border-radius: s.$radius-lg;
+    padding: s.$space-md;
 }
 
 .group {
@@ -14,35 +20,28 @@
 }
 
 h2 {
-    font-weight: 700;
-    margin-bottom: 0.5rem;
+    font-weight: t.$font-weight-bold;
+    margin-bottom: s.$space-xs;
 }
 
 .edit-employee-password-profile-form {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    max-width: 500px;
+    gap: s.$space-xs;
+    max-width: sz.$size-form-max;
 }
 
 .form-group-submit {
     display: flex;
     flex-direction: row;
-    gap: 0.5rem;
+    gap: s.$space-xs;
 
     input {
-        //min-width: 100px;
         flex: 1;
     }
 }
 
 .error-message {
-    color: red;
-    font-size: 0.8rem;
-    display: none;
-    margin-top: 0.5rem;
-
-    &.active {
-        display: block;
-    }
+    @include msg.error-message($toggleable: true);
+    margin-top: s.$space-xs;
 }
