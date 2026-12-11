@@ -9,6 +9,17 @@
 @use 'breakpoints' as bp;
 
 @mixin sub-nav($content-selector) {
+    // From `nav` (tabs in a row) : the tabs stay on screen when the page scrolls, just under
+    // the main menu (`--main-nav-height` is set by app-main-page). Below (phones and tablets,
+    // hamburger button), they scroll with the page.
+    app-nav-menu {
+        @include bp.up(nav) {
+            position: sticky;
+            top: var(--main-nav-height, 0px);
+            z-index: 50;
+        }
+    }
+
     // Mobile : one tab per line in the open menu, the selected one marked on its left.
     a {
         display: flex;
