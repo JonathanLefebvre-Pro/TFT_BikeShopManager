@@ -1,0 +1,37 @@
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+
+// Fills the remaining height of the main content to center the message.
+:host {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    padding: s.$space-xl s.$space-md;
+}
+
+.coming-soon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: s.$space-sm;
+    text-align: center;
+}
+
+.icon {
+    font-size: 4rem;
+    color: c.$color-icon;
+}
+
+.title {
+    font-size: t.$text-xl;
+    font-weight: t.$font-weight-bold;
+    line-height: t.$line-height-heading;
+    color: c.$color-text;
+}
+
+.subtitle {
+    font-size: t.$text-base;
+    color: c.$color-text-muted;
+}

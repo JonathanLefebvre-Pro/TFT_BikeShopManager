@@ -1,0 +1,41 @@
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'buttons' as btn;
+@use 'messages' as msg;
+
+:host {
+  display: flex;
+  min-height: 100vh;
+  justify-content: center;
+  align-items: center;
+  padding: s.$space-md;
+}
+
+.error-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: s.$space-md;
+  width: 100%;
+  max-width: sz.$size-dialog-max;
+  padding: s.$space-xl s.$space-lg;
+  border: s.$border-width solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-surface;
+  text-align: center;
+}
+
+.title {
+  font-size: t.$text-xl;
+  font-weight: t.$font-weight-bold;
+}
+
+.message {
+  @include msg.hint;
+}
+
+.home-button {
+  @include btn.filled;
+}
