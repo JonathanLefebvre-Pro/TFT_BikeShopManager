@@ -1,4 +1,6 @@
+
 @use 'variables' as var;
+@use 'fonts' as var-fonts;
 
 :host {
     background-color: var.$primary-background-color;
@@ -66,7 +68,7 @@
 
 .error-message, .global-error-message {
     color: var.$primary-error-color;
-    font-size: var.$error-font-size;
+    font-size: var-fonts.$error-font-size;
 }
 
 .global-error-message{
