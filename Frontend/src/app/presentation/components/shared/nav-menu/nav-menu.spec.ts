@@ -1,12 +1,24 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, RouterLink } from '@angular/router';
 import { NavMenu } from './nav-menu';
 
+@Component({ template: '' })
+class EmptyPage {}
+
 @Component({
-  imports: [NavMenu],
-  template: `<app-nav-menu label="Stock"><a href="#">Articles</a></app-nav-menu>`,
+  imports: [NavMenu, RouterLink],
+  template: `<app-nav-menu label="Stock" [variant]="variant()">
+    <a [routerLink]="['articles']">Articles</a>
+    @if (showSecondLink()) {
+      <a [routerLink]="['brands']">Brands</a>
+    }
+  </app-nav-menu>`,
 })
-class TestHost {}
+class TestHost {
+  readonly variant = signal<'bar' | 'tabs'>('tabs');
+  readonly showSecondLink = signal(true);
+}
 
 describe('NavMenu', () => {
   let fixture: ComponentFixture<TestHost>;
@@ -16,6 +28,12 @@ describe('NavMenu', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [TestHost],
+      providers: [
+        provideRouter([
+          { path: 'articles', component: EmptyPage },
+          { path: 'brands', component: EmptyPage },
+        ]),
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(TestHost);
@@ -58,5 +76,22 @@ describe('NavMenu', () => {
     await fixture.whenStable();
     expect(host.classList).not.toContain('open');
     expect(document.activeElement).toBe(toggle);
+  });
+
+  it('should be shown with several links', () => {
+    expect(host.classList).not.toContain('single-link');
+  });
+
+  it('should be hidden as tabs with a single link', async () => {
+    fixture.componentInstance.showSecondLink.set(false);
+    await fixture.whenStable();
+    expect(host.classList).toContain('single-link');
+  });
+
+  it('should stay shown as a bar with a single link', async () => {
+    fixture.componentInstance.variant.set('bar');
+    fixture.componentInstance.showSecondLink.set(false);
+    await fixture.whenStable();
+    expect(host.classList).not.toContain('single-link');
   });
 });

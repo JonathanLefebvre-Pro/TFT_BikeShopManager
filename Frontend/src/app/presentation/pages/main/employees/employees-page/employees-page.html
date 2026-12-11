@@ -1,5 +1,5 @@
   <app-nav-menu label="Employees">
-    @if(hasAnyRoles([UserRolesEnum.Admin, UserRolesEnum.Manager])) {
+    @if (permissions.canRead()) {
       <a [routerLink]="['list']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">List</a>
     }
     <a [routerLink]="['profile']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">My Profile</a>

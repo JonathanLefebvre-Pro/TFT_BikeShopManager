@@ -6,6 +6,7 @@ import { CustomerDtoMapper } from '@presentation/mappers/customers/customer-dto-
 import { CustomerSearchInput } from '@components/customers/customer-search-input/customer-search-input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CustomerPermissions } from '@infrastructure/services/customers/customer-permissions-service';
 
 @Component({
   imports: [CustomersTable, CustomerSearchInput, RouterLink],
@@ -18,6 +19,8 @@ export class CustomersListPage implements OnInit {
   protected routerService = inject(Router);
   protected routeService = inject(ActivatedRoute);
   protected readonly destroyRef = inject(DestroyRef);
+  // "+ Add" link hidden when the role cannot add a customer.
+  protected readonly permissions = inject(CustomerPermissions);
   protected readonly customerService : CustomerService = inject(CustomerService);
   protected readonly customerDtoMapper : CustomerDtoMapper = inject(CustomerDtoMapper);
   

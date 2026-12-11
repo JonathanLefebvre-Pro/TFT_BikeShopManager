@@ -1,4 +1,13 @@
-import { Component, ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  contentChildren,
+  ElementRef,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matClose, matMenu } from '@ng-icons/material-icons/baseline';
 
@@ -9,6 +18,7 @@ let nextId = 0;
 // vertical list ; from `nav` up, they are shown in a row and the button is hidden.
 // `variant` : 'bar' = main navigation bar (dark), 'tabs' = tabs of a section page.
 // The parent keeps the styles of its links.
+// A 'tabs' menu with fewer than two links (routerLink) is hidden : a single tab is useless.
 @Component({
   imports: [NgIcon],
   selector: 'app-nav-menu',
@@ -18,6 +28,7 @@ let nextId = 0;
   host: {
     '[class]': 'variant()',
     '[class.open]': 'isOpen()',
+    '[class.single-link]': 'isSingleLink()',
     '(keydown.escape)': 'handleEscape()',
   },
 })
@@ -27,6 +38,11 @@ export class NavMenu {
   public readonly variant = input<'bar' | 'tabs'>('tabs');
 
   protected readonly isOpen = signal(false);
+  // Follows the links shown by the parent (including those inside an @if).
+  private readonly links = contentChildren(RouterLink, { descendants: true });
+  protected readonly isSingleLink = computed(
+    () => this.variant() === 'tabs' && this.links().length < 2,
+  );
   protected readonly linksId = `nav-menu-links-${nextId++}`;
 
   private readonly toggleButton = viewChild.required<ElementRef<HTMLButtonElement>>('toggle');

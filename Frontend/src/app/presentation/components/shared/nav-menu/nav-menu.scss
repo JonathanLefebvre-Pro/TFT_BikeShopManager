@@ -8,6 +8,11 @@
     display: block;
 }
 
+// A section menu with a single tab is not shown.
+:host(.single-link) {
+    display: none;
+}
+
 :host(.bar) nav {
     background-color: c.$color-nav;
     color: c.$color-nav-text;

@@ -1,6 +1,6 @@
 <div class="title">
   <h1>View Employees</h1>
-  @if (hasAnyRoles([UserRolesEnum.Admin])) {
+  @if (permissions.canWrite()) {
     <a class="add-button" [routerLink]="['..', 'add']">+ Add</a>
   }
 </div>

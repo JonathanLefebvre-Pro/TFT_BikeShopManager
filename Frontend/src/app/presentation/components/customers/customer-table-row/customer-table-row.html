@@ -12,7 +12,8 @@
                 <button 
                 type="button" 
                 class="disable" 
-                [disabled]="isEditModeEnabled()" 
+                [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null" 
+                [title]="permissions.writeDeniedReason() ?? 'Disable'" 
                 (click)="handleDisableCustomer($event)">
                     <ng-icon name="matNoAccounts" />
                 </button>
@@ -20,7 +21,8 @@
                 <button 
                 type="button" 
                 class="enable" 
-                [disabled]="isEditModeEnabled()" 
+                [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null" 
+                [title]="permissions.writeDeniedReason() ?? 'Enable'" 
                 (click)="handleEnableCustomer($event)">
                     <ng-icon name="matAccountCircle" />
                 </button>
@@ -29,7 +31,8 @@
 
         <div>
             <button type="button" class="edit" 
-            [disabled]="isEditModeEnabled() || !customer().isActive" 
+            [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null || !customer().isActive" 
+            [title]="permissions.writeDeniedReason() ?? (customer().isActive ? 'Edit' : 'Enable the customer before editing it')" 
             (click)="handleEditCustomer($event)">
                 <ng-icon name="matEdit" />
             </button>
