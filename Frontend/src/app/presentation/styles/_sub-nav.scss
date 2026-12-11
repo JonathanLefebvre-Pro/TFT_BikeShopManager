@@ -1,4 +1,5 @@
 // Tab navigation of a section page (Stock, Customers, Employees) and its content area.
+// The tabs are projected in an <app-nav-menu> (hamburger menu up to the `nav` breakpoint).
 // Usage : @use 'sub-nav' as sn; @include sn.sub-nav('.stock-content');
 
 @use 'colors' as c;
@@ -8,30 +9,14 @@
 @use 'breakpoints' as bp;
 
 @mixin sub-nav($content-selector) {
-    nav {
-        display: flex;
-        flex-direction: row;
-        background-color: c.$color-surface;
-        border-bottom: s.$border-width solid c.$color-border;
-        // Mobile : the tabs keep their width and the bar scrolls horizontally.
-        overflow-x: auto;
-        scrollbar-width: thin;
-    }
-
+    // Mobile : one tab per line in the open menu, the selected one marked on its left.
     a {
         display: flex;
-        flex: 0 0 auto;
         align-items: center;
-        justify-content: center;
         min-height: sz.$size-touch-target;
         padding: 0 s.$space-md;
         white-space: nowrap;
-
-        @include bp.up(lg) {
-            flex: 1 0 auto;
-            padding: 0 s.$space-lg;
-        }
-        border-bottom: s.$border-width-thick solid transparent;
+        border-left: s.$border-width-thick solid transparent;
         text-decoration: none;
         color: c.$color-text-muted;
 
@@ -42,8 +27,25 @@
 
         &.active {
             color: c.$color-primary;
-            border-bottom-color: c.$color-primary;
+            border-left-color: c.$color-primary;
             font-weight: t.$font-weight-semibold;
+        }
+
+        // Tabs in a row, the selected one underlined.
+        @include bp.up(nav) {
+            flex: 0 0 auto;
+            justify-content: center;
+            border-left: none;
+            border-bottom: s.$border-width-thick solid transparent;
+
+            &.active {
+                border-bottom-color: c.$color-primary;
+            }
+        }
+
+        @include bp.up(lg) {
+            flex: 1 0 auto;
+            padding: 0 s.$space-lg;
         }
     }
 

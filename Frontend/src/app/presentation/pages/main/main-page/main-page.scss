@@ -4,34 +4,31 @@
 @use 'sizes' as sz;
 @use 'breakpoints' as bp;
 
-nav {
-    background-color: c.$color-nav;
-    display: flex;
-    flex-direction: row;
-    // Mobile : the links keep their width and the bar scrolls horizontally.
-    overflow-x: auto;
-    scrollbar-width: thin;
-}
+// The bar, the hamburger button and the layout of the links : see app-nav-menu.
 
+// Mobile : one link per line in the open menu.
 a {
     display: flex;
-    flex: 1 0 auto;
     align-items: center;
-    justify-content: center;
     min-height: sz.$size-touch-target;
     padding: s.$space-sm s.$space-md;
     white-space: nowrap;
-
-    @include bp.up(lg) {
-        padding: s.$space-md s.$space-lg;
-    }
-
     text-decoration: none;
     color: c.$color-nav-text;
 
     &:hover {
         background-color: c.$color-nav-hover;
         color: c.$color-nav-text;
+    }
+
+    // Links in a row, sharing the width of the bar.
+    @include bp.up(nav) {
+        flex: 1 0 auto;
+        justify-content: center;
+    }
+
+    @include bp.up(lg) {
+        padding: s.$space-md s.$space-lg;
     }
 }
 

@@ -9,6 +9,7 @@
 $breakpoints: (
     sm: 576px,   // large phones
     md: 768px,   // tablets
+    nav: 769px,  // navigation menus : hamburger menu up to 768px included (tablets), links in a row from here
     lg: 1024px,  // small laptops, landscape tablets
     xl: 1280px,  // desktops
     2xl: 1536px, // large screens

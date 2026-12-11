@@ -2,9 +2,10 @@ import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavMenu } from '@components/shared/nav-menu/nav-menu';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [NavMenu, RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-main-page',
   styleUrl: './main-page.scss',
   templateUrl: './main-page.html',

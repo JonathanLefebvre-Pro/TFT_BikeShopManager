@@ -1,7 +1,7 @@
-<nav>
+<app-nav-menu label="Customers">
   <a [routerLink]="['list']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">List</a>
   <a [routerLink]="['add']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Add</a>
-</nav>
+</app-nav-menu>
 
 <div class="customers-content">
     <router-outlet />

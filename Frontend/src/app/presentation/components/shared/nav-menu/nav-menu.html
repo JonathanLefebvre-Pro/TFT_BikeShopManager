@@ -1,0 +1,17 @@
+<nav [attr.aria-label]="label()">
+  <button
+    #toggle
+    type="button"
+    class="toggle"
+    [attr.aria-expanded]="isOpen()"
+    [attr.aria-controls]="linksId"
+    (click)="handleToggleMenu()"
+  >
+    <ng-icon [name]="isOpen() ? 'matClose' : 'matMenu'" size="1.5rem" aria-hidden="true" />
+    <span>{{ label() }}</span>
+  </button>
+
+  <div class="links" [id]="linksId" (click)="handleLinksClick($event)">
+    <ng-content />
+  </div>
+</nav>

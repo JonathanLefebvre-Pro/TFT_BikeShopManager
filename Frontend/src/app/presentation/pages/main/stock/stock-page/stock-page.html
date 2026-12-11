@@ -1,4 +1,4 @@
-<nav>
+<app-nav-menu label="Stock">
   <a [routerLink]="['articles']" routerLinkActive="active">Articles</a>
   <a [routerLink]="['bike-models']" routerLinkActive="active">Bike models</a>
   <a [routerLink]="['bike-units']" routerLinkActive="active">Bike units</a>
@@ -8,7 +8,7 @@
     <a [routerLink]="['locations']" routerLinkActive="active">Locations</a>
     <a [routerLink]="['vat-rates']" routerLinkActive="active">VAT rates</a>
   }
-</nav>
+</app-nav-menu>
 
 <div class="stock-content">
   <router-outlet />

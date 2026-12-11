@@ -1,4 +1,4 @@
-  <nav>
+  <app-nav-menu label="Employees">
     @if(hasAnyRoles([UserRolesEnum.Admin, UserRolesEnum.Manager])) {
       <a [routerLink]="['list']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">List</a>
     }
@@ -6,7 +6,7 @@
       <a [routerLink]="['add']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">Add</a>
     }
     <a [routerLink]="['profile']" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">My Profile</a>
-  </nav>
+  </app-nav-menu>
 
   <div class="employees-content">
       <router-outlet />

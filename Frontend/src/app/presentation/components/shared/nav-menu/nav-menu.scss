@@ -1,0 +1,71 @@
+@use 'colors' as c;
+@use 'typography' as t;
+@use 'spacing' as s;
+@use 'sizes' as sz;
+@use 'breakpoints' as bp;
+
+:host {
+    display: block;
+}
+
+:host(.bar) nav {
+    background-color: c.$color-nav;
+    color: c.$color-nav-text;
+}
+
+:host(.tabs) nav {
+    background-color: c.$color-surface;
+    color: c.$color-text;
+    border-bottom: s.$border-width solid c.$color-border;
+}
+
+// Hamburger button : mobile only.
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: s.$space-xs;
+    width: 100%;
+    min-height: sz.$size-touch-target;
+    padding: 0 s.$space-md;
+    border: none;
+    border-radius: 0;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: t.$font-weight-semibold;
+    cursor: pointer;
+
+    @include bp.up(nav) {
+        display: none;
+    }
+}
+
+:host(.bar) .toggle:hover {
+    background-color: c.$color-nav-hover;
+}
+
+:host(.tabs) .toggle:hover {
+    background-color: c.$color-surface-alt;
+}
+
+// Mobile : vertical list, shown when the menu is open.
+.links {
+    display: none;
+    flex-direction: column;
+}
+
+:host(.open) .links {
+    display: flex;
+}
+
+// From `nav` : the links in a row, always shown. They keep their width and the bar
+// scrolls horizontally if they do not fit.
+@include bp.up(nav) {
+    .links,
+    :host(.open) .links {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+}
