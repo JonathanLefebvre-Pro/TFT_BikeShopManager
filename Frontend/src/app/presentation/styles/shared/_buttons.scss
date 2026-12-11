@@ -12,7 +12,6 @@
 @use 'tokens/typography' as t;
 @use 'tokens/spacing' as s;
 @use 'tokens/sizes' as sz;
-@use 'tokens/breakpoints' as bp;
 
 // Shape, spacing and disabled state, without colors.
 @mixin shape {
@@ -35,10 +34,6 @@
         border-color: c.$color-disabled-background;
         color: c.$color-disabled-text;
         cursor: not-allowed;
-    }
-
-    @include bp.up(lg) {
-        min-height: sz.$size-control-height;
     }
 }
 

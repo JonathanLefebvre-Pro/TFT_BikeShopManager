@@ -56,8 +56,13 @@
     }
 }
 
-:host(.bar) .toggle:hover {
-    background-color: c.$color-nav-hover;
+// Main menu : the closed bar keeps the height of the links in a row.
+:host(.bar) .toggle {
+    min-height: sz.$size-main-nav-height;
+
+    &:hover {
+        background-color: c.$color-nav-hover;
+    }
 }
 
 :host(.tabs) .toggle {

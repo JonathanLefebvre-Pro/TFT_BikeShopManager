@@ -6,7 +6,6 @@
 @use 'tokens/typography' as t;
 @use 'tokens/spacing' as s;
 @use 'tokens/sizes' as sz;
-@use 'tokens/breakpoints' as bp;
 @use 'shared/buttons' as btn;
 
 @layer base {
@@ -49,10 +48,6 @@
 
         &[aria-invalid='true'] {
             border-color: c.$color-error;
-        }
-
-        @include bp.up(lg) {
-            min-height: sz.$size-control-height;
         }
     }
 

@@ -35,14 +35,15 @@ a {
         color: c.$color-nav-text;
     }
 
-    // Links in a row, sharing the width of the bar.
+    // Links in a row, sharing the width of the bar. They set its height, the same at every width.
     @include bp.up(nav) {
         flex: 1 0 auto;
         justify-content: center;
+        min-height: sz.$size-main-nav-height;
     }
 
     @include bp.up(lg) {
-        padding: s.$space-md s.$space-lg;
+        padding-inline: s.$space-lg;
     }
 }
 

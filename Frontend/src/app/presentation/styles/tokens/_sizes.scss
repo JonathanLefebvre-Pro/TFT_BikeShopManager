@@ -15,12 +15,13 @@ $size-panel-narrow: 420px;
 // Dialogs
 $size-dialog-max: 480px;
 
-// Controls (buttons, inputs) : height on screens used with a mouse, from the `lg` breakpoint.
-$size-control-height: 36px;
-
-// Buttons : 44px is the minimum touch target on mobile, reduced on screens used with a mouse.
+// Controls (buttons, inputs, menu links) : 44px is the minimum touch target, kept at every
+// screen width so that controls never change height with the breakpoints.
 $size-touch-target: 44px;
 $size-action-button: 32px;    // icon buttons of the table rows, from the `lg` breakpoint
+
+// Main menu bar : same height at every screen width (hamburger button or links in a row).
+$size-main-nav-height: 56px;
 
 // Images
 $size-thumbnail-width: 150px;
