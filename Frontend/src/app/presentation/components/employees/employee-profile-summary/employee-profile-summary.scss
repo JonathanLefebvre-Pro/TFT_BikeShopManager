@@ -1,0 +1,146 @@
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
+@use 'shared/messages' as msg;
+@use 'shared/profile-card' as card;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-md;
+}
+
+// Header : avatar, name and email, role and status badges.
+.profile-header {
+    @include card.card;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: s.$space-md;
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: sz.$size-avatar;
+    height: sz.$size-avatar;
+    border-radius: s.$radius-pill;
+    background-color: c.$color-primary;
+    color: c.$color-text-inverse;
+    font-size: t.$text-xl;
+    font-weight: t.$font-weight-bold;
+}
+
+.identity {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-2xs;
+    flex: 1;
+    min-width: 0;
+
+    h1 {
+        font-size: t.$text-xl;
+        font-weight: t.$font-weight-bold;
+        line-height: t.$line-height-heading;
+    }
+}
+
+.email {
+    overflow-wrap: anywhere;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: s.$space-xs;
+}
+
+.badge {
+    display: inline-block;
+    padding: s.$space-2xs s.$space-sm;
+    border-radius: s.$radius-pill;
+    font-size: t.$text-sm;
+    font-weight: t.$font-weight-medium;
+    color: c.$color-text-inverse;
+    background-color: c.$color-text-soft;
+
+    &.role {
+        color: c.$color-primary;
+        background-color: c.$color-primary-tint;
+    }
+
+    &[data-status='active'] {
+        background-color: c.$color-success;
+    }
+
+    &[data-status='ending-soon'] {
+        background-color: c.$color-warning;
+    }
+
+    &[data-status='permanent'] {
+        color: c.$color-text-muted;
+        background-color: c.$color-surface-alt;
+    }
+}
+
+// Information cards : 1 column on mobile, 2 on tablets, 3 on desktops.
+.cards {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: s.$space-md;
+
+    @include bp.up(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include bp.up(xl) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.card {
+    @include card.card;
+}
+
+h2 {
+    @include card.title;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-2xs;
+    padding: s.$space-xs 0;
+    border-bottom: s.$border-width solid c.$color-border;
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+dt {
+    @include msg.hint;
+}
+
+dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: s.$space-xs;
+    font-weight: t.$font-weight-medium;
+    overflow-wrap: anywhere;
+}
+
+address {
+    display: flex;
+    flex-direction: column;
+    font-style: normal;
+    font-weight: t.$font-weight-medium;
+}
+
+.empty {
+    @include msg.hint;
+}

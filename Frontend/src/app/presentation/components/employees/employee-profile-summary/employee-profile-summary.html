@@ -1,0 +1,105 @@
+@let e = employee();
+@let user = e.user;
+
+<header class="profile-header">
+  <div class="avatar" aria-hidden="true">{{ initials() }}</div>
+  <div class="identity">
+    <h1>{{ fullName() | emptyStringPlaceholder }}</h1>
+    @if (user.email) {
+      <a class="email" href="mailto:{{ user.email }}">{{ user.email }}</a>
+    }
+  </div>
+  <div class="badges">
+    <span class="badge role">{{ e.role.name | emptyStringPlaceholder }}</span>
+    <span class="badge" [attr.data-status]="e.isActive ? 'active' : 'inactive'">
+      {{ e.isActive ? 'Active' : 'Inactive' }}
+    </span>
+  </div>
+</header>
+
+<div class="cards">
+  <section class="card" aria-labelledby="profile-contact-title">
+    <h2 id="profile-contact-title">Contact</h2>
+    <dl>
+      <div class="field">
+        <dt>Email</dt>
+        <dd>
+          @if (user.email) {
+            <a href="mailto:{{ user.email }}">{{ user.email }}</a>
+          } @else { - }
+        </dd>
+      </div>
+      <div class="field">
+        <dt>Phone number</dt>
+        <dd>
+          @if (phoneHref(); as href) {
+            <a [href]="href">{{ user.phoneNumber }}</a>
+          } @else { - }
+        </dd>
+      </div>
+      <div class="field">
+        <dt>Birth date</dt>
+        <dd>{{ user.birthDate | date: 'dd/MM/yyyy' | emptyStringPlaceholder }}</dd>
+      </div>
+      <div class="field">
+        <dt>Marketing emails</dt>
+        <dd>{{ user.allowMarketing ? 'Accepted' : 'Declined' }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="card" aria-labelledby="profile-address-title">
+    <h2 id="profile-address-title">Address</h2>
+    @if (user.address || cityLine()) {
+      <address>
+        @if (user.address) {
+          <span>{{ user.address }}</span>
+        }
+        @if (cityLine()) {
+          <span>{{ cityLine() }}</span>
+        }
+      </address>
+    } @else {
+      <p class="empty">No address provided.</p>
+    }
+  </section>
+
+  <section class="card" aria-labelledby="profile-contract-title">
+    <h2 id="profile-contract-title">Contract</h2>
+    <dl>
+      <div class="field">
+        <dt>Role</dt>
+        <dd>{{ e.role.name | emptyStringPlaceholder }}</dd>
+      </div>
+      <div class="field">
+        <dt>Start date</dt>
+        <dd>{{ e.hiredAt | date: 'dd/MM/yyyy' | emptyStringPlaceholder }}</dd>
+      </div>
+      <div class="field">
+        <dt>Seniority</dt>
+        <dd>{{ seniority() | emptyStringPlaceholder }}</dd>
+      </div>
+      <div class="field">
+        <dt>End date</dt>
+        <dd>
+          @switch (contractStatus()) {
+            @case ('permanent') {
+              <span class="badge" data-status="permanent">No end date</span>
+            }
+            @case ('ending-soon') {
+              {{ e.contractEndAt | date: 'dd/MM/yyyy' }}
+              <span class="badge" data-status="ending-soon">Ending soon</span>
+            }
+            @case ('ended') {
+              {{ e.contractEndAt | date: 'dd/MM/yyyy' }}
+              <span class="badge" data-status="inactive">Ended</span>
+            }
+            @default {
+              {{ e.contractEndAt | date: 'dd/MM/yyyy' }}
+            }
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+</div>

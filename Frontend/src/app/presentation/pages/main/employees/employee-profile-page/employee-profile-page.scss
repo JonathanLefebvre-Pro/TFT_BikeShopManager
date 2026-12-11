@@ -1,4 +1,78 @@
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
+@use 'shared/profile-card' as card;
+
 :host {
     display: flex;
     flex-direction: column;
+    gap: s.$space-md;
+}
+
+.state-panel {
+    @include card.card;
+    align-items: flex-start;
+}
+
+// Loading placeholders : same layout as the profile (header, then cards).
+.skeleton,
+.skeleton-cards {
+    display: grid;
+    gap: s.$space-md;
+}
+
+.skeleton-cards {
+    @include bp.up(md) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include bp.up(xl) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.skeleton-header {
+    @include card.card;
+    flex-direction: row;
+    align-items: center;
+    gap: s.$space-md;
+}
+
+.skeleton-avatar,
+.skeleton-line,
+.skeleton-card {
+    display: block;
+    background-color: c.$color-surface-alt;
+    animation: skeleton-pulse 1.5s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+.skeleton-avatar {
+    flex-shrink: 0;
+    width: sz.$size-avatar;
+    height: sz.$size-avatar;
+    border-radius: s.$radius-pill;
+}
+
+.skeleton-line {
+    width: 50%;
+    height: t.$text-xl;
+    border-radius: s.$radius-sm;
+}
+
+.skeleton-card {
+    height: sz.$size-skeleton-card-height;
+    border: s.$border-width solid c.$color-border;
+    border-radius: s.$radius-lg;
+}
+
+@keyframes skeleton-pulse {
+    50% {
+        opacity: 0.5;
+    }
 }

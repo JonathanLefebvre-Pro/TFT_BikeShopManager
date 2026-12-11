@@ -3,32 +3,30 @@
 @use 'tokens/spacing' as s;
 @use 'tokens/sizes' as sz;
 @use 'shared/messages' as msg;
+@use 'shared/profile-card' as card;
 
 :host {
-    display: flex;
-    flex-direction: column;
-    gap: s.$space-md;
-    background-color: c.$color-surface;
-    border: s.$border-width solid c.$color-border;
-    border-radius: s.$radius-lg;
-    padding: s.$space-md;
+    display: block;
 }
 
-.group {
-    display: flex;
-    flex-direction: column;
+.card {
+    @include card.card;
 }
 
 h2 {
-    font-weight: t.$font-weight-bold;
-    margin-bottom: s.$space-xs;
+    @include card.title;
 }
 
-.edit-employee-password-profile-form {
+.hint {
+    @include msg.hint;
+}
+
+.password-form {
     display: flex;
     flex-direction: column;
     gap: s.$space-xs;
     max-width: sz.$size-form-max;
+    margin-top: s.$space-xs;
 }
 
 .form-group-submit {
@@ -43,5 +41,10 @@ h2 {
 
 .error-message {
     @include msg.error-message($toggleable: true);
-    margin-top: s.$space-xs;
+}
+
+.success-message {
+    color: c.$color-success;
+    font-size: t.$text-sm;
+    font-weight: t.$font-weight-medium;
 }
