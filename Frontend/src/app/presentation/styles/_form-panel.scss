@@ -45,6 +45,19 @@
     }
 }
 
+// Add panels : the fields take the full width of the page (no max-width),
+// and the submit buttons take the full width on mobile and tablets (stacked when there are several).
+// Usage : @use 'form-panel' as fp; @include fp.add-form-panel;
+@mixin add-form-panel {
+    @include form-panel(none);
+
+    .form-group-submit {
+        @include bp.range(default, lg) {
+            grid-template-columns: 1fr;
+        }
+    }
+}
+
 // Fields grouped in <fieldset>s, with an optional ".info" hint (".negative" for a negative value).
 // Usage : @use 'form-panel' as fp; @include fp.fieldset-groups;
 @mixin fieldset-groups {
