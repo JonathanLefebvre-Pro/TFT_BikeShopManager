@@ -1,8 +1,8 @@
-@use 'data-table' as dt;
-@use 'typography' as t;
-@use 'spacing' as s;
+@use 'tables/data-table' as dt;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
 @use '../stock-bike-units-columns' as cols;
-@use 'stock-bike-unit-status' as status;
+@use 'features/stock-bike-unit-status' as status;
 
 @include dt.row(cols.$layout);
 

@@ -1,6 +1,6 @@
-@use 'sizes' as sz;
-@use 'spacing' as s;
-@use 'breakpoints' as bp;
+@use 'tokens/sizes' as sz;
+@use 'tokens/spacing' as s;
+@use 'tokens/breakpoints' as bp;
 
 :host {
     display: flex;

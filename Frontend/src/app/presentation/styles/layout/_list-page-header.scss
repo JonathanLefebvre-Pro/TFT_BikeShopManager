@@ -1,9 +1,9 @@
 // Header of a list page : title + "+ Add" link (Stock, Customers, Employees).
-// Usage : @use 'list-page-header';
+// Usage : @use 'layout/list-page-header';
 
-@use 'colors' as c;
-@use 'spacing' as s;
-@use 'buttons' as btn;
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'shared/buttons' as btn;
 
 .title {
     display: flex;

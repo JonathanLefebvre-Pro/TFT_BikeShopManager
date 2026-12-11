@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 
 // Employees table : 1 #, 2 First name, 3 Last name, 4 Email, 5 Active, 6 Role, 7 Actions (2 buttons).
 $layout: (

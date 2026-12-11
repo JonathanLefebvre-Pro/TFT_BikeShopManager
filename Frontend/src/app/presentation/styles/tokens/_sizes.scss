@@ -1,5 +1,5 @@
 // Fixed sizes of interface elements.
-// Usage : @use 'sizes' as sz;  then  max-width: sz.$size-content-max;
+// Usage : @use 'tokens/sizes' as sz;  then  max-width: sz.$size-content-max;
 
 // Page content stops growing past this width on large screens (centered).
 $size-content-max: 1280px;

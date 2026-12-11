@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 
 // Articles table : 1 Name, 2 Brand, 3 Category, 4 Sale price, 5 Stock, 6 Active, 7 Actions (3 buttons).
 $layout: (

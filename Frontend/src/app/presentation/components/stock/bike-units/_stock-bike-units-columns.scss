@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 
 // Bike units table : 1 Serial number, 2 Bike model, 3 Brand, 4 Location, 5 Status, 6 Actions (2 buttons).
 $layout: (

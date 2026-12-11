@@ -1,10 +1,10 @@
 // Stock list page : shared header (title + "Add" link), error message and toolbar.
-// Usage : @use 'stock-list-page';
+// Usage : @use 'layout/stock-list-page';
 
-@use 'spacing' as s;
-@use 'messages' as msg;
-@use 'list-page-header';
-@use 'buttons' as btn;
+@use 'tokens/spacing' as s;
+@use 'shared/messages' as msg;
+@use 'layout/list-page-header';
+@use 'shared/buttons' as btn;
 
 .error-message {
     @include msg.error-message;

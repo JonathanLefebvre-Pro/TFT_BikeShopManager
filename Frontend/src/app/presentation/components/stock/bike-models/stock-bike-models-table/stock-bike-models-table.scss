@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 @use '../stock-bike-models-columns' as cols;
 
 @include dt.table('app-stock-bike-model-table-row', cols.$layout, ':host(:not(.show-purchase-prices))');

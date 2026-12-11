@@ -1,5 +1,5 @@
-@use 'spacing' as s;
-@use 'breakpoints' as bp;
+@use 'tokens/spacing' as s;
+@use 'tokens/breakpoints' as bp;
 
 form {
     display: flex;

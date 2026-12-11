@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 @use '../employees-columns' as cols;
 
 @include dt.row(cols.$layout);

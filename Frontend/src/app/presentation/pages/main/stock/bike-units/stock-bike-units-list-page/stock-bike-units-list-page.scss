@@ -1,7 +1,7 @@
-@use 'stock-list-page';
-@use 'colors' as c;
-@use 'spacing' as s;
-@use 'stock-bike-unit-status' as status;
+@use 'layout/stock-list-page';
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'features/stock-bike-unit-status' as status;
 
 .filters {
     display: flex;

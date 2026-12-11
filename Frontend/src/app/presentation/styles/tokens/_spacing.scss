@@ -1,5 +1,5 @@
 // Spacing, border radius, border width and focus ring.
-// Usage : @use 'spacing' as s;  then  padding: s.$space-md; border-radius: s.$radius-lg;
+// Usage : @use 'tokens/spacing' as s;  then  padding: s.$space-md; border-radius: s.$radius-lg;
 
 // Spacing (margins, paddings, gaps)
 $space-2xs: 0.25rem;

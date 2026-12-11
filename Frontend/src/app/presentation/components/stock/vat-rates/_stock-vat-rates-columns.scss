@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 
 // VAT rates table : 1 Label, 2 Rate, 3 Actions (2 buttons).
 $layout: (

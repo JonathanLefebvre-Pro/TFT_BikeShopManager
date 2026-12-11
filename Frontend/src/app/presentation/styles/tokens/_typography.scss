@@ -1,11 +1,11 @@
 // Typography : font family, font weights and font sizes per screen size.
-// Usage : @use 'typography' as t;  then  font-size: t.$text-sm; font-weight: t.$font-weight-bold;
+// Usage : @use 'tokens/typography' as t;  then  font-size: t.$text-sm; font-weight: t.$font-weight-bold;
 //
 // Font sizes are steps that change at the breakpoints. The values live in $font-sizes only :
 // `root-properties` (included once in styles.scss) turns them into CSS custom properties,
 // and the $text-* variables below point to these properties.
 
-@use 'breakpoints' as bp;
+@use 'tokens/breakpoints' as bp;
 
 // Font family (imported in fonts.scss)
 $font-family-primary: 'Sora';

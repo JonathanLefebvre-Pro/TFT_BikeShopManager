@@ -1,4 +1,4 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
 
 // Bike models table : 1 Name, 2 Model, 3 Brand, 4 Category, 5 Sale price, 6 Units, 7 Active, 8 Actions (3 buttons).
 $layout: (

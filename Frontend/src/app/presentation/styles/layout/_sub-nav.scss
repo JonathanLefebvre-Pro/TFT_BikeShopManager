@@ -1,12 +1,12 @@
 // Tab navigation of a section page (Stock, Customers, Employees) and its content area.
 // The tabs are projected in an <app-nav-menu> (hamburger menu up to the `nav` breakpoint).
-// Usage : @use 'sub-nav' as sn; @include sn.sub-nav('.stock-content');
+// Usage : @use 'layout/sub-nav' as sn; @include sn.sub-nav('.stock-content');
 
-@use 'colors' as c;
-@use 'typography' as t;
-@use 'spacing' as s;
-@use 'sizes' as sz;
-@use 'breakpoints' as bp;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
 
 @mixin sub-nav($content-selector) {
     // From `nav` (tabs in a row) : the tabs stay on screen when the page scrolls, just under

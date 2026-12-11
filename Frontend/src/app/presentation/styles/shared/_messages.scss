@@ -1,10 +1,10 @@
 // Text messages shared by the components.
-// Usage : @use 'messages' as msg;
+// Usage : @use 'shared/messages' as msg;
 //   .error-message { @include msg.error-message($toggleable: true); }
 //   .info          { @include msg.hint; }
 
-@use 'colors' as c;
-@use 'typography' as t;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
 
 // Validation / API error. With $toggleable, the message is hidden until it gets the class "active".
 @mixin error-message($toggleable: false) {

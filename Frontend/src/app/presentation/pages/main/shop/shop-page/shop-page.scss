@@ -1,6 +1,6 @@
-@use 'colors' as c;
-@use 'typography' as t;
-@use 'spacing' as s;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
 
 // Fills the remaining height of the main content to center the message.
 :host {

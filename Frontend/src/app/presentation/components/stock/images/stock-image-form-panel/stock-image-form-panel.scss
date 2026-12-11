@@ -1,8 +1,8 @@
-@use 'form-panel' as fp;
-@use 'colors' as c;
-@use 'spacing' as s;
-@use 'sizes' as sz;
-@use 'messages' as msg;
+@use 'forms/form-panel' as fp;
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'shared/messages' as msg;
 
 @include fp.add-form-panel;
 

@@ -1,8 +1,8 @@
 // Colors of a bike unit status (badge in the table, filter in the list page) :
 // green = in stock, orange = reserved, grey = sold.
-// Usage : @use 'stock-bike-unit-status' as status; .badge { @include status.colors; }
+// Usage : @use 'features/stock-bike-unit-status' as status; .badge { @include status.colors; }
 
-@use 'colors' as c;
+@use 'tokens/colors' as c;
 
 @mixin colors {
     color: c.$color-text-inverse;

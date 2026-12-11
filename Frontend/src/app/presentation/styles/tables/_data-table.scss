@@ -10,21 +10,21 @@
 // from this breakpoint up to the next one. Hidden information stays available in the row details.
 //
 // Usage :
-//   table component : @use 'data-table' as dt; @include dt.table('app-stock-brand-table-row', cols.$layout);
-//   row component   : @use 'data-table' as dt; @include dt.row(cols.$layout);
+//   table component : @use 'tables/data-table' as dt; @include dt.table('app-stock-brand-table-row', cols.$layout);
+//   row component   : @use 'tables/data-table' as dt; @include dt.row(cols.$layout);
 // Both must receive the same layout, so header and cells line up.
 // $host scopes the layout (e.g. ':host(.show-purchase-prices)' for a variant of the columns).
 
 @use 'sass:list';
 @use 'sass:map';
 @use 'sass:string';
-@use 'colors' as c;
-@use 'typography' as t;
-@use 'spacing' as s;
-@use 'sizes' as sz;
-@use 'breakpoints' as bp;
-@use 'messages' as msg;
-@use 'buttons' as btn;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
+@use 'shared/messages' as msg;
+@use 'shared/buttons' as btn;
 
 // Width of an "Actions" column holding $count icon buttons.
 @function actions-width($count, $button-size: sz.$size-touch-target) {

@@ -1,7 +1,7 @@
-@use 'data-table' as dt;
-@use 'colors' as c;
-@use 'spacing' as s;
-@use 'breakpoints' as bp;
+@use 'tables/data-table' as dt;
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'tokens/breakpoints' as bp;
 @use '../stock-bike-models-columns' as cols;
 
 @include dt.row(cols.$layout, ':host(:not(.show-purchase-prices))');

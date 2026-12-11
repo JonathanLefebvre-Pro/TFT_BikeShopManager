@@ -1,5 +1,5 @@
-@use 'typography' as t;
-@use 'spacing' as s;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
 
 :host {
     display: flex;

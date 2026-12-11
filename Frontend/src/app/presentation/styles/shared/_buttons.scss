@@ -1,5 +1,5 @@
 // Flat buttons. Also used for links that look like buttons.
-// Usage : @use 'buttons' as btn;
+// Usage : @use 'shared/buttons' as btn;
 //   .save   { @include btn.filled; }                                       // primary
 //   .delete { @include btn.filled(c.$color-danger, c.$color-danger-hover); }
 //   .cancel { @include btn.outlined; }
@@ -8,11 +8,11 @@
 // Every <button> and <input type="submit|button|reset"> already gets these styles (styles.scss) :
 // include a mixin only to change the variant.
 
-@use 'colors' as c;
-@use 'typography' as t;
-@use 'spacing' as s;
-@use 'sizes' as sz;
-@use 'breakpoints' as bp;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
 
 // Shape, spacing and disabled state, without colors.
 @mixin shape {

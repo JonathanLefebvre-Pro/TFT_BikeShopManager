@@ -1,5 +1,5 @@
 // Colors of the graphic charter (palette "Cobalt") : the only place where color values are defined.
-// Usage : @use 'colors' as c;  then  color: c.$color-text;
+// Usage : @use 'tokens/colors' as c;  then  color: c.$color-text;
 // Components use the semantic colors (second part), never the palette directly :
 // changing the charter then means changing the palette only.
 //
