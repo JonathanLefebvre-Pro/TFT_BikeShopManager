@@ -3,6 +3,7 @@
 
 @include dt.row(cols.$layout);
 @include dt.row-details;
+@include dt.details-columns(cols.$layout);
 
 .details {
     display: flex;

@@ -7,7 +7,11 @@
 //       lg: (columns: ...),                                                       // all columns
 //   );
 // `columns` is the grid-template-columns value, `hidden` the numbers of the columns not shown
-// from this breakpoint up to the next one. Hidden information stays available in the row details.
+// from this breakpoint up to the next one.
+//
+// Hidden information goes to the row details : a details field that repeats a column is marked
+// with its number (<label data-col="4">) and `details-columns` shows it only where that column
+// is hidden. The details never repeat what the row shows.
 //
 // Usage :
 //   table component : @use 'tables/data-table' as dt; @include dt.table('app-stock-brand-table-row', cols.$layout);
@@ -182,6 +186,50 @@
     }
 
     @include action-buttons;
+}
+
+// Details fields that repeat a column of the row, marked with the column number : <label data-col="4">.
+// Each one is shown only at the breakpoints where its column is hidden (same layout as the row).
+// $attribute : name of the attribute holding the number (e.g. 'data-col-purchase' for a variant of the
+// columns, whose numbers differ). $hide-when-empty : the details only repeat columns, so the panel is
+// hidden (and the row not clickable-looking) at the breakpoints where all the columns are shown.
+@mixin details-columns($layout, $host: ':host', $attribute: 'data-col', $hide-when-empty: false) {
+    $steps: map.keys($layout);
+    $count: list.length($steps);
+
+    @for $i from 1 through $count {
+        $name: list.nth($steps, $i);
+        $step: map.get($layout, $name);
+        $next: null;
+        @if $i < $count {
+            $next: list.nth($steps, $i + 1);
+        }
+        $hidden: ();
+        @if map.has-key($step, hidden) {
+            $hidden: map.get($step, hidden);
+        }
+
+        $shown-columns: '';
+        @each $n in $hidden {
+            $shown-columns: '#{$shown-columns}:not([#{$attribute}="#{$n}"])';
+        }
+
+        @include bp.range($name, $next) {
+            #{$host} .details [#{$attribute}]#{string.unquote($shown-columns)} {
+                display: none;
+            }
+
+            @if $hide-when-empty and list.length($hidden) == 0 {
+                #{$host} .details {
+                    display: none;
+                }
+
+                #{$host} tr {
+                    cursor: default;
+                }
+            }
+        }
+    }
 }
 
 // Panel opened under a row. The component sets its own layout (display flex or grid).

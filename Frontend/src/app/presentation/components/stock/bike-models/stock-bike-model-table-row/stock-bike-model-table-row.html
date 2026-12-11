@@ -54,6 +54,18 @@
 </tr>
 @if (displayDetails()) {
   <div class="details">
+    <!-- Columns hidden on small screens : data-col = number without the purchase prices,
+         data-col-purchase = number with them (see the scss) -->
+    <label data-col="2" data-col-purchase="2">Model : <span>{{ bikeModel().model | emptyStringPlaceholder }}</span></label>
+    <label data-col="3" data-col-purchase="3">Brand : <span>{{ brandName() | emptyStringPlaceholder }}</span></label>
+    <label data-col="4" data-col-purchase="4">Category : <span>{{ categoryPath() | emptyStringPlaceholder }}</span></label>
+    @if (showPurchasePrices()) {
+      <label data-col-purchase="5">Purchase price : <span>{{ bikeModel().purchasePriceExclVat | currency: 'EUR' }}</span></label>
+      <label data-col-purchase="6">VAT : <span>{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</span></label>
+    }
+    <label data-col="5" data-col-purchase="7">Sale price : <span>{{ bikeModel().salePriceInclVat | currency: 'EUR' }}</span></label>
+    <label data-col="6" data-col-purchase="8">Units : <span>{{ unitsCount() }}</span></label>
+    <label data-col="7" data-col-purchase="9">Active : <input type="checkbox" disabled [checked]="bikeModel().isActive" /></label>
     <label>Description : <span>{{ bikeModel().description | emptyStringPlaceholder }}</span></label>
     <label>EAN : <span>{{ bikeModel().ean | emptyStringPlaceholder }}</span></label>
     <app-stock-image-gallery

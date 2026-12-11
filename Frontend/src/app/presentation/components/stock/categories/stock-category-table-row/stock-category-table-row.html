@@ -1,4 +1,4 @@
-<tr>
+<tr (click)="handleToggleDetails()">
   <th scope="row">{{ category().name }}</th>
   <td>{{ category().domain }}</td>
   <td>{{ parentPath() | emptyStringPlaceholder }}</td>
@@ -24,3 +24,11 @@
     </button>
   </td>
 </tr>
+@if (displayDetails()) {
+  <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
+  <div class="details">
+    <label data-col="2">Domain : <span>{{ category().domain }}</span></label>
+    <label data-col="3">Parent : <span>{{ parentPath() | emptyStringPlaceholder }}</span></label>
+    <label data-col="4">Description : <span>{{ category().description | emptyStringPlaceholder }}</span></label>
+  </div>
+}

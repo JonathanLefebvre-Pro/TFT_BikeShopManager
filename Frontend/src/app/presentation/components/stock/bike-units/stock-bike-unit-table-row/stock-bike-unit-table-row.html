@@ -1,4 +1,4 @@
-<tr>
+<tr (click)="handleToggleDetails()">
   <th scope="row">{{ bikeUnit().serialNumber }}</th>
   <td>{{ bikeModelLabel() | emptyStringPlaceholder }}</td>
   <td>{{ brandName() | emptyStringPlaceholder }}</td>
@@ -25,3 +25,11 @@
     </button>
   </td>
 </tr>
+@if (displayDetails()) {
+  <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
+  <div class="details">
+    <label data-col="2">Bike model : <span>{{ bikeModelLabel() | emptyStringPlaceholder }}</span></label>
+    <label data-col="3">Brand : <span>{{ brandName() | emptyStringPlaceholder }}</span></label>
+    <label data-col="4">Location : <span>{{ locationName() | emptyStringPlaceholder }}</span></label>
+  </div>
+}

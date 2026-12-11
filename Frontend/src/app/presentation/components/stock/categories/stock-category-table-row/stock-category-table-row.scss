@@ -1,7 +1,20 @@
 @use 'tables/data-table' as dt;
+@use 'tokens/spacing' as s;
 @use '../stock-categories-columns' as cols;
 
 @include dt.row(cols.$layout);
+@include dt.row-details;
+@include dt.details-columns(cols.$layout, $hide-when-empty: true);
+
+tr {
+    cursor: pointer;
+}
+
+.details {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-2xs;
+}
 
 // Long descriptions stay on one line, the full text is in the title tooltip.
 td.description {

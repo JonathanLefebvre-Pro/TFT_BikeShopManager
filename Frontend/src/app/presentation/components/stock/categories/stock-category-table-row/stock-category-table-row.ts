@@ -1,4 +1,4 @@
-import { Component, inject, input, output } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
@@ -23,6 +23,13 @@ export class StockCategoryTableRow {
 
   public onEditStockCategoryEvent = output<number>();
   public onDeleteStockCategoryEvent = output<StockCategory>();
+
+  // Details : the columns hidden on small screens.
+  protected readonly displayDetails = signal<boolean>(false);
+
+  protected handleToggleDetails() {
+    this.displayDetails.update((display) => !display);
+  }
 
   protected handleEditStockCategory(event: Event) {
     event.stopPropagation();

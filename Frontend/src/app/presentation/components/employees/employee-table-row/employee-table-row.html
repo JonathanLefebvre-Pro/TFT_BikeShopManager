@@ -42,6 +42,25 @@
 </tr>
 @if(displayDetails()) {
     <div class="details">
+        <!-- Columns hidden on small screens (data-col = column number, see the scss) -->
+        <label data-col="1"># : 
+            <span>
+                {{employee().id}}
+            </span>
+        </label>
+        <label data-col="4">Email : 
+            <span>
+                {{employee().user.email | emptyStringPlaceholder}}
+            </span>
+        </label>
+        <label data-col="5">Active : 
+            <input type="checkbox" disabled [checked]="employee().isActive"/>
+        </label>
+        <label data-col="6">Role : 
+            <span>
+                {{employee().role.name | emptyStringPlaceholder}}
+            </span>
+        </label>
         <label>Phone Number : 
             <span>
                 {{employee().user.phoneNumber | emptyStringPlaceholder}}

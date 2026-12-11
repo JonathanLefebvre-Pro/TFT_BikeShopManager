@@ -55,6 +55,17 @@
 </tr>
 @if (displayDetails()) {
   <div class="details">
+    <!-- Columns hidden on small screens : data-col = number without the purchase prices,
+         data-col-purchase = number with them (see the scss) -->
+    <label data-col="2" data-col-purchase="2">Brand : <span>{{ brandName() | emptyStringPlaceholder }}</span></label>
+    <label data-col="3" data-col-purchase="3">Category : <span>{{ categoryPath() | emptyStringPlaceholder }}</span></label>
+    @if (showPurchasePrices()) {
+      <label data-col-purchase="4">Purchase price : <span>{{ article().purchasePriceExclVat | currency: 'EUR' }}</span></label>
+      <label data-col-purchase="5">VAT : <span>{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</span></label>
+    }
+    <label data-col="4" data-col-purchase="6">Sale price : <span>{{ article().salePriceInclVat | currency: 'EUR' }}</span></label>
+    <label data-col="5" data-col-purchase="7">Stock : <span>{{ article().availableQuantity }}</span></label>
+    <label data-col="6" data-col-purchase="8">Active : <input type="checkbox" disabled [checked]="article().isActive" /></label>
     <label>Description : <span>{{ article().description | emptyStringPlaceholder }}</span></label>
     <label>EAN : <span>{{ article().ean | emptyStringPlaceholder }}</span></label>
     <label>Min quantity : <span>{{ article().minQuantity }}</span></label>
