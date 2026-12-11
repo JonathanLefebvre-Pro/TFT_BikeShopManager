@@ -23,6 +23,7 @@
 
     <div class="form-group-submit">
         <input type="submit" value="Create" [disabled]="employeeForm().invalid()"/>
+        <input type="button" value="Cancel" (click)="handleCancel($event)"/>
     </div>
 
 </form>

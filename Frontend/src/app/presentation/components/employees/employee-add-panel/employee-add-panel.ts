@@ -135,4 +135,9 @@ export class EmployeeAddPanel {
       }
     }
   });
+
+  protected handleCancel(event: Event) {
+    event.preventDefault();
+    this.routerService.navigate(['..', 'list'], { relativeTo: this.routeService });
+  }
 }

@@ -88,4 +88,9 @@ export class CustomerAddPanel {
       }
     }
   });
+
+  protected handleCancel(event: Event) {
+    event.preventDefault();
+    this.routerService.navigate(['..', 'list'], { relativeTo: this.routeService });
+  }
 }
