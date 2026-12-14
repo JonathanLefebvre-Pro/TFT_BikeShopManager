@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-ui-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 3 · 🟠 16 · 🟢 28 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 3 · 🟠 16 · 🟢 29 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -56,7 +56,7 @@
 
 <a id="design"></a>
 
-## 🎨 Design et UX · <small><small><small>🟠 7 · 🟢 11 · ⚪ 1</small></small></small>
+## 🎨 Design et UX · <small><small><small>🟠 7 · 🟢 12 · ⚪ 1</small></small></small>
 
 - **Créer <samp>app-list-state</samp>** · `#3.1` 🟠 · [détail #3.1](docs/todo-details.md#d-list-state) · 2026-12-14\
   États chargement, vide, aucun résultat, erreur + *Retry* ; une liste en cours de chargement affiche aujourd'hui un faux état vide
@@ -82,37 +82,40 @@
 - **Distinguer la page 404 de « accès refusé »** · `#3.8` 🟢 · 2026-12-11\
   La route <samp>\*\*</samp> mène à la même page
 
-- **Rendre les tableaux plus lisibles** · `#3.9` 🟢 · 2026-12-14\
+- **Afficher un seul nom quand prénom et nom sont identiques sur le profil** · `#3.9` 🟢 · 2026-12-14\
+  « Admin Admin » / « AA » ; contourné via le seed, à corriger dans <samp>employee-profile-summary.ts</samp> (initiales sur 2 lettres d'un seul nom)
+
+- **Rendre les tableaux plus lisibles** · `#3.10` 🟢 · 2026-12-14\
   Nombres à droite en <samp>tabular-nums</samp>, pagination <samp>Previous</samp> / <samp>Next</samp> + <samp>Page 2 of 5</samp>
 
-- **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.10` 🟢 · 2026-12-14\
+- **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.11` 🟢 · 2026-12-14\
   *Identity*, *Contact*, *Address*, *Preferences*, comme le formulaire Article
 
-- **Laisser le submit actif** · `#3.11` 🟢 · 2026-12-14\
+- **Laisser le submit actif** · `#3.12` 🟢 · 2026-12-14\
   Au clic, marquer les champs comme touchés et placer le focus sur le premier en erreur
 
-- **Confirmer *Cancel* quand le formulaire a été modifié** · `#3.12` 🟢 · 2026-12-14\
+- **Confirmer *Cancel* quand le formulaire a été modifié** · `#3.13` 🟢 · 2026-12-14\
   Réutiliser <samp>confirm-dialog</samp>
 
-- **Confirmer la désactivation ou proposer *Undo*** · `#3.13` 🟢 · 2026-12-14\
+- **Confirmer la désactivation ou proposer *Undo*** · `#3.14` 🟢 · 2026-12-14\
   Aujourd'hui immédiate, bouton rouge comme *Delete*
 
-- **Unifier les icônes enable / disable** · `#3.14` 🟢 · 2026-12-14\
+- **Unifier les icônes enable / disable** · `#3.15` 🟢 · 2026-12-14\
   <samp>matToggleOn/Off</samp> (Stock) contre <samp>matNoAccounts</samp> (Customers)
 
-- **Regrouper les référentiels Stock sous *Settings*** · `#3.15` 🟢 · 2026-12-14\
+- **Regrouper les référentiels Stock sous *Settings*** · `#3.16` 🟢 · 2026-12-14\
   Brands, Categories, Locations, VAT rates ; 7 onglets au même niveau aujourd'hui
 
-- **Écran d'accueil « Today »** · `#3.16` 🟢 · [détail #3.16](docs/todo-details.md#d-today) · 2026-12-14\
+- **Écran d'accueil « Today »** · `#3.17` 🟢 · [détail #3.17](docs/todo-details.md#d-today) · 2026-12-14\
   <samp>/main</samp> ouvre la liste Customers
 
-- **Ajouter <samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** · `#3.17` 🟢 · 2026-12-14\
+- **Ajouter <samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** · `#3.18` 🟢 · 2026-12-14\
   Sur les champs adaptés
 
-- **Ajouter un lien retour sur les pages d'ajout et d'édition** · `#3.18` 🟢 · 2026-12-14\
+- **Ajouter un lien retour sur les pages d'ajout et d'édition** · `#3.19` 🟢 · 2026-12-14\
   <samp>← Articles</samp>
 
-- **Filtrer à la frappe dans les listes Stock** · `#3.19` ⚪ · 2026-12-14\
+- **Filtrer à la frappe dans les listes Stock** · `#3.20` ⚪ · 2026-12-14\
   Filtrage côté client, croix dans le champ au lieu de *Search* / *Clear*
 
 <a id="tests"></a>

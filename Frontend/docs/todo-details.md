@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📍 **Détails** | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-ui-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 3 · 🟠 16 · 🟢 28 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 3 · 🟠 16 · 🟢 29 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -50,7 +50,7 @@ Utilisé par les 9 listes :
 
 <a id="d-today"></a>
 
-## 3.16 Écran d'accueil « Today »
+## 3.17 Écran d'accueil « Today »
 
 Contrat de design complet : [revue UI, section 4](review-ui-2026-12-14.md#4-à-changer-complètement).
 - Uniquement des données existantes : articles actifs sous leur minimum, vélos `Reserved`, contrats qui se terminent bientôt (Admin / Manager), raccourcis.

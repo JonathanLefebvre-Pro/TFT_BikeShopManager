@@ -37,9 +37,11 @@
 .identity {
     display: flex;
     flex-direction: column;
+    align-items: center;
     gap: s.$space-2xs;
-    flex: 1;
     min-width: 0;
+    max-width: 100%;
+    text-align: center;
 
     h1 {
         font-size: t.$text-xl;
@@ -55,6 +57,7 @@
 .badges {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: s.$space-xs;
 }
 
