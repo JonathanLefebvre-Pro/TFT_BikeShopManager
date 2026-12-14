@@ -8,4 +8,6 @@ public static class UserError
     public static Error NotDisabled => new Error("UserError.NotDisabled", "User not disabled !");
     public static Error NotEnabled => new Error("UserError.NotEnabled", "User not enabled !");
     public static Error Empty => new Error("UserError.TableIsEmpty", "User table is empty !");
+    public static Error AlreadyExists =>
+        new Error("UserError.AlreadyExists", "Email already used by another person !");
 }

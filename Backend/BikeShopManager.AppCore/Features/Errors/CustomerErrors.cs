@@ -13,4 +13,6 @@ public static class CustomerError
         new Error("CustomerError.NotEnabled", "Customer not enabled !");
     public static Error Empty =>
         new Error("CustomerError.TableIsEmpty", "Customer table is empty !");
+    public static Error AlreadyExists =>
+        new Error("CustomerError.AlreadyExists", "Customer already exists !");
 }
