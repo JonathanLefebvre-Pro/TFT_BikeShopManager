@@ -8,6 +8,8 @@ description: Rules for keeping the BikeShopManager backend backlog readable — 
 The backlog is split by **purpose**, so that `todo.md` stays short enough to read at a glance.
 All these files are written in **French**. Paths are relative to `Backend/`.
 
+> **Same skill in both projects.** This file and `Frontend/.claude/skills/todo/SKILL.md` share the same text and the same scripts: only the project-specific parts differ (file table, themes, examples, checks, manual test tool, review reports). When changing a common rule, change it in both files, and the scripts in both folders.
+
 | File | Contains | Never contains |
 |---|---|---|
 | `todo.md` | Open work only, two lines per task, one section per theme, sorted by priority then date | Done items, test procedures, long explanations |
@@ -16,11 +18,11 @@ All these files are written in **French**. Paths are relative to `Backend/`.
 | `docs/todo-decisions.md` | Pending decisions (table) and taken decisions with their reason | Implementation details |
 | `docs/test-scalar-checklist.md` | Reusable manual test procedure in Scalar, one group per area, one checkbox per case (menu page « Tests ») | Unit tests to write (those are tasks in `todo.md`) |
 | `docs/review-index.md` | The list of the reviews: one item per review (title, date, link to its report, subject) | The findings themselves |
-| `docs/review-shop-schema.md` | Review report: issues found in `Database/init/init_Shop.sql` (draft schema, not used yet); a fixed point is removed and logged in the changelog | Anything not about the Shop schema |
+| `docs/review-shop-schema.md` | Living review report: issues found in `Database/init/init_Shop.sql` (draft schema, not used yet); a fixed point is removed and logged in the changelog | Anything not about the Shop schema |
 
 > The golden rule of `bikeshop-backend-overview` still applies: update these files only when the user asked for the change or approved it (finishing a task they asked for counts as approval to record it).
 
-**File names in `docs/`** start with their role: `todo-` for what goes with the todo (details, changelog, decisions), `review-<subject>-` for a review (dated with `-AAAA-MM-JJ` when it is a snapshot), `test-` for a test procedure. Name any new file the same way, and add it to `progress.sh` (`PAGES` for a menu page, `REPORTS` for a review report).
+**File names in `docs/`** start with their role: `todo-` for what goes with the todo (details, changelog, decisions), `review-<subject>` for a review (`review-<subject>-AAAA-MM-JJ.md` for a dated snapshot, `review-<subject>.md` for a living review, see [Turn a new review into tasks](#turn-a-new-review-into-tasks)), `test-<tool>-checklist.md` for a manual test procedure. Name any new file the same way, and add it to `progress.sh` (`PAGES` for a menu page, `REPORTS` for a review report).
 
 `todo.md` is written for a reader who does not edit it: it has no rules note and no legend (the section titles and the priority colours speak for themselves). Its rules live in this skill only: do not add explanatory notes to the file.
 
@@ -48,6 +50,7 @@ One section per **theme**, in this fixed order:
 
 - Pick the theme of the **fix**, not of the symptom (a `500` caused by a missing uniqueness check is ✅, not 🐞). Do not add a theme without asking the user; if one is added, add its section, anchor and Sommaire line.
 - **Sections shared with the other backlog** (`Backend/todo.md` ↔ `Frontend/todo.md`): 🐞 Bug, 🧪 Tests and 🧩 Code keep the same position in both files (1st, 4th and 6th), so that their tasks have the same numbers (`#1.x`, `#4.x`, `#6.x`). When adding or moving a section, keep these positions, in both files.
+- **One icon = one theme** in both backlogs: an icon used by a theme of the other backlog is never reused for a different theme (the changelog entries are identified by it). Frontend themes: 🐞 Bug · ♿ Accessibilité · 🎨 Design et UX · 🧪 Tests · 📐 Bonnes pratiques · 🧩 Code · 🏗️ Architecture · 🛠️ Outillage.
 - Manual Scalar tests and unit tests to write go in 🧪; the Shop schema and SQL scripts in 🗄️.
 - The icon right after the task number on the title line is its **priority**: 🔴 now (bug, security or data risk) · 🟠 soon · 🟢 later (cleanup, consistency) · ⚪ idea, only if needed.
 - **Order inside a section:** by priority (🔴 → 🟠 → 🟢 → ⚪), then by date added, then by current position. `progress.sh --write` sorts the tasks (`sort.awk`, whose `priorities` list holds this order) and orders the blocks of `docs/todo-details.md` like the tasks that link to them (`details.awk`): never reorder by hand.
@@ -67,15 +70,15 @@ After `progress.sh --write` it becomes (see [Numbering](#numbering)):
   Why it matters, in a few words
 ```
 
-- No `[ ]` checkbox: `todo.md` only holds open work, a finished task leaves the file for the changelog (where entries keep `- [x]`, which the script counts; the Scalar checklist and the Shop review keep their checkboxes too).
-- **Title line**, in this order, separated by ` · `: the title in bold (it comes first, so that title and description start in the same column in the rendered preview), the priority icon (the script inserts the number before it), the detail link if there is one, the date added. Then `\` (Markdown line break) if a description follows. Nothing else goes on the title line: the script finds the priority as the last word once the detail link and the date are removed.
+- No `[ ]` checkbox: `todo.md` only holds open work, a finished task leaves the file for the changelog (where entries keep `- [x]`, which the script counts; the test checklist and the living reviews keep their checkboxes too).
+- **Title line**, in this order, separated by ` · `: the title in bold (it comes first, so that title and description start in the same column in the rendered preview), the priority icon (the script inserts the number before it), the detail link if there is one, the date added. Then `\` (Markdown line break) if a description follows. Nothing else goes on the title line, not even text after the bold title: a precision goes in the description (the script finds the priority as the last word once the detail link and the date are removed).
 - **Date:** ` · AAAA-MM-JJ`, the date the task was added (today for a new task; for a task taken from a review, the date of the review). Never change it when the task is edited or moved: the sort relies on it.
 - **Description:** on the next line, indented by two spaces, starting with a capital letter, without date. No `—` between title and description. A task with nothing more to say has no description line (and no trailing `\`).
-- **Links of the description** (backend only): the other links of a task go in its description, never on the title line:
+- **Links of the description:** the other links of a task go in its description, never on the title line:
   - blocked by a decision: start the description with `⏸️ [Décision en attente](docs/todo-decisions.md#en-attente) · ` and make sure the decision is in that table (its « Bloque » column names the task);
   - manual tests: one task per checklist group, ending its description with ` · [checklist](docs/test-scalar-checklist.md#<group>)`, never the individual cases;
-  - from the Shop review: ` · [revue Shop](docs/review-shop-schema.md#…)` instead of copying the diagnosis.
-- Title: the action (« Vérifier l'email unique avant le SQL »), not the diagnosis.
+  - from a review: ` · [revue Shop](docs/review-shop-schema.md#…)` instead of copying the diagnosis.
+- **Title:** the action, starting with a verb (« Vérifier l'email unique avant le SQL »), not the diagnosis nor a mere subject (« Email unique »).
 - At most these two lines. Anything longer (diagnosis, options, files involved) goes in `docs/todo-details.md`, in a block `<a id="d-slug"></a>` + `## Title` (written without number), and the title line links to it with ` · [détail](docs/todo-details.md#d-slug)`, after the priority icon. The block can go anywhere in the file: the script orders the blocks like the tasks, and writes the task number in the link text (`[détail #3.4]`) and in the block heading (`## 3.4 Title`).
 - In `docs/todo-details.md`, links are relative to `docs/`: `todo-decisions.md#en-attente`, `test-scalar-checklist.md#…`, `../BikeShopManager.AppCore/…`.
 - **One detail block per task.** A block linked by two tasks gets only one number: merge the tasks, or split the block.
@@ -91,9 +94,9 @@ After `progress.sh --write` it becomes (see [Numbering](#numbering)):
 3. Run the progress script with `--write`, then check its output (the counters must include the new task) and the place the task was sorted to.
 
 ### Turn a new review into tasks
-1. Save the report as `docs/review-<subject>.md` (or `docs/review-<subject>-AAAA-MM-JJ.md` for a dated snapshot that is never edited afterwards).
-2. List it in `docs/review-index.md`, newest last, in the same format as the tasks: `- **Revue <sujet>** · AAAA-MM-JJ · [rapport](review-<subject>.md)\` then its subject on the next line, indented by two spaces.
-3. Add it to the `REPORTS` list of `progress.sh` (the report gets the menu, with 🔍 Reviews highlighted), and to `DOCS_NUMBERED` if its points are checkboxes to number, like the Shop review.
+1. Save the report as `docs/review-<subject>-AAAA-MM-JJ.md` for a dated snapshot, never edited afterwards (the usual case), or as `docs/review-<subject>.md` for a living review whose points are checkboxes, removed once fixed and logged in the changelog (like the Shop review).
+2. List it in `docs/review-index.md`, newest last, in the same format as the tasks: `- **Revue <sujet>** · AAAA-MM-JJ · [rapport](<file name>)\` then its subject on the next line, indented by two spaces.
+3. Add it to the `REPORTS` list of `progress.sh` (the report gets the menu, with 🔍 Reviews highlighted), and, for a living review, to `DOCS_NUMBERED` so that its points are numbered.
 4. Add one task per actionable point to `todo.md`, in the section of its theme, dated with the date of the review, without duplicating a task already there; ask the user for the priorities of the 🔴 ones.
 5. Run the progress script with `--write`.
 
@@ -107,10 +110,14 @@ After `progress.sh --write` it becomes (see [Numbering](#numbering)):
 6. Run the progress script with `--write`.
 
 ### Record a decision
-Move the row from « En attente » to the « Prises » table of `docs/todo-decisions.md` (decision + reason), then unblock / update the related task in `todo.md` (remove its `⏸️` link).
+1. A choice that blocks a task goes in the « En attente » table of `docs/todo-decisions.md` (remove the line `*Aucune décision en attente.*` if present; the « Bloque » column names the task), and the task's description starts with `⏸️ [Décision en attente](docs/todo-decisions.md#en-attente) · `.
+2. Once decided: move the row to the « Prises » table (decision + reason), then unblock / update the related task in `todo.md` (remove its `⏸️` link).
+3. Run the progress script with `--write`.
 
 ### Manual tests
-Tick cases in `docs/test-scalar-checklist.md`. When a whole group is ticked: remove its task from `todo.md` and add a changelog entry (« Scalar : <groupe> vérifié »). Leave the ticked cases in the checklist: it is reused after big changes (e.g. after `[Authorize]` is restored) — then untick them.
+1. A new group of cases goes in `docs/test-scalar-checklist.md`: one `## Group` per area preceded by its `<a id>` anchor, one `- [ ]` per case (remove the line `*Aucun groupe de tests pour l'instant.*` if present). `todo.md` gets one 🧪 task per group, ending its description with ` · [checklist](docs/test-scalar-checklist.md#<group>)`.
+2. Tick the cases as they are checked. When a whole group is ticked: remove its task from `todo.md` and add a changelog entry (« Scalar : <groupe> vérifié »).
+3. Leave the ticked cases in the checklist: it is reused after big changes (e.g. after `[Authorize]` is restored) — then untick them.
 
 ### "What's next?" / status
 Look for the 🔴 then 🟠 tasks of `todo.md`, across all sections, and the pending decisions; run the script for the counters. Answer with the next 2–3 tasks, not the whole file.
@@ -121,13 +128,13 @@ Numbers are written by the scripts (run by `progress.sh --write`), never by hand
 
 - `todo.md` (`number.awk`): headings are **not** numbered, but their position (Sommaire excluded) is the section number: 🧪 is the 4th section, so its tasks are ``- **Title** · `#4.4` 🟠``; the detail link of the title line becomes `[détail #4.4](docs/todo-details.md#d-slug)`;
 - `docs/todo-details.md` (`details.awk`): `## 3.4 Title` — a detail block gets the number of the task that links to its `#d-slug` anchor; a block no task links to stays unnumbered, at the end: delete it;
-- decisions, Scalar checklist, Shop review (`number-docs.awk`): `## 2. Title` for every H2; ``- [ ] `2.3` Case`` for top-level checkboxes; ``| `1.2` **Sujet** | …`` for table rows starting with a bold cell (decisions).
+- decisions, test checklist and living reviews (`number-docs.awk`, files of `DOCS_NUMBERED`): `## 2. Title` for every H2; ``- [ ] `2.3` Case`` for top-level checkboxes; ``| `1.2` **Sujet** | …`` for table rows starting with a bold cell (decisions).
 
 Rules:
 - **Write new tasks, cases and headings without a number**, then run `progress.sh --write`. Existing numbers are stripped and recomputed, so the run is idempotent.
 - Numbers are **positions, not identifiers**: they shift when a task is removed or moved. Use them to talk about the current state (« je prends la 3.4 »); for durable links between files, use the `<a id>` anchors, never a number (a number written inside a task's text is not updated either: avoid it).
 - When the user names a task by its number, read the current `todo.md` first to confirm which one it is.
-- `docs/todo-changelog.md` is not numbered (new entries go on top and would shift every number).
+- Not numbered by the script: `docs/todo-changelog.md` (new entries go on top and would shift every number), `docs/review-index.md` and the dated review reports (they keep their own numbering).
 
 ## Navigation menu and counters
 

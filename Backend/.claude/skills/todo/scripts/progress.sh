@@ -4,7 +4,7 @@
 #   progress.sh          -> print the summary
 #   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md,
 #                           number and order the blocks of docs/todo-details.md (see details.awk),
-#                           number the decisions, the Scalar checklist and the Shop review (see number-docs.awk)
+#                           number the files of DOCS_NUMBERED: decisions, test checklist, living reviews (see number-docs.awk)
 #                           and (re)write the menu between <!-- nav:start --> and <!-- nav:end -->
 #                           in every backlog file and every review report (inserted under the H1 title
 #                           if the markers are missing)

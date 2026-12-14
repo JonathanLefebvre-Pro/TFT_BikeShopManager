@@ -58,7 +58,7 @@ Vérifier aussi le **message d'erreur**, pas seulement le code.
 
 ## 4. 🔴 Suppression dans le stock (`api/Stock/<Entité>/DeleteAsync/{id}`)
 
-Le code et les tests unitaires sont faits (voir le [changelog](todo-changelog.md#validators-sql)), mais les 6 requêtes `GetReferencesAsync` n'ont encore jamais été exécutées sur SQL Server (aucun test ne les couvre).
+Le code et les tests unitaires sont faits (voir le [changelog](todo-changelog.md#validation)), mais les 6 requêtes `GetReferencesAsync` n'ont encore jamais été exécutées sur SQL Server (aucun test ne les couvre).
 
 - [ ] `4.1` Id inconnu (n'importe quelle entité) → `404`.
 - [ ] `4.2` **Brand** utilisée par un article et / ou un modèle → `409`, `errors` : `Articles`, `BikeModels` ; la marque est toujours là. Marque libre → `204`.
@@ -137,7 +137,7 @@ Propre parent (`StockCategoryEntityValidator`), doublons (`StockCategoryReposito
 - [ ] `10.3` Numéros `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → acceptés ; `12345` → `400`.
 - [ ] `10.4` Employé avec `contractEndAt` = `hiredAt` (contrat d'un jour) → accepté ; `contractEndAt` avant `hiredAt` → `400`.
 - [ ] `10.5` Création d'un employé avec un mot de passe de 4 caractères → `400`.
-- [x] `10.6` Création d'un employé : même identité (email, prénom, nom) qu'un employé existant, ex : l'admin → `409` « Employee already exists ! » (avant : `500`, voir le [seeder de l'admin](todo-changelog.md#validators-sql)).
+- [x] `10.6` Création d'un employé : même identité (email, prénom, nom) qu'un employé existant, ex : l'admin → `409` « Employee already exists ! » (avant : `500`, voir le [seeder de l'admin](todo-changelog.md#bug)).
 - [x] `10.7` Création d'un employé : même identité qu'un **client** existant → `200`, l'employé est rattaché au même `User` (pas de nouvelle ligne dans `Persons.Users`).
 - [x] `10.8` Création d'un employé avec un `roleId` inconnu → `404` « Role not found ! », aucun employé créé.
 

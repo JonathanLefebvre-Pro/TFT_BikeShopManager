@@ -14,7 +14,7 @@
 - [♿ Accessibilité](#a11y)
 - [🎨 Design et UX](#design)
 - [🧪 Tests](#tests)
-- [✅ Bonnes pratiques](#practices)
+- [📐 Bonnes pratiques](#practices)
 - [🧩 Code](#code)
 - [🏗️ Architecture](#architecture)
 - [🛠️ Outillage](#tooling)
@@ -42,7 +42,7 @@
 - **Refaire le motif « tableau + ligne dépliable »** · `#2.1` 🟠 · [détail #2.1](docs/todo-details.md#d-table) · 2026-12-14\
   HTML invalide, détails inaccessibles au clavier
 
-- **<samp>aria-label</samp> sur les boutons icône, la pagination et les champs de recherche** · `#2.2` 🟠 · 2026-12-14\
+- **Ajouter des <samp>aria-label</samp> aux boutons icône, à la pagination et aux champs de recherche** · `#2.2` 🟠 · 2026-12-14\
   Seuls un <samp>title</samp> ou un placeholder les nomment
 
 - **Rendre visible la raison d'un bouton désactivé** · `#2.3` 🟠 · 2026-12-14\
@@ -51,21 +51,21 @@
 - **Signaler le stock bas autrement que par la couleur** · `#2.4` 🟠 · 2026-12-14\
   Icône ou texte <samp>Low</samp> (WCAG 1.4.1)
 
-- **Écran de connexion** · `#2.5` 🟠 · 2026-12-14\
+- **Améliorer l'écran de connexion** · `#2.5` 🟠 · 2026-12-14\
   Vrais <samp>&lt;label&gt;</samp>, afficher le mot de passe, <samp>role="alert"</samp> sur l'erreur, texte propre au produit au lieu du gabarit générique
 
 <a id="design"></a>
 
 ## 🎨 Design et UX · <small><small><small>🟠 6 · 🟢 11 · ⚪ 1</small></small></small>
 
-- **Créer <samp>app-list-state</samp>** (chargement, vide, aucun résultat, erreur + *Retry*) · `#3.1` 🟠 · [détail #3.1](docs/todo-details.md#d-list-state) · 2026-12-14\
-  Une liste en cours de chargement affiche aujourd'hui un faux état vide
+- **Créer <samp>app-list-state</samp>** · `#3.1` 🟠 · [détail #3.1](docs/todo-details.md#d-list-state) · 2026-12-14\
+  États chargement, vide, aucun résultat, erreur + *Retry* ; une liste en cours de chargement affiche aujourd'hui un faux état vide
 
-- **Ajouter un service de notifications** (toast + <samp>aria-live</samp>) · `#3.2` 🟠 · 2026-12-14\
-  Aucune création, modification, activation ou suppression n'est confirmée
+- **Ajouter un service de notifications** · `#3.2` 🟠 · 2026-12-14\
+  Toast + <samp>aria-live</samp> ; aucune création, modification, activation ou suppression n'est confirmée aujourd'hui
 
-- **État *pending* sur les boutons submit** (<samp>Saving…</samp>) · `#3.3` 🟠 · 2026-12-14\
-  Empêche les doubles envois
+- **Afficher un état *pending* sur les boutons submit** · `#3.3` 🟠 · 2026-12-14\
+  <samp>Saving…</samp>, empêche les doubles envois
 
 - **Bouton *Retry* quand les données de référence d'un formulaire échouent** · `#3.4` 🟠 · 2026-12-14\
   Article, Bike model, Bike unit affichent <samp>Loading...</samp> / un texte sans action
@@ -79,11 +79,11 @@
 - **Distinguer la page 404 de « accès refusé »** · `#3.7` 🟢 · 2026-12-11\
   La route <samp>\*\*</samp> mène à la même page
 
-- **Lisibilité des tableaux** · `#3.8` 🟢 · 2026-12-14\
+- **Rendre les tableaux plus lisibles** · `#3.8` 🟢 · 2026-12-14\
   Badge <samp>Active</samp> / <samp>Inactive</samp> au lieu d'une case grisée, nombres à droite en <samp>tabular-nums</samp>, pagination <samp>Previous</samp> / <samp>Next</samp> + <samp>Page 2 of 5</samp>
 
-- **Formulaire Customer en <samp>fieldset</samp>** (*Identity*, *Contact*, *Address*, *Preferences*) · `#3.9` 🟢 · 2026-12-14\
-  Comme le formulaire Article
+- **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.9` 🟢 · 2026-12-14\
+  *Identity*, *Contact*, *Address*, *Preferences*, comme le formulaire Article
 
 - **Laisser le submit actif** · `#3.10` 🟢 · 2026-12-14\
   Au clic, marquer les champs comme touchés et placer le focus sur le premier en erreur
@@ -91,10 +91,10 @@
 - **Confirmer *Cancel* quand le formulaire a été modifié** · `#3.11` 🟢 · 2026-12-14\
   Réutiliser <samp>confirm-dialog</samp>
 
-- **Confirmation ou *Undo* sur la désactivation** · `#3.12` 🟢 · 2026-12-14\
+- **Confirmer la désactivation ou proposer *Undo*** · `#3.12` 🟢 · 2026-12-14\
   Aujourd'hui immédiate, bouton rouge comme *Delete*
 
-- **Une seule convention d'icônes enable / disable** · `#3.13` 🟢 · 2026-12-14\
+- **Unifier les icônes enable / disable** · `#3.13` 🟢 · 2026-12-14\
   <samp>matToggleOn/Off</samp> (Stock) contre <samp>matNoAccounts</samp> (Customers)
 
 - **Regrouper les référentiels Stock sous *Settings*** · `#3.14` 🟢 · 2026-12-14\
@@ -103,9 +103,11 @@
 - **Écran d'accueil « Today »** · `#3.15` 🟢 · [détail #3.15](docs/todo-details.md#d-today) · 2026-12-14\
   <samp>/main</samp> ouvre la liste Customers
 
-- **<samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** sur les champs adaptés · `#3.16` 🟢 · 2026-12-14
+- **Ajouter <samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** · `#3.16` 🟢 · 2026-12-14\
+  Sur les champs adaptés
 
-- **Lien retour sur les pages d'ajout et d'édition** (<samp>← Articles</samp>) · `#3.17` 🟢 · 2026-12-14
+- **Ajouter un lien retour sur les pages d'ajout et d'édition** · `#3.17` 🟢 · 2026-12-14\
+  <samp>← Articles</samp>
 
 - **Filtrer à la frappe dans les listes Stock** · `#3.18` ⚪ · 2026-12-14\
   Filtrage côté client, croix dans le champ au lieu de *Search* / *Clear*
@@ -122,10 +124,10 @@
 
 <a id="practices"></a>
 
-## ✅ Bonnes pratiques · <small><small><small>🟠 2 · 🟢 2</small></small></small>
+## 📐 Bonnes pratiques · <small><small><small>🟠 2 · 🟢 2</small></small></small>
 
-- **Activer <samp>strictTemplates</samp>** (et <samp>strict</samp> explicite) dans <samp>tsconfig.json</samp> · `#5.1` 🟠 · 2026-12-11\
-  Aurait détecté le <samp>isLoading()</samp> privé des pages d'édition
+- **Activer <samp>strictTemplates</samp> dans <samp>tsconfig.json</samp>** · `#5.1` 🟠 · 2026-12-11\
+  Et <samp>strict</samp> explicite ; aurait détecté le <samp>isLoading()</samp> privé des pages d'édition
 
 - **Supprimer les <samp>console.log</samp> et centraliser la gestion d'erreur** · `#5.2` 🟠 · 2026-12-11\
   <samp>ErrorHandler</samp>, service de notifications ou intercepteur
@@ -133,8 +135,8 @@
 - **Retirer l'injection inutile de <samp>DatePipe</samp>** · `#5.3` 🟢 · 2026-12-11\
   4 panels et <samp>app.config.ts</samp>
 
-- **<samp>logInterceptor</samp>** · `#5.4` 🟢 · 2026-12-11\
-  Le brancher en dev seulement, ou le supprimer
+- **Brancher ou supprimer <samp>logInterceptor</samp>** · `#5.4` 🟢 · 2026-12-11\
+  En dev seulement s'il est gardé
 
 <a id="code"></a>
 
@@ -152,7 +154,8 @@
 
 - **Petites anomalies de code** · `#6.5` 🟢 · [détail #6.5](docs/todo-details.md#d-small-fixes) · 2026-12-11
 
-- **<samp>ConfirmDialog</samp> : <samp>afterRenderEffect</samp> au lieu de <samp>effect()</samp>** pour le DOM · `#6.6` 🟢 · 2026-12-11
+- **Utiliser <samp>afterRenderEffect</samp> dans <samp>ConfirmDialog</samp>** · `#6.6` 🟢 · 2026-12-11\
+  Au lieu de <samp>effect()</samp> pour accéder au DOM
 
 <a id="architecture"></a>
 
@@ -161,27 +164,27 @@
 - **Ranger les fichiers** · `#7.1` 🟢 · [détail #7.1](docs/todo-details.md#d-files) · 2026-12-11\
   Casse kebab-case partout, services et pipe déplacés hors de <samp>pages/</samp>, <samp>appCore/</samp> et <samp>infrastructure/services</samp>
 
-- **Une seule forme d'alias pour les imports** · `#7.2` 🟢 · 2026-12-11\
+- **Unifier les alias des imports** · `#7.2` 🟢 · 2026-12-11\
   Mélange de <samp>@/app/presentation/...</samp>, <samp>@presentation/...</samp>, <samp>@mappers/...</samp>
 
-- **Interfaces <samp>I…Repository</samp>** · `#7.3` 🟢 · 2026-12-11\
-  Les brancher par <samp>InjectionToken</samp>, ou les supprimer
+- **Brancher ou supprimer les interfaces <samp>I…Repository</samp>** · `#7.3` 🟢 · 2026-12-11\
+  Branchement par <samp>InjectionToken</samp>
 
-- **Pages coquilles en <samp>loadComponent</samp>** · `#7.4` 🟢 · 2026-12-11\
+- **Charger les pages coquilles en <samp>loadComponent</samp>** · `#7.4` 🟢 · 2026-12-11\
   <samp>CustomersPage</samp>, <samp>EmployeesPage</samp>, <samp>StockPage</samp>
 
-- **Réorganiser le projet par fonctionnalité** (<samp>features/customers/{data, ui, pages, forms}</samp>) · `#7.5` ⚪ · 2026-12-11\
-  Seulement si la navigation dans le code devient pénible
+- **Réorganiser le projet par fonctionnalité** · `#7.5` ⚪ · 2026-12-11\
+  <samp>features/customers/{data, ui, pages, forms}</samp>, seulement si la navigation dans le code devient pénible
 
 <a id="tooling"></a>
 
 ## 🛠️ Outillage · <small><small><small>🟢 3</small></small></small>
 
-- **Ajouter ESLint** (<samp>@angular-eslint</samp>) · `#8.1` 🟢 · 2026-12-11\
-  Automatiserait une partie des points ci-dessus
+- **Ajouter ESLint** · `#8.1` 🟢 · 2026-12-11\
+  <samp>@angular-eslint</samp> ; automatiserait une partie des points ci-dessus
 
 - **Retirer <samp>libs/ui/\*\*</samp> de <samp>tsconfig.app.json</samp>** · `#8.2` 🟢 · 2026-12-11\
   Chemin inexistant
 
-- **Tailwind : l'adopter ou le retirer** · `#8.3` 🟢 · 2026-12-11\
+- **Adopter ou retirer Tailwind** · `#8.3` 🟢 · 2026-12-11\
   Installé mais jamais importé
