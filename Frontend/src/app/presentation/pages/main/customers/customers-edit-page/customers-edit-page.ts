@@ -1,3 +1,4 @@
+import { getAlreadyExistsMessage, getSaveErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { Component, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { CustomerEditPanel } from '@components/customers/customer-edit-panel/customer-edit-panel';
 import { Customer } from '@domain/Customers/customer';
@@ -53,7 +54,9 @@ export class CustomersEditPage implements OnInit {
         this.exitEdit();
       },
       error: (error) => {
-        this.customerEditPanel()?.handleDisplayErrorMessage();
+        this.customerEditPanel()?.handleDisplayErrorMessage(
+          getAlreadyExistsMessage(error, 'customer') ?? getSaveErrorMessage(error),
+        );
         console.error(error);
       }
     });

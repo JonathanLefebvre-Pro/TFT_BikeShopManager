@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📍 **Changelog** | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-ui-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 3 · 🟠 16 · 🟢 29 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 3 · 🟠 16 · 🟢 29 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>8 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -15,6 +15,7 @@ Ce qui a été fait, du plus récent au plus ancien.
 ### 🐞 Bug
 
 - [x] **Session entièrement réinitialisée au logout** — `clearSession()` remet aussi `Role` et `AuthUserId` à `null` (`auth-service.ts`). Build, tests et navigateur non vérifiés.
+- [x] **Message d'email déjà utilisé affiché à la modification d'un client ou d'un employé** — le panneau d'édition affichait toujours « Something went wrong ! » ; `errorMessage` devient un signal et `handleDisplayErrorMessage(message)` reçoit le message calculé par la page (`getAlreadyExistsMessage(...) ?? getSaveErrorMessage(...)`), comme pour les panneaux Stock (`customer-edit-panel`, `customers-edit-page`, `employee-edit-panel`, `employees-edit-page`). `tsc` OK, `ng test` des pages et panneaux d'édition OK (23 tests) ; navigateur non vérifié.
 
 ### 🎨 Design et UX
 

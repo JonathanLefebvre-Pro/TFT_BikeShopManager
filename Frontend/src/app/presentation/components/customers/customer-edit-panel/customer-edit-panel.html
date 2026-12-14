@@ -12,7 +12,7 @@
     <app-form-date-input label="Birthdate : " id="Birthdate" [field]="customerForm.birthDate" [fieldState]="customerForm.birthDate()"/>
     <app-form-checkbox-input label="Allow marketing : " id="AllowMarketing" [field]="customerForm.allowMarketing" [fieldState]="customerForm.allowMarketing()"/>
     
-    <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage }}</p>
+    <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
 
     <div class="form-group-submit">
         <input type="submit" value="Save" [disabled]="customerForm().invalid()"/>

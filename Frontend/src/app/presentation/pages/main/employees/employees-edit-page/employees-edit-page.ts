@@ -1,3 +1,4 @@
+import { getAlreadyExistsMessage, getSaveErrorMessage } from '@infrastructure/utilities/api-error-utility';
 import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, computed, DestroyRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { EmployeeEditPanel } from '@components/employees/employee-edit-panel/employee-edit-panel';
@@ -71,7 +72,9 @@ export class EmployeesEditPage implements OnInit {
           this.exitEdit();
         },
         error: (error) => {
-          this.employeeEditPanel()?.handleDisplayErrorMessage();
+          this.employeeEditPanel()?.handleDisplayErrorMessage(
+          getAlreadyExistsMessage(error, 'employee') ?? getSaveErrorMessage(error),
+        );
           console.error(error);
         }
     });
