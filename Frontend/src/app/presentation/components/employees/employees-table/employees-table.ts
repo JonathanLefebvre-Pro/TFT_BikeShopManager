@@ -26,7 +26,6 @@ export class EmployeesTable {
   protected readonly employeeTableRowElements = viewChildren(EmployeeTableRow);
 
   private readonly INITIAL_HEADERS : string[] = [
-    '#',
     'FirstName', 
     'LastName', 
     'Email', 

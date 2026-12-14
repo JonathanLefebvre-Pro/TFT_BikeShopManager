@@ -1,6 +1,5 @@
 <tr (click)="handleDisplayDetails()">
-    <th scope="row">{{customer().id}}</th>
-    <td>{{customer().user.firstName | emptyStringPlaceholder}}</td>
+    <th scope="row">{{customer().user.firstName | emptyStringPlaceholder}}</th>
     <td>{{customer().user.lastName | emptyStringPlaceholder}}</td>
     <td>{{customer().user.email | emptyStringPlaceholder}}</td>
     <td><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></td>
@@ -45,8 +44,7 @@
         <section>
             <h4>Account</h4>
             <dl>
-                <div data-col="1"><dt>#</dt><dd>{{customer().id}}</dd></div>
-                <div data-col="5"><dt>Status</dt><dd><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
+                <div data-col="4"><dt>Status</dt><dd><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
                 <div><dt>VAT Number</dt><dd>{{customer().vatNumber | emptyStringPlaceholder}}</dd></div>
                 <div><dt>Birthdate</dt><dd>{{customer().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
                 <div><dt>Marketing</dt><dd><span class="status" [attr.data-status]="customer().user.allowMarketing ? 'active' : 'inactive'">{{ customer().user.allowMarketing ? 'Accepted' : 'Declined' }}</span></dd></div>
@@ -55,7 +53,7 @@
         <section>
             <h4>Contact</h4>
             <dl>
-                <div data-col="4"><dt>Email</dt><dd>{{customer().user.email | emptyStringPlaceholder}}</dd></div>
+                <div data-col="3"><dt>Email</dt><dd>{{customer().user.email | emptyStringPlaceholder}}</dd></div>
                 <div><dt>Phone Number</dt><dd>{{customer().user.phoneNumber | emptyStringPlaceholder}}</dd></div>
             </dl>
         </section>
