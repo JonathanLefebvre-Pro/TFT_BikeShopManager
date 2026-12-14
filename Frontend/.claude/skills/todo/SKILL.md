@@ -11,6 +11,7 @@ All these files are written in **French**. Paths are relative to `Frontend/`.
 | File | Contains | Never contains |
 |---|---|---|
 | `todo.md` | Open work only, two lines per task, one section per theme, sorted by priority then date | Done items, long explanations |
+| `docs/todo-details.md` | One block per task that needs more than two lines (diagnosis, files, options), numbered and ordered like the tasks | Tasks, status |
 | `docs/changelog.md` | Done work, dated, newest first | Open work |
 | `docs/angular-review-2026-12-11.md` | Code review (organisation, patterns, tests): dated snapshot, the source of many tasks | Task status: it is never ticked or updated when a task is done |
 | `docs/ui-review-2026-12-14.md` | UI review (`anti-ui-slop` skill: states, accessibility, texts, design contract of the home screen): dated snapshot | Task status, same as above |
@@ -23,7 +24,7 @@ After every UI change, check the render at 375px, 800px and 1280px and keyboard-
 
 ## `todo.md` structure
 
-One section per **theme**, in this fixed order, then `## 📎 Détails`:
+One section per **theme**, in this fixed order:
 
 | Section | Anchor |
 |---|---|
@@ -35,57 +36,60 @@ One section per **theme**, in this fixed order, then `## 📎 Détails`:
 | `## 🧩 Code` | `code` |
 | `## 🏗️ Architecture` | `architecture` |
 | `## 🛠️ Outillage` | `tooling` |
-| `## 📎 Détails` | `details` |
 
-Each H2 is preceded by its anchor (`<a id="bug"></a>`…), used by the one-line **Sommaire** under the navigation menu: keep them. A section with no task stays, with `*Aucune tâche.*`.
+- **Headings** look like those of `readme.md`: emoji + name, no number.
+- **Sommaire:** under the navigation menu, a `## 📑 Sommaire` heading lists the sections, one link per line (`- [🐞 Bug](#bug)`).
+- **Anchors:** each section heading is preceded by its explicit anchor (`<a id="bug"></a>`…), which the Sommaire links to: keep them (automatic anchors of headings with emoji differ between VS Code and GitHub).
+- **Section counter:** at the end of each heading line, the script writes the counter of the section, like the one of the menu: `## 🎨 Design et UX · <small><small>🟠 6 · 🟢 11 · ⚪ 1</small></small>`. A priority without task is not shown; an empty section has no counter. Two `<small>`: smaller than the heading and on its baseline (`<sup>` / `<sub>` move it too high / too low; the user validated this choice). Never edit it by hand.
+- **Empty section:** it stays, with a single line `*Aucune tâche.*` under its heading. Remove that line when adding the first task to the section; write it back when removing the last one.
 
-- Pick the theme of the **fix**, not of the symptom (an invalid table structure is ♿ even though it is also HTML). Do not add a theme without asking the user; if one is added, add its section, anchor and Sommaire link.
-- The icon at the end of a task's title line is its **priority**: 🔴 now (bug, security or data risk) · 🟠 soon (missing screen states, accessibility, alignment of Customers / Employees on Stock) · 🟢 later (cleanup, consistency) · ⚪ idea, only if needed.
-- **Order inside a section:** by priority (🔴 → 🟠 → 🟢 → ⚪), then by date added, then by current position. `progress.sh --write` sorts the tasks (`sort.awk`, whose `priorities` list holds this order) and puts the `📎 Détails` blocks in the order of the tasks that link to them: never reorder by hand.
+- Pick the theme of the **fix**, not of the symptom (an invalid table structure is ♿ even though it is also HTML). Do not add a theme without asking the user; if one is added, add its section, anchor and Sommaire line.
+- The icon right after the task number on the title line is its **priority**: 🔴 now (bug, security or data risk) · 🟠 soon (missing screen states, accessibility, alignment of Customers / Employees on Stock) · 🟢 later (cleanup, consistency) · ⚪ idea, only if needed.
+- **Order inside a section:** by priority (🔴 → 🟠 → 🟢 → ⚪), then by date added, then by current position. `progress.sh --write` sorts the tasks (`sort.awk`, whose `priorities` list holds this order) and orders the blocks of `docs/todo-details.md` like the tasks that link to them (`details.awk`): never reorder by hand.
 - Keep 🔴 tasks few (ideally ≤ 5 in the whole file). If everything is urgent, nothing is: ask the user which ones really block.
 
 ### One task = a title line and a description line
 
 ```markdown
-- **Short title in bold** · 🟠\
-  Why it matters, in a few words · [détail](#d-slug) · 2026-12-14
+- **Short title in bold** · 🟠 · [détail](docs/todo-details.md#d-slug) · 2026-12-14\
+  Why it matters, in a few words
 ```
 
 After `progress.sh --write` it becomes (see [Numbering](#numbering)):
 
 ```markdown
-- **Short title in bold** · `#3.4` 🟠\
-  Why it matters, in a few words · [détail](#d-slug) · 2026-12-14
+- **Short title in bold** · `#3.4` 🟠 · [détail #3.4](docs/todo-details.md#d-slug) · 2026-12-14\
+  Why it matters, in a few words
 ```
 
 - No `[ ]` checkbox: `todo.md` only holds open work, a finished task leaves the file for the changelog (where entries keep `- [x]`, which the script counts).
-- The title comes first, so that title and description start in the same column in the rendered preview. It is followed by ` · ` and the priority icon (the script inserts the number between them), then `\` (Markdown line break).
-- The description goes on the next line, indented by two spaces, starting with a capital letter. No `—` between title and description.
-- The description ends with ` · AAAA-MM-JJ`, the date the task was added (today for a new task; for a task taken from a review, the date of the review). Never change it when the task is edited or moved: the sort relies on it.
-- A task with nothing else to say still has its description line, with the date only: `  2026-12-14`. A task whose only addition is its link: `  [détail](#d-slug) · 2026-12-14`.
+- **Title line**, in this order, separated by ` · `: the title in bold (it comes first, so that title and description start in the same column in the rendered preview), the priority icon (the script inserts the number before it), the detail link if there is one, the date added. Then `\` (Markdown line break) if a description follows.
+- **Date:** ` · AAAA-MM-JJ`, the date the task was added (today for a new task; for a task taken from a review, the date of the review). Never change it when the task is edited or moved: the sort relies on it.
+- **Description:** on the next line, indented by two spaces, starting with a capital letter, without link nor date. No `—` between title and description. A task with nothing more to say has no description line (and no trailing `\`).
 - Title: the action (« Créer <samp>app-list-state</samp> »), not the diagnosis.
-- At most these two lines. Anything longer (diagnosis, options, files involved) goes under `## 📎 Détails` in a `### …` block preceded by `<a id="d-slug"></a>`, and the description links to it with `· [détail](#d-slug)`.
+- At most these two lines. Anything longer (diagnosis, options, files involved) goes in `docs/todo-details.md`, in a block `<a id="d-slug"></a>` + `## Title` (written without number), and the title line links to it with ` · [détail](docs/todo-details.md#d-slug)`, after the priority icon. The block can go anywhere in the file: the script orders the blocks like the tasks, and writes the task number in the link text (`[détail #3.4]`) and in the block heading (`## 3.4 Title`).
+- In `docs/todo-details.md`, links are relative to `docs/`: `../src/app/…`, `ui-review-2026-12-14.md#…`.
 - **One detail block per task.** A block linked by two tasks gets only one number: merge the tasks, or split the block.
-- A task that comes from a review may also link to it (`· [revue UI](docs/ui-review-2026-12-14.md#…)`) instead of copying the diagnosis.
+- A task that comes from a review may also link to it (`· [revue UI](docs/ui-review-2026-12-14.md#…)`) instead of copying the diagnosis (in the description).
 - Tasks are separated by a blank line (the script adds it if missing). In the preview, this also spaces the items out.
 - No sub-bullets in the theme sections.
-- **Code in a task is written `<samp>…</samp>`, not between backticks** (title and description lines): backticks are kept for the task numbers, so that the two do not look alike. Inside `<samp>`, escape `<` `>` `&` as `&lt;` `&gt;` `&amp;`, and `*` `_` as `\*` `\_` (Markdown still applies there): <samp>&lt;label&gt;</samp>, <samp>libs/ui/\*\*</samp>. The `📎 Détails` section keeps backticks.
+- **Code in a task is written `<samp>…</samp>`, not between backticks** (title and description lines): backticks are kept for the task numbers, so that the two do not look alike. Inside `<samp>`, escape `<` `>` `&` as `&lt;` `&gt;` `&amp;`, and `*` `_` as `\*` `\_` (Markdown still applies there): <samp>&lt;label&gt;</samp>, <samp>libs/ui/\*\*</samp>. `docs/todo-details.md` keeps backticks.
 
 ## Workflows
 
 ### Add a task
 1. Pick the theme (its section) and the priority; ask the user for the priority if it is not obvious.
-2. Add the task (title line, then description line ending with today's date) anywhere in its theme section, the script sorts it; add a detail block only if two lines are not enough.
-3. Run the progress script with `--write`.
+2. Add the task (title line ending with today's date, then description line) anywhere in its theme section, the script sorts it; add a detail block only if two lines are not enough.
+3. Run the progress script with `--write`, then check its output (the counters must include the new task) and the place the task was sorted to.
 
 ### Turn a new review into tasks
 1. Save the review as `docs/<subject>-review-AAAA-MM-JJ.md` (dated, never edited afterwards).
 2. Add it to the `PAGES` list (and a matching `SUBS` entry) of `progress.sh`.
-3. Add one line per actionable point to `todo.md`, without duplicating a task already there; ask the user for the priorities of the 🔴 ones.
+3. Add one task per actionable point to `todo.md`, in the section of its theme, dated with the date of the review, without duplicating a task already there; ask the user for the priorities of the 🔴 ones.
 4. Run the progress script with `--write`.
 
 ### Finish a task
-1. **Remove** the task (both lines) from `todo.md` (tasks have no checkbox: nothing is ticked in place), and its detail block if it has one.
+1. **Remove** the task (both lines) from `todo.md` (tasks have no checkbox: nothing is ticked in place), and its block in `docs/todo-details.md` if it has one.
 2. Add an entry at the top of `docs/changelog.md`, under `## AAAA-MM-JJ` (today; create the heading if missing):
    `- [x] 🎨 **Title** — what changed, main files, tests.` The icon is the theme of the task (its `todo.md` section), 1 to 3 lines, no essay.
 3. For a UI change, say in the entry what was checked: `npx ng build --configuration development`, `npx ng test --watch=false`, and the render at 375px, 800px and 1280px plus keyboard navigation (or that it was **not** checked).
@@ -99,12 +103,12 @@ Look for the 🔴 then 🟠 tasks of `todo.md`, across all sections; run the scr
 
 `todo.md` sections and items are numbered by the script (`number.awk`, run by `progress.sh --write`), never by hand:
 
-- `## 3. 🎨 Design et UX` — every H2 of the file, in order;
-- ``- **Title** · `#3.4` 🟠`` — top-level list items of the theme sections (not those of `📎 Détails`), `section.item`; the `[détail](#d-slug)` link may be on the task's description line;
-- `### 3.4 Title` — a detail block gets the number of the task that links to its `#d-slug` anchor.
+- `## 🎨 Design et UX` — headings are **not** numbered, but their position (Sommaire excluded) is the section number: 🎨 is the 3rd section, so its tasks are `#3.x`;
+- ``- **Title** · `#3.4` 🟠`` — top-level list items of the theme sections, `section.item`; the detail link of the title line becomes `[détail #3.4](docs/todo-details.md#d-slug)`;
+- `## 3.4 Title` in `docs/todo-details.md` — a detail block gets the number of the task that links to its `#d-slug` anchor (`details.awk`); a block no task links to stays unnumbered, at the end: delete it.
 
 Rules:
-- **Write new tasks and headings without a number**, then run `progress.sh --write`. Existing numbers are stripped and recomputed, so the run is idempotent.
+- **Write new tasks without a number**, then run `progress.sh --write`. Existing numbers are stripped and recomputed, so the run is idempotent.
 - Numbers are **positions, not identifiers**: they shift when a task is removed or moved. Use them to talk about the current state (« je prends la 3.4 »); for durable links, use the `<a id>` anchors, never a number (a number written inside a task's text is not updated either: avoid it).
 - When the user names a task by its number, read the current `todo.md` first to confirm which one it is.
 - The changelog and the reviews are not numbered by the script (the reviews keep their own numbering).
@@ -115,7 +119,7 @@ Every backlog file starts (under its H1 title) with the same navigation menu: a 
 
 ```bash
 .claude/skills/todo/scripts/progress.sh          # print the summary
-.claude/skills/todo/scripts/progress.sh --write  # sort and number todo.md, rewrite the menu in every file
+.claude/skills/todo/scripts/progress.sh --write  # sort and number todo.md and docs/todo-details.md, rewrite the menu in every file
 ```
 
 Run it from `Frontend/` with the Bash tool (Git Bash: it needs `awk` and `realpath`).

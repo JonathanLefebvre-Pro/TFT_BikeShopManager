@@ -2,7 +2,8 @@
 # Computes the backlog counters from the files themselves (never maintained by hand)
 # and keeps the navigation menu identical in every backlog file.
 #   progress.sh          -> print the summary
-#   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md
+#   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md,
+#                           then number and order the blocks of docs/todo-details.md (see details.awk)
 #                           and (re)write the menu between <!-- nav:start --> and <!-- nav:end -->
 #                           in every backlog file (inserted under the H1 title if the markers are missing)
 set -euo pipefail
@@ -12,10 +13,12 @@ TODO="$ROOT/todo.md"
 CHANGELOG="$ROOT/docs/changelog.md"
 ANGULAR_REVIEW="$ROOT/docs/angular-review-2026-12-11.md"
 UI_REVIEW="$ROOT/docs/ui-review-2026-12-14.md"
+DETAILS="$ROOT/docs/todo-details.md"
 
 # Menu order: file | icon | label
 PAGES=(
   "$TODO|📋|To-do"
+  "$DETAILS|📎|Détails"
   "$CHANGELOG|📜|Changelog"
   "$ANGULAR_REVIEW|🅰️|Revue Angular"
   "$UI_REVIEW|🎨|Revue UI"
@@ -27,12 +30,17 @@ NUMBERED=("$TODO")
 
 # --- Counters -------------------------------------------------------------
 
-# Open tasks of todo.md per priority: the icon at the end of the task's title line (🔴 / 🟠 / 🟢 / ⚪),
-# stopping at the details section.
+# Open tasks of todo.md per priority: the icon that ends the title line once the optional detail link
+# and the date are removed (🔴 / 🟠 / 🟢 / ⚪). The Sommaire links have no such icon.
 count_priority() {
   awk -v icon="$1" '
-    /^<a id="details">/ { exit }
-    /^- / { line = $0; sub(/\\$/, "", line); if (substr(line, length(line) - length(icon) + 1) == icon) n++ }
+    /^- / {
+      line = $0; sub(/\\$/, "", line)
+      sub(/ · [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/, "", line)
+      sub(/ · \[détail[^]]*\]\([^)]*\)$/, "", line)
+      sub(/.* /, "", line)
+      if (line == icon) n++
+    }
     END { print n + 0 }' "$TODO"
 }
 
@@ -40,11 +48,13 @@ red=$(count_priority "🔴")
 orange=$(count_priority "🟠")
 green=$(count_priority "🟢")
 idea=$(count_priority "⚪")
+details_count=$(grep -c '^<a id="d-' "$DETAILS" || true)
 done_count=$(grep -c '^- \[x\]' "$CHANGELOG" || true)
 today=$(date +%F)
 
 SUBS=(
   "🔴 $red · 🟠 $orange · 🟢 $green · ⚪ $idea"
+  "$details_count tâches détaillées"
   "$done_count faits"
   "code, patterns, tests · 11/12"
   "interface, états, accessibilité · 14/12"
@@ -86,6 +96,9 @@ for page in "${PAGES[@]}"; do
   if is_numbered "$file"; then
     awk -f "$(dirname "${BASH_SOURCE[0]}")/sort.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
     awk -f "$(dirname "${BASH_SOURCE[0]}")/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  fi
+  if [[ "$file" == "$DETAILS" ]]; then
+    awk -f "$(dirname "${BASH_SOURCE[0]}")/details.awk" "$TODO" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
   fi
   nav="$(build_nav "$file")"
   awk -v nav="$nav" '

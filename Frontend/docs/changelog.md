@@ -1,9 +1,9 @@
 # 📜 Changelog du frontend
 
 <!-- nav:start -->
-| 📋 [To-do](../todo.md) | 📍 **Changelog** | 🅰️ [Revue Angular](angular-review-2026-12-11.md) | 🎨 [Revue UI](ui-review-2026-12-14.md) |
-|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>1 faits</sub> | <sub>code, patterns, tests · 11/12</sub> | <sub>interface, états, accessibilité · 14/12</sub> |
+| 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📍 **Changelog** | 🅰️ [Revue Angular](angular-review-2026-12-11.md) | 🎨 [Revue UI](ui-review-2026-12-14.md) |
+|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>1 faits</sub> | <sub>code, patterns, tests · 11/12</sub> | <sub>interface, états, accessibilité · 14/12</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
