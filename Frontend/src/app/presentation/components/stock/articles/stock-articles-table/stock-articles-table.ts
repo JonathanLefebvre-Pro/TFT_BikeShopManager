@@ -40,7 +40,7 @@ export class StockArticlesTable {
     ...(this.showPurchasePrices() ? ['Purchase price', 'VAT'] : []),
     'Sale price',
     'Stock',
-    'Active',
+    'Status',
     'Actions',
   ]);
 

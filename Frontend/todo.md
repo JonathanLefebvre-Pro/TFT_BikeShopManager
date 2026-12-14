@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-ui-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>4 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 4 · 🟠 15 · 🟢 27 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>6 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -178,7 +178,7 @@
 
 <a id="tooling"></a>
 
-## 🛠️ Outillage · <small><small><small>🟢 3</small></small></small>
+## 🛠️ Outillage · <small><small><small>🟢 4</small></small></small>
 
 - **Ajouter ESLint** · `#8.1` 🟢 · 2026-12-11\
   <samp>@angular-eslint</samp> ; automatiserait une partie des points ci-dessus
@@ -188,3 +188,6 @@
 
 - **Adopter ou retirer Tailwind** · `#8.3` 🟢 · 2026-12-11\
   Installé mais jamais importé
+
+- **Alléger le CSS des lignes Articles et Modèles de vélo** · `#8.4` 🟢 · [détail #8.4](docs/todo-details.md#d-style-budget) · 2026-12-14\
+  6,6 et 7,1 kB : le build de production échoue au-delà de 8 kB par composant

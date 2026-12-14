@@ -10,7 +10,7 @@
   <td [class.low-stock]="isLowStock()" [title]="isLowStock() ? 'At or below the minimum quantity (' + article().minQuantity + ')' : ''">
     {{ article().availableQuantity }}
   </td>
-  <td><input type="checkbox" disabled [checked]="article().isActive" /></td>
+  <td><span class="status" [attr.data-status]="article().isActive ? 'active' : 'inactive'">{{ article().isActive ? 'Active' : 'Inactive' }}</span></td>
   <td class="actionButtons">
     @if (article().isActive) {
       <button
@@ -55,21 +55,36 @@
 </tr>
 @if (displayDetails()) {
   <div class="details">
-    <!-- Columns hidden on small screens : data-col = number without the purchase prices,
+    <!-- Fields repeating a column hidden on small screens : data-col = number without the purchase prices,
          data-col-purchase = number with them (see the scss) -->
-    <label data-col="2" data-col-purchase="2">Brand : <span>{{ brandName() | emptyStringPlaceholder }}</span></label>
-    <label data-col="3" data-col-purchase="3">Category : <span>{{ categoryPath() | emptyStringPlaceholder }}</span></label>
-    @if (showPurchasePrices()) {
-      <label data-col-purchase="4">Purchase price : <span>{{ article().purchasePriceExclVat | currency: 'EUR' }}</span></label>
-      <label data-col-purchase="5">VAT : <span>{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</span></label>
-    }
-    <label data-col="4" data-col-purchase="6">Sale price : <span>{{ article().salePriceInclVat | currency: 'EUR' }}</span></label>
-    <label data-col="5" data-col-purchase="7">Stock : <span>{{ article().availableQuantity }}</span></label>
-    <label data-col="6" data-col-purchase="8">Active : <input type="checkbox" disabled [checked]="article().isActive" /></label>
-    <label>Description : <span>{{ article().description | emptyStringPlaceholder }}</span></label>
-    <label>EAN : <span>{{ article().ean | emptyStringPlaceholder }}</span></label>
-    <label>Min quantity : <span>{{ article().minQuantity }}</span></label>
-    <label>Max quantity : <span>{{ article().maxQuantity ?? '-' }}</span></label>
+    <section>
+      <h4>General</h4>
+      <dl>
+        <div data-col="2" data-col-purchase="2"><dt>Brand</dt><dd>{{ brandName() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="3" data-col-purchase="3"><dt>Category</dt><dd>{{ categoryPath() | emptyStringPlaceholder }}</dd></div>
+        <div><dt>EAN</dt><dd>{{ article().ean | emptyStringPlaceholder }}</dd></div>
+        <div data-col="6" data-col-purchase="8"><dt>Status</dt><dd><span class="status" [attr.data-status]="article().isActive ? 'active' : 'inactive'">{{ article().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
+        <div><dt>Description</dt><dd>{{ article().description | emptyStringPlaceholder }}</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h4>Prices</h4>
+      <dl>
+        @if (showPurchasePrices()) {
+          <div data-col-purchase="4"><dt>Purchase price</dt><dd>{{ article().purchasePriceExclVat | currency: 'EUR' }}</dd></div>
+          <div data-col-purchase="5"><dt>VAT</dt><dd>{{ vatRate() ? vatRate()!.rate + ' %' : '-' }}</dd></div>
+        }
+        <div data-col="4" data-col-purchase="6"><dt>Sale price</dt><dd>{{ article().salePriceInclVat | currency: 'EUR' }}</dd></div>
+      </dl>
+    </section>
+    <section>
+      <h4>Stock</h4>
+      <dl>
+        <div data-col="5" data-col-purchase="7"><dt>Available</dt><dd>{{ article().availableQuantity }}</dd></div>
+        <div><dt>Min quantity</dt><dd>{{ article().minQuantity }}</dd></div>
+        <div><dt>Max quantity</dt><dd>{{ article().maxQuantity ?? '-' }}</dd></div>
+      </dl>
+    </section>
     <app-stock-image-gallery
       [images]="images()"
       [owner]="imageOwner()"

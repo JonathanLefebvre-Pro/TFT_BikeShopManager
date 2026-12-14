@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📍 **Détails** | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-ui-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>4 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 4 · 🟠 15 · 🟢 27 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>6 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -91,3 +91,27 @@ Contrat de design complet : [revue UI, section 4](review-ui-2026-12-14.md#4-à-c
 - Pipe de présentation dans `appCore/pipes/` → `presentation/pipes/`.
 - Services de permissions dans `infrastructure/services` alors qu'ils ne font aucun appel HTTP → `core/auth` ou la fonctionnalité concernée.
 - `stock-display-settings.ts` et `stock-reference-data-loader.ts` sont des services rangés dans `pages/`.
+
+<a id="d-style-budget"></a>
+
+## 8.4 Alléger le CSS des lignes Articles et Modèles de vélo
+
+Budget `anyComponentStyle` d'[angular.json](../angular.json) (configuration `production` seulement, `ng serve` n'est pas concerné) : avertissement à 4 kB, **erreur à 8 kB**. Au dernier build du 2026-12-14 (badge de statut compris) : [stock-article-table-row.scss](../src/app/presentation/components/stock/articles/stock-article-table-row/stock-article-table-row.scss) 6,61 kB, [stock-bike-model-table-row.scss](../src/app/presentation/components/stock/bike-models/stock-bike-model-table-row/stock-bike-model-table-row.scss) **7,11 kB**. Les mesures par mixin ci-dessous datent d'avant l'ajout du badge.
+
+Part de chaque mixin (Sass compressé, avant Angular, en octets) :
+
+| Mixin | Articles | Modèles de vélo |
+|---|---|---|
+| `dt.row` | 2 018 | 2 143 |
+| `dt.grid` (colonnes avec prix d'achat) | 1 148 | 1 319 |
+| `dt.details-columns` sans prix d'achat | 849 | 929 |
+| `dt.details-columns` avec prix d'achat | 1 433 | 1 607 |
+| dont masquage des sections vides (7 règles `:has`) | 1 115 | 1 242 |
+| `dt.details-sections` | 754 | 754 |
+| `dt.row-details` | 78 | 78 |
+| Règles propres au composant | 373 | 327 |
+
+Pistes, de la plus rentable à la moins rentable :
+- alléger le masquage des sections vides dans `details-columns` (≈ 1 kB) : ne générer la règle que pour les sections marquées dans le HTML comme ne contenant que des champs repris d'une colonne, avec des sélecteurs plus courts ;
+- déplacer `details-sections` dans `styles.scss` (≈ 0,75 kB), au prix de styles globaux, contraire à la convention des mixins par composant ;
+- relever `maximumError` dans `angular.json` (ces deux composants ont deux jeux de colonnes).

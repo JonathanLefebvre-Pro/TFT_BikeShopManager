@@ -6,16 +6,11 @@
 
 @include dt.row(cols.$layout);
 @include dt.row-details;
+@include dt.details-sections;
 @include dt.details-columns(cols.$layout, $hide-when-empty: true);
 
 tr {
     cursor: pointer;
-}
-
-.details {
-    display: flex;
-    flex-direction: column;
-    gap: s.$space-2xs;
 }
 
 .status {

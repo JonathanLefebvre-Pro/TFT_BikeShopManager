@@ -1,4 +1,4 @@
-// Colors of an account status badge (employees, customers) :
+// Colors of an active / inactive status badge (employees, customers, stock articles and bike models) :
 // green = active, grey = inactive.
 // Usage : @use 'features/account-status' as account; .status { @include account.badge; }
 

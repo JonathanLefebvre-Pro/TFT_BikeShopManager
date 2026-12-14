@@ -28,8 +28,14 @@
 @if (displayDetails()) {
   <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
   <div class="details">
-    <label data-col="2">Bike model : <span>{{ bikeModelLabel() | emptyStringPlaceholder }}</span></label>
-    <label data-col="3">Brand : <span>{{ brandName() | emptyStringPlaceholder }}</span></label>
-    <label data-col="4">Location : <span>{{ locationName() | emptyStringPlaceholder }}</span></label>
+    <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+    <section>
+      <h4>Bike unit</h4>
+      <dl>
+        <div data-col="2"><dt>Bike model</dt><dd>{{ bikeModelLabel() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="3"><dt>Brand</dt><dd>{{ brandName() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="4"><dt>Location</dt><dd>{{ locationName() | emptyStringPlaceholder }}</dd></div>
+      </dl>
+    </section>
   </div>
 }

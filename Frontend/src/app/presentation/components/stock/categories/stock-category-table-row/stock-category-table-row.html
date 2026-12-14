@@ -27,8 +27,14 @@
 @if (displayDetails()) {
   <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
   <div class="details">
-    <label data-col="2">Domain : <span>{{ category().domain }}</span></label>
-    <label data-col="3">Parent : <span>{{ parentPath() | emptyStringPlaceholder }}</span></label>
-    <label data-col="4">Description : <span>{{ category().description | emptyStringPlaceholder }}</span></label>
+    <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+    <section>
+      <h4>Category</h4>
+      <dl>
+        <div data-col="2"><dt>Domain</dt><dd>{{ category().domain }}</dd></div>
+        <div data-col="3"><dt>Parent</dt><dd>{{ parentPath() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="4"><dt>Description</dt><dd>{{ category().description | emptyStringPlaceholder }}</dd></div>
+      </dl>
+    </section>
   </div>
 }
