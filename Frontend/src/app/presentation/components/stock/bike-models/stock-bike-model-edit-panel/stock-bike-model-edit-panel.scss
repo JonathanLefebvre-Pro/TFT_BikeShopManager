@@ -1,4 +1,3 @@
 @use 'forms/form-panel' as fp;
-@use 'tokens/sizes' as sz;
 
-@include fp.form-panel(sz.$size-form-max-wide);
+@include fp.form-panel;

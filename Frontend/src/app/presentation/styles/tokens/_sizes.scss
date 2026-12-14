@@ -5,8 +5,7 @@
 $size-content-max: 1280px;
 
 // Forms
-$size-form-max: 500px;        // default add / edit panel
-$size-form-max-wide: 600px;   // panels with fieldsets (articles, bike models)
+$size-form-max: 500px;        // narrow forms (profile password form)
 $size-form-label: 200px;      // label column of a form field, from the `md` breakpoint
 
 // Narrow centered panel (login)

@@ -1,15 +1,15 @@
 // Shared layout for add / edit form panels.
 // Usage : @use 'forms/form-panel' as fp; @include fp.form-panel;
-// The <form> must carry the class "form-panel".
+// The <form> must carry the class "form-panel". It takes the full width of the page (no max-width).
+// The submit buttons take the full width on mobile and tablets (stacked), side by side from lg.
 
 @use 'tokens/colors' as c;
 @use 'tokens/typography' as t;
 @use 'tokens/spacing' as s;
-@use 'tokens/sizes' as sz;
 @use 'shared/messages' as msg;
 @use 'tokens/breakpoints' as bp;
 
-@mixin form-panel($max-width: sz.$size-form-max) {
+@mixin form-panel {
     :host {
         display: flex;
         flex-direction: column;
@@ -20,7 +20,6 @@
     .form-panel {
         display: flex;
         flex-direction: column;
-        max-width: $max-width;
         gap: s.$space-xs;
         background-color: c.$color-surface;
         border: s.$border-width solid c.$color-border;
@@ -37,24 +36,15 @@
         grid-template-columns: auto auto;
         gap: s.$space-md;
         margin-top: s.$space-xs;
+
+        @include bp.range(default, lg) {
+            grid-template-columns: 1fr;
+        }
     }
 
     .error-message {
         @include msg.error-message($toggleable: true);
         margin-top: s.$space-xs;
-    }
-}
-
-// Add panels : the fields take the full width of the page (no max-width),
-// and the submit buttons take the full width on mobile and tablets (stacked when there are several).
-// Usage : @use 'forms/form-panel' as fp; @include fp.add-form-panel;
-@mixin add-form-panel {
-    @include form-panel(none);
-
-    .form-group-submit {
-        @include bp.range(default, lg) {
-            grid-template-columns: 1fr;
-        }
     }
 }
 
