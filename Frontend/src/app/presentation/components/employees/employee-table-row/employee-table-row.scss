@@ -5,11 +5,7 @@
 @include dt.row(cols.$layout);
 @include dt.row-details;
 @include dt.details-columns(cols.$layout);
-
-.details {
-    display: flex;
-    flex-direction: column;
-}
+@include dt.details-sections;
 
 .status {
     @include account.badge;

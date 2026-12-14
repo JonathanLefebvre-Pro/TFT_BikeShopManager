@@ -246,6 +246,71 @@
     }
 }
 
+// Details laid out as a table : sections side by side (columns), each one a list of
+// "label | value" lines.
+//   <div class="details">
+//       <section>
+//           <h4>Contact</h4>
+//           <dl>
+//               <div data-col="4"><dt>Email</dt><dd>...</dd></div>
+//           </dl>
+//       </section>
+//   </div>
+// The sections wrap to the next line when the panel is too narrow ($section-min-width).
+@mixin details-sections($section-min-width: 16rem) {
+    .details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, $section-min-width), 1fr));
+        gap: s.$space-md s.$space-lg;
+        align-items: start;
+
+        section {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background-color: c.$color-surface;
+            border: s.$border-width solid c.$color-border;
+            border-radius: s.$radius-md;
+            overflow: hidden;
+        }
+
+        h4 {
+            margin: 0;
+            padding: s.$space-xs s.$space-sm;
+            background-color: c.$color-table-header;
+            color: c.$color-text-muted;
+            font-size: t.$text-sm;
+            font-weight: t.$font-weight-semibold;
+        }
+
+        dl {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+
+            > div {
+                display: grid;
+                grid-template-columns: minmax(7rem, 2fr) minmax(0, 3fr);
+                gap: s.$space-sm;
+                align-items: center;
+                padding: s.$space-xs s.$space-sm;
+                border-top: s.$border-width solid c.$color-border;
+            }
+        }
+
+        dt {
+            font-size: t.$text-sm;
+            font-weight: t.$font-weight-medium;
+        }
+
+        dd {
+            margin: 0;
+            word-break: break-word;
+            @include msg.hint; // status badges keep their own colors
+        }
+    }
+}
+
 @mixin action-buttons {
     // Square icon buttons.
     .edit, .delete, .disable, .enable {

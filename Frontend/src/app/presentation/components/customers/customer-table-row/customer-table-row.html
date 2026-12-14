@@ -41,57 +41,32 @@
 </tr>
 @if(displayDetails()) {
     <div class="details">
-        <!-- Columns hidden on small screens (data-col = column number, see the scss) -->
-        <label data-col="1"># : 
-            <span>
-                {{customer().id}}
-            </span>
-        </label>
-        <label data-col="4">Email : 
-            <span>
-                {{customer().user.email | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label data-col="5">Status : 
-            <span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span>
-        </label>
-        <label>Phone Number : 
-            <span>
-                {{customer().user.phoneNumber | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Address : 
-            <span>
-                {{customer().user.address | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>City : 
-            <span>
-                {{customer().user.city | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Zip Code : 
-            <span>
-                {{customer().user.zipCode | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Country :
-            <span>    
-                {{customer().user.country | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Birthdate :
-            <span>    
-                {{customer().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Allow Marketing : 
-            <input type="checkbox" disabled [checked]="customer().user.allowMarketing"/>
-        </label>
-        <label>VAT Number : 
-            <span>
-                {{customer().vatNumber | emptyStringPlaceholder}}
-            </span>
-        </label>
+        <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+        <section>
+            <h4>Account</h4>
+            <dl>
+                <div data-col="1"><dt>#</dt><dd>{{customer().id}}</dd></div>
+                <div data-col="5"><dt>Status</dt><dd><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
+                <div><dt>VAT Number</dt><dd>{{customer().vatNumber | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Birthdate</dt><dd>{{customer().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Marketing</dt><dd><span class="status" [attr.data-status]="customer().user.allowMarketing ? 'active' : 'inactive'">{{ customer().user.allowMarketing ? 'Accepted' : 'Declined' }}</span></dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Contact</h4>
+            <dl>
+                <div data-col="4"><dt>Email</dt><dd>{{customer().user.email | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Phone Number</dt><dd>{{customer().user.phoneNumber | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Address</h4>
+            <dl>
+                <div><dt>Address</dt><dd>{{customer().user.address | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Zip Code</dt><dd>{{customer().user.zipCode | emptyStringPlaceholder}}</dd></div>
+                <div><dt>City</dt><dd>{{customer().user.city | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Country</dt><dd>{{customer().user.country | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
     </div>
 }
