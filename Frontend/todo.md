@@ -21,7 +21,7 @@
 
 <a id="bug"></a>
 
-## 🐞 Bug · <small><small>🔴 4</small></small>
+## 🐞 Bug · <small><small><small>🔴 4</small></small></small>
 
 - **Réparer les pages d'édition Customers / Employees** · `#1.1` 🔴 · [détail #1.1](docs/todo-details.md#d-edit-pages) · 2026-12-11\
   URL littérale <samp>edit/:id</samp> en cas d'erreur, <samp>params.subscribe</samp> imbriqué, <samp>@defer</samp> utilisé comme loader
@@ -37,7 +37,7 @@
 
 <a id="a11y"></a>
 
-## ♿ Accessibilité · <small><small>🟠 5</small></small>
+## ♿ Accessibilité · <small><small><small>🟠 5</small></small></small>
 
 - **Refaire le motif « tableau + ligne dépliable »** · `#2.1` 🟠 · [détail #2.1](docs/todo-details.md#d-table) · 2026-12-14\
   HTML invalide, détails inaccessibles au clavier
@@ -56,7 +56,7 @@
 
 <a id="design"></a>
 
-## 🎨 Design et UX · <small><small>🟠 6 · 🟢 11 · ⚪ 1</small></small>
+## 🎨 Design et UX · <small><small><small>🟠 6 · 🟢 11 · ⚪ 1</small></small></small>
 
 - **Créer <samp>app-list-state</samp>** (chargement, vide, aucun résultat, erreur + *Retry*) · `#3.1` 🟠 · [détail #3.1](docs/todo-details.md#d-list-state) · 2026-12-14\
   Une liste en cours de chargement affiche aujourd'hui un faux état vide
@@ -112,7 +112,7 @@
 
 <a id="tests"></a>
 
-## 🧪 Tests · <small><small>🟠 1 · 🟢 1</small></small>
+## 🧪 Tests · <small><small><small>🟠 1 · 🟢 1</small></small></small>
 
 - **Tester la logique critique** · `#4.1` 🟠 · 2026-12-11\
   Refresh sur 401 de l'<samp>authInterceptor</samp>, guards, mappers, pagination
@@ -122,7 +122,7 @@
 
 <a id="practices"></a>
 
-## ✅ Bonnes pratiques · <small><small>🟠 2 · 🟢 2</small></small>
+## ✅ Bonnes pratiques · <small><small><small>🟠 2 · 🟢 2</small></small></small>
 
 - **Activer <samp>strictTemplates</samp>** (et <samp>strict</samp> explicite) dans <samp>tsconfig.json</samp> · `#5.1` 🟠 · 2026-12-11\
   Aurait détecté le <samp>isLoading()</samp> privé des pages d'édition
@@ -138,7 +138,7 @@
 
 <a id="code"></a>
 
-## 🧩 Code · <small><small>🟠 1 · 🟢 5</small></small>
+## 🧩 Code · <small><small><small>🟠 1 · 🟢 5</small></small></small>
 
 - **Aligner Customers et Employees sur le modèle Stock** · `#6.1` 🟠 · [détail #6.1](docs/todo-details.md#d-modernize) · 2026-12-11
 
@@ -156,7 +156,7 @@
 
 <a id="architecture"></a>
 
-## 🏗️ Architecture · <small><small>🟢 4 · ⚪ 1</small></small>
+## 🏗️ Architecture · <small><small><small>🟢 4 · ⚪ 1</small></small></small>
 
 - **Ranger les fichiers** · `#7.1` 🟢 · [détail #7.1](docs/todo-details.md#d-files) · 2026-12-11\
   Casse kebab-case partout, services et pipe déplacés hors de <samp>pages/</samp>, <samp>appCore/</samp> et <samp>infrastructure/services</samp>
@@ -175,7 +175,7 @@
 
 <a id="tooling"></a>
 
-## 🛠️ Outillage · <small><small>🟢 3</small></small>
+## 🛠️ Outillage · <small><small><small>🟢 3</small></small></small>
 
 - **Ajouter ESLint** (<samp>@angular-eslint</samp>) · `#8.1` 🟢 · 2026-12-11\
   Automatiserait une partie des points ci-dessus

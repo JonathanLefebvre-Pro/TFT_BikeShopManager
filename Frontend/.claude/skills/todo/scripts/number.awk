@@ -1,7 +1,7 @@
 # Numbers the tasks of todo.md and writes the counter of each section. Idempotent: existing numbers
 # and counters are stripped and recomputed.
 # Usage: awk -f number.awk todo.md todo.md > todo.md.tmp   (the file is read twice: the first pass counts)
-#   ## Title                 -> ## Title · <small><small>🟠 6 · 🟢 11</small></small>   (smaller, on the heading's baseline)
+#   ## Title                 -> ## Title · <small><small><small>🟠 6 · 🟢 11</small></small></small>   (smaller, on the heading's baseline)
 #   (headings stay unnumbered, their position is the section number; the counter gives the tasks of the
 #   section per priority, a priority without task is not shown, an empty section has no counter)
 #   - **Task** · 🟠 · [détail](docs/todo-details.md#d-slug) · 2026-12-14
@@ -29,7 +29,7 @@ function section_counter(s,    i, p, out) {
     p = priorities[i]
     if (count[s, p] > 0) out = out (out == "" ? "" : " · ") p " " count[s, p]
   }
-  return out == "" ? "" : "<small><small>" out "</small></small>"
+  return out == "" ? "" : "<small><small><small>" out "</small></small></small>"
 }
 
 # Previous input line (second pass), used to keep a blank line between tasks.
