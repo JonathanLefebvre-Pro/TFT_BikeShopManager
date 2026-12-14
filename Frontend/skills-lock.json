@@ -13,6 +13,13 @@
       "skillPath": "angular-new-app/SKILL.md",
       "source": "angular/skills",
       "sourceType": "github"
+    },
+    "anti-ui-slop": {
+      "commit": "630bc0b7fc1cd2f16fda3430a36a9718597a4ae2",
+      "computedHash": "a8c6effa5ff4c44c2f9d810da65eac2d28f155c77c4fbebc3d8191577a3290a5",
+      "skillPath": "plugins/all-skills/skills/anti-ui-slop/SKILL.md",
+      "source": "davepoon/buildwithclaude",
+      "sourceType": "github"
     }
   },
   "version": 2
