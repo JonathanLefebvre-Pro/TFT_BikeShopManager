@@ -1,5 +1,6 @@
 @use 'tables/data-table' as dt;
 @use '../customers-columns' as cols;
+@use 'features/account-status' as account;
 
 @include dt.row(cols.$layout);
 @include dt.row-details;
@@ -8,4 +9,8 @@
 .details {
     display: flex;
     flex-direction: column;
+}
+
+.status {
+    @include account.badge;
 }

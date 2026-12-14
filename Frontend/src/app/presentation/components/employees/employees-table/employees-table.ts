@@ -30,7 +30,7 @@ export class EmployeesTable {
     'FirstName', 
     'LastName', 
     'Email', 
-    'IsActive', 
+    'Status', 
     'Role', 
     'Actions'
   ];

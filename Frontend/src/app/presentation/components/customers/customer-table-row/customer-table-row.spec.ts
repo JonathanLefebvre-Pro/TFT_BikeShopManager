@@ -30,6 +30,20 @@ describe('CustomerTableRow', () => {
   it('should enable the action buttons when the role allows them', () => {
     expect(buttons().every((button) => !button.disabled)).toBe(true);
   });
+
+  const statusBadge = () => fixture.nativeElement.querySelector('td .status') as HTMLElement;
+
+  it('should display an "Active" badge for an active customer', () => {
+    expect(statusBadge().dataset['status']).toBe('active');
+    expect(statusBadge().textContent?.trim()).toBe('Active');
+  });
+
+  it('should display an "Inactive" badge for an inactive customer', async () => {
+    fixture.componentRef.setInput('customer', { ...TEST_CUSTOMER, isActive: false });
+    await fixture.whenStable();
+    expect(statusBadge().dataset['status']).toBe('inactive');
+    expect(statusBadge().textContent?.trim()).toBe('Inactive');
+  });
 });
 
 describe('CustomerTableRow (role)', () => {

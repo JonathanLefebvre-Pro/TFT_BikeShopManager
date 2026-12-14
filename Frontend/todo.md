@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-ui-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>1 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>4 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -80,7 +80,7 @@
   La route <samp>\*\*</samp> mène à la même page
 
 - **Rendre les tableaux plus lisibles** · `#3.8` 🟢 · 2026-12-14\
-  Badge <samp>Active</samp> / <samp>Inactive</samp> au lieu d'une case grisée, nombres à droite en <samp>tabular-nums</samp>, pagination <samp>Previous</samp> / <samp>Next</samp> + <samp>Page 2 of 5</samp>
+  Nombres à droite en <samp>tabular-nums</samp>, pagination <samp>Previous</samp> / <samp>Next</samp> + <samp>Page 2 of 5</samp>
 
 - **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.9` 🟢 · 2026-12-14\
   *Identity*, *Contact*, *Address*, *Preferences*, comme le formulaire Article

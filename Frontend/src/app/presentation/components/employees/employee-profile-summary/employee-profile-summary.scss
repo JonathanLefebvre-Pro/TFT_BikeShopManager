@@ -12,7 +12,7 @@
     gap: s.$space-md;
 }
 
-// Header : avatar, name and email, role and status badges.
+// Header : avatar, name and email, role badge.
 .profile-header {
     @include card.card;
     display: flex;
@@ -70,10 +70,6 @@
     &.role {
         color: c.$color-primary;
         background-color: c.$color-primary-tint;
-    }
-
-    &[data-status='active'] {
-        background-color: c.$color-success;
     }
 
     &[data-status='ending-soon'] {

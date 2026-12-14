@@ -3,7 +3,7 @@
     <td>{{customer().user.firstName | emptyStringPlaceholder}}</td>
     <td>{{customer().user.lastName | emptyStringPlaceholder}}</td>
     <td>{{customer().user.email | emptyStringPlaceholder}}</td>
-    <td><input type="checkbox" disabled [checked]="customer().isActive"/></td>
+    <td><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></td>
 
     <td class="actionButtons">
         <div>
@@ -52,8 +52,8 @@
                 {{customer().user.email | emptyStringPlaceholder}}
             </span>
         </label>
-        <label data-col="5">Active : 
-            <input type="checkbox" disabled [checked]="customer().isActive"/>
+        <label data-col="5">Status : 
+            <span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span>
         </label>
         <label>Phone Number : 
             <span>

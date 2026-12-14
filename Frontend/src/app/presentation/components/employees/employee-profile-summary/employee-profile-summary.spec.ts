@@ -20,14 +20,14 @@ describe('EmployeeProfileSummary', () => {
     fixture = TestBed.createComponent(EmployeeProfileSummary);
   });
 
-  it('should display the initials, the role and the status badge', async () => {
+  it('should display the initials and the role badge', async () => {
     await render();
     const user = TEST_EMPLOYEE.user;
     const initials = `${user.firstName.charAt(0)}${user.lastName.charAt(0)}`.toUpperCase();
 
     expect(element.querySelector('.avatar')?.textContent?.trim()).toBe(initials);
     expect(element.querySelector('.badge.role')?.textContent?.trim()).toBe('Admin');
-    expect(element.querySelector('[data-status="active"]')?.textContent?.trim()).toBe('Active');
+    expect(element.querySelector('[data-status="active"]')).toBeNull();
   });
 
   it('should display "No end date" for a contract without end date', async () => {
@@ -42,12 +42,5 @@ describe('EmployeeProfileSummary', () => {
     endAt.setDate(endAt.getDate() + 10);
     await render({ ...TEST_EMPLOYEE, contractEndAt: endAt });
     expect(element.querySelector('[data-status="ending-soon"]')).not.toBeNull();
-  });
-
-  it('should display an inactive employee', async () => {
-    await render({ ...TEST_EMPLOYEE, isActive: false });
-    expect(element.querySelector('.badges [data-status="inactive"]')?.textContent?.trim()).toBe(
-      'Inactive',
-    );
   });
 });

@@ -11,9 +11,6 @@
   </div>
   <div class="badges">
     <span class="badge role">{{ e.role.name | emptyStringPlaceholder }}</span>
-    <span class="badge" [attr.data-status]="e.isActive ? 'active' : 'inactive'">
-      {{ e.isActive ? 'Active' : 'Inactive' }}
-    </span>
   </div>
 </header>
 
@@ -74,10 +71,6 @@
       <div class="field">
         <dt>Start date</dt>
         <dd>{{ e.hiredAt | date: 'dd/MM/yyyy' | emptyStringPlaceholder }}</dd>
-      </div>
-      <div class="field">
-        <dt>Seniority</dt>
-        <dd>{{ seniority() | emptyStringPlaceholder }}</dd>
       </div>
       <div class="field">
         <dt>End date</dt>

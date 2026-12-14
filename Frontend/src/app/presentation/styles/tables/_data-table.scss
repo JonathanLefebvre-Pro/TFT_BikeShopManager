@@ -239,7 +239,8 @@
         border-top: s.$border-width solid c.$color-border;
         padding: s.$space-md;
 
-        label span {
+        // Status badges (.status) keep their own colors.
+        label span:not(.status) {
             @include msg.hint;
         }
     }

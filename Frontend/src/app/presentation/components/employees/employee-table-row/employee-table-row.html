@@ -3,7 +3,7 @@
     <td>{{employee().user.firstName | emptyStringPlaceholder}}</td>
     <td>{{employee().user.lastName | emptyStringPlaceholder}}</td>
     <td>{{employee().user.email | emptyStringPlaceholder}}</td>
-    <td><input type="checkbox" disabled [checked]="employee().isActive"/></td>
+    <td><span class="status" [attr.data-status]="employee().isActive ? 'active' : 'inactive'">{{ employee().isActive ? 'Active' : 'Inactive' }}</span></td>
     <td>{{employee().role.name| emptyStringPlaceholder}}</td>
 
     <td class="actionButtons">
@@ -53,8 +53,8 @@
                 {{employee().user.email | emptyStringPlaceholder}}
             </span>
         </label>
-        <label data-col="5">Active : 
-            <input type="checkbox" disabled [checked]="employee().isActive"/>
+        <label data-col="5">Status : 
+            <span class="status" [attr.data-status]="employee().isActive ? 'active' : 'inactive'">{{ employee().isActive ? 'Active' : 'Inactive' }}</span>
         </label>
         <label data-col="6">Role : 
             <span>

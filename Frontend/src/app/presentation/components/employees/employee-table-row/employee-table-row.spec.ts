@@ -31,6 +31,20 @@ describe('EmployeeTableRow', () => {
   it('should enable the action buttons when the role allows them', () => {
     expect(buttons().every((button) => !button.disabled)).toBe(true);
   });
+
+  const statusBadge = () => fixture.nativeElement.querySelector('td .status') as HTMLElement;
+
+  it('should display an "Active" badge for an active employee', () => {
+    expect(statusBadge().dataset['status']).toBe('active');
+    expect(statusBadge().textContent?.trim()).toBe('Active');
+  });
+
+  it('should display an "Inactive" badge for an inactive employee', async () => {
+    fixture.componentRef.setInput('employee', { ...TEST_EMPLOYEE, isActive: false });
+    await fixture.whenStable();
+    expect(statusBadge().dataset['status']).toBe('inactive');
+    expect(statusBadge().textContent?.trim()).toBe('Inactive');
+  });
 });
 
 describe('EmployeeTableRow (role)', () => {

@@ -1,0 +1,20 @@
+// Colors of an account status badge (employees, customers) :
+// green = active, grey = inactive.
+// Usage : @use 'features/account-status' as account; .status { @include account.badge; }
+
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+
+@mixin badge {
+    display: inline-block;
+    padding: s.$space-2xs s.$space-xs;
+    border-radius: s.$radius-pill;
+    font-size: t.$text-sm;
+    color: c.$color-text-inverse;
+    background-color: c.$color-text-soft;
+
+    &[data-status='active'] {
+        background-color: c.$color-success;
+    }
+}

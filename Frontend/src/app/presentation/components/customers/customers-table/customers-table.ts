@@ -29,7 +29,7 @@ export class CustomersTable {
     'FirstName', 
     'LastName', 
     'Email',
-    'IsActive',
+    'Status',
     'Actions'
   ];
   protected readonly headers = signal<string[]>([...this.INITIAL_HEADERS]);
