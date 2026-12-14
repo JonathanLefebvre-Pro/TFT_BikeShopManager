@@ -3,7 +3,7 @@ using BikeShopManager.AppCore.Interfaces.Repositories;
 namespace BikeShopManager.AppCore.Test;
 
 /// <summary>
-/// In-memory fake of <see cref="IEmployeeRoleRepository"/> : only CreateEmployeeRole is implemented.
+/// In-memory fake of <see cref="IEmployeeRoleRepository"/> : only CreateEmployeeRole and UpdateEmployeeRole are implemented.
 /// </summary>
 internal sealed class FakeEmployeeRoleRepository : IEmployeeRoleRepository
 {
@@ -28,9 +28,16 @@ internal sealed class FakeEmployeeRoleRepository : IEmployeeRoleRepository
         CancellationToken cancellationToken
     ) => throw new NotImplementedException();
 
+    /// <summary>(EmployeeId, RoleId) pairs updated through UpdateEmployeeRole.</summary>
+    public List<(int EmployeeId, int RoleId)> UpdatedEmployeeRoles { get; } = [];
+
     public Task<bool> UpdateEmployeeRole(
         int employeeId,
         int roleId,
         CancellationToken cancellationToken
-    ) => throw new NotImplementedException();
+    )
+    {
+        UpdatedEmployeeRoles.Add((employeeId, roleId));
+        return Task.FromResult(true);
+    }
 }

@@ -5,7 +5,7 @@ namespace BikeShopManager.AppCore.Test;
 
 /// <summary>
 /// In-memory fake of <see cref="IEmployeeRepository"/>.
-/// Only GetEmployeeByUserId and CreateEmployee are implemented : the other methods throw,
+/// Only GetEmployeeByUserId, GetEmployeeUserId, CreateEmployee and UpdateEmployee are implemented : the other methods throw,
 /// so an unexpected call makes the test fail loudly.
 /// </summary>
 internal sealed class FakeEmployeeRepository : IEmployeeRepository
@@ -47,8 +47,12 @@ internal sealed class FakeEmployeeRepository : IEmployeeRepository
     public Task<Employee?> GetEmployeeById(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>0 when the employee does not exist, like the real repository.</summary>
     public Task<int> GetEmployeeUserId(int id, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+        Task.FromResult(
+            _employees.Concat(CreatedEmployees).FirstOrDefault(employee => employee.Id == id)?.UserId
+                ?? 0
+        );
 
     public Task<int> GetEmployeesCount(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
@@ -59,11 +63,18 @@ internal sealed class FakeEmployeeRepository : IEmployeeRepository
     public Task<bool> EnableEmployee(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>Employee ids updated through UpdateEmployee.</summary>
+    public List<int> UpdatedEmployeeIds { get; } = [];
+
     public Task<bool> UpdateEmployee(
         int id,
         Employee employee,
         CancellationToken cancellationToken
-    ) => throw new NotImplementedException();
+    )
+    {
+        UpdatedEmployeeIds.Add(id);
+        return Task.FromResult(true);
+    }
 
     public Task<bool> UpdateEmployeePassword(
         int id,

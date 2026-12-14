@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-scalar-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
+| <sub>🔴 4 · 🟠 8 · 🟢 10 · ⚪ 4</sub> | <sub>8 tâches détaillées</sub> | <sub>51 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -35,24 +35,21 @@
 
 <a id="validation"></a>
 
-## ✅ Validation et règles métier · <small><small><small>🟠 2 · 🟢 3 · ⚪ 1</small></small></small>
+## ✅ Validation et règles métier · <small><small><small>🟠 1 · 🟢 3 · ⚪ 1</small></small></small>
 
 - **Supprimer les espaces en début et fin de texte dans les mappers** · `#3.1` 🟠 · 2026-12-07\
   Name, Email… *avant que le front ne crée des données*
 
-- **Vérifier l'email unique client / employé avant le SQL** · `#3.2` 🟠 · [détail #3.2](docs/todo-details.md#d-email) · 2026-12-08\
-  <samp>UX\_Users\_Email</samp> violé → <samp>500</samp> avec le message SQL au lieu de <samp>409</samp>
-
-- **Ajouter une longueur minimale aux noms** · `#3.3` 🟢 · 2026-12-08\
+- **Ajouter une longueur minimale aux noms** · `#3.2` 🟢 · 2026-12-08\
   <samp>Article.Name</samp> a <samp>MinimumLength(2)</samp>, pas <samp>BikeModel.Name</samp>, <samp>BikeModel.Model</samp> ni <samp>Category.Name</samp>
 
-- **Créer un validateur commun client / employé** · `#3.4` 🟢 · 2026-12-08\
+- **Créer un validateur commun client / employé** · `#3.3` 🟢 · 2026-12-08\
   Regrouper les règles de <samp>Users</samp> (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate) avec <samp>Include(...)</samp>
 
-- **Protéger les exemplaires vendus ou réservés dans l'API** · `#3.5` 🟢 · [détail #3.5](docs/todo-details.md#d-bikeunit-sold) · 2026-12-10\
+- **Protéger les exemplaires vendus ou réservés dans l'API** · `#3.4` 🟢 · [détail #3.4](docs/todo-details.md#d-bikeunit-sold) · 2026-12-10\
   Supprimer / désactiver un <samp>BikeUnit</samp> <samp>Sold</samp>, ou supprimer un <samp>Reserved</samp>, n'est empêché que par le front
 
-- **<samp>AuthUserUpdatePasswordDto</samp> : refuser un nouveau mot de passe identique à l'ancien** · `#3.6` ⚪ · 2026-12-07
+- **<samp>AuthUserUpdatePasswordDto</samp> : refuser un nouveau mot de passe identique à l'ancien** · `#3.5` ⚪ · 2026-12-07
 
 <a id="tests"></a>
 

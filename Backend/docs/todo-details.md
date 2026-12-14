@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📍 **Détails** | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-scalar-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
+| <sub>🔴 4 · 🟠 8 · 🟢 10 · ⚪ 4</sub> | <sub>8 tâches détaillées</sub> | <sub>51 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -19,18 +19,9 @@ Seul le refresh token envoyé est révoqué :
 - révoquer aussi tous les refresh tokens actifs de l'employé (`RevokeAllActiveTokensAsync`, en commentaire) — ⏸️ [à décider](todo-decisions.md#en-attente) : tous les appareils, ou seulement l'appareil courant ?
 - retirer ensuite les deux `#warning`.
 
-<a id="d-email"></a>
-
-## 3.2 Email unique client / employé
-
-`UX_Users_Email` sur `Persons.Users` n'est pas vérifié avant le SQL :
-- ajout : un email déjà utilisé par **une autre** personne (identité différente) → l'insertion échoue en SQL ;
-- modification : aucune vérification → mettre l'email d'une autre personne échoue en SQL ;
-- les deux finissent en `500` avec le message SQL brut → vérifier d'abord avec `GetUserByMail` et renvoyer une erreur `AlreadyExists` claire.
-
 <a id="d-bikeunit-sold"></a>
 
-## 3.5 Exemplaire vendu ou réservé : suppression et désactivation
+## 3.4 Exemplaire vendu ou réservé : suppression et désactivation
 
 Aujourd'hui, seule l'interface du front protège ces exemplaires : un appel direct à l'API (`DeleteAsync`, `DisableAsync` de `StockBikeUnitController`) passe.
 - `Sold` : un `BikeUnit` vendu ne doit être ni supprimé ni désactivé (il devra rester lié à sa vente).

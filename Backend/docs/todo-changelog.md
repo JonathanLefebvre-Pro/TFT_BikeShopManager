@@ -3,12 +3,18 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📍 **Changelog** | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-scalar-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
+| <sub>🔴 4 · 🟠 8 · 🟢 10 · ⚪ 4</sub> | <sub>8 tâches détaillées</sub> | <sub>51 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
 Ce qui a été fait, du plus récent au plus ancien.
+
+## 2026-12-14
+
+### ✅ Validation et règles métier
+
+- [x] **Email unique client / employé vérifié avant le SQL** — nouvelle erreur `UserError.AlreadyExists` (`409`) au lieu d'un `500` sur `UX_Users_Email`. Ajout : email d'une autre identité refusé avant `CreateUser`, et `CustomerError.AlreadyExists` si la personne est déjà cliente, même désactivée (`AddCustomerCommandHandler`, `AddEmployeeCommandHandler`). Modification : email d'un autre utilisateur refusé avant `UpdateUser` (`UpdateCustomerCommandHandler`, `UpdateEmployeeCommandHandler`, qui vérifie aussi le rôle en premier, comme l'ajout). Tests : `AddCustomerCommandHandlerTest`, `UpdateCustomerCommandHandlerTest`, `UpdateEmployeeCommandHandlerTest`, un cas de plus dans `AddEmployeeCommandHandlerTest`, fake `FakeCustomerRepository`. `dotnet build` et `dotnet test BikeShopManager.WebApi.slnx` OK ; pas vérifié dans Scalar.
 
 ## 2026-12-10
 
