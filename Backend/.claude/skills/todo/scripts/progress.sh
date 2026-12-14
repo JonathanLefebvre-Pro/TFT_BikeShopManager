@@ -4,6 +4,7 @@
 #   progress.sh          -> print the summary
 #   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md,
 #                           number and order the blocks of docs/todo-details.md (see details.awk),
+#                           sort docs/todo-changelog.md by date, then by theme of todo.md (see changelog.awk),
 #                           number the files of DOCS_NUMBERED: decisions, test checklist, living reviews (see number-docs.awk)
 #                           and (re)write the menu between <!-- nav:start --> and <!-- nav:end -->
 #                           in every backlog file and every review report (inserted under the H1 title
@@ -142,6 +143,9 @@ for page in "${PAGES[@]}" "${REPORTS[@]}"; do
   elif [[ "$file" == "$DETAILS" ]]; then
     # Needs the task numbers of todo.md, numbered just before (todo.md comes first in PAGES).
     awk -f "$SCRIPTS/details.awk" "$TODO" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  elif [[ "$file" == "$CHANGELOG" ]]; then
+    # Needs the theme order of todo.md.
+    awk -f "$SCRIPTS/changelog.awk" "$TODO" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
   elif is_docs_numbered "$file"; then
     awk -f "$SCRIPTS/number-docs.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
   fi

@@ -14,7 +14,7 @@ All these files are written in **French**. Paths are relative to `Backend/`.
 |---|---|---|
 | `todo.md` | Open work only, two lines per task, one section per theme, sorted by priority then date | Done items, test procedures, long explanations |
 | `docs/todo-details.md` | One block per task that needs more than two lines (diagnosis, files, options), numbered and ordered like the tasks | Tasks, status |
-| `docs/todo-changelog.md` | Done work, dated, newest first | Open work |
+| `docs/todo-changelog.md` | Done work: one `## AAAA-MM-JJ` section per day, newest first, and in it one `### <theme>` sub-section per theme, in the order of `todo.md` (sorted by the script) | Open work, icons or emoji in the entries |
 | `docs/todo-decisions.md` | Pending decisions (table) and taken decisions with their reason | Implementation details |
 | `docs/test-scalar-checklist.md` | Reusable manual test procedure in Scalar, one group per area, one checkbox per case (menu page « Tests ») | Unit tests to write (those are tasks in `todo.md`) |
 | `docs/review-index.md` | The list of the reviews: one item per review (title, date, link to its report, subject) | The findings themselves |
@@ -24,7 +24,7 @@ All these files are written in **French**. Paths are relative to `Backend/`.
 
 **File names in `docs/`** start with their role: `todo-` for what goes with the todo (details, changelog, decisions), `review-<subject>` for a review (`review-<subject>-AAAA-MM-JJ.md` for a dated snapshot, `review-<subject>.md` for a living review, see [Turn a new review into tasks](#turn-a-new-review-into-tasks)), `test-<tool>-checklist.md` for a manual test procedure. Name any new file the same way, and add it to `progress.sh` (`PAGES` for a menu page, `REPORTS` for a review report).
 
-`todo.md` is written for a reader who does not edit it: it has no rules note and no legend (the section titles and the priority colours speak for themselves). Its rules live in this skill only: do not add explanatory notes to the file.
+`todo.md` and the other backlog files are written for a reader who does not edit them: no rules note, no entry format, no legend (the section titles and the priority colours speak for themselves). Their rules live in this skill only, the same for both projects: do not add explanatory notes to the files (a one-line intro saying what the file holds is enough).
 
 ## `todo.md` structure
 
@@ -50,7 +50,7 @@ One section per **theme**, in this fixed order:
 
 - Pick the theme of the **fix**, not of the symptom (a `500` caused by a missing uniqueness check is ✅, not 🐞). Do not add a theme without asking the user; if one is added, add its section, anchor and Sommaire line.
 - **Sections shared with the other backlog** (`Backend/todo.md` ↔ `Frontend/todo.md`): 🐞 Bug, 🧪 Tests and 🧩 Code keep the same position in both files (1st, 4th and 6th), so that their tasks have the same numbers (`#1.x`, `#4.x`, `#6.x`). When adding or moving a section, keep these positions, in both files.
-- **One icon = one theme** in both backlogs: an icon used by a theme of the other backlog is never reused for a different theme (the changelog entries are identified by it). Frontend themes: 🐞 Bug · ♿ Accessibilité · 🎨 Design et UX · 🧪 Tests · 📐 Bonnes pratiques · 🧩 Code · 🏗️ Architecture · 🛠️ Outillage.
+- **One icon = one theme** in both backlogs: an icon used by a theme of the other backlog is never reused for a different theme (a theme must read the same in both backlogs). Frontend themes: 🐞 Bug · ♿ Accessibilité · 🎨 Design et UX · 🧪 Tests · 📐 Bonnes pratiques · 🧩 Code · 🏗️ Architecture · 🛠️ Outillage.
 - Manual Scalar tests and unit tests to write go in 🧪; the Shop schema and SQL scripts in 🗄️.
 - The icon right after the task number on the title line is its **priority**: 🔴 now (bug, security or data risk) · 🟠 soon · 🟢 later (cleanup, consistency) · ⚪ idea, only if needed.
 - **Order inside a section:** by priority (🔴 → 🟠 → 🟢 → ⚪), then by date added, then by current position. `progress.sh --write` sorts the tasks (`sort.awk`, whose `priorities` list holds this order) and orders the blocks of `docs/todo-details.md` like the tasks that link to them (`details.awk`): never reorder by hand.
@@ -102,8 +102,8 @@ After `progress.sh --write` it becomes (see [Numbering](#numbering)):
 
 ### Finish a task
 1. **Remove** the task (both lines) from `todo.md` (tasks have no checkbox: nothing is ticked in place), and its block in `docs/todo-details.md` if it has one.
-2. Add an entry at the top of `docs/todo-changelog.md`, under `## AAAA-MM-JJ` (today; create the heading if missing):
-   `- [x] 🧪 **Title** — what changed, main files, tests.` The icon is the theme of the task (its `todo.md` section), 1 to 3 lines, no essay.
+2. Add an entry to `docs/todo-changelog.md`, under `## AAAA-MM-JJ` (today), then under the sub-heading of the task's theme: `### ` + its `todo.md` section heading without the counter (`### 🐞 Bug`). Create the heading and the sub-heading if missing, anywhere: `progress.sh --write` sorts the days (newest first) and, in each day, the themes (order of `todo.md`); it does not reorder the entries of a theme. The entry:
+   `- [x] **Title** — what changed, main files, tests.` No icon nor emoji in a changelog entry (only the date and theme headings may have one), 1 to 3 lines, no essay.
 3. Say in the entry what was checked: `dotnet build`, `dotnet test BikeShopManager.WebApi.slnx`, and for a repository / SQL change whether it was checked in Scalar (or that it was **not** checked: SQL is never exercised by the tests).
 4. If the work left a follow-up, add it to `todo.md` as a new task instead of leaving notes in the changelog.
 5. If it needs a manual check in Scalar, add the cases to the matching group of the checklist (and the group task to `todo.md` if it is not there).
@@ -142,7 +142,7 @@ Every backlog file and every review report starts (under its H1 title) with the 
 
 ```bash
 .claude/skills/todo/scripts/progress.sh          # print the summary
-.claude/skills/todo/scripts/progress.sh --write  # sort and number todo.md and docs/todo-details.md, number the other files, rewrite the menu in every file
+.claude/skills/todo/scripts/progress.sh --write  # sort and number todo.md and docs/todo-details.md, sort the changelog, number the other files, rewrite the menu in every file
 ```
 
 Run it from `Backend/` with the Bash tool (Git Bash: it needs `awk` and `realpath`).
