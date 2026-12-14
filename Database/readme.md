@@ -52,7 +52,7 @@ Les scripts sont inclus dans cet ordre, car Shop référence des tables de Perso
 | :---: | --- | --- | --- |
 | 1 | `init_Persons.sql` | Utilisateurs, clients, employés, rôles, refresh tokens | 🟢 Actif |
 | 2 | `init_Stock.sql` | TVA, marques, catégories, emplacements, articles, modèles, exemplaires, images | 🟢 Actif |
-| 3 | `init_Shop.sql` | Devis, commandes, bons de livraison, ventes, factures, paiements, journal d'audit | 📋 Désactivé (ligne commentée dans `init.sql`) : schéma pas terminé, voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md) |
+| 3 | `init_Shop.sql` | Devis, commandes, bons de livraison, ventes, factures, paiements, journal d'audit | 📋 Désactivé (ligne commentée dans `init.sql`) : schéma pas terminé, voir la [revue du schéma Shop](../Backend/docs/review-shop-schema.md) |
 
 Des données de départ sont insérées seulement si la table est vide :
 
@@ -78,7 +78,7 @@ Le compte administrateur n'est pas créé ici : c'est l'API qui l'ajoute au dém
 
 ## 📏 Conventions
 
-Persons et Stock respectent toutes ces conventions. Shop, encore désactivé, respecte le nommage et les types, mais ses colonnes `Status` n'ont pas encore de contrainte `CHECK` : voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md).
+Persons et Stock respectent toutes ces conventions. Shop, encore désactivé, respecte le nommage et les types, mais ses colonnes `Status` n'ont pas encore de contrainte `CHECK` : voir la [revue du schéma Shop](../Backend/docs/review-shop-schema.md).
 
 ### 🔤 Nommage
 
@@ -342,7 +342,7 @@ Les images d'un article ou d'un modèle de vélo.
 ### 🧾 Schéma Shop (gestion commerciale)
 
 > [!WARNING]
-> Cette section décrit le modèle **visé**, pas encore le script `init_Shop.sql` : celui-ci est désactivé et incomplet (valeurs des `Status` sans contrainte `CHECK`, factures reliées à rien, noms anglais du SQL à reporter ici). Voir la [revue du schéma Shop](../Backend/docs/shop-schema-review.md).
+> Cette section décrit le modèle **visé**, pas encore le script `init_Shop.sql` : celui-ci est désactivé et incomplet (valeurs des `Status` sans contrainte `CHECK`, factures reliées à rien, noms anglais du SQL à reporter ici). Voir la [revue du schéma Shop](../Backend/docs/review-shop-schema.md).
 
 #### Commandes
 

@@ -1,9 +1,9 @@
 # 📎 BikeShopManager - Frontend - Détails des tâches
 
 <!-- nav:start -->
-| 📋 [To-do](../todo.md) | 📍 **Détails** | 📜 [Changelog](changelog.md) | 🅰️ [Revue Angular](angular-review-2026-12-11.md) | 🎨 [Revue UI](ui-review-2026-12-14.md) |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>1 faits</sub> | <sub>code, patterns, tests · 11/12</sub> | <sub>interface, états, accessibilité · 14/12</sub> |
+| 📋 [To-do](../todo.md) | 📍 **Détails** | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-ui-checklist.md) | 🔍 [Reviews](review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>9 tâches détaillées</sub> | <sub>1 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -52,7 +52,7 @@ Utilisé par les 9 listes :
 
 ## 3.15 Écran d'accueil « Today »
 
-Contrat de design complet : [revue UI, section 4](ui-review-2026-12-14.md#4-à-changer-complètement).
+Contrat de design complet : [revue UI, section 4](review-ui-2026-12-14.md#4-à-changer-complètement).
 - Uniquement des données existantes : articles actifs sous leur minimum, vélos `Reserved`, contrats qui se terminent bientôt (Admin / Manager), raccourcis.
 - Hors périmètre tant que Shop n'existe pas : chiffre d'affaires, ventes, graphiques.
 - Un bloc par sujet, chacun avec son squelette, son état vide et son erreur + *Retry* ; blocs masqués selon le rôle.

@@ -1,22 +1,22 @@
 # 📜 Changelog du backend
 
 <!-- nav:start -->
-| 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📍 **Changelog** |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>50 faits</sub> |
+| 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📍 **Changelog** | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-scalar-checklist.md) | 🔍 [Reviews](review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
-<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
-Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans le [todo](../todo.md), les choix et leurs raisons dans les [décisions](decisions.md).
+Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans le [todo](../todo.md), les choix et leurs raisons dans les [décisions](todo-decisions.md).
 
-**Format d'une nouvelle entrée :** sous un titre `## AAAA-MM-JJ` (le créer en haut s'il n'existe pas), une ligne `- [x] **Titre** — ce qui a changé, fichiers principaux, tests.` Pas de roman : 1 à 3 lignes.
+**Format d'une nouvelle entrée :** sous un titre `## AAAA-MM-JJ` (le créer en haut s'il n'existe pas), une ligne `- [x] 🧪 **Titre** — ce qui a changé, fichiers principaux, tests.` Même icône de thème que la tâche. Pas de roman : 1 à 3 lignes.
 
 ---
 
 ## 2026-12-10
 
-- [x] **`[Authorize]` remis sur les routes du stock** — lecture : `Admin, Manager, Seller, Mechanic` ; ajout, modification, activation et désactivation : `Admin, Manager, Seller` ; suppression : `Admin` (`StockControllerBase`, `StockActivableControllerBase`, 8 contrôleurs du stock). Rôles de l'activation décidés le jour même. Reste à vérifier dans [Scalar](tests/scalar-checklist.md#stock-roles).
+- [x] **`[Authorize]` remis sur les routes du stock** — lecture : `Admin, Manager, Seller, Mechanic` ; ajout, modification, activation et désactivation : `Admin, Manager, Seller` ; suppression : `Admin` (`StockControllerBase`, `StockActivableControllerBase`, 8 contrôleurs du stock). Rôles de l'activation décidés le jour même. Reste à vérifier dans [Scalar](test-scalar-checklist.md#stock-roles).
 
 ## 2026-12-09
 
@@ -56,7 +56,7 @@ Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans 
 
 ### ⚖️ Validateurs vs SQL (`Db_Schema_Stock.sql`, `Db_Schema_Persons.sql`)
 
-- [x] **Suppression dans le stock : vérifier les références avant de supprimer** *(2026-12-08)* — `DeleteStockCommandHandler` vérifie dans l'ordre : existence (`ExistAsync` → `404`, contrôle retiré du contrôleur), références (`GetReferencesAsync` → `StockError<T>.InUse` → `409`), puis `DELETE`. Corps de la `409` : `{ "code": "StockBrandError.InUse", "message": "Brand is used by 3 Articles, 1 BikeModels !", "errors": { "Articles": ["3"], "BikeModels": ["1"] } }`. `"InUse"` ajouté à `ToStatusCode`. `IStockRepository.GetReferencesAsync` : version de base vide (Image, BikeUnit), redéfinie avec un `COUNT` par table (`UNION ALL`) dans Brand (Articles, BikeModels), Category (sous-catégories `Categories`, Articles, BikeModels), VatRate (Articles, BikeModels), Location (BikeUnits), BikeModel (BikeUnits, Images), Article (Images). Le `catch` reste un filet de sécurité (ligne ajoutée entre la vérification et le `DELETE` → `500`). `DeleteAsync` / `ExistAsync` de la base passent maintenant le `cancellationToken`. Tests unitaires : `DeleteStockCommandHandlerTest`, `StockErrorTest`, `ControllerBaseExtensionsTest`. ⚠️ **Requêtes SQL pas encore vérifiées dans Scalar** : voir le groupe [Suppression dans le stock](tests/scalar-checklist.md#delete) des tests manuels.
+- [x] **Suppression dans le stock : vérifier les références avant de supprimer** *(2026-12-08)* — `DeleteStockCommandHandler` vérifie dans l'ordre : existence (`ExistAsync` → `404`, contrôle retiré du contrôleur), références (`GetReferencesAsync` → `StockError<T>.InUse` → `409`), puis `DELETE`. Corps de la `409` : `{ "code": "StockBrandError.InUse", "message": "Brand is used by 3 Articles, 1 BikeModels !", "errors": { "Articles": ["3"], "BikeModels": ["1"] } }`. `"InUse"` ajouté à `ToStatusCode`. `IStockRepository.GetReferencesAsync` : version de base vide (Image, BikeUnit), redéfinie avec un `COUNT` par table (`UNION ALL`) dans Brand (Articles, BikeModels), Category (sous-catégories `Categories`, Articles, BikeModels), VatRate (Articles, BikeModels), Location (BikeUnits), BikeModel (BikeUnits, Images), Article (Images). Le `catch` reste un filet de sécurité (ligne ajoutée entre la vérification et le `DELETE` → `500`). `DeleteAsync` / `ExistAsync` de la base passent maintenant le `cancellationToken`. Tests unitaires : `DeleteStockCommandHandlerTest`, `StockErrorTest`, `ControllerBaseExtensionsTest`. ⚠️ **Requêtes SQL pas encore vérifiées dans Scalar** : voir le groupe [Suppression dans le stock](test-scalar-checklist.md#delete) des tests manuels.
 - [x] **Seeder de l'admin : `UQ_Employees_UserId` violée à chaque démarrage** *(2026-12-08)* — `AddEmployeeCommandHandler` renvoie `EmployeeError.AlreadyExists` (`409`) si le `User` existant est déjà employé, avant toute insertion (protège aussi `api/Employee/AddAsync`), et vérifie le rôle avant d'insérer l'employé. `AdminSeederHostedService` lit le `Result` et logue `Information` (admin créé / déjà présent) ou `Error` (code + message). Tests unitaires `AddEmployeeCommandHandlerTest` + fakes `FakeUserRepository`, `FakeEmployeeRepository`, `FakeRoleRepository`, `FakeEmployeeRoleRepository`. Vérifié au redémarrage (`[INF] The admin employee already exists.`) et dans Scalar (`409`, `200` avec un client existant, `404` pour un rôle inconnu).
 - [x] **Image** : respect de `CK_Images_SingleOwner` (exactement un de `ArticleId` / `BikeModelId`) dans les validateurs de DTO Add/Update et dans `StockImageEntityValidator`.
 - [x] **Taux de TVA** : `Rate = 0` autorisé (exonération à 0 %, le SQL autorise `Rate >= 0`).

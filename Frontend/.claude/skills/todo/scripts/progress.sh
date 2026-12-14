@@ -3,30 +3,42 @@
 # and keeps the navigation menu identical in every backlog file.
 #   progress.sh          -> print the summary
 #   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md,
-#                           then number and order the blocks of docs/todo-details.md (see details.awk)
+#                           number and order the blocks of docs/todo-details.md (see details.awk),
+#                           number the decisions and the test checklist (see number-docs.awk)
 #                           and (re)write the menu between <!-- nav:start --> and <!-- nav:end -->
-#                           in every backlog file (inserted under the H1 title if the markers are missing)
+#                           in every backlog file and every review report (inserted under the H1 title
+#                           if the markers are missing)
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+SCRIPTS="$(dirname "${BASH_SOURCE[0]}")"
 TODO="$ROOT/todo.md"
-CHANGELOG="$ROOT/docs/changelog.md"
-ANGULAR_REVIEW="$ROOT/docs/angular-review-2026-12-11.md"
-UI_REVIEW="$ROOT/docs/ui-review-2026-12-14.md"
 DETAILS="$ROOT/docs/todo-details.md"
+CHANGELOG="$ROOT/docs/todo-changelog.md"
+DECISIONS="$ROOT/docs/todo-decisions.md"
+TESTS="$ROOT/docs/test-ui-checklist.md"
+REVIEWS="$ROOT/docs/review-index.md"
 
-# Menu order: file | icon | label
+# Menu order: file | icon | label. Same pages, order and icons as the backend menu.
 PAGES=(
   "$TODO|📋|To-do"
   "$DETAILS|📎|Détails"
   "$CHANGELOG|📜|Changelog"
-  "$ANGULAR_REVIEW|🅰️|Revue Angular"
-  "$UI_REVIEW|🎨|Revue UI"
+  "$DECISIONS|⚖️|Décisions"
+  "$TESTS|🧪|Tests"
+  "$REVIEWS|🔍|Reviews"
 )
 
-# Only these files are numbered. The changelog is not (new entries go on top and would shift
-# every number), nor the reviews (dated snapshots with their own numbering).
-NUMBERED=("$TODO")
+# Review reports, listed in docs/review-index.md: not in the menu, but they get it, with Reviews highlighted.
+# They are dated snapshots with their own numbering: never numbered by the script.
+REPORTS=(
+  "$ROOT/docs/review-angular-2026-12-11.md"
+  "$ROOT/docs/review-ui-2026-12-14.md"
+)
+
+# Files numbered by number-docs.awk. todo.md and docs/todo-details.md have their own scripts; the
+# changelog is not numbered (new entries go on top and would shift every number).
+DOCS_NUMBERED=("$DECISIONS" "$TESTS")
 
 # --- Counters -------------------------------------------------------------
 
@@ -50,31 +62,43 @@ green=$(count_priority "🟢")
 idea=$(count_priority "⚪")
 details_count=$(grep -c '^<a id="d-' "$DETAILS" || true)
 done_count=$(grep -c '^- \[x\]' "$CHANGELOG" || true)
+# Rows of the "En attente" table of todo-decisions.md
+pending=$(awk '/^## /{ inside = index($0, "En attente") > 0; next } inside && /^\| (`[0-9.]+` )?\*\*/ { n++ } END { print n + 0 }' "$DECISIONS")
+tests_open=$(grep -cE '^\s*- \[ \]' "$TESTS" || true)
+tests_total=$(grep -cE '^\s*- \[[ x]\]' "$TESTS" || true)
 today=$(date +%F)
 
 SUBS=(
   "🔴 $red · 🟠 $orange · 🟢 $green · ⚪ $idea"
   "$details_count tâches détaillées"
   "$done_count faits"
-  "code, patterns, tests · 11/12"
-  "interface, états, accessibilité · 14/12"
+  "$pending en attente"
+  "$((tests_total - tests_open)) / $tests_total cas vérifiés"
+  "${#REPORTS[@]} revue(s)"
 )
 
 echo "todo.md   : 🔴 $red  🟠 $orange  🟢 $green  ⚪ $idea  (ouvertes : $((red + orange + green + idea)))"
+echo "détails   : $details_count blocs"
 echo "changelog : $done_count entrées"
+echo "décisions : $pending en attente"
+echo "tests     : $((tests_total - tests_open)) / $tests_total cas vérifiés"
+echo "reviews   : ${#REPORTS[@]} revue(s)"
 
 [[ "${1:-}" == "--write" ]] || exit 0
 
 # --- Navigation menu ------------------------------------------------------
 
-# Menu for one file: links are relative to that file, the current page is highlighted, not linked.
+# Menu for one file: links are relative to that file; the highlighted page ($2: the file itself, or
+# docs/review-index.md for a review report) is shown as "📍 **Label**".
 build_nav() {
-  local current="$1" dir head="|" sep="|" body="|" i file icon label
+  local current="$1" highlighted="$2" dir head="|" sep="|" body="|" i file icon label
   dir="$(dirname "$current")"
   for i in "${!PAGES[@]}"; do
     IFS='|' read -r file icon label <<< "${PAGES[$i]}"
     if [[ "$file" == "$current" ]]; then
       head+=" 📍 **$label** |"
+    elif [[ "$file" == "$highlighted" ]]; then
+      head+=" 📍 [**$label**]($(realpath --relative-to="$dir" "$file")) |"
     else
       head+=" $icon [$label]($(realpath --relative-to="$dir" "$file")) |"
     fi
@@ -85,22 +109,14 @@ build_nav() {
     "$head" "$sep" "$body" "$today"
 }
 
-is_numbered() {
+is_docs_numbered() {
   local f
-  for f in "${NUMBERED[@]}"; do [[ "$f" == "$1" ]] && return 0; done
+  for f in "${DOCS_NUMBERED[@]}"; do [[ "$f" == "$1" ]] && return 0; done
   return 1
 }
 
-for page in "${PAGES[@]}"; do
-  file="${page%%|*}"
-  if is_numbered "$file"; then
-    awk -f "$(dirname "${BASH_SOURCE[0]}")/sort.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-    awk -f "$(dirname "${BASH_SOURCE[0]}")/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-  fi
-  if [[ "$file" == "$DETAILS" ]]; then
-    awk -f "$(dirname "${BASH_SOURCE[0]}")/details.awk" "$TODO" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
-  fi
-  nav="$(build_nav "$file")"
+write_nav() {
+  local file="$1" nav="$2"
   awk -v nav="$nav" '
     BEGIN { has = 0 }
     { lines[NR] = $0; if ($0 ~ /<!-- nav:start -->/) has = 1 }
@@ -118,5 +134,20 @@ for page in "${PAGES[@]}"; do
         }
       }
     }' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+}
+
+for page in "${PAGES[@]}" "${REPORTS[@]}"; do
+  file="${page%%|*}"
+  if [[ "$file" == "$TODO" ]]; then
+    awk -f "$SCRIPTS/sort.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+    awk -f "$SCRIPTS/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  elif [[ "$file" == "$DETAILS" ]]; then
+    # Needs the task numbers of todo.md, numbered just before (todo.md comes first in PAGES).
+    awk -f "$SCRIPTS/details.awk" "$TODO" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  elif is_docs_numbered "$file"; then
+    awk -f "$SCRIPTS/number-docs.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  fi
+  highlighted="$file"; [[ "$page" == *"|"* ]] || highlighted="$REVIEWS"
+  write_nav "$file" "$(build_nav "$file" "$highlighted")"
 done
-echo "-> menu mis à jour dans les ${#PAGES[@]} fichiers"
+echo "-> menu mis à jour dans les $(( ${#PAGES[@]} + ${#REPORTS[@]} )) fichiers"

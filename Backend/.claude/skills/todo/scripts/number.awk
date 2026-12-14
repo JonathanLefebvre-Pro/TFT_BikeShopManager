@@ -1,15 +1,39 @@
-# Numbers sections and items of a backlog file. Idempotent: existing numbers are stripped and recomputed.
-# Usage: awk [-v plain=1] -f number.awk FILE FILE > FILE.tmp   (the file is read twice)
-#   ## Title                 -> ## 3. Title
-#   - [ ] Task / - [x] Case  -> - [ ] `3.2` Task      (top-level checkboxes, per section)
-#   - Task   (with plain=1)  -> - `3.2` Task          (top-level bullets before <a id="details">: todo.md tasks)
-#   | **Row** | ...          -> | `3.2` **Row** | ...  (table rows starting with a bold cell, e.g. decisions)
-#   <a id="d-slug"></a> + ### Detail -> ### 3.2 Detail  (number of the task that links to #d-slug)
-# Lines inside the nav block and inside code fences are left untouched.
+# Numbers the tasks of todo.md and writes the counter of each section. Idempotent: existing numbers
+# and counters are stripped and recomputed.
+# Usage: awk -f number.awk todo.md todo.md > todo.md.tmp   (the file is read twice: the first pass counts)
+#   ## Title                 -> ## Title · <small><small><small>🟠 6 · 🟢 11</small></small></small>   (smaller, on the heading's baseline)
+#   (headings stay unnumbered, their position is the section number; the counter gives the tasks of the
+#   section per priority, a priority without task is not shown, an empty section has no counter)
+#   - **Task** · 🟠 · [détail](docs/todo-details.md#d-slug) · 2026-12-14
+#     -> - **Task** · `#3.2` 🟠 · [détail #3.2](docs/todo-details.md#d-slug) · 2026-12-14
+#   (top-level list items, per section; the line below a task, indented by two spaces, is its description)
+# The detail blocks themselves (docs/todo-details.md) are numbered by details.awk.
+# Lines inside the nav block, the table of contents and code fences are left untouched.
 
-function reset_state() { sec = 0; item = 0; in_nav = 0; in_code = 0; in_details = 0; pending = "" }
+BEGIN { npriorities = split("🔴 🟠 🟢 ⚪", priorities, " ") }
 
-FNR == 1 { reset_state() }
+FNR == 1 { sec = 0; item = 0; in_nav = 0; in_code = 0; in_toc = 0; after_heading = 0; prev = ""; cur = "" }
+
+# Priority icon of a title line: its last word once the optional detail link and the date are removed.
+function priority_of(line) {
+  sub(/\\$/, "", line)
+  sub(/ · [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/, "", line)
+  sub(/ · \[détail[^]]*\]\([^)]*\)$/, "", line)
+  sub(/.* /, "", line)
+  return line
+}
+
+function section_counter(s,    i, p, out) {
+  out = ""
+  for (i = 1; i <= npriorities; i++) {
+    p = priorities[i]
+    if (count[s, p] > 0) out = out (out == "" ? "" : " · ") p " " count[s, p]
+  }
+  return out == "" ? "" : "<small><small><small>" out "</small></small></small>"
+}
+
+# Previous input line (second pass), used to keep a blank line between tasks.
+NR != FNR { prev = cur; cur = $0 }
 
 /<!-- nav:start -->/ { in_nav = 1 }
 /<!-- nav:end -->/   { in_nav = 0; if (NR != FNR) print; next }
@@ -20,50 +44,66 @@ in_nav || /^```/ {
 }
 in_code { if (NR != FNR) print; next }
 
+# The table of contents is not a section: its links are neither tasks nor counted.
+/^## 📑 Sommaire/ { in_toc = 1; if (NR != FNR) print; next }
+
+# Section headings are not numbered in the text (like readme.md), but their position gives the
+# first part of the task numbers: Bug = 1, Accessibilité = 2… The section counter ends the heading line.
 /^## / {
   line = $0
   sub(/^## ([0-9]+\. )?/, "", line)
-  sec++; item = 0
-  if (NR != FNR) print "## " sec ". " line
-  next
-}
-
-/^<a id="details"><\/a>/ { in_details = 1; if (NR != FNR) print; next }
-
-/^- \[[ x]\] / || (plain && !in_details && /^- /) {
-  if (/^- \[[ x]\] /) { box = substr($0, 1, 6); rest = substr($0, 7) }
-  else                 { box = "- ";              rest = substr($0, 3) }
-  sub(/^`[0-9]+\.[0-9]+` /, "", rest)
-  item++; num = sec "." item
-  if (NR == FNR) {
-    # First pass: remember which task links to which detail anchor.
-    if (match(rest, /\(#d-[a-z0-9-]+\)/)) task_of[substr(rest, RSTART + 2, RLENGTH - 3)] = num
-    next
+  sub(/( ·)? *(<sup>|<sub>|<small>)*(<sub>|<small>)[^<]*(<\/small>|<\/sub>)(<\/sub>|<\/sup>|<\/small>)*$/, "", line)
+  sec++; item = 0; in_toc = 0
+  if (NR != FNR) {
+    counter = section_counter(sec)
+    print "## " line (counter != "" ? " · " counter : "")
+    after_heading = 1
   }
-  print box "`" num "` " rest
   next
 }
 
-/^\| (`[0-9]+\.[0-9]+` )?\*\*/ {
+in_toc { if (NR != FNR) print; next }
+
+# Second pass, right under a heading: drop blank lines (and a counter line left by an older format),
+# then put back one blank line.
+after_heading {
+  if ($0 == "" || $0 ~ /^<sub>(🔴|🟠|🟢|⚪) [0-9]/) next
+  after_heading = 0
+  print ""
+  prev = ""
+}
+
+/^- / && sec > 0 {
   rest = substr($0, 3)
-  sub(/^`[0-9]+\.[0-9]+` /, "", rest)
-  item++
-  if (NR != FNR) print "| `" sec "." item "` " rest
+  sub(/^\[[ x]\] /, "", rest)
+  item++; num = sec "." item
+  if (NR == FNR) { count[sec, priority_of(rest)]++; next }
+  bs = ""
+  if (rest ~ /\\$/) { bs = "\\"; rest = substr(rest, 1, length(rest) - 1) }
+  # Tasks are separated by a blank line, for readability.
+  if (item > 1 && prev != "") print ""
+  # Suffixes after the priority icon: " · [détail #2.3](docs/todo-details.md#d-slug)" and " · AAAA-MM-JJ".
+  date = ""; link = ""
+  if (match(rest, / · [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)) { date = substr(rest, RSTART); rest = substr(rest, 1, RSTART - 1) }
+  if (match(rest, / · \[détail[^]]*\]\(docs\/todo-details\.md#d-[a-z0-9-]+\)$/)) {
+    link = substr(rest, RSTART); rest = substr(rest, 1, RSTART - 1)
+    sub(/\[détail[^]]*\]/, "[détail #" num "]", link)
+  }
+  # Title line: "**Title** · `#2.3` 🟠" -> the number goes between the separator and the priority icon.
+  if (match(rest, / · (`#?[0-9]+\.[0-9]+` |#[0-9]+\.[0-9]+ )?[^ ]+$/)) {
+    icon = substr(rest, RSTART + length(" · ")); sub(/^(`#?[0-9]+\.[0-9]+`|#[0-9]+\.[0-9]+) /, "", icon)
+    print "- " substr(rest, 1, RSTART - 1) " · `#" num "` " icon link date bs
+  } else {
+    print "- " rest link date bs
+  }
   next
 }
 
-/^<a id="d-[a-z0-9-]+"><\/a>/ {
-  pending = $0
-  sub(/^<a id="/, "", pending); sub(/".*/, "", pending)
-  if (NR != FNR) print
-  next
-}
-
-/^### / && pending != "" {
-  line = $0
-  sub(/^### ([0-9]+\.[0-9]+ )?/, "", line)
-  pending_num = task_of[pending]; pending = ""
-  if (NR != FNR) print (pending_num != "" ? "### " pending_num " " line : "### " line)
+# Second line of a task (its description, indented): re-indented by two spaces.
+/^  +[^ ]/ && item > 0 {
+  if (NR == FNR) next
+  line = $0; sub(/^ +/, "", line)
+  print "  " line
   next
 }
 

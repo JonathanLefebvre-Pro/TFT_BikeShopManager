@@ -1,14 +1,14 @@
 # 🧪 Checklist des tests manuels avec Scalar
 
 <!-- nav:start -->
-| 📋 [To-do](../../todo.md) | ⚖️ [Décisions](../decisions.md) | 📍 **Tests Scalar** | 🛒 [Revue Shop](../shop-schema-review.md) | 📜 [Changelog](../changelog.md) |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>50 faits</sub> |
+| 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 📍 **Tests** | 🔍 [Reviews](review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
-<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
-Procédure réutilisable. Cocher un cas quand il se comporte comme prévu. Quand **tous** les cas d'un groupe sont cochés, retirer la ligne correspondante du [todo](../../todo.md) et l'ajouter au [changelog](../changelog.md).
+Procédure réutilisable. Cocher un cas quand il se comporte comme prévu. Quand **tous** les cas d'un groupe sont cochés, retirer la tâche correspondante du [todo](../todo.md) et l'ajouter au [changelog](todo-changelog.md).
 
 ## 1. Préparation
 
@@ -16,7 +16,7 @@ Procédure réutilisable. Cocher un cas quand il se comporte comme prévu. Quand
 2. Lancer `dotnet watch run --project BikeShopManager.WebApi --no-launch-profile`.
 3. Ouvrir `https://localhost:7105/scalar`.
 
-Toutes les routes, stock compris, demandent un jeton : se connecter d'abord avec `POST api/Auth/LoginAsync`. Les rôles autorisés par route sont dans le [readme](../../readme.md#stock-endpoints).
+Toutes les routes, stock compris, demandent un jeton : se connecter d'abord avec `POST api/Auth/LoginAsync`. Les rôles autorisés par route sont dans le [readme](../readme.md#stock-endpoints).
 
 ## 2. Codes HTTP attendus
 
@@ -44,7 +44,7 @@ Vérifier aussi le **message d'erreur**, pas seulement le code.
 
 ## 3. 🔴 Rôles du stock (`api/Stock/<Entité>`)
 
-`[Authorize]` remis sur toutes les routes du stock le 2026-12-10 (voir la [décision](../decisions.md#prises)). Prévoir un compte par rôle, ou au moins `Admin` et `Mechanic`.
+`[Authorize]` remis sur toutes les routes du stock le 2026-12-10 (voir la [décision](todo-decisions.md#prises)). Prévoir un compte par rôle, ou au moins `Admin` et `Mechanic`.
 
 - [ ] `3.1` Sans jeton : `GetAsync`, `AddAsync`, `DeleteAsync` → `401`.
 - [ ] `3.2` `Mechanic` : `GetAsync`, `GetByIdAsync`, `GetByNameAsync` → `200`.
@@ -58,7 +58,7 @@ Vérifier aussi le **message d'erreur**, pas seulement le code.
 
 ## 4. 🔴 Suppression dans le stock (`api/Stock/<Entité>/DeleteAsync/{id}`)
 
-Le code et les tests unitaires sont faits (voir le [changelog](../changelog.md#validators-sql)), mais les 6 requêtes `GetReferencesAsync` n'ont encore jamais été exécutées sur SQL Server (aucun test ne les couvre).
+Le code et les tests unitaires sont faits (voir le [changelog](todo-changelog.md#validators-sql)), mais les 6 requêtes `GetReferencesAsync` n'ont encore jamais été exécutées sur SQL Server (aucun test ne les couvre).
 
 - [ ] `4.1` Id inconnu (n'importe quelle entité) → `404`.
 - [ ] `4.2` **Brand** utilisée par un article et / ou un modèle → `409`, `errors` : `Articles`, `BikeModels` ; la marque est toujours là. Marque libre → `204`.
@@ -137,7 +137,7 @@ Propre parent (`StockCategoryEntityValidator`), doublons (`StockCategoryReposito
 - [ ] `10.3` Numéros `+33 6 12 34 56 78`, `0032 470 12 34 56`, `0470 12.34.56` → acceptés ; `12345` → `400`.
 - [ ] `10.4` Employé avec `contractEndAt` = `hiredAt` (contrat d'un jour) → accepté ; `contractEndAt` avant `hiredAt` → `400`.
 - [ ] `10.5` Création d'un employé avec un mot de passe de 4 caractères → `400`.
-- [x] `10.6` Création d'un employé : même identité (email, prénom, nom) qu'un employé existant, ex : l'admin → `409` « Employee already exists ! » (avant : `500`, voir le [seeder de l'admin](../changelog.md#validators-sql)).
+- [x] `10.6` Création d'un employé : même identité (email, prénom, nom) qu'un employé existant, ex : l'admin → `409` « Employee already exists ! » (avant : `500`, voir le [seeder de l'admin](todo-changelog.md#validators-sql)).
 - [x] `10.7` Création d'un employé : même identité qu'un **client** existant → `200`, l'employé est rattaché au même `User` (pas de nouvelle ligne dans `Persons.Users`).
 - [x] `10.8` Création d'un employé avec un `roleId` inconnu → `404` « Role not found ! », aucun employé créé.
 

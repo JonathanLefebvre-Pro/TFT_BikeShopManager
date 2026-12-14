@@ -57,7 +57,7 @@ API REST du projet Bike Shop Manager, construite avec **ASP.NET Core 10** selon 
 
 ### 📋 À développer
 
-Ces fonctionnalités s'appuient sur le schéma `Shop`, encore en brouillon (voir la [revue du schéma Shop](docs/shop-schema-review.md)). Le détail est dans les [règles métier de la base](../Database/readme.md#-règles-métier).
+Ces fonctionnalités s'appuient sur le schéma `Shop`, encore en brouillon (voir la [revue du schéma Shop](docs/review-shop-schema.md)). Le détail est dans les [règles métier de la base](../Database/readme.md#-règles-métier).
 
 1. **Devis → commande → bon de livraison** : confirmation d'un devis avec réservation d'un vélo, puis création du bon de livraison
 2. **Facturation et paiement** : vente et facture créées depuis le bon de livraison, numérotation continue, facture immuable, acomptes et paiement final
@@ -299,7 +299,7 @@ Les tests unitaires utilisent **xUnit**, avec un projet de test par couche (`<Pr
 dotnet test BikeShopManager.WebApi.slnx
 ```
 
-Les tests n'exécutent jamais de SQL : les repositories sont remplacés par des *fakes*. Une modification d'un repository se vérifie à la main dans Scalar, avec la [checklist des tests Scalar](docs/tests/scalar-checklist.md).
+Les tests n'exécutent jamais de SQL : les repositories sont remplacés par des *fakes*. Une modification d'un repository se vérifie à la main dans Scalar, avec la [checklist des tests Scalar](docs/test-scalar-checklist.md).
 
 Convention de nommage des méthodes de test :
 
@@ -332,11 +332,13 @@ Les commandes Docker, OpenBao et la génération des certificats sont décrites 
 
 | Fichier | Contenu |
 | --- | --- |
-| [`todo.md`](todo.md) | Travail ouvert, classé par priorité |
-| [`docs/changelog.md`](docs/changelog.md) | Travail terminé, daté |
-| [`docs/decisions.md`](docs/decisions.md) | Décisions en attente et décisions prises, avec leur raison |
-| [`docs/tests/scalar-checklist.md`](docs/tests/scalar-checklist.md) | Procédure de test manuel dans Scalar |
-| [`docs/shop-schema-review.md`](docs/shop-schema-review.md) | Points à corriger dans le schéma Shop avant de l'utiliser |
+| [`todo.md`](todo.md) | Travail ouvert, par thème puis par priorité |
+| [`docs/todo-details.md`](docs/todo-details.md) | Détails des tâches du todo qui demandent plus de deux lignes |
+| [`docs/todo-changelog.md`](docs/todo-changelog.md) | Travail terminé, daté |
+| [`docs/todo-decisions.md`](docs/todo-decisions.md) | Décisions en attente et décisions prises, avec leur raison |
+| [`docs/test-scalar-checklist.md`](docs/test-scalar-checklist.md) | Procédure de test manuel dans Scalar |
+| [`docs/review-index.md`](docs/review-index.md) | Liste des revues, avec un lien vers chaque rapport |
+| [`docs/review-shop-schema.md`](docs/review-shop-schema.md) | Points à corriger dans le schéma Shop avant de l'utiliser |
 
 ## 📋 Sauvegarde de appsettings.Development.json
 ```

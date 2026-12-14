@@ -1,11 +1,11 @@
 # ⚖️ Décisions
 
 <!-- nav:start -->
-| 📋 [To-do](../todo.md) | 📍 **Décisions** | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📜 [Changelog](changelog.md) |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>50 faits</sub> |
+| 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📜 [Changelog](todo-changelog.md) | 📍 **Décisions** | 🧪 [Tests](test-scalar-checklist.md) | 🔍 [Reviews](review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
-<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
 Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois une décision prise : la déplacer dans [Prises](#prises) avec sa date, et mettre à jour la tâche liée dans le [todo](../todo.md).
@@ -16,19 +16,19 @@ Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois 
 
 | Sujet | Question | Proposition | Bloque |
 |---|---|---|---|
-| `1.1` **Routes supplémentaires** | Lesquelles seront utiles aux écrans du front ? | Images par article / modèle, exemplaires par modèle | Routes supplémentaires 🟠 |
+| `1.1` **Routes supplémentaires** | Lesquelles seront utiles aux écrans du front ? | Images par article / modèle, exemplaires par modèle | Ajouter les routes demandées par les écrans du front 🟠 |
 | `1.2` **Erreurs des validateurs d'entité** | Garder `422`, ou `400` comme les erreurs de format ? | — *(une ligne dans `ToStatusCode`)* | — |
 | `1.3` **Suppression d'un article / modèle encore utilisé** | `409` simple (actuel), ou message qui propose de le désactiver (`DisableAsync`) ? | — | — |
-| `1.4` **Déconnexion** | Révoquer les refresh tokens de tous les appareils, ou seulement de l'appareil courant ? | — | Déconnexion incomplète 🟠 |
+| `1.4` **Déconnexion** | Révoquer les refresh tokens de tous les appareils, ou seulement de l'appareil courant ? | — | Compléter la déconnexion 🟠 |
 | `1.5` **E-mail au client** (bon de livraison prêt) | Envoyer un vrai e-mail, ou le simuler ? | Faux service qui écrit le message dans les logs | Schéma Shop |
 
-Les décisions propres au schéma `Shop` (factures, paiements, FK de `AuditLogs`…) sont dans la [revue du schéma Shop](shop-schema-review.md).
+Les décisions propres au schéma `Shop` (factures, paiements, FK de `AuditLogs`…) sont dans la [revue du schéma Shop](review-shop-schema.md).
 
 <a id="prises"></a>
 
 ## 2. ✅ Prises
 
-Le détail de chaque mise en œuvre est dans le [changelog](changelog.md).
+Le détail de chaque mise en œuvre est dans le [changelog](todo-changelog.md).
 
 | Sujet | Décision | Raison |
 |---|---|---|

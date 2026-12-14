@@ -1,11 +1,11 @@
 # 🛒 Revue du schéma Shop (`init_Shop.sql`)
 
 <!-- nav:start -->
-| 📋 [To-do](../todo.md) | ⚖️ [Décisions](decisions.md) | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 📍 **Revue Shop** | 📜 [Changelog](changelog.md) |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>50 faits</sub> |
+| 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📜 [Changelog](todo-changelog.md) | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-scalar-checklist.md) | 📍 [**Reviews**](review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>9 tâches détaillées</sub> | <sub>50 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
-<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
 > [!NOTE]
@@ -13,7 +13,7 @@
 >
 > Après chaque correction du script : relancer `dotnet run Database/Diagrams/GenerateDiagrams.cs` et retirer de `Config.ImplicitRefs` les colonnes qui ont maintenant leur clé étrangère.
 >
-> Un point réglé est retiré d'ici et ajouté au [changelog](changelog.md).
+> Un point réglé est retiré d'ici et ajouté au [changelog](todo-changelog.md).
 
 ## 1. ⬜ À faire
 
