@@ -3,9 +3,9 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📍 **Décisions** | 🧪 [Tests Scalar](tests/scalar-checklist.md) | 🛒 [Revue Shop](shop-schema-review.md) | 📜 [Changelog](changelog.md) |
 |:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
+| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>50 faits</sub> |
 
-<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
 <!-- nav:end -->
 
 Les choix qui restent à faire, et ceux déjà faits avec leur raison. Une fois une décision prise : la déplacer dans [Prises](#prises) avec sa date, et mettre à jour la tâche liée dans le [todo](../todo.md).

@@ -29,10 +29,12 @@ Sections, in this order: `## 🔴 Maintenant`, `## 🟠 Ensuite`, `## 🟢 Plus 
 ### One task = one line
 
 ```markdown
-- [ ] **Short title in bold** — why it matters, in a few words · [détail](#d-slug)
+- **Short title in bold** — why it matters, in a few words · [détail](#d-slug)
 ```
 
-After `progress.sh --write` it becomes ``- [ ] `2.4` **Short title in bold** — …`` (see [Numbering](#numbering)).
+After `progress.sh --write` it becomes ``- `2.4` **Short title in bold** — …`` (see [Numbering](#numbering)).
+
+- No checkbox: a task is never ticked in `todo.md`, it leaves the file for the changelog when done (only the changelog and the Scalar checklist use `[x]`).
 
 - Title: the action (« Remettre `[Authorize]` sur le stock »), not the diagnosis.
 - At most one line in the list. Anything longer (diagnosis, options, files involved) goes under `## 📎 Détails` in a `### …` block preceded by `<a id="d-slug"></a>`, and the line links to it with `· [détail](#d-slug)`.
@@ -69,7 +71,8 @@ Read the 🔴 then 🟠 sections of `todo.md` and the pending decisions; run the
 Sections and items are numbered by the script (`number.awk`, run by `progress.sh --write`), never by hand:
 
 - `## 2. 🟠 Ensuite` — every H2 of the file, in order;
-- ``- [ ] `2.3` **Title**`` — top-level checkboxes, `section.item`;
+- ``- `2.3` **Title**`` — top-level bullets of `todo.md` before `<a id="details">` (tasks), `section.item`; bullets of the detail blocks are not numbered;
+- ``- [ ] `2.3` Case`` — top-level checkboxes in the other files (Scalar checklist, Shop review), `section.item`;
 - ``| `1.2` **Sujet** | …`` — table rows starting with a bold cell (decisions);
 - `### 2.3 Title` — a detail block of `todo.md` gets the number of the task that links to its `#d-slug` anchor.
 

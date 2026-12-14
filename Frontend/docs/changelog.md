@@ -5,7 +5,7 @@
 |:---:|:---:|:---:|:---:|
 | <sub>🔴 4 · 🟠 15 · 🟢 26 · ⚪ 2</sub> | <sub>1 faits</sub> | <sub>code, patterns, tests · 11/12</sub> | <sub>interface, états, accessibilité · 14/12</sub> |
 
-<sub>Compteurs calculés le 2026-12-14 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
 Ce qui a été fait, du plus récent au plus ancien. Le travail ouvert est dans le [todo](../todo.md).

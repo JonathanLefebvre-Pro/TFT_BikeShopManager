@@ -30,7 +30,7 @@ count_section() {
   awk -v icon="$1" '
     /^<a id="details">/ { exit }
     /^## / { inside = index($0, icon) > 0; next }
-    inside && /^- \[ \]/ { n++ }
+    inside && /^- / { n++ }
     END { print n + 0 }' "$TODO"
 }
 
@@ -86,7 +86,9 @@ for page in "${PAGES[@]}"; do
   file="${page%%|*}"
   # Number sections and items (not the changelog: new entries go on top and would shift every number).
   if [[ "$file" != "$CHANGELOG" ]]; then
-    awk -f "$(dirname "${BASH_SOURCE[0]}")/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+    # todo.md tasks are plain bullets, without checkbox: a finished task leaves the file for the changelog.
+    plain=0; [[ "$file" == "$TODO" ]] && plain=1
+    awk -v plain="$plain" -f "$(dirname "${BASH_SOURCE[0]}")/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
   fi
   nav="$(build_nav "$file")"
   awk -v nav="$nav" '

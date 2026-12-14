@@ -2,7 +2,7 @@
 # Computes the backlog counters from the files themselves (never maintained by hand)
 # and keeps the navigation menu identical in every backlog file.
 #   progress.sh          -> print the summary
-#   progress.sh --write  -> also number the sections and items of todo.md (see number.awk)
+#   progress.sh --write  -> also sort (see sort.awk) and number (see number.awk) the tasks of todo.md
 #                           and (re)write the menu between <!-- nav:start --> and <!-- nav:end -->
 #                           in every backlog file (inserted under the H1 title if the markers are missing)
 set -euo pipefail
@@ -27,19 +27,19 @@ NUMBERED=("$TODO")
 
 # --- Counters -------------------------------------------------------------
 
-# Open top-level tasks of todo.md, per priority section (## 🔴 / ## 🟠 / ## 🟢 / ## ⚪), stopping at the details section.
-count_section() {
+# Open tasks of todo.md per priority: the icon at the end of the task's title line (🔴 / 🟠 / 🟢 / ⚪),
+# stopping at the details section.
+count_priority() {
   awk -v icon="$1" '
     /^<a id="details">/ { exit }
-    /^## / { inside = index($0, icon) > 0; next }
-    inside && /^- \[ \]/ { n++ }
+    /^- / { line = $0; sub(/\\$/, "", line); if (substr(line, length(line) - length(icon) + 1) == icon) n++ }
     END { print n + 0 }' "$TODO"
 }
 
-red=$(count_section "🔴")
-orange=$(count_section "🟠")
-green=$(count_section "🟢")
-idea=$(count_section "⚪")
+red=$(count_priority "🔴")
+orange=$(count_priority "🟠")
+green=$(count_priority "🟢")
+idea=$(count_priority "⚪")
 done_count=$(grep -c '^- \[x\]' "$CHANGELOG" || true)
 today=$(date +%F)
 
@@ -71,7 +71,7 @@ build_nav() {
     sep+=":---:|"
     body+=" <sub>${SUBS[$i]}</sub> |"
   done
-  printf '%s\n%s\n%s\n\n<sub>Compteurs calculés le %s par `.claude/skills/todo/scripts/progress.sh`</sub>\n' \
+  printf '%s\n%s\n%s\n\n<sub>Compteurs calculés le %s · Utiliser la skill todo pour mettre à jour</sub>\n' \
     "$head" "$sep" "$body" "$today"
 }
 
@@ -84,6 +84,7 @@ is_numbered() {
 for page in "${PAGES[@]}"; do
   file="${page%%|*}"
   if is_numbered "$file"; then
+    awk -f "$(dirname "${BASH_SOURCE[0]}")/sort.awk" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
     awk -f "$(dirname "${BASH_SOURCE[0]}")/number.awk" "$file" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
   fi
   nav="$(build_nav "$file")"
