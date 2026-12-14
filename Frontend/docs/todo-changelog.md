@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📋 [To-do](../todo.md) | 📎 [Détails](todo-details.md) | 📍 **Changelog** | ⚖️ [Décisions](todo-decisions.md) | 🧪 [Tests](test-ui-checklist.md) | 🔍 [Reviews](review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 27 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>6 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 3 · 🟠 16 · 🟢 28 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -11,6 +11,10 @@
 Ce qui a été fait, du plus récent au plus ancien.
 
 ## 2026-12-14
+
+### 🐞 Bug
+
+- [x] **Session entièrement réinitialisée au logout** — `clearSession()` remet aussi `Role` et `AuthUserId` à `null` (`auth-service.ts`). Build, tests et navigateur non vérifiés.
 
 ### 🎨 Design et UX
 

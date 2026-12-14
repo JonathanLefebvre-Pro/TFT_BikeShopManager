@@ -3,7 +3,7 @@
 <!-- nav:start -->
 | 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-ui-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
 |:---:|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 15 · 🟢 27 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>6 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
+| <sub>🔴 3 · 🟠 16 · 🟢 28 · ⚪ 2</sub> | <sub>10 tâches détaillées</sub> | <sub>7 faits</sub> | <sub>0 en attente</sub> | <sub>0 / 0 cas vérifiés</sub> | <sub>2 revue(s)</sub> |
 
 <sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
@@ -21,7 +21,7 @@
 
 <a id="bug"></a>
 
-## 🐞 Bug · <small><small><small>🔴 4</small></small></small>
+## 🐞 Bug · <small><small><small>🔴 3 · 🟢 1</small></small></small>
 
 - **Réparer les pages d'édition Customers / Employees** · `#1.1` 🔴 · [détail #1.1](docs/todo-details.md#d-edit-pages) · 2026-12-11\
   URL littérale <samp>edit/:id</samp> en cas d'erreur, <samp>params.subscribe</samp> imbriqué, <samp>@defer</samp> utilisé comme loader
@@ -29,11 +29,11 @@
 - **Encoder la recherche Customers / Employees avec <samp>HttpParams</samp>** · `#1.2` 🔴 · 2026-12-11\
   <samp>keywords</samp> non encodé, envoie <samp>"null"</samp>
 
-- **Réinitialiser toute la session au logout** · `#1.3` 🔴 · 2026-12-11\
-  <samp>clearSession()</samp> laisse <samp>Role</samp> et <samp>AuthUserId</samp>
-
-- **Réparer la liste Customers** · `#1.4` 🔴 · 2026-12-11\
+- **Réparer la liste Customers** · `#1.3` 🔴 · 2026-12-11\
   <samp>pageSize = 3</samp>, pagination jamais désactivée aux bornes et affichée dès 1 page, recherche qui ne part pas avec Entrée (→ <samp>app-search-input</samp>, idem Employees)
+
+- **Ignorer un refresh en cours après le logout** · `#1.4` 🟢 · 2026-12-14\
+  Un <samp>refreshToken()</samp> qui répond après <samp>clearSession()</samp> remet le token, le rôle et l'id : l'utilisateur est reconnecté
 
 <a id="a11y"></a>
 
@@ -56,7 +56,7 @@
 
 <a id="design"></a>
 
-## 🎨 Design et UX · <small><small><small>🟠 6 · 🟢 11 · ⚪ 1</small></small></small>
+## 🎨 Design et UX · <small><small><small>🟠 7 · 🟢 11 · ⚪ 1</small></small></small>
 
 - **Créer <samp>app-list-state</samp>** · `#3.1` 🟠 · [détail #3.1](docs/todo-details.md#d-list-state) · 2026-12-14\
   États chargement, vide, aucun résultat, erreur + *Retry* ; une liste en cours de chargement affiche aujourd'hui un faux état vide
@@ -73,43 +73,46 @@
 - **Harmoniser les textes** · `#3.5` 🟠 · [détail #3.5](docs/todo-details.md#d-texts) · 2026-12-14\
   <samp> !</samp> en fin de message, titres et libellés incohérents
 
-- **Revoir la barre principale** · `#3.6` 🟠 · 2026-12-14\
-  Masquer Shop tant qu'il est vide, remplacer l'onglet Logout par un menu utilisateur (nom, rôle → *My profile*, *Log out*)
+- **Remplacer l'onglet Logout par un menu utilisateur** · `#3.6` 🟠 · 2026-12-14\
+  À droite de la barre : nom et rôle, liens *My profile* et *Log out* ; sortir *My Profile* des onglets d'Employees
 
-- **Distinguer la page 404 de « accès refusé »** · `#3.7` 🟢 · 2026-12-11\
+- **Revoir les onglets de la barre principale** · `#3.7` 🟠 · 2026-12-14\
+  Masquer Shop tant qu'il est vide, revoir l'ordre et le style des onglets
+
+- **Distinguer la page 404 de « accès refusé »** · `#3.8` 🟢 · 2026-12-11\
   La route <samp>\*\*</samp> mène à la même page
 
-- **Rendre les tableaux plus lisibles** · `#3.8` 🟢 · 2026-12-14\
+- **Rendre les tableaux plus lisibles** · `#3.9` 🟢 · 2026-12-14\
   Nombres à droite en <samp>tabular-nums</samp>, pagination <samp>Previous</samp> / <samp>Next</samp> + <samp>Page 2 of 5</samp>
 
-- **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.9` 🟢 · 2026-12-14\
+- **Regrouper le formulaire Customer en <samp>fieldset</samp>** · `#3.10` 🟢 · 2026-12-14\
   *Identity*, *Contact*, *Address*, *Preferences*, comme le formulaire Article
 
-- **Laisser le submit actif** · `#3.10` 🟢 · 2026-12-14\
+- **Laisser le submit actif** · `#3.11` 🟢 · 2026-12-14\
   Au clic, marquer les champs comme touchés et placer le focus sur le premier en erreur
 
-- **Confirmer *Cancel* quand le formulaire a été modifié** · `#3.11` 🟢 · 2026-12-14\
+- **Confirmer *Cancel* quand le formulaire a été modifié** · `#3.12` 🟢 · 2026-12-14\
   Réutiliser <samp>confirm-dialog</samp>
 
-- **Confirmer la désactivation ou proposer *Undo*** · `#3.12` 🟢 · 2026-12-14\
+- **Confirmer la désactivation ou proposer *Undo*** · `#3.13` 🟢 · 2026-12-14\
   Aujourd'hui immédiate, bouton rouge comme *Delete*
 
-- **Unifier les icônes enable / disable** · `#3.13` 🟢 · 2026-12-14\
+- **Unifier les icônes enable / disable** · `#3.14` 🟢 · 2026-12-14\
   <samp>matToggleOn/Off</samp> (Stock) contre <samp>matNoAccounts</samp> (Customers)
 
-- **Regrouper les référentiels Stock sous *Settings*** · `#3.14` 🟢 · 2026-12-14\
+- **Regrouper les référentiels Stock sous *Settings*** · `#3.15` 🟢 · 2026-12-14\
   Brands, Categories, Locations, VAT rates ; 7 onglets au même niveau aujourd'hui
 
-- **Écran d'accueil « Today »** · `#3.15` 🟢 · [détail #3.15](docs/todo-details.md#d-today) · 2026-12-14\
+- **Écran d'accueil « Today »** · `#3.16` 🟢 · [détail #3.16](docs/todo-details.md#d-today) · 2026-12-14\
   <samp>/main</samp> ouvre la liste Customers
 
-- **Ajouter <samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** · `#3.16` 🟢 · 2026-12-14\
+- **Ajouter <samp>autocomplete</samp> et <samp>inputmode="decimal"</samp>** · `#3.17` 🟢 · 2026-12-14\
   Sur les champs adaptés
 
-- **Ajouter un lien retour sur les pages d'ajout et d'édition** · `#3.17` 🟢 · 2026-12-14\
+- **Ajouter un lien retour sur les pages d'ajout et d'édition** · `#3.18` 🟢 · 2026-12-14\
   <samp>← Articles</samp>
 
-- **Filtrer à la frappe dans les listes Stock** · `#3.18` ⚪ · 2026-12-14\
+- **Filtrer à la frappe dans les listes Stock** · `#3.19` ⚪ · 2026-12-14\
   Filtrage côté client, croix dans le champ au lieu de *Search* / *Clear*
 
 <a id="tests"></a>
