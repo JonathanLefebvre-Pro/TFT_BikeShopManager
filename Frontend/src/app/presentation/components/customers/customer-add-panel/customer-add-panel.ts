@@ -11,6 +11,7 @@ import { vatNumberValidationSchema } from '@/app/presentation/forms/validations/
 import { addressValidationSchema, cityValidationSchema, countryValidationSchema, emailValidationSchema, firstnameValidationSchema, lastnameValidationSchema, phoneNumberValidationSchema, zipCodeValidationSchema } from '@/app/presentation/forms/validations/users/userValidationSchema';
 import { CustomerFormDtoMapper } from '@/app/presentation/mappers/customers/customer-form-dto-mapper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DEFAULT_ERROR_MESSAGE, getAlreadyExistsMessage, getSaveErrorMessage } from '@infrastructure/utilities/api-error-utility';
 
 @Component({
   imports: [FormTextInput, FormDateInput, FormCheckboxInput, FormRoot],
@@ -28,7 +29,7 @@ export class CustomerAddPanel {
 
   public onAddCustomerEvent = output<number>();
 
-  protected errorMessage: string = 'Something went wrong !';
+  protected readonly errorMessage = signal<string>(DEFAULT_ERROR_MESSAGE);
   protected readonly displayErrorMessage = signal<boolean>(false);
 
   constructor(public datepipe: DatePipe){}
@@ -71,6 +72,7 @@ export class CustomerAddPanel {
   {
     submission: {
       action: async (model) => {
+        this.displayErrorMessage.set(false);
         await this.customerService.addCustomer(
           this.customerFormDtoMapper.ToCustomerAddDto(model().value()))
           .pipe(takeUntilDestroyed(this.destroyRef))
@@ -82,6 +84,7 @@ export class CustomerAddPanel {
             },
             error: (error) => {
               console.error('Error : ', error);
+              this.errorMessage.set(getAlreadyExistsMessage(error, 'customer') ?? getSaveErrorMessage(error));
               this.displayErrorMessage.set(true);
             }
         });

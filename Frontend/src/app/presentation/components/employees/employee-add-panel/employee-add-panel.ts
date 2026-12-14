@@ -13,6 +13,7 @@ import { addressValidationSchema, cityValidationSchema, countryValidationSchema,
 import { hiredAtValidationSchema } from '@/app/presentation/forms/validations/employees/employeeValidationSchema';
 import { EmployeeFormDtoMapper } from '@/app/presentation/mappers/employees/employee-form-dto-mapper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DEFAULT_ERROR_MESSAGE, getAlreadyExistsMessage, getSaveErrorMessage } from '@infrastructure/utilities/api-error-utility';
 
 @Component({
   imports: [FormTextInput, FormDateInput, FormRoot, FormSelectInput],
@@ -31,7 +32,7 @@ export class EmployeeAddPanel {
   public onAddEmployeeEvent = output<number>();
   public roleSelectOptions = input.required<SelectOption<number>[]>();
 
-  protected errorMessage: string = 'Something went wrong !';
+  protected readonly errorMessage = signal<string>(DEFAULT_ERROR_MESSAGE);
   protected readonly displayErrorMessage = signal<boolean>(false);
 
   constructor(public datepipe: DatePipe){}
@@ -118,6 +119,7 @@ export class EmployeeAddPanel {
   {
     submission: {
       action: async (model) => {
+        this.displayErrorMessage.set(false);
         await this.employeeService.addEmployee(
           this.employeeFormDtoMapper.ToEmployeeAddDto(model().value()))
           .pipe(takeUntilDestroyed(this.destroyRef))
@@ -128,7 +130,8 @@ export class EmployeeAddPanel {
               this.routerService.navigate(['..', 'list'], { relativeTo: this.routeService });
             },
             error: (error) => {
-              console.log('Error : ', error);
+              console.error('Error : ', error);
+              this.errorMessage.set(getAlreadyExistsMessage(error, 'employee') ?? getSaveErrorMessage(error));
               this.displayErrorMessage.set(true);
             }
         });

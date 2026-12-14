@@ -19,7 +19,7 @@
     
     <app-form-select-input label="Role : " id="RoleId" [fieldState]="employeeForm.roleId()" [options]="roleSelectOptions()"/>
     
-    <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage }}</p>
+    <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
 
     <div class="form-group-submit">
         <input type="submit" value="Create" [disabled]="employeeForm().invalid()"/>
