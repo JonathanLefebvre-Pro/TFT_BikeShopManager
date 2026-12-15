@@ -1,0 +1,343 @@
+// Shared layout for list tables (thead + rows rendered by a child row component).
+//
+// Each table describes its columns per breakpoint (mobile first) in a `_xxx-columns.scss` file :
+//   $layout: (
+//       default: (columns: minmax(0, 1fr) dt.actions-width(2), hidden: (2, 3)),  // mobile
+//       md: (columns: ..., hidden: (3)),
+//       lg: (columns: ...),                                                       // all columns
+//   );
+// `columns` is the grid-template-columns value, `hidden` the numbers of the columns not shown
+// from this breakpoint up to the next one.
+//
+// Hidden information goes to the row details : a details field that repeats a column is marked
+// with its number (<div data-col="4">) and `details-columns` shows it only where that column
+// is hidden. The details never repeat what the row shows.
+//
+// Usage :
+//   table component : @use 'tables/data-table' as dt; @include dt.table('app-stock-brand-table-row', cols.$layout);
+//   row component   : @use 'tables/data-table' as dt; @include dt.row(cols.$layout);
+// Both must receive the same layout, so header and cells line up.
+// $host scopes the layout (e.g. ':host(.show-purchase-prices)' for a variant of the columns).
+
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:string';
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
+@use 'shared/messages' as msg;
+@use 'shared/buttons' as btn;
+
+// Width of an "Actions" column holding $count icon buttons.
+@function actions-width($count, $button-size: sz.$size-touch-target) {
+    @return calc(#{$count * $button-size} + #{($count - 1) * s.$space-2xs});
+}
+
+// Same, for screens from the `lg` breakpoint, where the icon buttons are smaller.
+@function actions-width-compact($count) {
+    @return actions-width($count, sz.$size-action-button);
+}
+
+@function -nth-selectors($numbers) {
+    $selectors: ();
+    @each $n in $numbers {
+        $selectors: list.append($selectors, string.unquote('> :nth-child(#{$n})'), $separator: comma);
+    }
+    @return $selectors;
+}
+
+// Grid columns and hidden cells of a `tr`, per breakpoint. Include it in a `tr` rule
+// to apply another layout (e.g. a variant of the columns).
+@mixin grid($layout) {
+    $steps: map.keys($layout);
+    $count: list.length($steps);
+
+    @for $i from 1 through $count {
+        $name: list.nth($steps, $i);
+        $step: map.get($layout, $name);
+        $next: null;
+        @if $i < $count {
+            $next: list.nth($steps, $i + 1);
+        }
+
+        @include bp.range($name, $next) {
+            grid-template-columns: map.get($step, columns);
+
+            @if map.has-key($step, hidden) {
+                #{-nth-selectors(map.get($step, hidden))} {
+                    display: none;
+                }
+            }
+        }
+    }
+}
+
+@mixin table($row-selector, $layout, $host: ':host') {
+    :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        margin-top: s.$space-md;
+        gap: s.$space-xl;
+    }
+
+    #{$row-selector}:nth-child(odd) {
+        background-color: c.$color-row-stripe;
+    }
+
+    #{$row-selector}:hover {
+        background-color: c.$color-row-hover;
+    }
+
+    table {
+        display: flex;
+        flex-direction: column;
+        background-color: c.$color-surface;
+        border: s.$border-width solid c.$color-border;
+        border-radius: s.$radius-lg;
+        overflow: hidden;
+
+        thead {
+            display: flex;
+            flex-direction: row;
+            padding: s.$space-xs;
+            background-color: c.$color-table-header;
+            color: c.$color-text-muted;
+            font-weight: t.$font-weight-semibold;
+
+            tr {
+                display: grid;
+                flex: 1;
+                gap: s.$space-xs;
+
+                @include bp.up(md) {
+                    gap: s.$space-md;
+                }
+
+                th {
+                    display: flex;
+                    justify-content: start;
+                }
+            }
+        }
+
+        tbody {
+            display: flex;
+            flex-direction: column;
+            padding: s.$space-2xs 0;
+
+            p {
+                display: flex;
+                justify-content: center;
+                margin: s.$space-md 0;
+            }
+        }
+
+        tfoot {
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            align-items: center;
+            padding: s.$space-xs 0;
+            gap: s.$space-md;
+            border-top: s.$border-width solid c.$color-border;
+        }
+    }
+
+    #{$host} table thead tr {
+        @include grid($layout);
+    }
+}
+
+@mixin row($layout, $host: ':host') {
+    :host {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+    }
+
+    tr {
+        display: grid;
+        gap: s.$space-xs;
+        padding: s.$space-2xs 0;
+        margin: 0 s.$space-xs;
+
+        @include bp.up(md) {
+            gap: s.$space-md;
+        }
+
+        th, td {
+            display: flex;
+            align-items: center;
+            justify-content: start;
+            word-break: break-word;
+        }
+
+        td.actionButtons {
+            flex-direction: row;
+            gap: s.$space-2xs;
+        }
+    }
+
+    #{$host} tr {
+        @include grid($layout);
+    }
+
+    @include action-buttons;
+}
+
+// Details fields that repeat a column of the row, marked with the column number : <div data-col="4">.
+// Each one is shown only at the breakpoints where its column is hidden (same layout as the row),
+// and a section of the details (see details-sections) left without any shown field is hidden.
+// $attribute : name of the attribute holding the number (e.g. 'data-col-purchase' for a variant of the
+// columns, whose numbers differ). $hide-when-empty : the details only repeat columns, so the panel is
+// hidden (and the row not clickable-looking) at the breakpoints where all the columns are shown.
+@mixin details-columns($layout, $host: ':host', $attribute: 'data-col', $hide-when-empty: false) {
+    $steps: map.keys($layout);
+    $count: list.length($steps);
+
+    @for $i from 1 through $count {
+        $name: list.nth($steps, $i);
+        $step: map.get($layout, $name);
+        $next: null;
+        @if $i < $count {
+            $next: list.nth($steps, $i + 1);
+        }
+        $hidden: ();
+        @if map.has-key($step, hidden) {
+            $hidden: map.get($step, hidden);
+        }
+
+        $shown-columns: '';
+        @each $n in $hidden {
+            $shown-columns: '#{$shown-columns}:not([#{$attribute}="#{$n}"])';
+        }
+
+        @include bp.range($name, $next) {
+            #{$host} .details [#{$attribute}]#{string.unquote($shown-columns)} {
+                display: none;
+            }
+
+            // A section (see details-sections) whose fields are all hidden is hidden too.
+            #{$host} .details section:not(:has(dl > div:not([#{$attribute}]#{string.unquote($shown-columns)}))) {
+                display: none;
+            }
+
+            @if $hide-when-empty and list.length($hidden) == 0 {
+                #{$host} .details {
+                    display: none;
+                }
+
+                #{$host} tr {
+                    cursor: default;
+                }
+            }
+        }
+    }
+}
+
+// Panel opened under a row. Its content is laid out by details-sections.
+@mixin row-details {
+    .details {
+        background-color: c.$color-surface-alt;
+        border-top: s.$border-width solid c.$color-border;
+        padding: s.$space-md;
+
+    }
+}
+
+// Details laid out as a table : sections side by side (columns), each one a list of
+// "label | value" lines.
+//   <div class="details">
+//       <section>
+//           <h4>Contact</h4>
+//           <dl>
+//               <div data-col="4"><dt>Email</dt><dd>...</dd></div>
+//           </dl>
+//       </section>
+//   </div>
+// The sections wrap to the next line when the panel is too narrow ($section-min-width).
+@mixin details-sections($section-min-width: 16rem) {
+    .details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, $section-min-width), 1fr));
+        gap: s.$space-md s.$space-lg;
+        align-items: start;
+
+        section {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background-color: c.$color-surface;
+            border: s.$border-width solid c.$color-border;
+            border-radius: s.$radius-md;
+            overflow: hidden;
+        }
+
+        h4 {
+            margin: 0;
+            padding: s.$space-xs s.$space-sm;
+            background-color: c.$color-table-header;
+            color: c.$color-text-muted;
+            font-size: t.$text-sm;
+            font-weight: t.$font-weight-semibold;
+        }
+
+        dl {
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+
+            > div {
+                display: grid;
+                grid-template-columns: minmax(7rem, 2fr) minmax(0, 3fr);
+                gap: s.$space-sm;
+                align-items: center;
+                padding: s.$space-xs s.$space-sm;
+                border-top: s.$border-width solid c.$color-border;
+            }
+        }
+
+        dt {
+            font-size: t.$text-sm;
+            font-weight: t.$font-weight-medium;
+        }
+
+        dd {
+            margin: 0;
+            word-break: break-word;
+            @include msg.hint; // status badges keep their own colors
+        }
+    }
+}
+
+@mixin action-buttons {
+    // Square icon buttons.
+    .edit, .delete, .disable, .enable {
+        @include btn.shape;
+        width: sz.$size-touch-target;
+        height: sz.$size-touch-target;
+        min-height: 0;
+        padding: 0;
+
+        @include bp.up(lg) {
+            width: sz.$size-action-button;
+            height: sz.$size-action-button;
+            min-height: 0;
+        }
+    }
+
+    .edit {
+        @include btn.filled-colors;
+    }
+
+    .delete, .disable {
+        @include btn.filled-colors(c.$color-danger, c.$color-danger-hover);
+    }
+
+    .enable {
+        @include btn.filled-colors(c.$color-success, c.$color-success-hover);
+    }
+}

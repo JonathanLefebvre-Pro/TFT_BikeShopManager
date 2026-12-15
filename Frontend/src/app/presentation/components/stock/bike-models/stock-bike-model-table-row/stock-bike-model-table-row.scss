@@ -1,0 +1,36 @@
+@use 'tables/data-table' as dt;
+@use 'features/account-status' as account;
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use '../stock-bike-models-columns' as cols;
+
+@include dt.row(cols.$layout, ':host(:not(.show-purchase-prices))');
+@include dt.row-details;
+@include dt.details-sections;
+@include dt.details-columns(cols.$layout, ':host(:not(.show-purchase-prices))');
+@include dt.details-columns(cols.$layout-with-purchase, ':host(.show-purchase-prices)', 'data-col-purchase');
+
+:host(.show-purchase-prices) tr {
+    @include dt.grid(cols.$layout-with-purchase);
+}
+
+tr {
+    cursor: pointer;
+
+    &.inactive td {
+        color: c.$color-text-soft;
+    }
+
+    td.purchase {
+        color: c.$color-text-muted;
+    }
+}
+
+.details app-stock-image-gallery {
+    grid-column: 1 / -1;
+    margin-top: s.$space-xs;
+}
+
+.status {
+    @include account.badge;
+}

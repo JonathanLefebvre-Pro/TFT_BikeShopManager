@@ -5,7 +5,7 @@ namespace BikeShopManager.AppCore.Test;
 
 /// <summary>
 /// In-memory fake of <see cref="IUserRepository"/>.
-/// Only GetUserByMail and CreateUser are implemented : the other methods throw,
+/// Only GetUserByMail, CreateUser and UpdateUser are implemented : the other methods throw,
 /// so an unexpected call makes the test fail loudly.
 /// </summary>
 internal sealed class FakeUserRepository : IUserRepository
@@ -51,8 +51,14 @@ internal sealed class FakeUserRepository : IUserRepository
     public Task<User?> GetUserById(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
-    public Task<bool> UpdateUser(int id, User user, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    /// <summary>(UserId, User) pairs updated through UpdateUser.</summary>
+    public List<(int UserId, User User)> UpdatedUsers { get; } = [];
+
+    public Task<bool> UpdateUser(int id, User user, CancellationToken cancellationToken)
+    {
+        UpdatedUsers.Add((id, user));
+        return Task.FromResult(true);
+    }
 
     public Task<bool> IsUserExist(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();

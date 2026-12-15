@@ -1,0 +1,30 @@
+<form method="post" class="form-panel" [formRoot]="categoryForm">
+  <app-form-text-input label="Name : " id="Name" [field]="categoryForm.name" [fieldState]="categoryForm.name()" />
+  <app-form-select-input
+    label="Domain : "
+    id="Domain"
+    [fieldState]="categoryForm.domain()"
+    [options]="domainOptions"
+    [emptyOption]="emptyDomainOption"
+  />
+  <app-form-select-input
+    label="Parent category : "
+    id="ParentCategory"
+    [fieldState]="categoryForm.parentCategoryId()"
+    [options]="parentOptions()"
+    [emptyOption]="emptyParentOption"
+  />
+  <app-form-text-input
+    label="Description : "
+    id="Description"
+    [field]="categoryForm.description"
+    [fieldState]="categoryForm.description()"
+  />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Add" [disabled]="categoryForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

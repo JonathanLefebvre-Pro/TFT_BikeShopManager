@@ -1,0 +1,7 @@
+<h1>Add Category</h1>
+
+<app-stock-category-add-panel
+  [categories]="categories()"
+  (onAddStockCategoryEvent)="handleAddStockCategory($event)"
+  (onCancelAddStockCategoryEvent)="handleCancelAddStockCategory()"
+/>

@@ -1,0 +1,54 @@
+<div class="title">
+  <h1>Articles</h1>
+  @if (permissions.canWrite()) {
+    <a class="add-button" [routerLink]="['add']">+ Add</a>
+  }
+</div>
+
+<app-search-input
+  placeholder="Article name or EAN"
+  (onSearchEvent)="handleSearchStockArticles($event)"
+  (onClearSearchEvent)="handleClearSearchStockArticles()"
+/>
+
+<div class="toolbar">
+  <button type="button" class="toggle-purchase" (click)="displaySettings.toggleShowPurchasePrices()">
+    @if (displaySettings.showPurchasePrices()) {
+      <ng-icon name="matVisibilityOff" /> Hide purchase prices
+    } @else {
+      <ng-icon name="matVisibility" /> Show purchase prices
+    }
+  </button>
+</div>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-articles-table
+  [articles]="pagedArticles()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  [brandNames]="brandNames()"
+  [categoryPaths]="categoryPaths()"
+  [vatRates]="vatRates()"
+  [showPurchasePrices]="displaySettings.showPurchasePrices()"
+  [images]="imagesByArticle()"
+  (onStockImagesChangedEvent)="handleStockImagesChanged()"
+  (onEditStockArticleEvent)="handleEditStockArticle($event)"
+  (onDeleteStockArticleEvent)="handleDeleteStockArticle($event)"
+  (onEnableStockArticleEvent)="handleEnableStockArticle($event)"
+  (onDisableStockArticleEvent)="handleDisableStockArticle($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="articleToDelete() !== null"
+  title="Delete article"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockArticle()"
+  (onCancelEvent)="handleCancelDeleteStockArticle()"
+/>

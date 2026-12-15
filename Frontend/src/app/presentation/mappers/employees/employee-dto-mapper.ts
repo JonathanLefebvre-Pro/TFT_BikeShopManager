@@ -1,7 +1,7 @@
 import { EmployeeReturnDto } from '@/app/appCore/dtos/employees/employeeReturnDto';
-import { Employee } from '@/app/domain/employee';
-import { Role } from '@/app/domain/role';
-import { User } from '@/app/domain/user';
+import { Employee } from '@/app/domain/Employees/employee';
+import { Role } from '@/app/domain/Roles/role';
+import { User } from '@/app/domain/Shared/user';
 import { Service } from '@angular/core';
 
 @Service()

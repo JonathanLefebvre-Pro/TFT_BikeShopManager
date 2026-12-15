@@ -1,0 +1,17 @@
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+
+:host {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    justify-content: center;
+    align-items: center;
+    padding: s.$space-md;
+}
+
+.title {
+    margin-bottom: s.$space-md;
+    font-weight: t.$font-weight-bold;
+    font-size: t.$text-xl;
+}

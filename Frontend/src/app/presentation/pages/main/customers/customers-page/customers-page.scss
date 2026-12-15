@@ -1,0 +1,3 @@
+@use 'layout/sub-nav' as sn;
+
+@include sn.sub-nav('.customers-content');

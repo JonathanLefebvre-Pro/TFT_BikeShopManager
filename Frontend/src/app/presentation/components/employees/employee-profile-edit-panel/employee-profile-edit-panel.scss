@@ -1,0 +1,50 @@
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'shared/messages' as msg;
+@use 'shared/profile-card' as card;
+
+:host {
+    display: block;
+}
+
+.card {
+    @include card.card;
+}
+
+h2 {
+    @include card.title;
+}
+
+.hint {
+    @include msg.hint;
+}
+
+.password-form {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-xs;
+    max-width: sz.$size-form-max;
+    margin-top: s.$space-xs;
+}
+
+.form-group-submit {
+    display: flex;
+    flex-direction: row;
+    gap: s.$space-xs;
+
+    input {
+        flex: 1;
+    }
+}
+
+.error-message {
+    @include msg.error-message($toggleable: true);
+}
+
+.success-message {
+    color: c.$color-success;
+    font-size: t.$text-sm;
+    font-weight: t.$font-weight-medium;
+}

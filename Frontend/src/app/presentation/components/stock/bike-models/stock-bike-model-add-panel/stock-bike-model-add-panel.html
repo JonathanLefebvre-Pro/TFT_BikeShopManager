@@ -1,0 +1,15 @@
+<form method="post" class="form-panel" [formRoot]="bikeModelForm">
+  <app-stock-bike-model-form-fields
+    [form]="bikeModelForm"
+    [brands]="brands()"
+    [categories]="categories()"
+    [vatRates]="vatRates()"
+  />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Add" [disabled]="bikeModelForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

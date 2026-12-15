@@ -26,30 +26,38 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
         CancellationToken cancellationToken
     )
     {
-        //Check if user already exist or not
-        //If the user exist -> check values with the values inputed by the user
-        //  if ok -> use the existing user
-        //  if nok -> create a new user
+        //Check if a user already uses this email
+        //If yes -> compare its identity with the one inputed by the user
+        //  same identity      -> reuse the existing user (unless already a customer)
+        //  different identity -> the email belongs to someone else : conflict
         //If not -> create a new user
-        ExistingUser? existingUser = await _userRepository.GetUserByMail(command.User.Email!, cancellationToken);
+        ExistingUser? existingUser = await _userRepository.GetUserByMail(
+            command.User.Email!,
+            cancellationToken
+        );
 
-        int userRowId = 0;
-        bool isSameIdentity = false;
+        int userRowId;
         if (existingUser is not null)
         {
             //Check if fields (email, FirstName, LastName and Birthdate) are the same between the existing user and the new one
-            isSameIdentity = UsersExtension.IsSameIdentity(existingUser, command.User);
+            if (!UsersExtension.IsSameIdentity(existingUser, command.User))
+                return Result<int>.Failure(UserError.AlreadyExists);
 
-            if (isSameIdentity)
-                userRowId = existingUser.Id;
+            userRowId = existingUser.Id;
+            Customer? customer = await _customerRepository.GetCustomerByUserId(
+                userRowId,
+                cancellationToken
+            );
+            //If customer already exists, return failure to avoid UNIQUE constraint error
+            if (customer is not null)
+                return Result<int>.Failure(CustomerError.AlreadyExists);
         }
-
-        if (!isSameIdentity)
+        else
         {
             //Insert user data in User table and recover row id
             try
             {
-                //Avoid crash if query failed (I.E : user with same email already exist !)
+                //Unexpected SQL failure (or two simultaneous inserts with the same email)
                 userRowId = await _userRepository.CreateUser(command.User, cancellationToken);
                 if (userRowId is 0)
                     return Result<int>.Failure(UserError.NotInserted);

@@ -1,5 +1,6 @@
 <div class="formDateInput-{{id()}}">
     <label [for]="id()">{{label()}}</label>
+    <span class="required-mark" aria-hidden="true">{{ fieldState().required() ? '*' : '' }}</span>
     <input type="date" [id]="id()" [formField]="field()"/>
 </div>
 @if (fieldState().invalid() && fieldState().touched()) {

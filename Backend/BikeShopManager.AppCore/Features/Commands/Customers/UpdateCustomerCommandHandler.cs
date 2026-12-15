@@ -2,6 +2,7 @@ using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
+using BikeShopManager.Domain.Entities;
 
 namespace BikeShopManager.AppCore.Features.Commands.Customers;
 
@@ -30,10 +31,25 @@ public class UpdateCustomerCommandHandler : ICommandHandlerAsync<UpdateCustomerC
         if (userId is 0)
             return Result.Failure(CustomerError.NotFound);
 
+        //Check that the new email is not used by another user
+        if (command.User.Email is not null)
+        {
+            ExistingUser? existingUser = await _userRepository.GetUserByMail(
+                command.User.Email,
+                cancellationToken
+            );
+            if (existingUser is not null && existingUser.Id != userId)
+                return Result.Failure(UserError.AlreadyExists);
+        }
+
         //Update the user row
         try
         {
-            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User, cancellationToken);
+            bool isUserUpdated = await _userRepository.UpdateUser(
+                userId,
+                command.User,
+                cancellationToken
+            );
             if (!isUserUpdated)
                 return Result.Failure(UserError.NotUpdated);
         }

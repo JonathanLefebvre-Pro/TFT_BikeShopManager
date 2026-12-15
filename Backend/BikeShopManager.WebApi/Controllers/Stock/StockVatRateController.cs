@@ -6,6 +6,7 @@ using BikeShopManager.WebApi.Controllers.Stock.Abstraction;
 using BikeShopManager.WebApi.Dtos.Stock;
 using BikeShopManager.WebApi.ScalarAttributes;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BikeShopManager.WebApi.Controllers.Stock
@@ -24,6 +25,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock
 
         [Route("AddAsync")]
         [HttpPost]
+        [Authorize(Roles = ("Admin, Manager, Seller"))]
         public async Task<IActionResult> AddAsync(
             [FromBody] StockVatRateAddDto dto,
             [FromServices] IValidator<StockVatRateAddDto> validator,
@@ -41,6 +43,7 @@ namespace BikeShopManager.WebApi.Controllers.Stock
 
         [Route("UpdateAsync/{id}")]
         [HttpPut]
+        [Authorize(Roles = ("Admin, Manager, Seller"))]
         public async Task<IActionResult> UpdateAsync(
             int id,
             [FromBody] StockVatRateUpdateDto dto,

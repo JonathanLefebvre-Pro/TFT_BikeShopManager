@@ -1,0 +1,42 @@
+@use 'layout/stock-list-page';
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'features/stock-bike-unit-status' as status;
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: s.$space-md;
+    margin-top: s.$space-md;
+}
+
+.status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: s.$space-2xs;
+
+    button {
+        border: s.$border-width solid c.$color-border-control;
+        border-radius: s.$radius-pill;
+        background-color: c.$color-surface;
+        color: c.$color-text;
+
+        &:hover {
+            background-color: c.$color-primary-tint;
+        }
+
+        &.active {
+            border-color: transparent;
+            @include status.colors;
+        }
+    }
+}
+
+.location-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: s.$space-xs;
+}

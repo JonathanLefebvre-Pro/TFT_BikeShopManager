@@ -1,0 +1,38 @@
+<div class="title">
+  <h1>Categories</h1>
+  @if (permissions.canWrite()) {
+    <a class="add-button" [routerLink]="['add']">+ Add</a>
+  }
+</div>
+
+<app-search-input
+  placeholder="Category name"
+  (onSearchEvent)="handleSearchStockCategories($event)"
+  (onClearSearchEvent)="handleClearSearchStockCategories()"
+/>
+
+@if (displayErrorMessage()) {
+  <p class="error-message">{{ errorMessage() }}</p>
+}
+
+<app-stock-categories-table
+  [categories]="pagedCategories()"
+  [currentPageNumber]="pageNumber()"
+  [maxPagesNumber]="totalPages()"
+  [categoryPaths]="categoryPaths()"
+  [childrenCounts]="childrenCounts()"
+  (onEditStockCategoryEvent)="handleEditStockCategory($event)"
+  (onDeleteStockCategoryEvent)="handleDeleteStockCategory($event)"
+  (onNextPageEvent)="handleNextPage()"
+  (onPreviousPageEvent)="handlePreviousPage()"
+/>
+
+<app-confirm-dialog
+  [isOpen]="categoryToDelete() !== null"
+  title="Delete category"
+  [message]="deleteMessage()"
+  confirmLabel="Delete"
+  [danger]="true"
+  (onConfirmEvent)="handleConfirmDeleteStockCategory()"
+  (onCancelEvent)="handleCancelDeleteStockCategory()"
+/>

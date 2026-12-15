@@ -1,0 +1,13 @@
+<h1>Edit VAT rate</h1>
+
+@if (editedVatRate(); as vatRate) {
+  <app-stock-vat-rate-edit-panel
+    [vatRate]="vatRate"
+    (onUpdateStockVatRateEvent)="handleUpdateStockVatRate($event)"
+    (onCancelUpdateStockVatRateEvent)="handleCancelUpdateStockVatRate()"
+  />
+} @else if (loadingError()) {
+  <p>This VAT rate could not be loaded !</p>
+} @else {
+  <p>VAT rate details are loading !</p>
+}

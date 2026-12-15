@@ -1,0 +1,41 @@
+<tr (click)="handleToggleDetails()">
+  <th scope="row">{{ bikeUnit().serialNumber }}</th>
+  <td>{{ bikeModelLabel() | emptyStringPlaceholder }}</td>
+  <td>{{ brandName() | emptyStringPlaceholder }}</td>
+  <td>{{ locationName() | emptyStringPlaceholder }}</td>
+  <td><span class="status" [attr.data-status]="bikeUnit().status">{{ statusLabel() }}</span></td>
+  <td class="actionButtons">
+    <button
+      type="button"
+      class="edit"
+      [disabled]="permissions.writeDeniedReason() !== null || isSold()"
+      [title]="permissions.writeDeniedReason() ?? (isSold() ? 'A sold bike unit cannot be edited' : 'Edit')"
+      (click)="handleEditStockBikeUnit($event)"
+    >
+      <ng-icon name="matEdit" />
+    </button>
+    <button
+      type="button"
+      class="delete"
+      [disabled]="permissions.deleteDeniedReason() !== null || deleteDisabledReason() !== null"
+      [title]="permissions.deleteDeniedReason() ?? deleteDisabledReason() ?? 'Delete'"
+      (click)="handleDeleteStockBikeUnit($event)"
+    >
+      <ng-icon name="matDelete" />
+    </button>
+  </td>
+</tr>
+@if (displayDetails()) {
+  <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
+  <div class="details">
+    <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+    <section>
+      <h4>Bike unit</h4>
+      <dl>
+        <div data-col="2"><dt>Bike model</dt><dd>{{ bikeModelLabel() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="3"><dt>Brand</dt><dd>{{ brandName() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="4"><dt>Location</dt><dd>{{ locationName() | emptyStringPlaceholder }}</dd></div>
+      </dl>
+    </section>
+  </div>
+}

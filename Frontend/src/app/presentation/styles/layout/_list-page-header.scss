@@ -1,0 +1,23 @@
+// Header of a list page : title + "+ Add" link (Stock, Customers, Employees).
+// Usage : @use 'layout/list-page-header';
+
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
+@use 'shared/buttons' as btn;
+
+.title {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: s.$space-xs;
+}
+
+.add-button {
+    @include btn.filled(c.$color-success, c.$color-success-hover);
+
+    &:hover {
+        color: c.$color-text-inverse;
+    }
+}

@@ -1,0 +1,30 @@
+<form method="post" class="form-panel" [formRoot]="bikeUnitForm">
+  <app-form-select-input
+    label="Bike model : "
+    id="BikeModel"
+    [fieldState]="bikeUnitForm.bikeModelId()"
+    [options]="bikeModelOptions()"
+    [emptyOption]="emptyBikeModelOption"
+  />
+  <app-form-text-input
+    label="Serial number : "
+    id="SerialNumber"
+    [field]="bikeUnitForm.serialNumber"
+    [fieldState]="bikeUnitForm.serialNumber()"
+  />
+  <app-form-select-input
+    label="Location : "
+    id="Location"
+    [fieldState]="bikeUnitForm.locationId()"
+    [options]="locationOptions()"
+    [emptyOption]="emptyLocationOption"
+  />
+  <app-form-select-input label="Status : " id="Status" [fieldState]="bikeUnitForm.status()" [options]="statusOptions" />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Add" [disabled]="bikeUnitForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

@@ -1,5 +1,5 @@
 import { LoginFormData } from '@/app/presentation/forms/models/auth/loginFormData';
-import { loginValidationSchema, passwordValidationSchema } from '@/app/presentation/forms/validations/loginValidationSchema';
+import { loginValidationSchema, passwordValidationSchema } from '@/app/presentation/forms/validations/auth/loginValidationSchema';
 import { Component, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { FormRoot, FormField, form, apply } from '@angular/forms/signals';

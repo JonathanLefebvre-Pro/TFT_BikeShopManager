@@ -1,0 +1,24 @@
+<section class="card" aria-labelledby="profile-security-title">
+  <h2 id="profile-security-title">Security</h2>
+  <p class="hint">Change the password used to sign in to your account.</p>
+
+  <form method="post" class="password-form" [formRoot]="passwordForm">
+    <app-form-text-input label="Current password" id="CurrentPassword" type="password" [field]="passwordForm.currentPassword" [fieldState]="passwordForm.currentPassword()"/>
+    <app-form-text-input label="New password" id="NewPassword" type="password" [field]="passwordForm.newPassword" [fieldState]="passwordForm.newPassword()"/>
+    <app-form-text-input label="Confirm new password" id="ConfirmPassword" type="password" [field]="passwordForm.confirmPassword" [fieldState]="passwordForm.confirmPassword()"/>
+
+    <div aria-live="polite">
+      @if (errorMessage(); as message) {
+        <p class="error-message active">{{ message }}</p>
+      }
+      @if (displaySuccessMessage()) {
+        <p class="success-message">Your password has been updated.</p>
+      }
+    </div>
+
+    <div class="form-group-submit">
+      <input type="submit" [value]="isSubmitting() ? 'Saving...' : 'Save'" [disabled]="passwordForm().invalid() || isSubmitting()"/>
+      <input type="button" value="Clear" [disabled]="isSubmitting()" (click)="handleClear($event)"/>
+    </div>
+  </form>
+</section>

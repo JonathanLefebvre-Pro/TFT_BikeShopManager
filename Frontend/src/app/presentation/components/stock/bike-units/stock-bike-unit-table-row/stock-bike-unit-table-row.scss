@@ -1,0 +1,21 @@
+@use 'tables/data-table' as dt;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use '../stock-bike-units-columns' as cols;
+@use 'features/stock-bike-unit-status' as status;
+
+@include dt.row(cols.$layout);
+@include dt.row-details;
+@include dt.details-sections;
+@include dt.details-columns(cols.$layout, $hide-when-empty: true);
+
+tr {
+    cursor: pointer;
+}
+
+.status {
+    padding: s.$space-2xs s.$space-xs;
+    border-radius: s.$radius-pill;
+    font-size: t.$text-sm;
+    @include status.colors;
+}

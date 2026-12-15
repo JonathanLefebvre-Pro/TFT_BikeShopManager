@@ -1,0 +1,8 @@
+@use 'tables/data-table' as dt;
+@use '../stock-articles-columns' as cols;
+
+@include dt.table('app-stock-article-table-row', cols.$layout, ':host(:not(.show-purchase-prices))');
+
+:host(.show-purchase-prices) table thead tr {
+    @include dt.grid(cols.$layout-with-purchase);
+}

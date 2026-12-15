@@ -1,0 +1,10 @@
+<form method="post" class="form-panel" [formRoot]="locationForm">
+  <app-form-text-input label="Name : " id="Name" [field]="locationForm.name" [fieldState]="locationForm.name()" />
+
+  <p class="error-message" [class.active]="displayErrorMessage()">{{ errorMessage() }}</p>
+
+  <div class="form-group-submit">
+    <input type="submit" value="Add" [disabled]="locationForm().invalid()" />
+    <input type="button" value="Cancel" (click)="handleCancel($event)" />
+  </div>
+</form>

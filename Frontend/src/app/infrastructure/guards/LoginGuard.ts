@@ -1,4 +1,4 @@
-import { AuthService } from "@/app/infrastructure/services/auth-service";
+import { AuthService } from "@/app/infrastructure/services/auth/auth-service";
 import { inject } from "@angular/core";
 import { CanActivateFn, Router } from "@angular/router";
 
