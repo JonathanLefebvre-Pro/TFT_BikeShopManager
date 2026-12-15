@@ -1,0 +1,23 @@
+// Cards of the profile page (header, information cards, security card, loading placeholders).
+// Usage : @use 'shared/profile-card' as card;  .card { @include card.card; }  h2 { @include card.title; }
+
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+
+@mixin card {
+    display: flex;
+    flex-direction: column;
+    gap: s.$space-xs;
+    padding: s.$space-md s.$space-lg;
+    background-color: c.$color-surface;
+    border: s.$border-width solid c.$color-border;
+    border-radius: s.$radius-lg;
+}
+
+@mixin title {
+    font-size: t.$text-lg;
+    font-weight: t.$font-weight-bold;
+    line-height: t.$line-height-heading;
+    color: c.$color-text;
+}

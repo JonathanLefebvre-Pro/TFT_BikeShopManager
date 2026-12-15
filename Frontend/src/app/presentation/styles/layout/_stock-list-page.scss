@@ -1,0 +1,25 @@
+// Stock list page : shared header (title + "Add" link), error message and toolbar.
+// Usage : @use 'layout/stock-list-page';
+
+@use 'tokens/spacing' as s;
+@use 'shared/messages' as msg;
+@use 'layout/list-page-header';
+@use 'shared/buttons' as btn;
+
+.error-message {
+    @include msg.error-message;
+    margin-top: s.$space-md;
+}
+
+// "Hide / Show purchase prices" button above the Articles and Bike models tables.
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: s.$space-xs;
+    margin-top: s.$space-md;
+}
+
+.toggle-purchase {
+    @include btn.outlined;
+}

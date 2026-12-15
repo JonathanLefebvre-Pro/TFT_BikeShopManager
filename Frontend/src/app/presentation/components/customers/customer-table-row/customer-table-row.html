@@ -1,9 +1,8 @@
 <tr (click)="handleDisplayDetails()">
-    <th scope="row">{{customer().id}}</th>
-    <td>{{customer().user.firstName | emptyStringPlaceholder}}</td>
+    <th scope="row">{{customer().user.firstName | emptyStringPlaceholder}}</th>
     <td>{{customer().user.lastName | emptyStringPlaceholder}}</td>
     <td>{{customer().user.email | emptyStringPlaceholder}}</td>
-    <td><input type="checkbox" disabled [checked]="customer().isActive"/></td>
+    <td><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></td>
 
     <td class="actionButtons">
         <div>
@@ -12,7 +11,8 @@
                 <button 
                 type="button" 
                 class="disable" 
-                [disabled]="isEditModeEnabled()" 
+                [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null" 
+                [title]="permissions.writeDeniedReason() ?? 'Disable'" 
                 (click)="handleDisableCustomer($event)">
                     <ng-icon name="matNoAccounts" />
                 </button>
@@ -20,7 +20,8 @@
                 <button 
                 type="button" 
                 class="enable" 
-                [disabled]="isEditModeEnabled()" 
+                [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null" 
+                [title]="permissions.writeDeniedReason() ?? 'Enable'" 
                 (click)="handleEnableCustomer($event)">
                     <ng-icon name="matAccountCircle" />
                 </button>
@@ -29,7 +30,8 @@
 
         <div>
             <button type="button" class="edit" 
-            [disabled]="isEditModeEnabled() || !customer().isActive" 
+            [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null || !customer().isActive" 
+            [title]="permissions.writeDeniedReason() ?? (customer().isActive ? 'Edit' : 'Enable the customer before editing it')" 
             (click)="handleEditCustomer($event)">
                 <ng-icon name="matEdit" />
             </button>
@@ -38,43 +40,31 @@
 </tr>
 @if(displayDetails()) {
     <div class="details">
-        <label>Phone Number : 
-            <span>
-                {{customer().user.phoneNumber | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Address : 
-            <span>
-                {{customer().user.address | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>City : 
-            <span>
-                {{customer().user.city | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Zip Code : 
-            <span>
-                {{customer().user.zipCode | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Country :
-            <span>    
-                {{customer().user.country | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Birthdate :
-            <span>    
-                {{customer().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Allow Marketing : 
-            <input type="checkbox" disabled [checked]="customer().user.allowMarketing"/>
-        </label>
-        <label>VAT Number : 
-            <span>
-                {{customer().vatNumber | emptyStringPlaceholder}}
-            </span>
-        </label>
+        <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+        <section>
+            <h4>Account</h4>
+            <dl>
+                <div data-col="4"><dt>Status</dt><dd><span class="status" [attr.data-status]="customer().isActive ? 'active' : 'inactive'">{{ customer().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
+                <div><dt>VAT Number</dt><dd>{{customer().vatNumber | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Birthdate</dt><dd>{{customer().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Marketing</dt><dd><span class="status" [attr.data-status]="customer().user.allowMarketing ? 'active' : 'inactive'">{{ customer().user.allowMarketing ? 'Accepted' : 'Declined' }}</span></dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Contact</h4>
+            <dl>
+                <div data-col="3"><dt>Email</dt><dd>{{customer().user.email | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Phone Number</dt><dd>{{customer().user.phoneNumber | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Address</h4>
+            <dl>
+                <div><dt>Address</dt><dd>{{customer().user.address | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Zip Code</dt><dd>{{customer().user.zipCode | emptyStringPlaceholder}}</dd></div>
+                <div><dt>City</dt><dd>{{customer().user.city | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Country</dt><dd>{{customer().user.country | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
     </div>
 }

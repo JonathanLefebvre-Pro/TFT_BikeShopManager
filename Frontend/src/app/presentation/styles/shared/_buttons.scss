@@ -1,0 +1,66 @@
+// Flat buttons. Also used for links that look like buttons.
+// Usage : @use 'shared/buttons' as btn;
+//   .save   { @include btn.filled; }                                       // primary
+//   .delete { @include btn.filled(c.$color-danger, c.$color-danger-hover); }
+//   .cancel { @include btn.outlined; }
+// To share the shape between several variants (smaller CSS), include `shape` once on a
+// selector list, then `filled-colors` on each variant.
+// Every <button> and <input type="submit|button|reset"> already gets these styles (styles.scss) :
+// include a mixin only to change the variant.
+
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+
+// Shape, spacing and disabled state, without colors.
+@mixin shape {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: s.$space-2xs;
+    min-height: sz.$size-touch-target;
+    padding: 0 s.$space-md;
+    border: s.$border-width solid transparent;
+    border-radius: s.$radius-md;
+    font: inherit;
+    font-weight: t.$font-weight-medium;
+    line-height: t.$line-height-heading;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+        background-color: c.$color-disabled-background;
+        border-color: c.$color-disabled-background;
+        color: c.$color-disabled-text;
+        cursor: not-allowed;
+    }
+}
+
+// Solid background : the main action of a group.
+@mixin filled($background: c.$color-primary, $hover: c.$color-primary-hover, $text: c.$color-text-inverse) {
+    @include shape;
+    @include filled-colors($background, $hover, $text);
+}
+
+// Colors only of a filled button (see `shape`).
+@mixin filled-colors($background: c.$color-primary, $hover: c.$color-primary-hover, $text: c.$color-text-inverse) {
+    background-color: $background;
+    color: $text;
+
+    &:hover:not(:disabled) {
+        background-color: $hover;
+    }
+}
+
+// Border only : secondary actions (cancel, clear, pagination).
+@mixin outlined($color: c.$color-primary) {
+    @include shape;
+    background-color: c.$color-surface;
+    border-color: $color;
+    color: $color;
+
+    &:hover:not(:disabled) {
+        background-color: c.$color-primary-tint;
+    }
+}

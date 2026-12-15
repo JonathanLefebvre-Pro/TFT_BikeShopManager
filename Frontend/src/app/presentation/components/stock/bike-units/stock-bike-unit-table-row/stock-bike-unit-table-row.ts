@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDelete, matEdit } from '@ng-icons/material-icons/baseline';
@@ -25,6 +25,9 @@ export class StockBikeUnitTableRow {
   public onEditStockBikeUnitEvent = output<number>();
   public onDeleteStockBikeUnitEvent = output<StockBikeUnit>();
 
+  // Details : the columns hidden on small screens.
+  protected readonly displayDetails = signal<boolean>(false);
+
   protected readonly statusLabel = computed(() => getStockBikeUnitStatusLabel(this.bikeUnit().status));
   // A sold bike unit can neither be edited nor deleted anymore.
   protected readonly isSold = computed(() => this.bikeUnit().status === 'Sold');
@@ -40,6 +43,10 @@ export class StockBikeUnitTableRow {
         return null;
     }
   });
+
+  protected handleToggleDetails() {
+    this.displayDetails.update((display) => !display);
+  }
 
   protected handleEditStockBikeUnit(event: Event) {
     event.stopPropagation();

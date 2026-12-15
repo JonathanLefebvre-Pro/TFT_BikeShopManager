@@ -1,3 +1,4 @@
+import { DEFAULT_ERROR_MESSAGE } from '@infrastructure/utilities/api-error-utility';
 import { SelectOption } from '@forms/models/shared/selectOption';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormTextInput } from '@components/shared/form-text-input/form-text-input';
@@ -24,7 +25,7 @@ export class EmployeeEditPanel implements OnInit {
   protected readonly employeeFormDtoMapper = inject(EmployeeFormDtoMapper);
   protected readonly dateUtilityService = inject(DateUtilityService);
 
-  protected readonly errorMessage: string = 'Something went wrong !';
+  protected readonly errorMessage = signal<string>(DEFAULT_ERROR_MESSAGE);
   protected readonly displayErrorMessage = signal<boolean>(false);
 
   constructor(public datepipe: DatePipe){}
@@ -125,7 +126,8 @@ export class EmployeeEditPanel implements OnInit {
     this.onCancelUpdateEmployeeEvent.emit();
   }
 
-  public handleDisplayErrorMessage() {
+  public handleDisplayErrorMessage(message: string = DEFAULT_ERROR_MESSAGE) {
+    this.errorMessage.set(message);
     this.displayErrorMessage.set(true);
   }
 

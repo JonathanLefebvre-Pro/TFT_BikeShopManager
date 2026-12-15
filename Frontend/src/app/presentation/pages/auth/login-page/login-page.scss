@@ -1,15 +1,17 @@
-@use 'variables' as var;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
 
 :host {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    min-height: 100vh;
     justify-content: center;
     align-items: center;
+    padding: s.$space-md;
 }
 
 .title {
-    margin-bottom: 1rem;
-    font-weight: 700;
-    font-size: 1.5rem;
+    margin-bottom: s.$space-md;
+    font-weight: t.$font-weight-bold;
+    font-size: t.$text-xl;
 }

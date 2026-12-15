@@ -1,3 +1,4 @@
+import { DEFAULT_ERROR_MESSAGE } from '@infrastructure/utilities/api-error-utility';
 import { Customer } from '@domain/Customers/customer';
 import { Component, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormTextInput } from '@components/shared/form-text-input/form-text-input';
@@ -21,7 +22,7 @@ export class CustomerEditPanel implements OnInit {
 
   protected readonly customerFormDtoMapper = inject(CustomerFormDtoMapper);
 
-  protected readonly errorMessage: string = 'Something went wrong !';
+  protected readonly errorMessage = signal<string>(DEFAULT_ERROR_MESSAGE);
   protected readonly displayErrorMessage = signal<boolean>(false);
 
   constructor(public datepipe: DatePipe){}
@@ -97,7 +98,8 @@ export class CustomerEditPanel implements OnInit {
     this.onCancelUpdateCustomerEvent.emit();
   }
 
-  public handleDisplayErrorMessage() {
+  public handleDisplayErrorMessage(message: string = DEFAULT_ERROR_MESSAGE) {
+    this.errorMessage.set(message);
     this.displayErrorMessage.set(true);
   }
 

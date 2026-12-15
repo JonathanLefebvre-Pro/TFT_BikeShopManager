@@ -25,11 +25,10 @@ export class CustomersTable {
   protected readonly customerTableRowElements = viewChildren(CustomerTableRow);
 
   private readonly INITIAL_HEADERS : string[] = [
-    '#',
     'FirstName', 
     'LastName', 
     'Email',
-    'IsActive',
+    'Status',
     'Actions'
   ];
   protected readonly headers = signal<string[]>([...this.INITIAL_HEADERS]);

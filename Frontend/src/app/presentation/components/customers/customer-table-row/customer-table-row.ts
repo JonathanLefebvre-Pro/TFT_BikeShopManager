@@ -1,9 +1,10 @@
-import { Component, input, OnChanges, output, signal, SimpleChanges } from '@angular/core';
+import { Component, inject, input, OnChanges, output, signal, SimpleChanges } from '@angular/core';
 import { Customer } from '@domain/Customers/customer';
 import { DatePipe } from '@angular/common';
 import { EmptyStringPlaceholderPipe } from '@/app/appCore/pipes/empty-string-placeholder-pipe';
 import { matAccountCircle, matEdit, matNoAccounts } from '@ng-icons/material-icons/baseline';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { CustomerPermissions } from '@infrastructure/services/customers/customer-permissions-service';
 
 @Component({
   imports: [DatePipe, EmptyStringPlaceholderPipe, NgIcon],
@@ -14,6 +15,8 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 })
 export class CustomerTableRow implements OnChanges {
   
+  // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
+  protected readonly permissions = inject(CustomerPermissions);
   public customer = input.required<Customer>();
   protected isEditModeEnabled = signal<boolean>(false);
   protected displayDetails = signal<boolean>(false);

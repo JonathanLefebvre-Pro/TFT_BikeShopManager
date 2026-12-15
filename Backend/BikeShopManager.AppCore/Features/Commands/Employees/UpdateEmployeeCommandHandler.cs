@@ -31,16 +31,36 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         CancellationToken cancellationToken
     )
     {
+        //Check if the role to add exist in the role table
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
+        if (!isRoleExist)
+            return Result.Failure(RoleError.NotFound);
+
         //Get the employee userId from the employee id
         int userId = await _employeeRepository.GetEmployeeUserId(command.Id, cancellationToken);
 
         if (userId is 0)
             return Result.Failure(EmployeeError.NotFound);
 
+        //Check that the new email is not used by another user
+        if (command.User.Email is not null)
+        {
+            ExistingUser? existingUser = await _userRepository.GetUserByMail(
+                command.User.Email,
+                cancellationToken
+            );
+            if (existingUser is not null && existingUser.Id != userId)
+                return Result.Failure(UserError.AlreadyExists);
+        }
+
         //Update the user row
         try
         {
-            bool isUserUpdated = await _userRepository.UpdateUser(userId, command.User, cancellationToken);
+            bool isUserUpdated = await _userRepository.UpdateUser(
+                userId,
+                command.User,
+                cancellationToken
+            );
             if (!isUserUpdated)
                 return Result.Failure(UserError.NotUpdated);
         }
@@ -64,11 +84,6 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
         {
             return ex;
         }
-
-        //Check if the role to add exist in the role table
-        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
-        if (!isRoleExist)
-            return Result.Failure(RoleError.NotFound);
 
         //Update the role id
         try

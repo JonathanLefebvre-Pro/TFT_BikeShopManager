@@ -1,3 +1,25 @@
-<app-employee-profile-edit-panel
-[employee]="employee()" 
-(onSubmitFormEvent)="handleUpdateProfilePassword($event)">
+@if (isLoading()) {
+  <div class="skeleton" aria-busy="true" aria-label="Loading your profile">
+    <div class="skeleton-header">
+      <span class="skeleton-avatar"></span>
+      <span class="skeleton-line"></span>
+    </div>
+    <div class="skeleton-cards">
+      <span class="skeleton-card"></span>
+      <span class="skeleton-card"></span>
+      <span class="skeleton-card"></span>
+    </div>
+  </div>
+} @else if (loadErrorMessage(); as message) {
+  <div class="state-panel" role="alert">
+    <p>Your profile could not be loaded. {{ message }}</p>
+    <input type="button" value="Retry" (click)="loadEmployee()"/>
+  </div>
+} @else if (employee(); as employee) {
+  <app-employee-profile-summary [employee]="employee"/>
+  <app-employee-profile-edit-panel (onUpdateProfilePasswordEvent)="handleUpdateProfilePassword($event)"/>
+} @else {
+  <div class="state-panel">
+    <p>There is no profile to display.</p>
+  </div>
+}

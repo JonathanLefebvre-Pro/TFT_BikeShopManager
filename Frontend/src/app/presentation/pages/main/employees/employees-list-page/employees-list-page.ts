@@ -4,11 +4,12 @@ import { EmployeeSearchInput } from '@components/employees/employee-search-input
 import { EmployeeService } from '@/app/infrastructure/services/employees/employee-service';
 import { EmployeeDtoMapper } from '@/app/presentation/mappers/employees/employee-dto-mapper';
 import { Employee } from '@/app/domain/Employees/employee';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthUserService } from '@/app/infrastructure/services/auth-user/auth-user-service';
+import { EmployeePermissions } from '@infrastructure/services/employees/employee-permissions-service';
 @Component({
-  imports: [EmployeesTable, EmployeeSearchInput],
+  imports: [EmployeesTable, EmployeeSearchInput, RouterLink],
   selector: 'app-employees-list-page',
   styleUrl: './employees-list-page.scss',
   templateUrl: './employees-list-page.html',
@@ -21,6 +22,8 @@ export class EmployeesListPage implements OnInit {
   protected readonly employeeService = inject(EmployeeService);
   protected readonly authUserService = inject(AuthUserService);
   protected readonly employeeDtoMapper = inject(EmployeeDtoMapper);
+  // "+ Add" link hidden when the role cannot add an employee.
+  protected readonly permissions = inject(EmployeePermissions);
 
   protected readonly employees = signal<Employee[]>([]);
   protected readonly authUser = signal<Employee | null>(null);

@@ -1,0 +1,8 @@
+@use 'tables/data-table' as dt;
+
+// Employees table : 1 First name, 2 Last name, 3 Email, 4 Status, 5 Role, 6 Actions (2 buttons).
+$layout: (
+    default: (columns: minmax(0, 1fr) minmax(0, 1fr) dt.actions-width(2), hidden: (3, 4, 5)),
+    md: (columns: repeat(3, minmax(0, 1fr)) dt.actions-width(2), hidden: (3, 4)),
+    lg: (columns: repeat(2, minmax(0, 1fr)) minmax(0, 2fr) 5.5rem minmax(0, 1fr) dt.actions-width-compact(2)),
+);

@@ -62,6 +62,8 @@ export class AuthService implements IAuthRepository {
     
     public clearSession(): void {
         this._accessToken.set(null);
+        this._role.set(null);
+        this._authUserId.set(null);
         this.routerService.navigate(['/']);
     }
 

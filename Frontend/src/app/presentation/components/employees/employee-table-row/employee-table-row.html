@@ -1,9 +1,8 @@
 <tr (click)="handleDisplayDetails()">
-    <th scope="row">{{employee().id}}</th>
-    <td>{{employee().user.firstName | emptyStringPlaceholder}}</td>
+    <th scope="row">{{employee().user.firstName | emptyStringPlaceholder}}</th>
     <td>{{employee().user.lastName | emptyStringPlaceholder}}</td>
     <td>{{employee().user.email | emptyStringPlaceholder}}</td>
-    <td><input type="checkbox" disabled [checked]="employee().isActive"/></td>
+    <td><span class="status" [attr.data-status]="employee().isActive ? 'active' : 'inactive'">{{ employee().isActive ? 'Active' : 'Inactive' }}</span></td>
     <td>{{employee().role.name| emptyStringPlaceholder}}</td>
 
     <td class="actionButtons">
@@ -13,7 +12,8 @@
                 <button 
                 type="button" 
                 class="disable" 
-                [disabled]="isEditModeEnabled() || disableActivationButton()" 
+                [disabled]="isEditModeEnabled() || activationDeniedReason() !== null" 
+                [title]="activationDeniedReason() ?? 'Disable'" 
                 (click)="handleDisableEmployee($event)">
                     <ng-icon name="matNoAccounts" />
                 </button>
@@ -21,7 +21,8 @@
                 <button 
                 type="button" 
                 class="enable" 
-                [disabled]="isEditModeEnabled() || disableActivationButton()" 
+                [disabled]="isEditModeEnabled() || activationDeniedReason() !== null" 
+                [title]="activationDeniedReason() ?? 'Enable'" 
                 (click)="handleEnableEmployee($event)">
                     <ng-icon name="matAccountCircle" />
                 </button>
@@ -30,7 +31,8 @@
 
         <div>
             <button type="button" class="edit" 
-            [disabled]="isEditModeEnabled() || !employee().isActive" 
+            [disabled]="isEditModeEnabled() || permissions.writeDeniedReason() !== null || !employee().isActive" 
+            [title]="permissions.writeDeniedReason() ?? (employee().isActive ? 'Edit' : 'Enable the employee before editing it')" 
             (click)="handleEditEmployee($event)">
                 <ng-icon name="matEdit" />
             </button>
@@ -39,48 +41,38 @@
 </tr>
 @if(displayDetails()) {
     <div class="details">
-        <label>Phone Number : 
-            <span>
-                {{employee().user.phoneNumber | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Address : 
-            <span>
-                {{employee().user.address | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>City : 
-            <span>
-                {{employee().user.city | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Zip Code : 
-            <span>
-                {{employee().user.zipCode | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Country :
-            <span>    
-                {{employee().user.country | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Birthdate :
-            <span>    
-                {{employee().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}
-            </span> 
-        </label>
-        <label>Allow Marketing : 
-            <input type="checkbox" disabled [checked]="employee().user.allowMarketing"/>
-        </label>
-        <label>Hired Date : 
-            <span>
-                {{employee().hiredAt  | date:'dd/MM/yyyy' | emptyStringPlaceholder}}
-            </span>
-        </label>
-        <label>Contract End Date : 
-            <span>
-                {{employee().contractEndAt  | date:'dd/MM/yyyy' | emptyStringPlaceholder}}
-            </span>
-        </label>
+        <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+        <section>
+            <h4>Account</h4>
+            <dl>
+                <div data-col="4"><dt>Status</dt><dd><span class="status" [attr.data-status]="employee().isActive ? 'active' : 'inactive'">{{ employee().isActive ? 'Active' : 'Inactive' }}</span></dd></div>
+                <div data-col="5"><dt>Role</dt><dd>{{employee().role.name | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Birthdate</dt><dd>{{employee().user.birthDate | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Marketing</dt><dd><span class="status" [attr.data-status]="employee().user.allowMarketing ? 'active' : 'inactive'">{{ employee().user.allowMarketing ? 'Accepted' : 'Declined' }}</span></dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Contact</h4>
+            <dl>
+                <div data-col="3"><dt>Email</dt><dd>{{employee().user.email | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Phone Number</dt><dd>{{employee().user.phoneNumber | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Address</h4>
+            <dl>
+                <div><dt>Address</dt><dd>{{employee().user.address | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Zip Code</dt><dd>{{employee().user.zipCode | emptyStringPlaceholder}}</dd></div>
+                <div><dt>City</dt><dd>{{employee().user.city | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Country</dt><dd>{{employee().user.country | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
+        <section>
+            <h4>Contract</h4>
+            <dl>
+                <div><dt>Hired Date</dt><dd>{{employee().hiredAt | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
+                <div><dt>Contract End</dt><dd>{{employee().contractEndAt | date:'dd/MM/yyyy' | emptyStringPlaceholder}}</dd></div>
+            </dl>
+        </section>
     </div>
 }

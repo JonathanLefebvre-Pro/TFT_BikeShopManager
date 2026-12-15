@@ -136,7 +136,7 @@ Never copy secrets (JWT secret, connection strings, Vault tokens) from `readme.m
 
 ## 9. Project tracking
 
-The backlog is split across `todo.md` (root, open work by priority), `docs/changelog.md` (done), `docs/decisions.md`, `docs/tests/scalar-checklist.md` and `docs/shop-schema-review.md`, all in **French**. Follow the **`todo` skill** (`.claude/skills/todo/SKILL.md`) for their format and workflows: one line per task, a finished task is removed from `todo.md` and logged in the changelog, counters come from `.claude/skills/todo/scripts/progress.sh --write` (never by hand).
+The backlog is split across `todo.md` (root, open work by theme then priority), `docs/todo-details.md`, `docs/todo-changelog.md` (done), `docs/todo-decisions.md`, `docs/test-scalar-checklist.md` and `docs/review-shop-schema.md`, all in **French**. Follow the **`todo` skill** (`.claude/skills/todo/SKILL.md`) for their format and workflows: two lines per task, a finished task is removed from `todo.md` and logged in the changelog, counters come from `.claude/skills/todo/scripts/progress.sh --write` (never by hand).
 
 ## 10. Going deeper
 

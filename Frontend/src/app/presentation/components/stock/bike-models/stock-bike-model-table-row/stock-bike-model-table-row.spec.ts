@@ -56,4 +56,18 @@ describe('StockBikeModelTableRow', () => {
     expect(button().disabled).toBe(true);
     expect(button().title).toBe('Delete its 2 images first');
   });
+
+  const statusBadge = () => fixture.nativeElement.querySelector('td .status') as HTMLElement;
+
+  it('should display an "Active" badge for an active bike model', () => {
+    expect(statusBadge().dataset['status']).toBe('active');
+    expect(statusBadge().textContent?.trim()).toBe('Active');
+  });
+
+  it('should display an "Inactive" badge for an inactive bike model', async () => {
+    fixture.componentRef.setInput('bikeModel', { ...TEST_STOCK_BIKE_MODEL, isActive: false });
+    await fixture.whenStable();
+    expect(statusBadge().dataset['status']).toBe('inactive');
+    expect(statusBadge().textContent?.trim()).toBe('Inactive');
+  });
 });

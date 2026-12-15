@@ -32,43 +32,43 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         CancellationToken cancellationToken
     )
     {
-        //Check if user already exist or not
-        //If the user exist -> check values with the values inputed by the user
-        //  if ok -> use the existing user
-        //  if nok -> create a new user
+        //Check if the role to add exist in the role table
+        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
+        if (!isRoleExist)
+            return Result<int>.Failure(RoleError.NotFound);
+
+        //Check if a user already uses this email
+        //If yes -> compare its identity with the one inputed by the user
+        //  same identity      -> reuse the existing user (unless already an employee)
+        //  different identity -> the email belongs to someone else : conflict
         //If not -> create a new user
         ExistingUser? existingUser = await _userRepository.GetUserByMail(
             command.User.Email!,
             cancellationToken
         );
 
-        int userRowId = 0;
-        bool isSameIdentity = false;
+        int userRowId;
         if (existingUser is not null)
         {
             //Check if fields (email, FirstName, LastName and Birthdate) are the same between the existing user and the new one
-            isSameIdentity = UsersExtension.IsSameIdentity(existingUser, command.User);
+            if (!UsersExtension.IsSameIdentity(existingUser, command.User))
+                return Result<int>.Failure(UserError.AlreadyExists);
 
-            if (isSameIdentity)
-            {
-                userRowId = existingUser.Id;
-                //Check if this user id match to an existing employee
-                Employee? employee = await _employeeRepository.GetEmployeeByUserId(
-                    existingUser.Id,
-                    cancellationToken
-                );
-                //If employee already exists, return failure to avoid UNIQUE constraint error
-                if (employee is not null)
-                    return Result<int>.Failure(EmployeeError.AlreadyExists);
-            }
+            userRowId = existingUser.Id;
+            //Check if this user id match to an existing employee
+            Employee? employee = await _employeeRepository.GetEmployeeByUserId(
+                existingUser.Id,
+                cancellationToken
+            );
+            //If employee already exists, return failure to avoid UNIQUE constraint error
+            if (employee is not null)
+                return Result<int>.Failure(EmployeeError.AlreadyExists);
         }
-
-        if (!isSameIdentity)
+        else
         {
             //Insert user data in User table and recover row id
             try
             {
-                //Avoid crash if query failed (I.E : user with same email already exist !)
                 userRowId = await _userRepository.CreateUser(command.User, cancellationToken);
                 if (userRowId is 0)
                     return Result<int>.Failure(UserError.NotInserted);
@@ -86,11 +86,6 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         //Generate new SecurityStamp (For JWT Claims)
         Guid guid = Guid.NewGuid();
         command.Employee.SecurityStamp = guid.ToString("N");
-
-        //Check if the role to add exist in the role table
-        bool isRoleExist = await _roleRepository.IsRoleExist(command.RoleId, cancellationToken);
-        if (!isRoleExist)
-            return Result<int>.Failure(RoleError.NotFound);
 
         //Insert Employee data in Employee table and recover row id
         int employeeRowId;

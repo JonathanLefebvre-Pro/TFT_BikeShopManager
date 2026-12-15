@@ -1,25 +1,50 @@
-@use 'variables' as var;
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'tokens/breakpoints' as bp;
 
-nav {
-    background-color: var.$primary-background-color;
-    display: flex;
-    flex-direction: row;
-    box-shadow: 0px 5px 5px rgba(128, 128, 128, 0.5);
+// The bar, the hamburger button and the layout of the links : see app-nav-menu.
+
+:host {
+    display: block;
 }
 
+// The main menu stays at the top of the screen when the page scrolls.
+// `sticky` rather than `fixed` : the bar keeps its place in the flow, so the content
+// needs no offset whatever the height of the bar. The open mobile menu floats over the
+// content (see app-nav-menu).
+app-nav-menu {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+// Mobile : one link per line in the open menu.
 a {
-    padding: 1rem;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
     display: flex;
-    flex: 1;
-    justify-content: center;
+    align-items: center;
+    min-height: sz.$size-touch-target;
+    padding: s.$space-sm s.$space-md;
+    white-space: nowrap;
     text-decoration: none;
-    color: var.$primary-text-color;
-}
+    color: c.$color-nav-text;
 
-a:hover {
-    background-color: rgba(167, 167, 167, 0.5);
+    &:hover {
+        background-color: c.$color-nav-hover;
+        color: c.$color-nav-text;
+    }
+
+    // Links in a row, sharing the width of the bar. They set its height, the same at every width.
+    @include bp.up(nav) {
+        flex: 1 0 auto;
+        justify-content: center;
+        min-height: sz.$size-main-nav-height;
+    }
+
+    @include bp.up(lg) {
+        padding-inline: s.$space-lg;
+    }
 }
 
 .content {
@@ -28,7 +53,8 @@ a:hover {
     min-height: 100vh;
 }
 
-.active {
-    color: var.$selected-text-color;
-    background-color: var.$selected-background-color;
+.active, .active:hover {
+    color: c.$color-on-accent;
+    background-color: c.$color-accent;
+    font-weight: t.$font-weight-semibold;
 }

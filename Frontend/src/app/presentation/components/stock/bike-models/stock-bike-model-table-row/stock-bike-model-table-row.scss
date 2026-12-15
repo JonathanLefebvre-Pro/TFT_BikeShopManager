@@ -1,39 +1,36 @@
-@use 'data-table' as dt;
+@use 'tables/data-table' as dt;
+@use 'features/account-status' as account;
+@use 'tokens/colors' as c;
+@use 'tokens/spacing' as s;
 @use '../stock-bike-models-columns' as cols;
 
-@include dt.row(cols.$columns);
+@include dt.row(cols.$layout, ':host(:not(.show-purchase-prices))');
+@include dt.row-details;
+@include dt.details-sections;
+@include dt.details-columns(cols.$layout, ':host(:not(.show-purchase-prices))');
+@include dt.details-columns(cols.$layout-with-purchase, ':host(.show-purchase-prices)', 'data-col-purchase');
 
 :host(.show-purchase-prices) tr {
-    grid-template-columns: cols.$columns-with-purchase;
+    @include dt.grid(cols.$layout-with-purchase);
 }
 
 tr {
     cursor: pointer;
 
-    td.purchase {
-        color: rgb(105, 105, 105);
-    }
-
     &.inactive td {
-        color: rgb(130, 130, 130);
+        color: c.$color-text-soft;
     }
 
-}
-
-.details {
-    background-color: rgb(211, 211, 211);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.25rem 1rem;
-    padding: 1rem;
-
-    label span {
-        color: rgb(105, 105, 105);
-        font-size: 0.85rem;
+    td.purchase {
+        color: c.$color-text-muted;
     }
 }
 
 .details app-stock-image-gallery {
     grid-column: 1 / -1;
-    margin-top: 0.5rem;
+    margin-top: s.$space-xs;
+}
+
+.status {
+    @include account.badge;
 }

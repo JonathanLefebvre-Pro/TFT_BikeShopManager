@@ -66,4 +66,18 @@ describe('StockArticleTableRow', () => {
     expect(button().disabled).toBe(true);
     expect(button().title).toBe('Delete its 2 images first');
   });
+
+  const statusBadge = () => fixture.nativeElement.querySelector('td .status') as HTMLElement;
+
+  it('should display an "Active" badge for an active article', () => {
+    expect(statusBadge().dataset['status']).toBe('active');
+    expect(statusBadge().textContent?.trim()).toBe('Active');
+  });
+
+  it('should display an "Inactive" badge for an inactive article', async () => {
+    fixture.componentRef.setInput('article', { ...TEST_STOCK_ARTICLE, isActive: false });
+    await fixture.whenStable();
+    expect(statusBadge().dataset['status']).toBe('inactive');
+    expect(statusBadge().textContent?.trim()).toBe('Inactive');
+  });
 });

@@ -1,8 +1,9 @@
 import { Employee } from '@/app/domain/Employees/employee';
 import { DatePipe } from '@angular/common';
-import { Component, input, OnChanges, output, signal, SimpleChanges } from '@angular/core';
+import { Component, computed, inject, input, OnChanges, output, signal, SimpleChanges } from '@angular/core';
 import { EmptyStringPlaceholderPipe } from '@/app/appCore/pipes/empty-string-placeholder-pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { EmployeePermissions } from '@infrastructure/services/employees/employee-permissions-service';
 import { matAccountCircle, matEdit, matNoAccounts } from '@ng-icons/material-icons/baseline';
 
 @Component({
@@ -15,7 +16,16 @@ import { matAccountCircle, matEdit, matNoAccounts } from '@ng-icons/material-ico
 export class EmployeeTableRow implements OnChanges {
   
   public employee = input.required<Employee>();
+  // True on the row of the connected employee : they cannot disable their own account.
   public readonly disableActivationButton = input<boolean>(false);
+  // Action buttons disabled (with the reason as tooltip) when the role of the connected user does not allow them.
+  protected readonly permissions = inject(EmployeePermissions);
+  // Tooltip of a disabled Enable / Disable button : the role first, then the own account.
+  protected readonly activationDeniedReason = computed<string | null>(
+    () =>
+      this.permissions.writeDeniedReason() ??
+      (this.disableActivationButton() ? 'You cannot disable your own account' : null),
+  );
   protected isEditModeEnabled = signal<boolean>(false);
   protected displayDetails = signal<boolean>(false);
 

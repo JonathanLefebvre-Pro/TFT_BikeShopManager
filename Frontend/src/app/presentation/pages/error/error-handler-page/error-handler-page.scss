@@ -1,0 +1,41 @@
+@use 'tokens/colors' as c;
+@use 'tokens/typography' as t;
+@use 'tokens/spacing' as s;
+@use 'tokens/sizes' as sz;
+@use 'shared/buttons' as btn;
+@use 'shared/messages' as msg;
+
+:host {
+  display: flex;
+  min-height: 100vh;
+  justify-content: center;
+  align-items: center;
+  padding: s.$space-md;
+}
+
+.error-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: s.$space-md;
+  width: 100%;
+  max-width: sz.$size-dialog-max;
+  padding: s.$space-xl s.$space-lg;
+  border: s.$border-width solid c.$color-border;
+  border-radius: s.$radius-lg;
+  background-color: c.$color-surface;
+  text-align: center;
+}
+
+.title {
+  font-size: t.$text-xl;
+  font-weight: t.$font-weight-bold;
+}
+
+.message {
+  @include msg.hint;
+}
+
+.home-button {
+  @include btn.filled;
+}

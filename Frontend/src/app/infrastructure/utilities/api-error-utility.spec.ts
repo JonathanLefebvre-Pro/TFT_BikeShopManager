@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import {
   DEFAULT_ERROR_MESSAGE,
   FORBIDDEN_ERROR_MESSAGE,
+  getAlreadyExistsMessage,
   getApiErrorCode,
   getApiValidationMessages,
   getDeleteErrorMessage,
@@ -92,5 +93,12 @@ describe('api-error-utility', () => {
   it('should build a save error message', () => {
     expect(getSaveErrorMessage(validation)).toBe('ParentCategory must belong to the same domain.');
     expect(getSaveErrorMessage(httpError(500, null))).toBe(DEFAULT_ERROR_MESSAGE);
+  });
+
+  it('should build a duplicate message from any 409 except InUse', () => {
+    expect(getAlreadyExistsMessage(alreadyExists, 'category')).toBe('Category already exists !');
+    expect(getAlreadyExistsMessage(httpError(409, null), 'customer')).toBe('This customer already exists !');
+    expect(getAlreadyExistsMessage(inUse, 'category')).toBeNull();
+    expect(getAlreadyExistsMessage(validation, 'category')).toBeNull();
   });
 });

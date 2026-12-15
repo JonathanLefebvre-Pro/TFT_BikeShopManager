@@ -43,7 +43,7 @@ export class StockBikeModelsTable {
     ...(this.showPurchasePrices() ? ['Purchase price', 'VAT'] : []),
     'Sale price',
     'Units',
-    'Active',
+    'Status',
     'Actions',
   ]);
 

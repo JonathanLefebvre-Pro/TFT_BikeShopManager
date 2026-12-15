@@ -25,5 +25,10 @@ export const routes: Routes = [
         path: 'error',
         component: ErrorHandlerPage,
         title: 'Error'
+    },
+    {
+        // Unknown routes show the same page as a refused access : nothing tells them apart.
+        path: '**',
+        redirectTo: 'error'
     }
 ];

@@ -1,4 +1,4 @@
-<tr>
+<tr (click)="handleToggleDetails()">
   <th scope="row">{{ bikeUnit().serialNumber }}</th>
   <td>{{ bikeModelLabel() | emptyStringPlaceholder }}</td>
   <td>{{ brandName() | emptyStringPlaceholder }}</td>
@@ -25,3 +25,17 @@
     </button>
   </td>
 </tr>
+@if (displayDetails()) {
+  <!-- Only the columns hidden on small screens (data-col = column number, see the scss) -->
+  <div class="details">
+    <!-- Fields repeating a column hidden on small screens (data-col = column number, see the scss) -->
+    <section>
+      <h4>Bike unit</h4>
+      <dl>
+        <div data-col="2"><dt>Bike model</dt><dd>{{ bikeModelLabel() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="3"><dt>Brand</dt><dd>{{ brandName() | emptyStringPlaceholder }}</dd></div>
+        <div data-col="4"><dt>Location</dt><dd>{{ locationName() | emptyStringPlaceholder }}</dd></div>
+      </dl>
+    </section>
+  </div>
+}

@@ -1,137 +1,136 @@
 # 🚲 BikeShopManager - Backend - ToDo
 
 <!-- nav:start -->
-| 📍 **To-do** | ⚖️ [Décisions](docs/decisions.md) | 🧪 [Tests Scalar](docs/tests/scalar-checklist.md) | 🛒 [Revue Shop](docs/shop-schema-review.md) | 📜 [Changelog](docs/changelog.md) |
-|:---:|:---:|:---:|:---:|:---:|
-| <sub>🔴 4 · 🟠 9 · 🟢 10 · ⚪ 4</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>13 points ouverts</sub> | <sub>49 faits</sub> |
+| 📍 **To-do** | 📎 [Détails](docs/todo-details.md) | 📜 [Changelog](docs/todo-changelog.md) | ⚖️ [Décisions](docs/todo-decisions.md) | 🧪 [Tests](docs/test-scalar-checklist.md) | 🔍 [Reviews](docs/review-index.md) |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| <sub>🔴 4 · 🟠 8 · 🟢 10 · ⚪ 4</sub> | <sub>8 tâches détaillées</sub> | <sub>51 faits</sub> | <sub>5 en attente</sub> | <sub>3 / 57 cas vérifiés</sub> | <sub>1 revue(s) · 13 points ouverts</sub> |
 
-<sub>Compteurs calculés le 2026-12-10 par `.claude/skills/todo/scripts/progress.sh`</sub>
+<sub>Compteurs calculés le 2026-12-14 · Utiliser la skill todo pour mettre à jour</sub>
 <!-- nav:end -->
 
-> **Objectif de la phase actuelle : stabiliser le backend avant la gestion du stock dans le frontend.**
-> Le schéma `Shop` (commandes, ventes, paiements) viendra plus tard.
+## 📑 Sommaire
 
-> [!NOTE]
-> **Règles du fichier :** une ligne par tâche, rangée par priorité. Les détails vont dans [📎 Détails](#details) en bas. Une tâche terminée est **retirée** d'ici et ajoutée, datée, au [changelog](docs/changelog.md).
+- [🐞 Bug](#bug)
+- [🔒 Sécurité](#security)
+- [✅ Validation et règles métier](#validation)
+- [🧪 Tests](#tests)
+- [🌐 API](#api)
+- [🧩 Code](#code)
+- [🗄️ Base de données](#database)
+- [⚡ Performance](#performance)
+- [💡 Fonctionnalités](#features)
 
----
+<a id="bug"></a>
 
-## 1. 🔴 Maintenant
+## 🐞 Bug
 
-- [ ] `1.1` **Scalar : rôles du stock** — `[Authorize]` remis, vérifier `401` sans jeton et `403` avec un mauvais rôle · [checklist](docs/tests/scalar-checklist.md#stock-roles)
-- [ ] `1.2` **Scalar : suppression dans le stock** — les 6 requêtes `GetReferencesAsync` n'ont jamais tourné sur SQL Server · [checklist](docs/tests/scalar-checklist.md#delete)
-- [ ] `1.3` **Scalar : catégories** — propre parent, doublons, domaine, cycles, éléments rattachés · [checklist](docs/tests/scalar-checklist.md#categories)
-- [ ] `1.4` **Scalar : authentification** · [checklist](docs/tests/scalar-checklist.md#auth)
+*Aucune tâche.*
 
-## 2. 🟠 Ensuite
+<a id="security"></a>
 
-- [ ] `2.1` **Email unique client / employé** — `UX_Users_Email` violé → `500` avec le message SQL au lieu de `409` · [détail](#d-email)
-- [ ] `2.2` **Supprimer les espaces en début et fin de texte** (Name, Email…) dans les mappers — *avant que le front ne crée des données*
-- [ ] `2.3` **Routes supplémentaires selon les écrans du front** — ⏸️ [à définir ensemble](docs/decisions.md#en-attente) · [détail](#d-routes)
-- [ ] `2.4` **Filtre actif / inactif** des articles et des modèles — `GetAsync` renvoie aussi les éléments désactivés
-- [ ] `2.5` **Déconnexion incomplète** (`LogoutUserCommandHandler`, deux `#warning`) · [détail](#d-logout)
-- [ ] `2.6` **Tests unitaires des validateurs Persons : compléter la couverture** · [détail](#d-tests-persons)
-- [ ] `2.7` **Ordre d'exécution des scripts SQL** — Shop doit passer après Stock et Persons : `Database/init/init.sql` les enchaîne déjà dans cet ordre, à vérifier en activant Shop · [détail](docs/shop-schema-review.md#sql-order)
-- [ ] `2.8` **Scalar : article / modèle, image, recherche par nom** · [checklist](docs/tests/scalar-checklist.md#article)
-- [ ] `2.9` **Scalar : client / employé** (3 cas sur 8 déjà vérifiés) · [checklist](docs/tests/scalar-checklist.md#persons)
+## 🔒 Sécurité · <small><small><small>🟠 1</small></small></small>
 
-## 3. 🟢 Plus tard
+- **Compléter la déconnexion** · `#2.1` 🟠 · [détail #2.1](docs/todo-details.md#d-logout) · 2026-12-08\
+  ⏸️ [Décision en attente](docs/todo-decisions.md#en-attente) · <samp>LogoutUserCommandHandler</samp> ne révoque que le refresh token envoyé (deux <samp>#warning</samp>)
 
-- [ ] `3.1` **Longueur minimale des noms** — `Article.Name` a `MinimumLength(2)`, pas `BikeModel.Name`, `BikeModel.Model` ni `Category.Name`
-- [ ] `3.2` **Validateur commun client / employé** — regrouper les règles de `Users` (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate) avec `Include(...)`
-- [ ] `3.3` **Rôles** — `RoleAddDto` / `RoleUpdateDto` vides et inutilisés : les supprimer, ou les implémenter avec une future route de rôle
-- [ ] `3.4` **Retirer le `#warning`** de `ValidatorExtensions.MustBeValidPassword` — la [décision](docs/decisions.md#prises) est prise
-- [ ] `3.5` **Listes paginées clients / employés : `User` manquant et N+1** · [détail](#d-n-plus-1)
-- [ ] `3.6` **Pagination et recherche partielle dans les listes du stock** · [détail](#d-pagination)
-- [ ] `3.7` **Scalar : taux de TVA / exemplaire** · [checklist](docs/tests/scalar-checklist.md#vat)
-- [ ] `3.8` **Revue du schéma Shop** — 11 points (+ 2 idées) à reprendre avant d'écrire le code du Shop · [revue](docs/shop-schema-review.md)
-- [ ] `3.9` **Index manquants sur des clés étrangères du stock** — `Stock.Articles(VatRateId)`, `Stock.BikeModels(VatRateId)`, `Stock.BikeUnits(LocationId)` (sans effet sur une base existante : script idempotent, voir `Database/readme.md`)
-- [ ] `3.10` **Protéger les exemplaires vendus ou réservés dans l'API** — supprimer / désactiver un `BikeUnit` `Sold`, ou supprimer un `BikeUnit` `Reserved`, n'est empêché que par le front · [détail](#d-bikeunit-sold)
+<a id="validation"></a>
 
-## 4. ⚪ Idées (seulement si besoin)
+## ✅ Validation et règles métier · <small><small><small>🟠 1 · 🟢 3 · ⚪ 1</small></small></small>
 
-- [ ] `4.1` **Validateur de catégorie : performances** — charge des tables entières puis filtre en mémoire · [détail](#d-category-perf)
-- [ ] `4.2` **Aligner le SQL sur `SalePriceInclVat > 0`** · [détail](#d-sale-price)
-- [ ] `4.3` **`AuthUserUpdatePasswordDto`** — refuser un `NewPassword` identique à `OldPassword`
-- [ ] `4.4` **Extensions de la gestion commerciale** — notes de crédit (corriger une facture émise), fournisseurs et commandes fournisseurs, mouvements de stock détaillés, garanties / retours / atelier, livraisons partielles
+- **Supprimer les espaces en début et fin de texte dans les mappers** · `#3.1` 🟠 · 2026-12-07\
+  Name, Email… *avant que le front ne crée des données*
 
----
+- **Ajouter une longueur minimale aux noms** · `#3.2` 🟢 · 2026-12-08\
+  <samp>Article.Name</samp> a <samp>MinimumLength(2)</samp>, pas <samp>BikeModel.Name</samp>, <samp>BikeModel.Model</samp> ni <samp>Category.Name</samp>
 
-<a id="details"></a>
+- **Créer un validateur commun client / employé** · `#3.3` 🟢 · 2026-12-08\
+  Regrouper les règles de <samp>Users</samp> (FirstName, LastName, Email, PhoneNumber, Address, City, ZipCode, Country, BirthDate) avec <samp>Include(...)</samp>
 
-## 5. 📎 Détails
+- **Protéger les exemplaires vendus ou réservés dans l'API** · `#3.4` 🟢 · [détail #3.4](docs/todo-details.md#d-bikeunit-sold) · 2026-12-10\
+  Supprimer / désactiver un <samp>BikeUnit</samp> <samp>Sold</samp>, ou supprimer un <samp>Reserved</samp>, n'est empêché que par le front
 
-<a id="d-email"></a>
+- **<samp>AuthUserUpdatePasswordDto</samp> : refuser un nouveau mot de passe identique à l'ancien** · `#3.5` ⚪ · 2026-12-07
 
-### 2.1 Email unique client / employé
+<a id="tests"></a>
 
-`UX_Users_Email` sur `Persons.Users` n'est pas vérifié avant le SQL :
-- ajout : un email déjà utilisé par **une autre** personne (identité différente) → l'insertion échoue en SQL ;
-- modification : aucune vérification → mettre l'email d'une autre personne échoue en SQL ;
-- les deux finissent en `500` avec le message SQL brut → vérifier d'abord avec `GetUserByMail` et renvoyer une erreur `AlreadyExists` claire.
+## 🧪 Tests · <small><small><small>🔴 4 · 🟠 3 · 🟢 1</small></small></small>
 
-<a id="d-routes"></a>
+- **Scalar : suppression dans le stock** · `#4.1` 🔴 · 2026-12-08\
+  Les 6 requêtes <samp>GetReferencesAsync</samp> n'ont jamais tourné sur SQL Server · [checklist](docs/test-scalar-checklist.md#delete)
 
-### 2.3 Routes supplémentaires selon les écrans du front
+- **Scalar : catégories** · `#4.2` 🔴 · 2026-12-08\
+  Propre parent, doublons, domaine, cycles, éléments rattachés · [checklist](docs/test-scalar-checklist.md#categories)
 
-Listes filtrées par parent : aujourd'hui, il faut tout charger puis filtrer.
-- images d'un article ou d'un modèle (ex : `GET api/Stock/Image/ByArticle/{id}`, `ByBikeModel/{id}`) ;
-- exemplaires d'un modèle de vélo (ex : `GET api/Stock/BikeUnit/ByBikeModel/{id}`).
+- **Scalar : authentification** · `#4.3` 🔴 · 2026-12-08\
+  [Checklist](docs/test-scalar-checklist.md#auth)
 
-<a id="d-logout"></a>
+- **Scalar : rôles du stock** · `#4.4` 🔴 · 2026-12-10\
+  <samp>[Authorize]</samp> remis, vérifier <samp>401</samp> sans jeton et <samp>403</samp> avec un mauvais rôle · [checklist](docs/test-scalar-checklist.md#stock-roles)
 
-### 2.5 Déconnexion incomplète
+- **Compléter les tests unitaires des validateurs Persons** · `#4.5` 🟠 · [détail #4.5](docs/todo-details.md#d-tests-persons) · 2026-12-08\
+  Seules les règles modifiées pendant la revue sont testées
 
-Seul le refresh token envoyé est révoqué :
-- le `SecurityStamp` est généré mais jamais enregistré (variable inutilisée) : l'enregistrer avec `UpdateEmployeeSecurityStamp`, comme `DisableEmployeeCommandHandler` ;
-- révoquer aussi tous les refresh tokens actifs de l'employé (`RevokeAllActiveTokensAsync`, en commentaire) — ⏸️ [à décider](docs/decisions.md#en-attente) : tous les appareils, ou seulement l'appareil courant ?
-- retirer ensuite les deux `#warning`.
+- **Scalar : article / modèle, image, recherche par nom** · `#4.6` 🟠 · 2026-12-08\
+  [Checklist](docs/test-scalar-checklist.md#article)
 
-<a id="d-tests-persons"></a>
+- **Scalar : client / employé** · `#4.7` 🟠 · 2026-12-08\
+  3 cas sur 8 déjà vérifiés · [checklist](docs/test-scalar-checklist.md#persons)
 
-### 2.6 Tests des validateurs Persons (Customer / Employee / Login / UpdatePassword)
+- **Scalar : taux de TVA / exemplaire** · `#4.8` 🟢 · 2026-12-08\
+  [Checklist](docs/test-scalar-checklist.md#vat)
 
-- Aujourd'hui, seules les règles modifiées pendant la revue sont testées : email, téléphone, contrat, mot de passe.
-- Manquent : expressions régulières de FirstName / LastName / City / ZipCode / Country / VatNumber, BirthDate, longueurs.
+<a id="api"></a>
 
-<a id="d-n-plus-1"></a>
+## 🌐 API · <small><small><small>🟠 2 · 🟢 1</small></small></small>
 
-### 3.5 Listes paginées des clients et des employés : `User` manquant
+- **Ajouter les routes demandées par les écrans du front** · `#5.1` 🟠 · [détail #5.1](docs/todo-details.md#d-routes) · 2026-12-07\
+  ⏸️ [À définir ensemble](docs/todo-decisions.md#en-attente) · listes filtrées par parent
 
-`GetCustomersQueryHandler`, `GetEmployeesQueryHandler` (`//TODO`) — pour chaque ligne, une requête `GetUserById` (et `GetEmployeeRole` pour les employés) :
-- un client / employé sans `User` est renvoyé avec `User = null` (l'échec de toute la requête est en commentaire) ; un employé sans rôle fait échouer **toute** la liste (`EmployeeRoleError.NotFound` → `404`) ;
-- recommandé : une seule requête avec `JOIN` sur `Persons.Users` (et `EmployeeRoles`) dans le repository → plus de requête par ligne (N+1), et une ligne sans `User` ne peut plus apparaître (`UserId` est `NOT NULL` avec une clé étrangère : `FK_Customers_Users`, `FK_Employees_Users`) ;
-- retirer ensuite les `//TODO`.
+- **Filtrer les articles et les modèles actifs / inactifs** · `#5.2` 🟠 · 2026-12-07\
+  <samp>GetAsync</samp> renvoie aussi les éléments désactivés
 
-<a id="d-pagination"></a>
+- **Paginer les listes du stock et y ajouter une recherche partielle** · `#5.3` 🟢 · [détail #5.3](docs/todo-details.md#d-pagination) · 2026-12-08\
+  Comme pour les clients et les employés (<samp>PageResponse</samp>)
 
-### 3.6 Pagination et recherche dans les listes du stock
+<a id="code"></a>
 
-Elles existent pour les clients et les employés (`PageResponse`), pas pour le stock. Pas gênant tant qu'il y a quelques centaines d'articles.
-- Recherche partielle : `LIKE '%name%'` au lieu de la correspondance exacte de `GetByNameAsync/{name}`.
+## 🧩 Code · <small><small><small>🟢 2</small></small></small>
 
-<a id="d-bikeunit-sold"></a>
+- **Supprimer ou implémenter <samp>RoleAddDto</samp> / <samp>RoleUpdateDto</samp>** · `#6.1` 🟢 · 2026-12-07\
+  Vides et inutilisés : les supprimer, ou les implémenter avec une future route de rôle
 
-### 3.10 Exemplaire vendu ou réservé : suppression et désactivation
+- **Retirer le <samp>#warning</samp> de <samp>ValidatorExtensions.MustBeValidPassword</samp>** · `#6.2` 🟢 · 2026-12-08\
+  La [décision](docs/todo-decisions.md#prises) est prise
 
-Aujourd'hui, seule l'interface du front protège ces exemplaires : un appel direct à l'API (`DeleteAsync`, `DisableAsync` de `StockBikeUnitController`) passe.
-- `Sold` : un `BikeUnit` vendu ne doit être ni supprimé ni désactivé (il devra rester lié à sa vente).
-- `Reserved` : un `BikeUnit` réservé ne doit pas être supprimé.
-- Vérifier le statut côté API avant ces actions, et renvoyer une erreur métier claire (`409`) au lieu de les exécuter.
-- Ajouter les tests unitaires et les cas Scalar correspondants.
+<a id="database"></a>
 
-<a id="d-category-perf"></a>
+## 🗄️ Base de données · <small><small><small>🟠 1 · 🟢 2 · ⚪ 1</small></small></small>
 
-### 4.1 Validateur de catégorie : performances
+- **Vérifier l'ordre d'exécution des scripts SQL** · `#7.1` 🟠 · 2026-12-08\
+  Shop doit passer après Stock et Persons : <samp>Database/init/init.sql</samp> les enchaîne déjà dans cet ordre, à vérifier en activant Shop · [revue Shop](docs/review-shop-schema.md#sql-order)
 
-`StockCategoryEntityValidator` charge des tables entières puis filtre en mémoire :
-- **éléments rattachés** (`HasAttachedItemsAsync` charge tous les articles et tous les modèles) → réutiliser `StockCategoryRepository.GetReferencesAsync`, qui compte déjà en SQL les `Articles` et `BikeModels` de la catégorie (ajouté pour la suppression) : aucun nouveau repository nécessaire, `IStockRepository<Category>` est déjà injecté (les repositories Article et BikeModel ne seraient alors plus utiles dans ce validateur) ;
-- **domaine des sous-catégories** (`GetAsync()` + LINQ) → requête dédiée `EXISTS ... WHERE ParentCategoryId = @Id AND Domain <> @Domain`, via un nouveau `IStockCategoryRepository : IStockRepository<Category>` (à enregistrer dans la DI et à injecter dans le validateur).
+- **Reprendre la revue du schéma Shop** · `#7.2` 🟢 · 2026-12-08\
+  11 points (+ 2 idées) à traiter avant d'écrire le code du Shop · [revue Shop](docs/review-shop-schema.md)
 
-<a id="d-sale-price"></a>
+- **Ajouter les index manquants sur des clés étrangères du stock** · `#7.3` 🟢 · 2026-12-09\
+  <samp>Stock.Articles(VatRateId)</samp>, <samp>Stock.BikeModels(VatRateId)</samp>, <samp>Stock.BikeUnits(LocationId)</samp> (sans effet sur une base existante : script idempotent, voir <samp>Database/readme.md</samp>)
 
-### 4.2 Article / modèle : `SalePriceInclVat = 0`
+- **Aligner le SQL sur <samp>SalePriceInclVat &gt; 0</samp>** · `#7.4` ⚪ · [détail #7.4](docs/todo-details.md#d-sale-price) · 2026-12-08\
+  Refusé par les validateurs, autorisé par le SQL (<samp>&gt;= 0</samp>)
 
-Refusé par les validateurs, autorisé par le SQL (`>= 0`).
-- Règle métier voulue : éviter de vendre gratuitement par erreur (un article offert = une remise sur la vente).
-- Si besoin, aligner le SQL sur la règle : `SalePriceInclVat > 0` dans `CK_Articles_Prices` et `CK_BikeModels_Prices`.
+<a id="performance"></a>
+
+## ⚡ Performance · <small><small><small>🟢 1 · ⚪ 1</small></small></small>
+
+- **Charger le <samp>User</samp> des listes paginées clients / employés en une requête** · `#8.1` 🟢 · [détail #8.1](docs/todo-details.md#d-n-plus-1) · 2026-12-08\
+  Une requête par ligne (N+1), <samp>User = null</samp> possible, un employé sans rôle fait échouer toute la liste
+
+- **Alléger le validateur de catégorie** · `#8.2` ⚪ · [détail #8.2](docs/todo-details.md#d-category-perf) · 2026-12-08\
+  Charge des tables entières puis filtre en mémoire
+
+<a id="features"></a>
+
+## 💡 Fonctionnalités · <small><small><small>⚪ 1</small></small></small>
+
+- **Étendre la gestion commerciale** · `#9.1` ⚪ · 2026-12-09\
+  Notes de crédit (corriger une facture émise), fournisseurs et commandes fournisseurs, mouvements de stock détaillés, garanties / retours / atelier, livraisons partielles

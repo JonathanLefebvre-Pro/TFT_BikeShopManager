@@ -1,20 +1,15 @@
-import { UserRoles } from '@/app/appCore/enum/role-enum';
-import { AuthService } from '@/app/infrastructure/services/auth/auth-service';
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterOutlet, RouterLinkActive } from '@angular/router';
+import { NavMenu } from '@components/shared/nav-menu/nav-menu';
+import { EmployeePermissions } from '@infrastructure/services/employees/employee-permissions-service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [NavMenu, RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-employees-page',
   styleUrl: './employees-page.scss',
   templateUrl: './employees-page.html',
 })
 export class EmployeesPage {
-
-  protected readonly authService = inject(AuthService);
-  protected UserRolesEnum = UserRoles;
-
-  protected hasAnyRoles(roles: UserRoles[]) {
-    return this.authService.hasAnyRoles<UserRoles>(roles);
-  }
+  // The "List" tab is hidden when the role cannot read the employees.
+  protected readonly permissions = inject(EmployeePermissions);
 }

@@ -78,6 +78,15 @@ export function getEanAlreadyExistsMessage(resourceLabel: string, ean: string | 
     : `This ${resourceLabel} already exists !`;
 }
 
+// 409 Conflict on an add / edit (duplicate record) : the API message when it gives one, else a generic one.
+// Any 409 that is not an "InUse" is read as a duplicate, whatever the exact code ("<Entity>Error.AlreadyExists",
+// "UserError.EmailAlreadyUsed"...).
+export function getAlreadyExistsMessage(error: unknown, resourceLabel: string): string | null {
+  if (!(error instanceof HttpErrorResponse) || error.status !== 409 || isInUseError(error)) return null;
+  const message = getApiErrorBody(error)?.message;
+  return typeof message === 'string' && message.trim() !== '' ? message : `This ${resourceLabel} already exists !`;
+}
+
 // Message displayed by an add / edit panel : validation messages of a 400 / 422, else the generic message.
 export function getSaveErrorMessage(error: unknown): string {
   const messages = getApiValidationMessages(error);

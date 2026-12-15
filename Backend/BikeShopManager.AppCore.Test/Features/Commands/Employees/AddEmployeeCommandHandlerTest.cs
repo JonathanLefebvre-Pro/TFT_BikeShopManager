@@ -31,6 +31,33 @@ public class AddEmployeeCommandHandlerTest
     }
 
     [Fact]
+    public async Task HandleAsync_EmailUsedByAnotherPerson_ShouldReturnUserAlreadyExists()
+    {
+        Arrange(
+            users:
+            [
+                new ExistingUser
+                {
+                    Id = 1,
+                    FirstName = "Marie",
+                    LastName = "Durand",
+                    Email = "admin@bikeshop.test",
+                },
+            ],
+            employees: []
+        );
+
+        var result = await CreateHandler().HandleAsync(NewCommand(), CancellationToken.None);
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal(UserError.AlreadyExists, result.Error);
+        // Nothing reaches the database : the UX_Users_Email violation is avoided
+        Assert.Empty(_userRepository.CreatedUsers);
+        Assert.Empty(_employeeRepository.CreatedEmployees);
+        Assert.Empty(_employeeRoleRepository.CreatedEmployeeRoles);
+    }
+
+    [Fact]
     public async Task HandleAsync_ExistingUserWithoutEmployee_ShouldCreateEmployee()
     {
         // Ex : a customer (same identity) who becomes an employee
