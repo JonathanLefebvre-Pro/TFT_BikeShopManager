@@ -32,11 +32,9 @@ Base de données du projet Bike Shop Manager : création par Docker, conventions
 ```text
 Database/
 ├── init/         # Scripts de création de la base, exécutés automatiquement par Docker
-├── Diagrams/     # Diagrammes du schéma (draw.io, dbml) et leur générateur
+├── Diagrams/     # Diagrammes de la base de données
 └── readme.md     # Ce fichier : description du modèle de données
 ```
-
-Les diagrammes et la façon de les ouvrir sont décrits dans [Diagrams/README.md](Diagrams/README.md).
 
 ## 🐳 Initialisation par Docker
 
