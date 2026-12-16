@@ -10,7 +10,7 @@ const React = require("react");
 const ReactDOMServer = require("react-dom/server");
 const sharp = require("sharp");
 const { FaBicycle, FaVrCardboard, FaReact, FaGraduationCap, FaCashRegister, FaGlobeEurope, FaEuroSign, FaWrench,
-  FaStore, FaCheckCircle, FaArrowRight, FaTools, FaMapMarkerAlt, FaPuzzlePiece, FaBullseye,
+  FaStore, FaCheckCircle, FaArrowRight, FaTools, FaMapMarkerAlt, FaPuzzlePiece,
   FaDesktop, FaScroll, FaExchangeAlt, FaVial, FaClone,
   FaDatabase, FaLock, FaKey, FaUserShield, FaCookieBite,
   FaEye, FaMousePointer, FaExclamationTriangle, FaPlay, FaMountain, FaRoute, FaSitemap } = require("react-icons/fa");
@@ -142,13 +142,11 @@ async function roundPhoto(file, size = 600) {
           ...LABEL, color: C.accent4, margin: 0 }, text: "Partie" } },
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.72, w: 8.8, h: 0.65,
           fontSize: TYPE.title, bold: true, color: C.text1, valign: "top", margin: 0 }, text: "Titre" } },
-      { text: { text: "Bike Shop Manager", options: { x: 0.6, y: 5.17, w: 6, h: 0.3,
-          fontSize: TYPE.xs, color: C.accent4, valign: "top", margin: 0 } } },
     ],
     slideNumber: { x: 8.9, y: 5.17, w: 0.5, h: 0.3, fontSize: TYPE.xs, color: C.accent4, align: "right", margin: 0 },
   });
   // Parts of the talk : the kicker of each content slide
-  const PARTS = ["1 · QUI SUIS-JE", "2 · LE SUJET", "3 · STACK ET ARCHITECTURE", "4 · DÉMO ET CODE", "CONCLUSION"];
+  const PARTS = ["1 · QUI SUIS-JE ?", "2 · LE SUJET", "3 · STACK ET ARCHITECTURE", "4 · DÉMO ET CODE", "CONCLUSION"];
   // The kicker reads "part · slide name" (the slide name is left out on the single slide of part 1)
   const contentSlide = (partIndex, sectionTitle, slideName) => {
     const sl = pres.addSlide({ masterName: "CONTENT_LIGHT", sectionTitle });
@@ -168,6 +166,15 @@ async function roundPhoto(file, size = 600) {
     sl.addText(text, { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: RADIUS.pill, x, y, w: w ?? await pillWidth(text), h: PILL.h,
       fill: { color: fill }, color, fontSize: PILL.fontSize, bold: true, align: "center", valign: "middle",
       margin: 0, isTextBox: true, objectName });
+  // Title slides : the GitHub address just below the name (same left edge and size) ;
+  // the pills below it move down by the same height (TITLE_PILL_SHIFT)
+  const TITLE_GITHUB_Y = 3.55, TITLE_PILL_SHIFT = TITLE_GITHUB_Y - 3.25;
+  const githubLine = (sl) => sl.addText([
+    { text: "GitHub", options: { fontSize: TYPE.md, bold: true, color: C.background1 } },
+    { text: "  -  ", options: { fontSize: TYPE.md, color: C.accent3 } },
+    { text: "github.com/JonathanLefebvre-Pro/TFT_BikeShopManager", options: { fontSize: TYPE.md, color: C.accent3 } },
+  ], { x: 0.9, y: TITLE_GITHUB_Y, w: 8.2, h: 0.35, valign: "top", margin: 0, isTextBox: true,
+    objectName: "github-link", altText: "Adresse du dépôt GitHub du projet" });
 
   // Dark band (navigation bar color) : an icon in light cobalt, then a LABEL in light cobalt and the content in white.
   // RADIUS.lg on the slide background, RADIUS.md inside a panel ; the icon has the same margin on its left as above and below it.
@@ -196,6 +203,26 @@ async function roundPhoto(file, size = 600) {
       objectName: `${objectName}-circle` });
     sl.addImage({ data: await icon(Icon), x: x + size / 4, y: y + size / 4, w: size / 2, h: size / 2,
       altText, objectName: `${objectName}-icon` });
+  };
+
+  // Three cards in a row (slides 3 and 5) : the icon on the left of the title, the detail below.
+  // Returns the card's box and where its body starts, for extra content (the countries of slide 3).
+  const CARD3 = { gap: 0.3, y: CONTENT.top, h: 2.55, pad: 0.25 };
+  CARD3.w = (8.8 - 2 * CARD3.gap) / 3;
+  const titleCard = async (sl, item, i, prefix, { y = CARD3.y, h = CARD3.h } = {}) => {
+    const { w, pad } = CARD3, x = 0.6 + i * (w + CARD3.gap);
+    const headY = y + 0.3, bodyY = y + 1.0, name = `${prefix}-${i + 1}`;
+    sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: RADIUS.lg,
+      fill: { color: C.background1 }, line: { color: C.accent5, width: 1 }, objectName: name });
+    await iconCircle(sl, item.icon, x + pad, headY, CIRCLE.sm, item.title, name);
+    const titleX = x + pad + CIRCLE.sm + 0.15;
+    sl.addText(item.title, { x: titleX, y: headY, w: x + w - pad - titleX, h: CIRCLE.sm, fontSize: TYPE.xl, bold: true,
+      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `${name}-title` });
+    if (item.detail) {
+      sl.addText(item.detail, { x: x + pad, y: bodyY, w: w - 2 * pad, h: 0.6, fontSize: TYPE.lg,
+        color: C.accent4, valign: "top", margin: 0, isTextBox: true, objectName: `${name}-detail` });
+    }
+    return { x, y, w, h, pad, bodyY };
   };
 
   // Light cobalt chip (keyword + detail), as on slides 11 and 12
@@ -238,13 +265,17 @@ async function roundPhoto(file, size = 600) {
     { text: "Jonathan Lefebvre", options: { fontSize: TYPE.md, bold: true } },
     { text: "  -  Projet de fin de formation", options: { fontSize: TYPE.md, color: C.accent3 } },
   ], { placeholder: "author" });
-  await pill(s1, ".NET Cloud Computing  ·  Technofutur TIC", { x: 0.9, y: 3.88 - PILL.h / 2,
+  githubLine(s1);
+  await pill(s1, "Technofutur TIC  ·  .NET Cloud Computing", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT - PILL.h / 2,
     fill: C.accent3, color: C.accent1, objectName: "training-pill" });
+  // The dates of the training, in the same pill just below
+  await pill(s1, "Juillet 2026 à Décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
+    fill: C.accent3, color: C.accent1, objectName: "training-dates-pill" });
   s1.addNotes("Bonjour, je m'appelle Jonathan Lefebvre et je vais vous présenter Bike Shop Manager, un logiciel de gestion commerciale pensé pour les magasins de vélos.");
 
   // ---- Slide 2 : parcours ---------------------------------------------
-  pres.addSection({ title: "1 · Qui suis-je" });
-  const s2 = contentSlide(0, "1 · Qui suis-je");
+  pres.addSection({ title: "1 · Qui suis-je ?" });
+  const s2 = contentSlide(0, "1 · Qui suis-je ?");
   s2.addText("Histoire d'un aller et retour", { placeholder: "title" });
 
   // Profile card (same look as the employee profile summary of the app)
@@ -272,10 +303,10 @@ async function roundPhoto(file, size = 600) {
       detail: "Unity (C#) · Unreal (C++) · VR, AR, mobile" },
     { icon: FaBicycle, label: "2022 – 2026", title: "Mécanicien et vendeur cycle",
       detail: "Formation IFAPME · Decathlon · Graines de Vélo" },
-    { icon: FaReact, label: "2024 – 2026", title: "Retour au code par le web",
-      detail: "Fiches vélo en PDF · suspensions · portfolios · CV en ligne" },
+    { icon: FaReact, label: "2024 – 2026", title: "Retour au code",
+      detail: "BikeSpecSheet · SuspTune · 2 Portfolios (Dev/Meca)" },
     { icon: FaGraduationCap, label: "2026  ·  AUJOURD'HUI", title: "Formation .NET Cloud Computing",
-      detail: "Technofutur TIC · projet Bike Shop Manager", current: true },
+      detail: "Technofutur TIC · Bike Shop Manager", current: true },
   ];
   const lx = card.x + card.w + CONTENT.gap + 0.15, rowH = 0.85, dot = CIRCLE.sm;
   const rowY = (i) => card.y + i * rowH;
@@ -304,8 +335,7 @@ async function roundPhoto(file, size = 600) {
     "puis j'ai travaillé comme mécanicien et vendeur, chez Decathlon et chez Graines de Vélo. " +
     "Depuis un an et demi, je suis revenu au monde du développement par les applications web, en React et TypeScript, avec Supabase ou Firebase : " +
     "pour Graines de Vélo, une application qui crée les fiches signalétiques des vélos avec leurs spécificités techniques et les exporte en PDF ; " +
-    "SuspTune, une application de gestion des réglages de suspensions ; mon portfolio de développeur, mon portfolio de mécanicien, " +
-    "et mon CV en ligne, optimisé pour l'impression. " +
+    "SuspTune, une application de gestion des réglages de suspensions ; mon portfolio de développeur et mon portfolio de mécanicien. " +
     "J'aime créer des outils utiles et je m'intéresse beaucoup à l'architecture logicielle. " +
     "Pour revenir pleinement au développement, j'avais besoin d'une formation pour me remettre à jour : " +
     "c'est la formation .NET Cloud Computing chez Technofutur TIC, et ce projet en est l'aboutissement. " +
@@ -315,25 +345,40 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 3 : le problème ------------------------------------------
   pres.addSection({ title: "2 · Le sujet" });
-  const s3 = contentSlide(1, "2 · Le sujet", "Le problème");
-  s3.addText("Un métier sans outil adapté", { placeholder: "title" });
+  const s3 = contentSlide(1, "2 · Le sujet");
+  s3.addText("Le problème : un métier mal outillé", { placeholder: "title" });
 
   const problems = [
     { icon: FaCashRegister, title: "Inadaptés", detail: "Retail généraliste" },
-    { icon: FaGlobeEurope, title: "Étrangers", detail: "Aucun acteur belge" },
+    { icon: FaGlobeEurope, title: "Étrangers", countries: true },
     { icon: FaEuroSign, title: "Coûteux", detail: "Petits budgets" },
   ];
-  const pGap = 0.3, pw = (8.8 - 2 * pGap) / 3, py = 1.5, cardH = 2.55, pad = 0.25;
+  // Schematic map in the "Étrangers" card : the tiles are staggered like the countries (NL north-east, FR south-west)
+  const countries = [
+    { code: "NL", detail: "Cycle Software", dx: 0.1 },
+    { code: "BE", detail: "Aucun acteur belge", dx: 0.05, target: true },
+    { code: "FR", detail: "Shifter · Lokki", dx: 0 },
+  ];
+  const tGap = 0.08, th = 0.38, badge = 0.28, tMaxDx = 0.1;
   for (let i = 0; i < problems.length; i++) {
     const pb = problems[i];
-    const px = 0.6 + i * (pw + pGap);
-    s3.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y: py, w: pw, h: cardH, rectRadius: RADIUS.lg,
-      fill: { color: C.background1 }, line: { color: C.accent5, width: 1 }, objectName: `problem-${i + 1}` });
-    await iconCircle(s3, pb.icon, px + pad, py + 0.75 - CIRCLE.lg / 2, CIRCLE.lg, pb.title, `problem-${i + 1}`);
-    s3.addText(pb.title, { x: px + pad, y: py + 1.4, w: pw - 2 * pad, h: 0.5, fontSize: TYPE.xxl, bold: true,
-      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `problem-${i + 1}-title` });
-    s3.addText(pb.detail, { x: px + pad, y: py + 1.92, w: pw - 2 * pad, h: 0.4, fontSize: TYPE.lg,
-      color: C.accent4, valign: "top", margin: 0, isTextBox: true, objectName: `problem-${i + 1}-detail` });
+    const { x: px, w: pw, pad, bodyY } = await titleCard(s3, pb, i, "problem");
+    if (pb.countries) {
+      const tw = pw - 2 * pad - tMaxDx;
+      for (let k = 0; k < countries.length; k++) {
+        const ct = countries[k];
+        const tx = px + pad + ct.dx, ty = bodyY + k * (th + tGap);
+        s3.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: tx, y: ty, w: tw, h: th, rectRadius: RADIUS.md,
+          fill: { color: ct.target ? C.accent1 : C.background1 }, line: ct.target ? { type: "none" } : { color: C.accent5, width: 1 },
+          objectName: `country-${ct.code}` });
+        s3.addText(ct.code, { shape: pres.shapes.OVAL, x: tx + 0.08, y: ty + (th - badge) / 2, w: badge, h: badge,
+          fill: { color: ct.target ? C.background1 : C.accent5 }, color: ct.target ? C.accent1 : C.text1,
+          fontSize: TYPE.xs, bold: true, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `country-${ct.code}-badge` });
+        s3.addText(ct.detail, { x: tx + 0.08 + badge + 0.1, y: ty, w: tw - (0.08 + badge + 0.1) - 0.08, h: th,
+          fontSize: TYPE.sm, bold: !!ct.target, color: ct.target ? C.background1 : C.text1, valign: "middle", margin: 0,
+          isTextBox: true, objectName: `country-${ct.code}-text` });
+      }
+    }
   }
 
   // Field observation : links the problem to the background shown on slide 2
@@ -353,34 +398,11 @@ async function roundPhoto(file, size = 600) {
   );
 
   // ---- Slide 4 : marché et cible --------------------------------------
-  const s4 = contentSlide(1, "2 · Le sujet", "Marché et cible");
-  s4.addText("Aucun outil pensé pour la Belgique", { placeholder: "title" });
-
-  // Schematic map : the tiles are staggered like the countries (NL north-east, FR south-west)
-  const countries = [
-    { code: "NL", name: "Pays-Bas", detail: "Cycle Software", x: 1.3 },
-    { code: "BE", name: "Belgique", detail: "Aucun acteur belge", x: 0.95, target: true },
-    { code: "FR", name: "France", detail: "Shifter · Lokki", x: 0.6 },
-  ];
-  const tGap = CONTENT.gap, th = (CONTENT.bottom - CONTENT.top - 2 * tGap) / 3, tw = 5.3 - CONTENT.gap - 1.3, badge = 0.55;
-  for (let i = 0; i < countries.length; i++) {
-    const ct = countries[i];
-    const ty = 1.5 + i * (th + tGap);
-    s4.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: ct.x, y: ty, w: tw, h: th, rectRadius: RADIUS.lg,
-      fill: { color: ct.target ? C.accent1 : C.background1 }, line: ct.target ? { type: "none" } : { color: C.accent5, width: 1 },
-      objectName: `country-${ct.code}` });
-    s4.addText(ct.code, { shape: pres.shapes.OVAL, x: ct.x + 0.22, y: ty + (th - badge) / 2, w: badge, h: badge,
-      fill: { color: ct.target ? C.background1 : C.accent5 }, color: ct.target ? C.accent1 : C.text1,
-      fontSize: TYPE.base, bold: true, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `country-${ct.code}-badge` });
-    s4.addText([
-      { text: ct.name, options: { fontSize: TYPE.lg, bold: true, color: ct.target ? C.background1 : C.text1, breakLine: true } },
-      { text: ct.detail, options: { fontSize: TYPE.base, color: ct.target ? C.accent3 : C.accent4 } },
-    ], { x: ct.x + 0.95, y: ty + 0.1, w: tw - 1.1, h: th - 0.2, valign: "middle", margin: 0,
-      isTextBox: true, objectName: `country-${ct.code}-text` });
-  }
+  const s4 = contentSlide(1, "2 · Le sujet");
+  s4.addText("Marché et cible", { placeholder: "title" });
 
   // Target card
-  const tc = { x: 5.3, y: 1.5, w: 4.1, h: 3.4 }, tp = 0.3;
+  const tc = { x: 0.6, y: CONTENT.top, w: 8.8, h: CONTENT.bottom - CONTENT.top }, tp = 0.3;
   s4.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...tc, rectRadius: RADIUS.lg, fill: { color: C.background1 },
     line: { color: C.accent5, width: 1 }, objectName: "target-card" });
   await iconCircle(s4, FaStore, tc.x + tp, tc.y + 0.6 - CIRCLE.sm / 2, CIRCLE.sm, "Magasin", "target");
@@ -417,30 +439,33 @@ async function roundPhoto(file, size = 600) {
   );
 
   // ---- Slide 5 : la solution -------------------------------------------
-  const s5 = contentSlide(1, "2 · Le sujet", "La solution");
-  s5.addText("Un outil pensé pour le cycle", { placeholder: "title" });
+  const s5 = contentSlide(1, "2 · Le sujet");
+  s5.addText("La solution : un outil pensé pour le cycle", { placeholder: "title" });
 
-  // Objective, in large on a dark band
-  const ob = { x: 0.6, y: 1.5, w: 8.8, h: 1.2 };
-  const obText = await darkBand(s5, ob, FaBullseye, "Objectif", "objective-band");
-  bandText(s5, obText, "OBJECTIF", "Adapté à chaque magasin de vélos", "objective-text", TYPE.xl);
-
-  // Three strengths, as open columns (no cards, to vary from slide 3). Each one answers a problem
+  // Three strengths, in the same cards as slide 3. Each one answers a problem
   // of slide 3, in the same order : Inadaptés -> Métier, Étrangers -> Belge, Coûteux -> Modulaire.
   const assets = [
-    { icon: FaTools, title: "Métier", detail: "Conçu sur le terrain" },
+    { icon: FaTools, title: "Métier", detail: "Né d'une expérience terrain" },
     { icon: FaMapMarkerAlt, title: "Belge", detail: "Pensé pour la Belgique" },
-    { icon: FaPuzzlePiece, title: "Modulaire", detail: "Payé à la carte" },
+    { icon: FaPuzzlePiece, title: "Modulaire", detail: "À la carte" },
   ];
-  const aGap = 0.3, aw = (8.8 - 2 * aGap) / 3, ay = 3.0, ad = CIRCLE.lg;
+  // Reminder of the problems of slide 3 (muted, gray icon) above the solutions, an arrow from each problem to its solution
+  const problemReminders = [
+    { icon: FaCashRegister, title: "Inadaptés" }, { icon: FaGlobeEurope, title: "Étrangers" }, { icon: FaEuroSign, title: "Coûteux" },
+  ];
+  const rmH = 0.55, rmIcon = 0.35, arrowGap = 0.08, cardY = CONTENT.top + rmH + 0.8;
   for (let i = 0; i < assets.length; i++) {
-    const as = assets[i];
-    const ax = 0.6 + i * (aw + aGap);
-    await iconCircle(s5, as.icon, ax, ay, ad, as.title, `asset-${i + 1}`);
-    s5.addText(as.title, { x: ax, y: ay + ad + 0.15, w: aw, h: 0.5, fontSize: TYPE.xxl, bold: true,
-      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `asset-${i + 1}-title` });
-    s5.addText(as.detail, { x: ax, y: ay + ad + 0.67, w: aw, h: 0.4, fontSize: TYPE.lg, color: C.accent4,
-      valign: "top", margin: 0, isTextBox: true, objectName: `asset-${i + 1}-detail` });
+    const rm = problemReminders[i], x = 0.6 + i * (CARD3.w + CARD3.gap), name = `reminder-${i + 1}`;
+    s5.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: CONTENT.top, w: CARD3.w, h: rmH, rectRadius: RADIUS.md,
+      fill: { color: C.background2 }, line: { color: C.accent5, width: 1 }, objectName: name });
+    await iconCircle(s5, rm.icon, x + CARD3.pad, CONTENT.top + (rmH - rmIcon) / 2, rmIcon, rm.title, name, C.accent4);
+    const textX = x + CARD3.pad + rmIcon + 0.15;
+    s5.addText(rm.title, { x: textX, y: CONTENT.top, w: x + CARD3.w - CARD3.pad - textX, h: rmH, fontSize: TYPE.md,
+      bold: true, color: C.accent4, valign: "middle", margin: 0, isTextBox: true, objectName: `${name}-title` });
+    const ax = x + CARD3.w / 2, ay = CONTENT.top + rmH + arrowGap;
+    s5.addShape(pres.shapes.LINE, { x: ax, y: ay, w: 0, h: cardY - arrowGap - ay, objectName: `arrow-${i + 1}`,
+      line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
+    await titleCard(s5, assets[i], i, "asset", { y: cardY, h: CONTENT.bottom - cardY });
   }
 
   s5.addNotes(
@@ -457,15 +482,16 @@ async function roundPhoto(file, size = 600) {
 
 
   // ---- Slide 6 : les fonctionnalités ------------------------------------
-  const s6 = contentSlide(1, "2 · Le sujet", "Les fonctionnalités");
-  s6.addText("Les fondations d'abord", { placeholder: "title" });
+  const s6 = contentSlide(1, "2 · Le sujet");
+  s6.addText("Les fonctionnalités", { placeholder: "title" });
 
   // Roadmap : one column per status
   const roadmap = [
-    { label: "Réalisé", color: C.accent6, items: ["Authentification", "Clientèle", "Employés et rôles"] },
-    { label: "En cours", color: C.accent1, items: ["Gestion du stock"] },
-    { label: "Prévu", color: C.text2, items: ["Devis et commandes", "Livraisons et factures", "Acomptes et paiements", "Vente comptoir"] },
-    { label: "Vision", color: C.accent4, items: ["Inventaire", "Montages", "Affichettes techniques", "Assurances", "Locations", "Chaînes de magasins"] },
+    { label: "Réalisé", color: C.accent6, items: ["Authentification", "Gestion de la clientèle", "Gestion des employés", "Gestion des rôles"] },
+    { label: "En cours", color: C.accent1, items: [{ text: "Gestion du stock",
+      sub: ["Articles", "Vélos (modèles et version physique)", "Marques", "Emplacements", "Taux de TVA", "Catégories"] }] },
+    { label: "Prévu", term: "Moyen terme", color: C.text2, items: ["Devis et commandes", "Acomptes et paiements", "Factures et livraisons", "Vente comptoir"] },
+    { label: "Prévu", term: "Long terme", color: C.accent4, items: ["Inventaire", "Montages", "Affichettes techniques", "Assurances", "Locations"] },
   ];
   const rGap = CONTENT.gap, rw = (8.8 - 3 * rGap) / 4, ry = 1.5, rh = 3.4;
   for (let i = 0; i < roadmap.length; i++) {
@@ -474,11 +500,22 @@ async function roundPhoto(file, size = 600) {
     s6.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: rx, y: ry, w: rw, h: rh, rectRadius: RADIUS.lg,
       fill: { color: C.background1 }, line: { color: C.accent5, width: 1 }, objectName: `roadmap-${i + 1}` });
     // Status pill, like the "Active" / "Inactive" statuses of the frontend tables
-    await pill(s6, col.label, { x: rx + 0.2, y: ry + 0.4 - PILL.h / 2, fill: col.color, color: C.background1,
+    await pill(s6, col.label, { x: rx + 0.2, y: ry + 0.35 - PILL.h / 2, fill: col.color, color: C.background1,
       objectName: `roadmap-${i + 1}-status` });
-    s6.addText(col.items.map((t, k) => ({ text: t, options: { bullet: { indent: 12 }, paraSpaceAfter: 6,
-      breakLine: k < col.items.length - 1 } })),
-      { x: rx + 0.2, y: ry + 0.8, w: rw - 0.35, h: rh - 0.95, fontSize: TYPE.md, color: C.text1, valign: "top",
+    // The horizon of a planned column, in small gray text below its pill
+    if (col.term) {
+      s6.addText(col.term, { x: rx + 0.2, y: ry + 0.56, w: rw - 0.4, h: 0.24, fontSize: TYPE.sm, color: C.accent4,
+        valign: "middle", margin: 0, isTextBox: true, objectName: `roadmap-${i + 1}-term` });
+    }
+    // An item is a text, or { text, sub } for an item detailed in sub-points (smaller, with a dash)
+    const lines = col.items.flatMap((it) => typeof it === "string"
+      ? [{ text: it, options: { bullet: { indent: 12 }, paraSpaceAfter: 6 } }]
+      : [{ text: it.text, options: { bullet: { indent: 12 }, paraSpaceAfter: 3 } },
+        ...it.sub.map((t) => ({ text: t, options: { bullet: { characterCode: "2013", indent: 10 }, indentLevel: 1,
+          fontSize: TYPE.base, color: C.accent4, paraSpaceAfter: 3 } }))]);
+    lines.forEach((l, k) => { l.options.breakLine = k < lines.length - 1; });
+    s6.addText(lines,
+      { x: rx + 0.2, y: ry + 0.9, w: rw - 0.25, h: rh - 1.05, fontSize: 13, color: C.text1, valign: "top",
         margin: 0, isTextBox: true, objectName: `roadmap-${i + 1}-items` });
   }
 
@@ -496,8 +533,8 @@ async function roundPhoto(file, size = 600) {
   // ---- Slide 7 : vue d'ensemble ------------------------------------------
   {
   pres.addSection({ title: "3 · Stack et architecture" });
-  const s7 = contentSlide(2, "3 · Stack et architecture", "Vue d'ensemble");
-  s7.addText("Un Compose pour les lier tous", { placeholder: "title" });
+  const s7 = contentSlide(2, "3 · Stack et architecture");
+  s7.addText("Vue d'ensemble", { placeholder: "title" });
 
   // Compose frame : everything inside runs on the same Docker network
   const cf = { x: 2.1, y: CONTENT.top, w: 7.3, h: CONTENT.bottom - CONTENT.top };
@@ -511,12 +548,12 @@ async function roundPhoto(file, size = 600) {
   // Boxes : [column, row] in a 3 x 2 grid inside the frame, plus the browser outside
   const bw = 1.95, bh = 1.05, colX = [2.35, 4.8, 7.25], rowY = [2.05, 3.65];
   const boxes = [
-    { id: "client", col: 0, row: 0, name: "Client", sub: "Angular · Nginx",
+    { id: "client", col: 0, row: 0, name: "Client", port: "8080", sub: "Angular · Nginx",
       logos: [[SiAngular, logoColor(BRAND.angular)]] },
-    { id: "api", col: 1, row: 0, name: "API", sub: ".NET 10 · Dapper", logos: [[SiDotnet, logoColor(BRAND.dotnet)]] },
-    { id: "db", col: 2, row: 0, name: "Base de données", sub: "SQL Server", logos: [[FaDatabase, logoColor(BRAND.sqlServer)]] },
-    { id: "vault", col: 1, row: 1, name: "Vault", sub: "OpenBao · secrets", logos: [[SiOpenbao, logoColor(BRAND.openbao)]] },
-    { id: "dbinit", col: 2, row: 1, name: "DB Init", sub: "Scripts SQL", logos: [[FaScroll, logoColor(BRAND.scripts)]] },
+    { id: "api", col: 1, row: 0, name: "API", port: "7105", sub: ".NET 10 · Dapper", logos: [[SiDotnet, logoColor(BRAND.dotnet)]] },
+    { id: "db", col: 2, row: 0, name: "Base de données", sub: "SQL Server (1433)", w: bw - 0.2, logos: [[FaDatabase, logoColor(BRAND.sqlServer)]] },
+    { id: "vault", col: 1, row: 1, name: "Vault", port: "8200", sub: "OpenBao · secrets", logos: [[SiOpenbao, logoColor(BRAND.openbao)]] },
+    { id: "dbinit", col: 2, row: 1, name: "Initialisation", sub: "Scripts SQL", logos: [[FaScroll, logoColor(BRAND.scripts)]] },
   ];
   const box = (b, x, y, extra = {}) => {
     s7.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: bw, h: bh, rectRadius: RADIUS.md, fill: { color: C.background1 },
@@ -531,9 +568,10 @@ async function roundPhoto(file, size = 600) {
         altText: `Logo ${b.sub.split(" · ")[k] || b.name}`, objectName: `box-${b.id}-logo-${k + 1}` });
     }
     s7.addText([
-      { text: b.name, options: { fontSize: TYPE.base, bold: true, color: C.text1, breakLine: true } },
+      { text: b.name, options: { fontSize: TYPE.base, bold: true, color: C.text1, breakLine: !b.port } },
+      ...(b.port ? [{ text: ` (${b.port})`, options: { fontSize: TYPE.sm, color: C.accent4, breakLine: true } }] : []),
       { text: b.sub, options: { fontSize: TYPE.sm, color: C.accent4 } },
-    ], { x: x + 0.15, y: y + 0.55, w: bw - 0.25, h: 0.45, valign: "middle", margin: 0,
+    ], { x: x + 0.15, y: y + 0.55, w: b.w ?? bw - 0.25, h: 0.45, valign: "middle", margin: 0,
       isTextBox: true, objectName: `box-${b.id}-text` });
   }
 
@@ -555,10 +593,8 @@ async function roundPhoto(file, size = 600) {
     line: { color: C.accent1, width: 1.5, endArrowType: "triangle", ...(both ? { beginArrowType: "triangle" } : {}) } });
   const midY = rowY[0] + bh / 2;
   arrow(ox + ow + 0.05, midY, colX[0] - (ox + ow) - 0.1, 0, "arrow-browser-client");
-  s7.addText(":8080", { x: ox + ow, y: midY - 0.24, w: colX[0] - (ox + ow), h: 0.2, fontSize: TYPE.xs,
-    color: C.accent4, align: "center", margin: 0, isTextBox: true, objectName: "arrow-browser-client-label" });
   arrow(colX[0] + bw + 0.05, midY, colX[1] - colX[0] - bw - 0.1, 0, "arrow-client-api");
-  s7.addText("HTTPS", { x: colX[0] + bw, y: midY - 0.24, w: colX[1] - colX[0] - bw, h: 0.2, fontSize: TYPE.xs,
+  s7.addText("HTTPS", { x: colX[0] + bw, y: midY - 0.24, w: colX[1] - colX[0] - bw, h: 0.2, fontSize: 8,
     color: C.accent4, align: "center", margin: 0, isTextBox: true, objectName: "arrow-client-api-label" });
   arrow(colX[1] + bw + 0.05, midY, colX[2] - colX[1] - bw - 0.1, 0, "arrow-api-db");
   arrow(colX[1] + bw / 2, rowY[0] + bh + 0.05, 0, rowY[1] - rowY[0] - bh - 0.1, "arrow-api-vault");
@@ -580,8 +616,8 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 8 : Clean Architecture -------------------------------------
   {
-  const s8 = contentSlide(2, "3 · Stack et architecture", "Clean Architecture");
-  s8.addText("Le métier ne dépend de rien", { placeholder: "title" });
+  const s8 = contentSlide(2, "3 · Stack et architecture");
+  s8.addText("Clean Architecture", { placeholder: "title" });
 
   // One concentric diagram for both sides : only the outer layer differs (WebApi / Presentation).
   // Dependencies point towards the center. Each ring carries a number (1 outside to 4 at the center),
@@ -613,7 +649,7 @@ async function roundPhoto(file, size = 600) {
   let legY = cy - (legend.reduce((t, l) => t + l.h, 0) + legRowGap * (legend.length - 1)) / 2;
   legend.forEach((lg, i) => {
     // Names aligned on the right (towards the diagram), subtle number after them
-    s8.addText(lg.name, { x: lx, y: legY, w: legW - 0.25, h: lg.h, fontSize: TYPE.sm, color: C.accent4,
+    s8.addText(lg.name, { x: lx - 0.2, y: legY, w: legW - 0.05, h: lg.h, fontSize: TYPE.sm, color: C.accent4,
       align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: `legend-${i + 1}-name` });
     s8.addText(String(i + 1), { x: lx + legW - 0.2, y: legY, w: 0.2, h: lg.h, fontSize: TYPE.xs, color: COLOR.textSoft,
       align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: `legend-${i + 1}-number` });
@@ -624,7 +660,7 @@ async function roundPhoto(file, size = 600) {
 
   // Three arguments, in a wider column
   const args = [
-    { icon: FaExchangeAlt, title: "Flexibilité", detail: "Infra remplaçable" },
+    { icon: FaExchangeAlt, title: "Flexibilité", detail: "Infrastructure remplaçable" },
     { icon: FaVial, title: "Testabilité", detail: "Tests par couche" },
     { icon: FaClone, title: "Même logique", detail: "Back et front" },
   ];
@@ -655,8 +691,8 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 9 : le cycle d'une requête ----------------------------------
   {
-  const s9 = contentSlide(2, "3 · Stack et architecture", "Le cycle d'une requête");
-  s9.addText("Un chemin unique", { placeholder: "title" });
+  const s9 = contentSlide(2, "3 · Stack et architecture");
+  s9.addText("Le cycle d'une requête", { placeholder: "title" });
 
   // Snake layout : row 1 left to right, row 2 (inside the decorators) right to left, row 3 the outcome
   const colX = [0.95, 3.05, 5.15, 7.25], cw = 1.8, ch = 0.55;
@@ -736,8 +772,8 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 10 : mes choix backend -------------------------------------
   {
-  const s10 = contentSlide(2, "3 · Stack et architecture", "Mes choix backend");
-  s10.addText("Le contrôle avant tout", { placeholder: "title" });
+  const s10 = contentSlide(2, "3 · Stack et architecture");
+  s10.addText("Backend : le contrôle avant tout", { placeholder: "title" });
 
   // Data table, styled like the tables of the frontend : rounded frame, gray header,
   // striped rows, the rejected alternative in a gray pill (like the "Inactive" status)
@@ -753,8 +789,8 @@ async function roundPhoto(file, size = 600) {
   ];
   // Columns spread so the gaps between them are even, now that the reasons are short
   const tb = { x: 0.6, y: 1.5, w: 8.8 }, headH = 0.45, rowH = 0.7, pad = 0.18;
-  const cols = [{ label: "Choix", x: tb.x + pad, w: 2.0 }, { label: "Plutôt que", x: 3.43, w: 1.75 },
-    { label: "Pourquoi", x: 5.83, w: tb.x + tb.w - pad - 5.83 }];
+  const cols = [{ label: "Choix", x: tb.x + pad, w: 2.0 }, { label: "Alternative à", x: 3.43, w: 1.75 },
+    { label: "Pourquoi ?", x: 5.83, w: tb.x + tb.w - pad - 5.83 }];
   const tbH = headH + choices.length * rowH;
   s10.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...tb, h: tbH, rectRadius: RADIUS.lg, fill: { color: C.background1 },
     line: { color: C.accent5, width: 1 }, objectName: "table-frame" });
@@ -790,8 +826,8 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 11 : sécurité ----------------------------------------------
   {
-  const s11 = contentSlide(2, "3 · Stack et architecture", "Sécurité");
-  s11.addText("Sécurisé à chaque couche", { placeholder: "title" });
+  const s11 = contentSlide(2, "3 · Stack et architecture");
+  s11.addText("Sécurité : plusieurs lignes de défense", { placeholder: "title" });
 
   // Token flow : Angular <-> API
   const sw = 1.75, sy = 1.5, sh = 2.6, leftX = 0.6, rightX = 4.3;
@@ -884,8 +920,8 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 12 : frontend et données -----------------------------------
   {
-  const s12 = contentSlide(2, "3 · Stack et architecture", "Frontend et données");
-  s12.addText("Front réactif, base relationnelle", { placeholder: "title" });
+  const s12 = contentSlide(2, "3 · Stack et architecture");
+  s12.addText("Frontend et données", { placeholder: "title" });
 
   const panel = async (id, x, w, Logo, color, title) => {
     s12.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: 1.5, w, h: 3.4, rectRadius: RADIUS.lg, fill: { color: C.background1 },
@@ -1100,8 +1136,11 @@ async function roundPhoto(file, size = 600) {
     { text: "Jonathan Lefebvre", options: { fontSize: TYPE.md, bold: true } },
     { text: "  -  www.jonathanlefebvre.dev", options: { fontSize: TYPE.md, color: C.accent3 } },
   ], { placeholder: "author" });
-  await pill(s18, ".NET Cloud Computing  ·  Technofutur TIC", { x: 0.9, y: 3.88 - PILL.h / 2,
+  githubLine(s18);
+  await pill(s18, "Technofutur TIC  ·  .NET Cloud Computing", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT - PILL.h / 2,
     fill: C.accent3, color: C.accent1, objectName: "training-pill" });
+  await pill(s18, "Juillet 2026 à Décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
+    fill: C.accent3, color: C.accent1, objectName: "training-dates-pill" });
   s18.addNotes("Merci pour votre attention. Je suis disponible pour vos questions.");
   }
 
