@@ -373,7 +373,8 @@ async function roundPhoto(file, size = 600) {
           objectName: `country-${ct.code}` });
         s3.addText(ct.code, { shape: pres.shapes.OVAL, x: tx + 0.08, y: ty + (th - badge) / 2, w: badge, h: badge,
           fill: { color: ct.target ? C.background1 : C.accent5 }, color: ct.target ? C.accent1 : C.text1,
-          fontSize: TYPE.xs, bold: true, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `country-${ct.code}-badge` });
+          fontSize: TYPE.xs, bold: true, align: "center", valign: "middle", margin: 0, wrap: false, isTextBox: true,
+          objectName: `country-${ct.code}-badge` }); // no wrap : the text area of an oval is narrower than the oval
         s3.addText(ct.detail, { x: tx + 0.08 + badge + 0.1, y: ty, w: tw - (0.08 + badge + 0.1) - 0.08, h: th,
           fontSize: TYPE.sm, bold: !!ct.target, color: ct.target ? C.background1 : C.text1, valign: "middle", margin: 0,
           isTextBox: true, objectName: `country-${ct.code}-text` });
@@ -489,7 +490,7 @@ async function roundPhoto(file, size = 600) {
   const roadmap = [
     { label: "Réalisé", color: C.accent6, items: ["Authentification", "Gestion de la clientèle", "Gestion des employés", "Gestion des rôles"] },
     { label: "En cours", color: C.accent1, items: [{ text: "Gestion du stock",
-      sub: ["Articles", "Vélos (modèles et version physique)", "Marques", "Emplacements", "Taux de TVA", "Catégories"] }] },
+      sub: ["Articles", "Vélos (modèles et unités)", "Marques", "Emplacements", "Taux de TVA", "Catégories"] }] },
     { label: "Prévu", term: "Moyen terme", color: C.text2, items: ["Devis et commandes", "Acomptes et paiements", "Factures et livraisons", "Vente comptoir"] },
     { label: "Prévu", term: "Long terme", color: C.accent4, items: ["Inventaire", "Montages", "Affichettes techniques", "Assurances", "Locations"] },
   ];
@@ -619,27 +620,34 @@ async function roundPhoto(file, size = 600) {
   const s8 = contentSlide(2, "3 · Stack et architecture");
   s8.addText("Clean Architecture", { placeholder: "title" });
 
-  // One concentric diagram for both sides : only the outer layer differs (WebApi / Presentation).
-  // Dependencies point towards the center. Each ring carries a number (1 outside to 4 at the center),
-  // explained by a numbered legend on the left. The legend, diagram and arguments are centered together.
+  // Concentric diagram : Domain at the center, AppCore around it, and the outer ring cut in two halves at the same level,
+  // WebApi / Presentation (top) and Infrastructure (bottom), both depending on AppCore. Dependencies point towards the center.
+  // Each layer carries a number (1 at the center), explained by a numbered legend on the left.
+  // The legend, diagram and arguments are centered together.
   const legW = 1.75, legGap = 0.35, d = 2.8, argGap = 0.5;
-  const lx = 1.03, ox = lx + legW + legGap, oy = 1.6, radii = [1.4, 0.99, 0.66, 0.33];
-  const ringStyle = [
-    { fill: C.background1, line: { color: C.accent5, width: 1 }, text: C.text1 },
-    { fill: C.accent3, line: { type: "none" }, text: C.accent1 },
-    { fill: C.accent1, line: { type: "none" }, text: C.background1 },
-    { fill: C.text2, line: { type: "none" }, text: C.background1 },
-  ];
+  const lx = 1.03, ox = lx + legW + legGap, oy = 1.6;
+  const R = d / 2, rApp = 0.93, rDom = 0.47;
   const cx = ox + d / 2, cy = oy + d / 2;
-  radii.forEach((r, i) => {
-    s8.addShape(pres.shapes.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r,
-      fill: { color: ringStyle[i].fill }, line: ringStyle[i].line, objectName: `ring-${i + 1}` });
-    // Number on the middle of the ring band, above the center. Numbered from the center outwards
-    // (Domain = 1), as the Clean Architecture is built from the business core.
-    const mid = (r + (radii[i + 1] || 0)) / 2;
-    s8.addText(String(radii.length - i), { x: cx - 0.2, y: cy - mid - 0.14, w: 0.4, h: 0.28, fontSize: TYPE.base, bold: true,
-      color: ringStyle[i].text, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: `ring-${i + 1}-number` });
-  });
+  const layerNumber = (n, x, y, color, name) => s8.addText(String(n), { x: x - 0.2, y: y - 0.14, w: 0.4, h: 0.28,
+    fontSize: TYPE.base, bold: true, color, align: "center", valign: "middle", margin: 0, isTextBox: true, objectName: name });
+  // Outer halves (block arcs, angles clockwise from 3 o'clock), without border. The light cobalt half, drawn last,
+  // is outlined in the slide background, which separates the two halves.
+  const halves = [
+    { n: 4, angles: [180, 0], fill: C.background1, line: { type: "none" }, text: C.text1, side: -1 },
+    { n: 3, angles: [0, 180], fill: C.accent3, line: { color: C.background2, width: 2.5 }, text: C.accent1, side: 1 },
+  ];
+  for (const hf of halves) {
+    s8.addShape(pres.shapes.BLOCK_ARC, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R, angleRange: hf.angles,
+      arcThicknessRatio: (R - rApp) / R, fill: { color: hf.fill }, line: hf.line, objectName: `ring-${hf.n}` });
+    layerNumber(hf.n, cx, cy + hf.side * (R + rApp) / 2, hf.text, `ring-${hf.n}-number`);
+  }
+  // AppCore ring and Domain center
+  s8.addShape(pres.shapes.OVAL, { x: cx - rApp, y: cy - rApp, w: 2 * rApp, h: 2 * rApp, fill: { color: C.accent1 },
+    line: { type: "none" }, objectName: "ring-2" });
+  layerNumber(2, cx, cy - (rApp + rDom) / 2, C.background1, "ring-2-number");
+  s8.addShape(pres.shapes.OVAL, { x: cx - rDom, y: cy - rDom, w: 2 * rDom, h: 2 * rDom, fill: { color: C.text2 },
+    line: { type: "none" }, objectName: "ring-1" });
+  layerNumber(1, cx, cy, C.background1, "ring-1-number");
   // Numbered legend (1 = Domain at the center), vertically centered on the diagram
   const legend = [
     { name: "Domain", h: 0.3 }, { name: "AppCore", h: 0.3 }, { name: "Infrastructure", h: 0.3 },
