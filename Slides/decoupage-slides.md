@@ -20,25 +20,25 @@ Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la s
 | 3 | **Le problème** ✅ | Titre « Un métier sans outil adapté », 3 mots-clés avec 2 ou 3 mots chacun : Inadaptés (retail généraliste), Étrangers (aucun acteur belge), Coûteux (petits budgets) | 3 cartes avec icône dans un cercle orange, bandeau « Constaté sur le terrain » |
 | 4 | **Marché et cible** ✅ | Titre « Aucun outil pensé pour la Belgique ». Concurrents NL et FR, aucun acteur belge (à l'oral : certains sont présents en Belgique, ainsi que Lightspeed). Cible : magasins indépendants, petits et moyens, en Belgique, puis les chaînes | Carte schématique NL / BE / FR (BE en bleu), carte « Cible » avec 3 critères |
 | 5 | **La solution** ✅ | Titre « Un outil pensé pour le cycle ». Objectif : « Adapté à chaque magasin de vélos ». 3 atouts qui répondent aux 3 problèmes de la slide 3 : Métier (conçu sur le terrain), Belge (pensé pour la Belgique), Modulaire (payé à la carte). Le multiplateforme passe à l'oral | Bandeau bleu foncé pour l'objectif, 3 colonnes ouvertes avec icône |
-| 6 | **Les fonctionnalités** ✅ | Titre « Les fondations d'abord ». Aperçu des fonctionnalités : Réalisé / En cours / Prévu / Vision. Le flux devis → commande → livraison → facture passe à l'oral | Feuille de route en 4 colonnes sur toute la hauteur, avec une pastille de statut (vert, bleu, orange, gris) |
+| 6 | **Les fonctionnalités** ✅ | Titre « Les fondations d'abord ». Aperçu des fonctionnalités : Réalisé / En cours / Prévu / Vision. Le flux devis → commande → livraison → facture passe à l'oral | Feuille de route en 4 colonnes sur toute la hauteur, avec une pastille de statut (vert, bleu, bleu nuit, gris) |
 
 - **À l'oral** : l'origine de l'idée (lignes 27 à 29) et la tarification modulaire.
 - **Repère de temps** : environ **6 minutes** à la fin de la slide 6.
 
-## Parties 3 et 4 : Stack et architecture (4 min)
+## Partie 3 : Stack et architecture (4 min, parties 3 et 4 des notes)
 
 | # | Slide | Contenu à l'écran | Visuel |
 |---|---|---|---|
 | 7 | **Vue d'ensemble** ✅ | Titre « Un Compose pour les lier tous » (clin d'œil à l'Anneau unique). Les 5 conteneurs, le seul point d'entrée (:8080), le HTTPS entre le client et l'API, et « Pas encore d'API externe » | Schéma Compose avec les logos : navigateur → Client (Angular, Nginx) ⇄ API .NET ⇄ SQL Server, plus Vault OpenBao et DB Init ; « Pas encore d'API externe » en pastille grise dans l'en-tête du cadre |
 | 8 | **Clean Architecture** ✅ | Titre « Le métier ne dépend de rien ». Domain ← AppCore ← Infrastructure ← WebApi / Presentation, « Dépendances vers le centre », puis 3 arguments : Flexibilité (Infra remplaçable), Testabilité (tests par couche), Même logique (back et front) | Un seul schéma en cercles concentriques pour le back et le front (seul l'anneau extérieur diffère), anneaux numérotés de 1 (Domain, au centre) à 4 (extérieur) avec une légende à gauche, arguments en colonne avec icône |
-| 9 | **Le cycle d'une requête** ✅ | Titre « Un chemin unique ». Requête → Controller → validateur DTO → mapper → Dispatcher → Handler → validateur d'entité → Repository → Result, puis succès (DTO), erreur attendue (ProblemDetails) ou imprévu (GlobalExceptionHandler) | Parcours en serpentin sur 3 lignes, la ligne du milieu dans les cadres `Logging(Transactional(Dispatcher))` (Logging sur fond orange clair, comme le cadre Compose du slide 7) |
+| 9 | **Le cycle d'une requête** ✅ | Titre « Un chemin unique ». Requête → Controller → validateur DTO → mapper → Dispatcher → Handler → validateur d'entité → Repository → Result, puis succès (DTO), erreur attendue (ProblemDetails) ou imprévu (GlobalExceptionHandler) | Parcours en serpentin sur 3 lignes, la ligne du milieu dans les cadres `Logging(Transactional(Dispatcher))` (Logging sur fond gris clair, comme le cadre Compose du slide 7), erreur attendue en rouge |
 | 10 | **Mes choix backend** ✅ | Titre « Le contrôle avant tout ». Dapper (plutôt qu'EF Core), dispatcher maison (MediatR), mappers manuels (AutoMapper), FluentValidation (DataAnnotations), chacun avec 2–3 mots-clés ; les explications sont dans les notes | Tableau dans le style de l'app (cadre arrondi, en-tête gris, lignes alternées), colonnes « Choix », « Plutôt que » (alternative écartée dans une pastille grise) et « Pourquoi » |
 | 11 | **Sécurité** ✅ | Titre « Sécurisé à chaque couche ». JWT (access token en mémoire, refresh token en cookie HttpOnly, Secure, SameSite ; rotation, Security Stamp), Argon2id selon l'OWASP, OpenBao, rôles | Flux des tokens entre Angular et l'API (4 échanges), bandeau des options du cookie, 3 cartes à droite ; 2–3 mots-clés par encadré et par carte, les détails sont dans les notes |
-| 12 | **Frontend et données** ✅ | Titre « Front réactif, base relationnelle ». À gauche, Angular 22 : signals, Signal Forms, guards, composants partagés (champs, recherche, dialogue), lazy loading, SCSS mobile first. À droite, les 3 schémas SQL Server (Persons, Shop, Stock), chacun résumé par son nombre de tables et 2–3 mots-clés (liste complète dans le dépôt), plus un bandeau « 3 schémas métier » (22 tables, 32 clés étrangères ; SQL Server étant imposé, pas de comparaison avec NoSQL) | 2 panneaux ; schéma simplifié redessiné depuis `schema.dbml`, aux couleurs de la feuille de route (réalisé, en cours, prévu) |
+| 12 | **Frontend et données** ✅ | Titre « Front réactif, base relationnelle ». À gauche, Angular 22 : signals, Signal Forms, guards, composants partagés (champs, recherche, dialogue), lazy loading, SCSS mobile first. À droite, les 3 schémas SQL Server (Persons, Shop, Stock : Shop au milieu, car il référence les deux autres ; leur statut passe à l'oral), chacun résumé par son nombre de tables et 2–3 mots-clés (liste complète dans le dépôt), plus un bandeau « 3 schémas métier » (22 tables, 32 clés étrangères ; SQL Server étant imposé, pas de comparaison avec NoSQL) | 2 panneaux ; schéma simplifié redessiné depuis `schema.dbml`, avec une flèche de Shop vers chacun des deux autres schémas |
 
 - **Repère de temps** : environ **10 minutes** à la fin de la slide 12.
 
-## Partie 5 : Démo et code (10 min)
+## Partie 4 : Démo et code (10 min, partie 5 des notes)
 
 | # | Slide | Contenu |
 |---|---|---|
@@ -70,9 +70,14 @@ Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la s
 
 - **Des titres qui disent le message**, pas seulement le thème : par exemple « Le métier ne dépend d'aucune technologie » plutôt que « Architecture ».
 - **Une idée par slide**, 5 mots-clés au maximum. Les phrases des notes vont dans les **notes d'orateur**.
-- **Une identité constante, reprise du frontend** : la palette Cobalt et la police Sora, l'en-tête de partie en gris au-dessus du titre (la partie en neutral-600, le nom de la slide en neutral-500), l'orange et le bleu étant réservés au contenu, des cartes blanches à bordure neutre, des tableaux à en-tête gris et lignes alternées, des pastilles de statut, le numéro de slide en pied de page.
+- **Une identité constante, reprise du frontend** : la palette Cobalt et la police Sora, l'en-tête de partie en gris au-dessus du titre (la partie en neutral-600, le nom de la slide en neutral-500), l'orange et le bleu étant réservés au contenu (l'orange uniquement pour les icônes, comme l'accent du frontend, sans autre sens ; les erreurs en rouge), des cartes blanches à bordure neutre, des tableaux à en-tête gris et lignes alternées, des pastilles de statut, le numéro de slide en pied de page.
 - **Les extraits de code** : 10 lignes au maximum, avec les lignes importantes surlignées.
 
 ## Avancement
 
 - ✅ Slides 1 à 12 générées dans [BikeShopManager-test-mise-en-page-v2.pptx](BikeShopManager-test-mise-en-page-v2.pptx), via [build-slides.js](build-slides.js) (`npm run build`).
+- 🟡 Slides 13 à 18 générées en version générique, à compléter :
+  - **Démo 1 et 2** (13, 15) : 4 cartes (ce qu'il voit, ce qu'il fait, le résultat, l'erreur) et un bandeau « Passage à l'application »
+  - **Code 1 et 2** (14, 16) : panneau de code bleu foncé (fichier, numéros de ligne, lignes surlignées, extrait encore générique) et 3 points numérotés à droite
+  - **Bilan et suite** (17) : 2 panneaux « Difficultés » (à compléter) et « Et ensuite »
+  - **Merci** (18) : même composition que le titre, « Merci ! », « Des questions ? », nom et site
