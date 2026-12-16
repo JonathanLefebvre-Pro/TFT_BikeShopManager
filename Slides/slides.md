@@ -36,6 +36,10 @@
             - Suite d'outils dédiés aux besoins spécifiques de ce domaine.
         - Les acteurs spécialisés sont rares et étrangers, donc ne connaissent pas spécialement les spécificités belges.
             - Concurrents : Cycle Software (NL), Shifter (FR), Lokki (FR)
+                - Cycle Software et Shifter sont déjà présents en Belgique, mais aucun acteur spécialisé n'est belge.
+                - Shifter est basé sur la certification de caisse française NF525.
+                - Lokki est surtout un logiciel de location (modules caisse et atelier en option).
+            - Solutions généralistes adaptées au vélo : Lightspeed (CA, très présent en Belgique), Odoo.
             - Ex : Réglementations, marchés, assurances, sécurité différentes en fonction des pays
         - Les petits magasins n'ont pas le budget pour des solutions sur mesure.
             - Tarification modulaire : les nouveaux magasins démarrent à petit prix, les plus grands ajoutent les modules dont ils ont besoin.
