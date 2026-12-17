@@ -26,7 +26,6 @@ const PALETTE = {
   white: "FFFFFF",
   neutral50: "FAFAF9", neutral100: "F5F5F4", neutral200: "E7E5E4", neutral500: "78716C", neutral600: "57534E", neutral900: "1C1917",
   cobalt100: "DBEAFE", cobalt700: "1D4ED8", cobalt800: "1E40AF", cobalt900: "1E3A8A",
-  cobalt300: "93C5FD", // slides only : line numbers on the dark code panel (no light text on dark in the frontend)
   orange700: "C2410C", green700: "15803D", red700: "B91C1C",
 };
 const THEME = {
@@ -54,7 +53,6 @@ const COLOR = {
   surfaceAlt: PALETTE.neutral100, // alternate rows, Logging frame
   borderStrong: PALETTE.neutral500, // dashed border of the Logging frame
   error: PALETTE.red700,          // expected error (slide 9)
-  codeLineNumber: PALETTE.cobalt300,
 };
 // Icons are drawn by sharp from an SVG : they take a CSS color
 const hex = (color) => `#${color}`;
@@ -141,7 +139,7 @@ async function roundPhoto(file, size = 600) {
       { placeholder: { options: { name: "kicker", type: "body", x: 0.6, y: 0.35, w: 8.8, h: 0.24,
           ...LABEL, color: C.accent4, margin: 0 }, text: "Partie" } },
       { placeholder: { options: { name: "title", type: "title", x: 0.6, y: 0.72, w: 8.8, h: 0.65,
-          fontSize: TYPE.title, bold: true, color: C.text1, valign: "top", margin: 0 }, text: "Titre" } },
+          fontSize: TYPE.title, bold: true, color: C.text1, align: "center", valign: "top", margin: 0 }, text: "Titre" } },
     ],
     slideNumber: { x: 8.9, y: 5.17, w: 0.5, h: 0.3, fontSize: TYPE.xs, color: C.accent4, align: "right", margin: 0 },
   });
@@ -1014,104 +1012,178 @@ async function roundPhoto(file, size = 600) {
   );
   }
 
-  // ---- Slides 13 to 16 : démo et code (generic, to be completed) ------------
+  // ---- Slides 13 to 19 : démo et code ----------------------------------------
   pres.addSection({ title: "4 · Démo et code" });
   // Generic placeholder text, in a light gray so that what is left to write stands out
   const TODO = COLOR.textSoft;
 
-  // Demo slide : the 4 points of the guide (what the user sees, does, the result, the error), then the app
-  const demoSlide = async (slideName, title, steps, notes) => {
+  // Step card of slides 13 to 17 (4 in a row, too narrow for the icon on the left of the title as on slide 5) :
+  // the icon on top, then the title and the detail with the styles of slide 5, at the card size (16 / 12)
+  const STEP = { w: (8.8 - 3 * CONTENT.gap) / 4, pad: 0.25 };
+  const stepCard = async (sl, x, y, h, Icon, title, detail, name) => {
+    sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: STEP.w, h, rectRadius: RADIUS.lg, fill: { color: C.background1 },
+      line: { color: C.accent5, width: 1 }, objectName: name });
+    await iconCircle(sl, Icon, x + STEP.pad, y + 0.35, CIRCLE.sm, title, name);
+    sl.addText(title, { x: x + STEP.pad, y: y + 1.1, w: STEP.w - 2 * STEP.pad, h: 0.35, fontSize: TYPE.lg, bold: true,
+      color: C.text1, valign: "top", margin: 0, isTextBox: true, objectName: `${name}-title` });
+    sl.addText(detail, { x: x + STEP.pad, y: y + 1.5, w: STEP.w - 2 * STEP.pad, h: 0.6, fontSize: TYPE.base,
+      color: C.accent4, valign: "top", margin: 0, isTextBox: true, objectName: `${name}-detail` });
+  };
+
+  // ---- Slide 13 : mise en place -------------------------------------------
+  {
+  const s13 = contentSlide(3, "4 · Démo et code"); // no slide name in the kicker : the title already says it
+  s13.addText("Mise en place", { placeholder: "title" });
+  const steps = [
+    { icon: SiDocker, title: "Projets", detail: "VS Code + Docker" },
+    { icon: FaKey, title: "Vault", detail: "Unseal" },
+    { icon: FaPlay, title: "Serveurs", detail: "Mode dev" },
+    { icon: FaDesktop, title: "Navigateur", detail: "localhost:8080" },
+  ];
+  // No band : the cards are centered vertically in the content area
+  const sw = STEP.w, sGap = CONTENT.gap, sh = 2.5, sy = CONTENT.top + (CONTENT.bottom - CONTENT.top - sh) / 2;
+  for (let i = 0; i < steps.length; i++) {
+    const st = steps[i], x = 0.6 + i * (sw + sGap), name = `setup-${i + 1}`;
+    await stepCard(s13, x, sy, sh, st.icon, st.title, st.detail, name);
+    // Arrow to the next step, in the gap between the cards (cobalt line, as on slides 5 and 9)
+    if (i < steps.length - 1) {
+      s13.addShape(pres.shapes.LINE, { x: x + sw + 0.06, y: sy + sh / 2, w: sGap - 0.12, h: 0, objectName: `${name}-arrow`,
+        line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
+    }
+  }
+  s13.addNotes("Mise en place. 1. Les projets Backend et Frontend sont ouverts dans VS Code (Reopen in Container) : " +
+    "les conteneurs démarrent (API, base de données, DB Init et Vault, puis le client), chaque DevContainer surchargeant " +
+    "le compose principal avec son compose.devcontainer.yml. 2. L'unseal du Vault par le script unseal_vault.sh, " +
+    "depuis la machine hôte. 3. Le lancement des serveurs de dev dans les conteneurs : dotnet watch pour l'API, " +
+    "npm start pour Angular. 4. Le client s'ouvre dans le navigateur sur localhost:8080, les appels /api étant redirigés vers l'API.");
+  }
+
+  // Demo slide : the 4 points of the guide (display, action, result, error), then the app
+  // optional : a gray pill "Optionnel" on the right of the title (shown only if there is time left), as the pill of slide 7
+  const demoSlide = async (slideName, title, steps, notes, band = "Passage à l'application", optional = false) => {
     const sl = contentSlide(3, "4 · Démo et code", slideName);
     sl.addText(title, { placeholder: "title" });
+    if (optional) {
+      // The title is centered on its placeholder (x 0.6, w 8.8, see CONTENT_LIGHT) : the pill goes after its right end
+      const tw = await textWidth(title, TYPE.title, true);
+      await pill(sl, "Optionnel", { x: 0.6 + (8.8 + tw) / 2 + 0.25, y: 0.97 - PILL.h / 2, fill: C.accent4, color: C.background1,
+        objectName: "optional-pill" });
+    }
     const icons = [FaEye, FaMousePointer, FaCheckCircle, FaExclamationTriangle];
-    const labels = ["CE QU'IL VOIT", "CE QU'IL FAIT", "LE RÉSULTAT", "L'ERREUR"];
-    const dw = 1.975, dGap = 0.3, dy = 1.55, dh = 2.3;
+    const titles = ["Affichage", "Action", "Résultat", "Erreur"];
+    const bb = { x: 0.6, y: 4.3, w: 8.8, h: 0.6 }; // as the bands of slides 3 and 11
+    const dy = CONTENT.top, dh = bb.y - CONTENT.gap - dy;
     for (let i = 0; i < 4; i++) {
-      const x = 0.6 + i * (dw + dGap);
-      sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: dy, w: dw, h: dh, rectRadius: RADIUS.lg, fill: { color: C.background1 },
-        line: { color: C.accent5, width: 1 }, objectName: `step-${i + 1}` });
-      await iconCircle(sl, icons[i], x + 0.25, dy + 0.6 - CIRCLE.sm / 2, CIRCLE.sm, labels[i], `step-${i + 1}`);
-      sl.addText(labels[i], { x: x + 0.25, y: dy + 1.1, w: dw - 0.4, h: 0.25, ...LABEL, color: C.accent4,
-        valign: "middle", margin: 0, isTextBox: true, objectName: `step-${i + 1}-label` });
-      sl.addText(steps[i], { x: x + 0.25, y: dy + 1.4, w: dw - 0.4, h: 0.7, fontSize: TYPE.lg, bold: true, color: C.text1,
-        valign: "top", margin: 0, isTextBox: true, objectName: `step-${i + 1}-text` });
+      await stepCard(sl, 0.6 + i * (STEP.w + CONTENT.gap), dy, dh, icons[i], titles[i], steps[i], `step-${i + 1}`);
     }
     // Then, switch to the application
-    const bb = { x: 0.6, y: 4.15, w: 8.8, h: 0.7 };
     const bbText = await darkBand(sl, bb, FaPlay, "Lecture", "to-app-band");
-    bandText(sl, bbText, "DÉMO", "Passage à l'application", "to-app-text");
+    bandText(sl, bbText, "DÉMO", band, "to-app-text");
     sl.addNotes(notes);
   };
 
-  // Code slide : a short extract (10 lines max, key lines highlighted) and 3 points on the right
-  const codeSlide = (slideName, title, file, lines, highlight, points, notes) => {
+  // Code tour slide : no code extract (the code is shown in the IDE), the files to open in order, on 2 columns of 4 rows.
+  // The 8th cell is a light banner that points back to the slides of part 3.
+  const codeTourSlide = async (slideName, title, items, reminder, notes) => {
     const sl = contentSlide(3, "4 · Démo et code", slideName);
     sl.addText(title, { placeholder: "title" });
-    const cp = { x: 0.6, y: 1.5, w: 5.6, h: 3.4 }, tabH = 0.42, lh = 0.27;
-    sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...cp, rectRadius: RADIUS.lg, fill: { color: C.text2 },
-      line: { type: "none" }, objectName: "code-panel" });
-    sl.addText(file, { x: cp.x + 0.25, y: cp.y, w: cp.w - 0.5, h: tabH, fontSize: TYPE.xs, bold: true, fontFace: "Consolas",
-      color: C.accent3, valign: "middle", margin: 0, isTextBox: true, objectName: "code-file" });
-    sl.addShape(pres.shapes.LINE, { x: cp.x, y: cp.y + tabH, w: cp.w, h: 0, line: { color: C.accent1, width: 1 },
-      objectName: "code-separator" });
-    lines.forEach((ln, k) => {
-      const y = cp.y + tabH + 0.15 + k * lh;
-      if (highlight.includes(k)) sl.addShape(pres.shapes.RECTANGLE, { x: cp.x + 0.1, y, w: cp.w - 0.2, h: lh,
-        fill: { color: C.accent1 }, line: { type: "none" }, objectName: `code-highlight-${k + 1}` });
-      sl.addText(String(k + 1), { x: cp.x + 0.15, y, w: 0.3, h: lh, fontSize: TYPE.xs, fontFace: "Consolas", color: COLOR.codeLineNumber,
-        align: "right", valign: "middle", margin: 0, isTextBox: true, objectName: `code-line-${k + 1}-number` });
-      sl.addText(ln, { x: cp.x + 0.6, y, w: cp.w - 0.8, h: lh, fontSize: TYPE.sm, fontFace: "Consolas", color: C.background1,
-        valign: "middle", margin: 0, isTextBox: true, objectName: `code-line-${k + 1}` });
-    });
-    const pGap = CONTENT.gap, px = 6.5, pw = 2.9, ph = (CONTENT.bottom - CONTENT.top - 2 * pGap) / 3;
-    points.forEach(([t, d], i) => {
-      const y = cp.y + i * (ph + pGap);
-      sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: px, y, w: pw, h: ph, rectRadius: RADIUS.lg, fill: { color: C.background1 },
-        line: { color: C.accent5, width: 1 }, objectName: `point-${i + 1}` });
-      sl.addText(String(i + 1), { shape: pres.shapes.OVAL, x: px + 0.2, y: y + (ph - CIRCLE.sm) / 2, w: CIRCLE.sm, h: CIRCLE.sm,
-        fill: { color: C.accent2 }, color: C.background1, fontSize: TYPE.base, bold: true, align: "center", valign: "middle",
-        margin: 0, isTextBox: true, objectName: `point-${i + 1}-number` });
+    const rGap = CONTENT.gap, cGap = CONTENT.gap, rows = 4;
+    const cw = (8.8 - cGap) / 2, rh = (CONTENT.bottom - CONTENT.top - (rows - 1) * rGap) / rows;
+    const cell = (k) => ({ x: 0.6 + Math.floor(k / rows) * (cw + cGap), y: CONTENT.top + (k % rows) * (rh + rGap), w: cw, h: rh });
+    for (let k = 0; k < items.length; k++) {
+      const [t, file] = items[k], b = cell(k), name = `tour-${k + 1}`;
+      sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...b, rectRadius: RADIUS.lg, fill: { color: C.background1 },
+        line: { color: C.accent5, width: 1 }, objectName: name });
+      const n = 0.4;
+      sl.addText(String(k + 1), { shape: pres.shapes.OVAL, x: b.x + 0.2, y: b.y + (b.h - n) / 2, w: n, h: n,
+        fill: { color: C.accent3 }, color: C.accent1, fontSize: TYPE.base, bold: true, align: "center", valign: "middle",
+        margin: 0, isTextBox: true, objectName: `${name}-number` }); // light cobalt : orange is for icons only
+      const tx = b.x + 0.2 + n + 0.2;
       sl.addText([
-        { text: t, options: { fontSize: TYPE.lg, bold: true, color: C.text1, breakLine: true } },
-        { text: d, options: { fontSize: TYPE.base, color: C.accent4 } },
-      ], { x: px + 0.2 + CIRCLE.sm + 0.2, y: y + 0.1, w: pw - CIRCLE.sm - 0.55, h: ph - 0.2, valign: "middle", margin: 0,
-        isTextBox: true, objectName: `point-${i + 1}-text` });
-    });
+        { text: t, options: { fontSize: TYPE.md, bold: true, color: C.text1, breakLine: true } },
+        { text: file, options: { fontSize: TYPE.xs, fontFace: "Consolas", color: C.accent4 } },
+      ], { x: tx, y: b.y + 0.05, w: b.x + b.w - 0.2 - tx, h: b.h - 0.1, valign: "middle", margin: 0,
+        isTextBox: true, objectName: `${name}-text` });
+    }
+    const rb = cell(items.length);
+    const rbText = await tintBand(sl, rb, FaSitemap, "Rappel", "reminder-band");
+    sl.addText(reminder, { ...rbText, ...TINT_TEXT, bold: true, valign: "middle", margin: 0, isTextBox: true,
+      objectName: "reminder-text" });
     sl.addNotes(notes);
   };
 
-  const genericCode = ["// Extrait à venir", "// 10 lignes au maximum", "// Lignes importantes surlignées"];
+  // ---- Slide 14 : démo 1, les clients -------------------------------------
+  await demoSlide(null, "Démo 1 : Clients", // no slide name in the kicker : the title already says it
+    ["Fiche client", "Créer et modifier", "Client enregistré", "Données déjà utilisées"],
+    "Démo 1 : connexion en tant qu'administrateur, puis la gestion des clients. J'affiche les données d'un client existant, " +
+    "je crée un nouveau client puis j'en modifie un. Enfin, la création puis la modification d'un client avec des données " +
+    "déjà utilisées par un autre client : l'API renvoie une erreur attendue, affichée au bon endroit du formulaire.",
+    "Connexion à l'application en tant qu'administrateur");
 
-  // ---- Slide 13 : démo 1 ------------------------------------------------
-  await demoSlide("Démo 1", "Connexion et rôles",
-    ["Page de connexion", "Connexion par rôle", "Menu selon le rôle", "Accès refusé"],
-    "Démo 1 : connexion et rôles. À compléter : ce que l'utilisateur voit, ce qu'il fait, le résultat et l'erreur, puis passage à l'application.");
+  // ---- Slide 15 : démo 2, les employés et les rôles -------------------------
+  await demoSlide(null, "Démo 2 : Employés", // no slide name in the kicker : the title already says it
+    ["Fiche employé", "Nouveau mot de passe", "Connexion d'un mécanicien", "Accès limité au rôle"],
+    "Démo 2 : la gestion des employés. Le panneau avec les données de profil, puis le remplacement du mot de passe. " +
+    "Je me connecte ensuite avec un employé qui a un autre rôle : un mécanicien.",
+    "Connexion à l'application en tant qu'administrateur et mécanicien");
 
-  // ---- Slide 14 : code 1 ------------------------------------------------
-  codeSlide("Code 1", "Connexion et rôles : le code", "RoleGuards.ts  ·  [Authorize]  ·  auth-interceptor.ts",
-    genericCode, [2],
-    [["Guard", "data.roles"], ["API", "[Authorize(Roles)]"], ["Intercepteur", "Rejeu sur 401"]],
-    "Code 1 : à compléter. Le RoleGuard et data.roles côté Angular, l'attribut Authorize côté API, puis l'intercepteur et le rejeu sur 401.");
+  // ---- Slide 16 : démo 3, le stock -----------------------------------------
+  await demoSlide(null, "Démo 3 : Stock", // no slide name in the kicker : the title already says it
+    ["Panneaux du stock", "Admin, puis vendeur", "Ajout et modification", "Suppression refusée"],
+    "Démo 3 : la gestion du stock et ses différents panneaux (articles, modèles et unités de vélos, marques, catégories, " +
+    "emplacements, taux de TVA). Connecté en administrateur, puis en vendeur : le vendeur peut ajouter, modifier, activer et " +
+    "désactiver, mais pas supprimer. Le bouton de suppression est désactivé et son infobulle donne la raison ; l'API applique " +
+    "les mêmes règles avec [Authorize]. Le mécanicien, lui, n'a pas accès aux données de référence.",
+    "Connexion à l'application en tant qu'administrateur et mécanicien");
 
-  // ---- Slide 15 : démo 2 ------------------------------------------------
-  await demoSlide("Démo 2", "Ajout d'un client",
-    ["Formulaire client", "Saisie et envoi", "Client créé", "Email déjà utilisé"],
-    "Démo 2 : ajout d'un client. À compléter : la validation front, puis l'erreur AlreadyExists, puis le succès.");
+  // ---- Slide 17 : démo 4, l'API -------------------------------------------
+  await demoSlide(null, "Démo 4 : API", // no slide name in the kicker : the title already says it
+    ["Scalar et ses groupes", "Connexion depuis Scalar", "GET avec le Bearer", "401 sans token"],
+    "Démo 4, optionnelle : à montrer s'il reste du temps après les 3 démos de l'application. L'API via Scalar, avec les groupes de tags (x-tagGroups) et la documentation des validations (MicroElements). " +
+    "Je me connecte depuis Scalar, puis je récupère des données simples (GET) avec le Bearer token. " +
+    "Si le temps le permet : la même requête sans token renvoie un 401.",
+    undefined, true); // optional : shown if there is time left after the 3 demos of the application
 
-  // ---- Slide 16 : code 2 ------------------------------------------------
-  codeSlide("Code 2", "Ajout d'un client : le code", "Schéma Signal Forms  ·  FluentValidation",
-    genericCode, [2],
-    [["Front", "Signal Forms"], ["Back", "FluentValidation"], ["Erreur", "ProblemDetails → message"]],
-    "Code 2 : à compléter. La double validation, avec le schéma Signal Forms et FluentValidation, puis le parcours de l'erreur : Result, ProblemDetails, message affiché.");
+  // ---- Slide 18 : code, Docker et backend ----------------------------------
+  await codeTourSlide(null, "Code : Backend", [ // no slide name in the kicker : the title already says it
+    ["Docker", "compose · devcontainer · Dockerfile"],
+    ["Clean Architecture", "Domain → AppCore → Infra → WebApi"],
+    ["Démarrage et services", "Program.cs"],
+    ["Cycle d'une requête", "StockArticleController → … → Repository"],
+    ["Stock générique", "StockControllerBase · StockRepositoryBase"],
+    ["Vault et IOptions<T>", "VaultConfigurationProvider"],
+    ["Seed de l'admin", "AdminSeederHostedService"],
+  ], "Slides 7, 8 et 9 en appui",
+    "Parcours du code backend, dans l'IDE. D'abord l'architecture Docker : le compose principal, sa surcharge compose.devcontainer.yml " +
+    "et le Dockerfile. Ensuite la hiérarchie des projets (Clean Architecture : Domain, AppCore, Infrastructure, WebApi), " +
+    "Program.cs et l'enregistrement des services, puis le cycle d'une requête du contrôleur du stock jusqu'au repository " +
+    "(appui sur la slide 9). La différence entre les commandes et queries des clients et des employés, écrites par entité, " +
+    "et le stock, générique des contrôleurs aux repositories. L'intégration du Vault par IOptions<T>, le VaultConfigurationProvider " +
+    "et ConnectionExtensions. Enfin, le seed de l'utilisateur admin par un HostedService.");
 
-  // ---- Slide 17 : bilan et suite ------------------------------------------
+  // ---- Slide 19 : code, frontend --------------------------------------------
+  await codeTourSlide(null, "Code : Frontend", [ // no slide name in the kicker : the title already says it
+    ["Clean Architecture", "domain → appCore → infra → presentation"],
+    ["Guards sur les routes", "AuthGuard · LoginGuard · RoleGuards"],
+    ["Interceptors", "auth-interceptor.ts"],
+    ["Services", "*-service · *-permissions-service"],
+    ["Formulaires et validateurs", "forms/models · forms/validations"],
+    ["Pages et composants", "presentation/pages · components"],
+    ["Style SCSS", "styles/tokens · mobile first"],
+  ], "Même logique que le back (slide 8)",
+    "Parcours du code frontend. La hiérarchie des dossiers, avec la même logique que le backend (Domain, AppCore, Infrastructure, " +
+    "Presentation). Les guards posés sur les routes, l'intercepteur d'authentification (injection du token, rafraîchissement et " +
+    "rejeu sur 401), les services : les repositories qui parlent à l'API et les services de permissions. Puis les formulaires, " +
+    "leurs modèles et leurs schémas de validation, les pages et les composants partagés, et le style SCSS (tokens, mobile first).");
+
+  // ---- Slide 20 : bilan et suite ------------------------------------------
   pres.addSection({ title: "Conclusion" });
   {
   const s17 = contentSlide(4, "Conclusion", "Bilan et suite");
   s17.addText("Bilan et suite", { placeholder: "title" });
   const columns = [
     { id: "difficulties", icon: FaMountain, title: "Difficultés", items: ["À compléter", "À compléter", "À compléter"], todo: true },
-    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Module Shop", "Permissions granulaires", "Tests d'architecture", "canMatch"] },
+    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Module Shop", "Permissions granulaires", "Tests d'architecture", "canMatch", "Code des débuts à repenser"] },
   ];
   const cw17 = 4.25, cGap = 0.3;
   for (let i = 0; i < columns.length; i++) {
@@ -1125,10 +1197,10 @@ async function roundPhoto(file, size = 600) {
       { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.2, fontSize: TYPE.md, color: col.todo ? TODO : C.text1, paraSpaceAfter: 8,
         valign: "top", margin: 0, isTextBox: true, objectName: `panel-${col.id}-items` });
   }
-  s17.addNotes("Bilan : à compléter avec les difficultés rencontrées. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes.");
+  s17.addNotes("Bilan : à compléter avec les difficultés rencontrées. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes, et reprendre le code écrit au début du projet avec ce que j'ai appris depuis.");
   }
 
-  // ---- Slide 18 : merci -------------------------------------------------
+  // ---- Slide 21 : merci -------------------------------------------------
   {
   const s18 = pres.addSlide({ masterName: "TITLE_DARK_LEFT", sectionTitle: "Conclusion" });
   // Same composition as the title slide, to close the talk

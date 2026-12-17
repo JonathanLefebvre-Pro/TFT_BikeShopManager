@@ -214,9 +214,48 @@
         - Chaque couche a une seule responsabilité
         - Le front et le back ont la même logique, ce qui est plus facile pour s'y retrouver
 
-
 5. Démonstration et explications
-    1. Interface frontend
-    2. Une partie du code + son fonctionnement et justification du choix
+    - Ouverture des projets (Démarrage des containers)
+        - Backend
+        - Frontend
+    - Unseal du vault (via script)
+    - Lancement du backend en devcontainer
+    - Lancement du frontend en devcontainer
 
-## Questions/Réponses
+    1. Frontend :
+        - Connexion en tant qu'administrateur
+        - Présentation de la gestion des clients
+            - Affichage des données d'un client existant
+            - Création d'un nouveau client
+            - Update d'un client existant
+            - Création d'un nouveau client avec des données déja utilisées par un autre client
+            - Update d'un client avec des données déja utilisées par un autre client
+        - Présentation de la gestion des employés
+            - Présentation du panneau avec les données de profil
+            - Démonstration du remplacement de password
+            - Démonstration de connexion avec un autre utilisateur (employé) avec un role différent (méchanic ou seller)
+        - Présentation de la gestion du stock
+            - Présentation des différents panels (avec les rôles administrateur et seller)
+    
+    2. Backend :
+        - Présentation de l'API via Scalar
+        - Connexion via Scalar
+        - Démonstration de récupération de données simples (get) avec le Bearer token
+
+    3. Présentation du code
+        - Présentation de l'architecture Docker (compose, compose.devcontainer, dockerfile)
+        - Présentation du code backend
+            - Présentation de la hiérarchie des sous projets et dossiers (Clean Archi : Domain -> AppCore -> Infra -> WebAPI)
+            - Présentation du fichier de démarrage (program.cs) et des différents services
+            - Présentation du cycle d'une requête, du controlleur (stock) jusqu'au repository
+            - Présentation de la différence entre l'implémentations des commandes/queries des employés/clients et du stock
+            - Présentation de l'intégration du Vault via les IOptions<T> et le VaultConfigurationProvider + ConnectionExtensions
+            - Présentation du seed de l'utilisateur admin via le système d'HostedService
+        - Présentation du code frontend
+            - Présentation de la hiérarchie des dossiers (Clean Archi : Domain -> AppCore -> Infra -> Présentation)
+            - Présentation des Guards (Sur les routes)
+            - Présentation des Interceptors (Auth principalement)
+            - Présentation des services (Repositories et Permissions)
+            - Présentation des formulaires et des validateurs
+            - Présentation des pages et composants
+            - Présentation du style (SCSS)
