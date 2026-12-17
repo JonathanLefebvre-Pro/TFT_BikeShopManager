@@ -1,9 +1,9 @@
 // Generates the presentation deck using the frontend "Cobalt" palette (Frontend/src/app/presentation/styles/tokens).
 //
-// Usage (from the Slides/ folder) :
+// Usage (from the Slides/generation/ folder) :
 //   npm install          (once)
-//   npm run build        -> BikeShopManager-test-mise-en-page-v2.pptx
-//   node build-slides.js other-name.pptx
+//   npm run build        -> ../export/BikeShopManager-Presentation.pptx
+//   node build-slides.js other-name.pptx   (written to ../export/ too)
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 const React = require("react");
@@ -19,7 +19,8 @@ const { FaBicycle, FaVrCardboard, FaReact, FaGraduationCap, FaCashRegister, FaGl
 const { SiAngular, SiDotnet, SiOpenbao, SiDocker } = require("react-icons/si");
 const { applyTheme } = require("./scripts/apply_theme.js");
 
-const OUT = path.resolve(__dirname, process.argv[2] || "BikeShopManager-test-mise-en-page-v2.pptx");
+const EXPORT_DIR = path.resolve(__dirname, "..", "export");
+const OUT = path.resolve(EXPORT_DIR, process.argv[2] || "BikeShopManager-Presentation.pptx");
 
 // Palette "Cobalt" : the values of Frontend/src/app/presentation/styles/tokens/_colors.scss.
 // The only place where color values are written (the brand colors of the logos aside, see BRAND).
@@ -1290,6 +1291,7 @@ async function roundPhoto(file, size = 600) {
   }
 
 
+  require("fs").mkdirSync(path.dirname(OUT), { recursive: true });
   await pres.writeFile({ fileName: OUT });
   await applyTheme(OUT, THEME);
   console.log("Written", path.resolve(OUT));

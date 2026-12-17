@@ -9,7 +9,7 @@ Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la s
 | # | Slide | Contenu à l'écran | Visuel |
 |---|---|---|---|
 | 1 | **Titre** ✅ | Bike Shop Manager, sous-titre, « Jonathan Lefebvre - Projet de fin de formation », formation (.NET Cloud Computing · Technofutur TIC) | Fond bleu nuit (barre de navigation du frontend), icône de vélo sur un carré orange avec le titre et le sous-titre à sa droite, courte barre de séparation, formation dans une pastille bleu clair |
-| 2 | **Mon parcours** ✅ | 2015-2022 : développeur XR et jeux (Unity C#, Unreal C++) → 2022-2026 : mécanicien et vendeur cycle (IFAPME, Decathlon, Graines de Vélo) → 2024-2026 : retour au code par le web (fiches vélo en PDF, suspensions, portfolios, CV en ligne) → 2026 : formation .NET Cloud Computing | Carte de profil avec photo (assets/photo-profil.jpg) et frise verticale en 4 étapes, l'étape actuelle mise en avant |
+| 2 | **Mon parcours** ✅ | 2015-2022 : développeur XR et jeux (Unity C#, Unreal C++) → 2022-2026 : mécanicien et vendeur cycle (IFAPME, Decathlon, Graines de Vélo) → 2024-2026 : retour au code par le web (fiches vélo en PDF, suspensions, portfolios, CV en ligne) → 2026 : formation .NET Cloud Computing | Carte de profil avec photo (generation/assets/photo-profil.jpg) et frise verticale en 4 étapes, l'étape actuelle mise en avant |
 
 - **À l'oral** : les motivations (notes, lignes 19 à 21).
 
@@ -81,7 +81,7 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 
 ## Avancement
 
-- ✅ Slides 1 à 12 générées dans [BikeShopManager-test-mise-en-page-v2.pptx](BikeShopManager-test-mise-en-page-v2.pptx), via [build-slides.js](build-slides.js) (`npm run build`).
+- ✅ Slides 1 à 12 générées dans [BikeShopManager-Presentation.pptx](export/BikeShopManager-Presentation.pptx), via [build-slides.js](generation/build-slides.js) (`npm run build` depuis `generation/`).
 - ✅ Slides 13 à 18 (démo et code) générées selon la partie 5 des notes.
 - 🟡 Conclusion :
   - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (JWT, DevContainers avec Compose, OpenBao et `IOptions<T>` ; fonctionnalités avancées d'Angular) et « Et ensuite »
