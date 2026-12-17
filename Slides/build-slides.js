@@ -13,7 +13,8 @@ const { FaBicycle, FaVrCardboard, FaReact, FaGraduationCap, FaCashRegister, FaGl
   FaStore, FaCheckCircle, FaArrowRight, FaTools, FaMapMarkerAlt, FaPuzzlePiece,
   FaDesktop, FaScroll, FaExchangeAlt, FaVial, FaClone,
   FaDatabase, FaLock, FaKey, FaUserShield, FaCookieBite,
-  FaEye, FaMousePointer, FaExclamationTriangle, FaPlay, FaMountain, FaRoute, FaSitemap } = require("react-icons/fa");
+  FaEye, FaMousePointer, FaExclamationTriangle, FaPlay, FaMountain, FaRoute, FaSitemap,
+  FaTag, FaPercent, FaBox, FaBarcode, FaWarehouse, FaLayerGroup } = require("react-icons/fa");
 // Writes the palette into the deck's theme (pptxgenjs only writes Office's default colors).
 const { SiAngular, SiDotnet, SiOpenbao, SiDocker } = require("react-icons/si");
 const { applyTheme } = require("./scripts/apply_theme.js");
@@ -1012,7 +1013,7 @@ async function roundPhoto(file, size = 600) {
   );
   }
 
-  // ---- Slides 13 to 19 : démo et code ----------------------------------------
+  // ---- Slides 13 to 18 : démo et code ----------------------------------------
   pres.addSection({ title: "4 · Démo et code" });
   // Generic placeholder text, in a light gray so that what is left to write stands out
   const TODO = COLOR.textSoft;
@@ -1112,39 +1113,92 @@ async function roundPhoto(file, size = 600) {
     sl.addNotes(notes);
   };
 
-  // ---- Slide 14 : démo 1, les clients -------------------------------------
-  await demoSlide(null, "Démo 1 : Clients", // no slide name in the kicker : the title already says it
-    ["Fiche client", "Créer et modifier", "Client enregistré", "Données déjà utilisées"],
-    "Démo 1 : connexion en tant qu'administrateur, puis la gestion des clients. J'affiche les données d'un client existant, " +
-    "je crée un nouveau client puis j'en modifie un. Enfin, la création puis la modification d'un client avec des données " +
-    "déjà utilisées par un autre client : l'API renvoie une erreur attendue, affichée au bon endroit du formulaire.",
-    "Connexion à l'application en tant qu'administrateur");
-
-  // ---- Slide 15 : démo 2, les employés et les rôles -------------------------
-  await demoSlide(null, "Démo 2 : Employés", // no slide name in the kicker : the title already says it
-    ["Fiche employé", "Nouveau mot de passe", "Connexion d'un mécanicien", "Accès limité au rôle"],
-    "Démo 2 : la gestion des employés. Le panneau avec les données de profil, puis le remplacement du mot de passe. " +
-    "Je me connecte ensuite avec un employé qui a un autre rôle : un mécanicien.",
+  // ---- Slide 14 : démo 1, les employés et les clients ----------------------
+  // One slide for both : the employees are shown in full (same logic as the customers, with more), the customers briefly
+  await demoSlide(null, "Démo 1 : Employés et clients", // no slide name in the kicker : the title already says it
+    ["Fiche employé", "Nouveau mot de passe", "Connexion d'un mécanicien", "Données déjà utilisées"],
+    "Démo 1 : connexion en tant qu'administrateur, puis la gestion des employés, plus complète que celle des clients qui suit " +
+    "la même logique. Le panneau avec les données de profil, la création et la modification d'un employé, puis le remplacement " +
+    "du mot de passe. Ensuite, la création ou la modification avec des données déjà utilisées par un autre employé : l'API " +
+    "renvoie une erreur attendue, affichée au bon endroit du formulaire. Un passage rapide sur les clients : mêmes écrans, " +
+    "mêmes contrôles. Enfin, je me connecte avec un employé qui a un autre rôle : un mécanicien, qui sert aussi pour la démo du stock.",
     "Connexion à l'application en tant qu'administrateur et mécanicien");
 
-  // ---- Slide 16 : démo 3, le stock -----------------------------------------
-  await demoSlide(null, "Démo 3 : Stock", // no slide name in the kicker : the title already says it
-    ["Panneaux du stock", "Admin, puis vendeur", "Ajout et modification", "Suppression refusée"],
-    "Démo 3 : la gestion du stock et ses différents panneaux (articles, modèles et unités de vélos, marques, catégories, " +
-    "emplacements, taux de TVA). Connecté en administrateur, puis en vendeur : le vendeur peut ajouter, modifier, activer et " +
-    "désactiver, mais pas supprimer. Le bouton de suppression est désactivé et son infobulle donne la raison ; l'API applique " +
-    "les mêmes règles avec [Authorize]. Le mécanicien, lui, n'a pas accès aux données de référence.",
-    "Connexion à l'application en tant qu'administrateur et mécanicien");
+  // ---- Slide 15 : démo 2, le stock -----------------------------------------
+  // Display only (roles and forms work as in demo 1) : the links between the stock elements, in the style of slide 7.
+  // Each arrow goes from an element to the one it references (as on slide 12).
+  {
+  const s15 = contentSlide(3, "4 · Démo et code"); // no slide name in the kicker : the title already says it
+  s15.addText("Démo 2 : Stock", { placeholder: "title" });
+  // Box of the map : a cobalt icon on the left (as the logos of slide 7), the name and a detail
+  const mapBox = async (b, x, y, w, h, radius) => {
+    s15.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w, h, rectRadius: radius, fill: { color: C.background1 },
+      line: { color: C.accent5, width: 1 }, objectName: `box-${b.id}` });
+    const is = 0.3;
+    s15.addImage({ data: await icon(b.icon, hex(PALETTE.cobalt700)), x: x + 0.15, y: y + (h - is) / 2, w: is, h: is,
+      altText: b.name, objectName: `box-${b.id}-icon` });
+    s15.addText([
+      { text: b.name, options: { fontSize: TYPE.base, bold: true, color: C.text1, breakLine: true } },
+      { text: b.sub, options: { fontSize: TYPE.sm, color: C.accent4 } },
+    ], { x: x + 0.15 + is + 0.12, y, w: w - is - 0.37, h, valign: "middle", margin: 0, isTextBox: true,
+      objectName: `box-${b.id}-text` });
+  };
+  const arrow = (x, y, w, h, name, opts) => s15.addShape(pres.shapes.LINE, { x, y, w, h, objectName: name,
+    line: { color: C.accent1, width: 1.5, ...opts } });
 
-  // ---- Slide 17 : démo 4, l'API -------------------------------------------
-  await demoSlide(null, "Démo 4 : API", // no slide name in the kicker : the title already says it
+  // Frame of the shared elements (as the Compose frame of slide 7)
+  const sf = { x: 0.6, y: CONTENT.top, w: 8.8, h: 1.1 };
+  s15.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...sf, rectRadius: RADIUS.lg, fill: { color: C.accent3, transparency: 50 },
+    line: { color: C.accent1, width: 1.25, dashType: "dash" }, objectName: "shared-frame" });
+  s15.addImage({ data: await icon(FaLayerGroup, hex(PALETTE.cobalt700)), x: sf.x + 0.25, y: sf.y + 0.1, w: 0.24, h: 0.24,
+    altText: "Éléments partagés", objectName: "shared-frame-icon" });
+  s15.addText("PARTAGÉS PAR LES ARTICLES ET LES MODÈLES", { x: sf.x + 0.6, y: sf.y + 0.06, w: 5, h: 0.32, ...LABEL,
+    color: C.accent1, valign: "middle", margin: 0, isTextBox: true, objectName: "shared-frame-label" });
+  const shared = [
+    { id: "brand", icon: FaTag, name: "Marque", sub: "Fabricant" },
+    { id: "category", icon: FaSitemap, name: "Catégorie", sub: "Hiérarchique" },
+    { id: "vat", icon: FaPercent, name: "Taux de TVA", sub: "Prix TVAC" },
+  ];
+  const fPad = 0.25, fGap = 0.3, fw = (sf.w - 2 * fPad - 2 * fGap) / 3, fy = sf.y + 0.42, fh = sf.h - 0.42 - 0.12;
+  for (let i = 0; i < shared.length; i++) await mapBox(shared[i], sf.x + fPad + i * (fw + fGap), fy, fw, fh, RADIUS.md);
+
+  // The elements of the stock, on the slide background
+  const items = [
+    { id: "article", icon: FaBox, name: "Article", sub: "Suivi en quantité" },
+    { id: "bike-model", icon: FaBicycle, name: "Modèle de vélo", sub: "Le catalogue" },
+    { id: "bike-unit", icon: FaBarcode, name: "Unité de vélo", sub: "N° de série, statut" },
+    { id: "location", icon: FaWarehouse, name: "Emplacement", sub: "Lieu de stockage" },
+  ];
+  const iy = sf.y + sf.h + 0.5, ih = 4.3 - CONTENT.gap - iy; // up to the band, 0.3 above it
+  const ix = (i) => 0.6 + i * (STEP.w + CONTENT.gap);
+  for (let i = 0; i < items.length; i++) await mapBox(items[i], ix(i), iy, STEP.w, ih, RADIUS.lg);
+  // Article and bike model reference the shared elements
+  for (const i of [0, 1]) arrow(ix(i) + STEP.w / 2, sf.y + sf.h + 0.06, 0, iy - sf.y - sf.h - 0.12, `arrow-${items[i].id}-shared`,
+    { beginArrowType: "triangle" });
+  // A bike unit references its model (n units for 1 model) and its location
+  arrow(ix(1) + STEP.w + 0.06, iy + ih / 2, CONTENT.gap - 0.12, 0, "arrow-unit-model", { beginArrowType: "triangle" });
+  arrow(ix(2) + STEP.w + 0.06, iy + ih / 2, CONTENT.gap - 0.12, 0, "arrow-unit-location", { endArrowType: "triangle" });
+
+  const sb = { x: 0.6, y: 4.3, w: 8.8, h: 0.6 }; // as the bands of the demo slides
+  const sbText = await darkBand(s15, sb, FaPlay, "Lecture", "to-app-band");
+  bandText(s15, sbText, "DÉMO", "Connexion à l'application en tant qu'administrateur", "to-app-text");
+  s15.addNotes("Démo 2 : le stock, en affichage seulement : les rôles et les formulaires fonctionnent comme dans la démo 1. " +
+    "Je montre plutôt les liens entre les éléments. Les articles (accessoires, pièces) sont suivis en quantité, avec un minimum " +
+    "et un maximum. Les vélos sont décrits par un modèle (le catalogue), et chaque vélo physique est une unité, avec son numéro " +
+    "de série, son statut et son emplacement. Les articles et les modèles partagent les marques, les catégories (hiérarchiques, " +
+    "avec une catégorie parente) et les taux de TVA ; ils peuvent aussi avoir des images. Je repasse en administrateur, " +
+    "car le mécanicien ne voit pas les onglets Brands, Categories, Locations et VAT rates.");
+  }
+
+  // ---- Slide 16 : démo 3, l'API -------------------------------------------
+  await demoSlide(null, "Démo 3 : API", // no slide name in the kicker : the title already says it
     ["Scalar et ses groupes", "Connexion depuis Scalar", "GET avec le Bearer", "401 sans token"],
-    "Démo 4, optionnelle : à montrer s'il reste du temps après les 3 démos de l'application. L'API via Scalar, avec les groupes de tags (x-tagGroups) et la documentation des validations (MicroElements). " +
+    "Démo 3, optionnelle : à montrer s'il reste du temps après les 2 démos de l'application. L'API via Scalar, avec les groupes de tags (x-tagGroups) et la documentation des validations (MicroElements). " +
     "Je me connecte depuis Scalar, puis je récupère des données simples (GET) avec le Bearer token. " +
     "Si le temps le permet : la même requête sans token renvoie un 401.",
-    undefined, true); // optional : shown if there is time left after the 3 demos of the application
+    undefined, true); // optional : shown if there is time left after the 2 demos of the application
 
-  // ---- Slide 18 : code, Docker et backend ----------------------------------
+  // ---- Slide 17 : code, Docker et backend ----------------------------------
   await codeTourSlide(null, "Code : Backend", [ // no slide name in the kicker : the title already says it
     ["Docker", "compose · devcontainer · Dockerfile"],
     ["Clean Architecture", "Domain → AppCore → Infra → WebApi"],
@@ -1153,7 +1207,7 @@ async function roundPhoto(file, size = 600) {
     ["Stock générique", "StockControllerBase · StockRepositoryBase"],
     ["Vault et IOptions<T>", "VaultConfigurationProvider"],
     ["Seed de l'admin", "AdminSeederHostedService"],
-  ], "Slides 7, 8 et 9 en appui",
+  ], "Voir slides 7, 8 et 9",
     "Parcours du code backend, dans l'IDE. D'abord l'architecture Docker : le compose principal, sa surcharge compose.devcontainer.yml " +
     "et le Dockerfile. Ensuite la hiérarchie des projets (Clean Architecture : Domain, AppCore, Infrastructure, WebApi), " +
     "Program.cs et l'enregistrement des services, puis le cycle d'une requête du contrôleur du stock jusqu'au repository " +
@@ -1161,7 +1215,7 @@ async function roundPhoto(file, size = 600) {
     "et le stock, générique des contrôleurs aux repositories. L'intégration du Vault par IOptions<T>, le VaultConfigurationProvider " +
     "et ConnectionExtensions. Enfin, le seed de l'utilisateur admin par un HostedService.");
 
-  // ---- Slide 19 : code, frontend --------------------------------------------
+  // ---- Slide 18 : code, frontend --------------------------------------------
   await codeTourSlide(null, "Code : Frontend", [ // no slide name in the kicker : the title already says it
     ["Clean Architecture", "domain → appCore → infra → presentation"],
     ["Guards sur les routes", "AuthGuard · LoginGuard · RoleGuards"],
@@ -1170,13 +1224,13 @@ async function roundPhoto(file, size = 600) {
     ["Formulaires et validateurs", "forms/models · forms/validations"],
     ["Pages et composants", "presentation/pages · components"],
     ["Style SCSS", "styles/tokens · mobile first"],
-  ], "Même logique que le back (slide 8)",
+  ], "Voir slides 8 et 12",
     "Parcours du code frontend. La hiérarchie des dossiers, avec la même logique que le backend (Domain, AppCore, Infrastructure, " +
     "Presentation). Les guards posés sur les routes, l'intercepteur d'authentification (injection du token, rafraîchissement et " +
     "rejeu sur 401), les services : les repositories qui parlent à l'API et les services de permissions. Puis les formulaires, " +
     "leurs modèles et leurs schémas de validation, les pages et les composants partagés, et le style SCSS (tokens, mobile first).");
 
-  // ---- Slide 20 : bilan et suite ------------------------------------------
+  // ---- Slide 19 : bilan et suite ------------------------------------------
   pres.addSection({ title: "Conclusion" });
   {
   const s17 = contentSlide(4, "Conclusion", "Bilan et suite");
@@ -1200,7 +1254,7 @@ async function roundPhoto(file, size = 600) {
   s17.addNotes("Bilan : à compléter avec les difficultés rencontrées. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes, et reprendre le code écrit au début du projet avec ce que j'ai appris depuis.");
   }
 
-  // ---- Slide 21 : merci -------------------------------------------------
+  // ---- Slide 20 : merci -------------------------------------------------
   {
   const s18 = pres.addSlide({ masterName: "TITLE_DARK_LEFT", sectionTitle: "Conclusion" });
   // Same composition as the title slide, to close the talk

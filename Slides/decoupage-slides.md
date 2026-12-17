@@ -1,6 +1,6 @@
 # Découpage des notes en slides
 
-Proposition de découpage de [slides.md](slides.md) en 21 slides, plus des annexes pour les questions.
+Proposition de découpage de [slides.md](slides.md) en 20 slides, plus des annexes pour les questions.
 
 Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la stack et l'architecture, puis 10 min pour la démo et le code. Les parties 3 et 4 des notes sont trop riches pour 4 minutes : l'essentiel va sur les slides, le détail va dans les **annexes** (après « Merci »), à sortir pendant les questions.
 
@@ -40,17 +40,16 @@ Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la s
 
 ## Partie 4 : Démo et code (10 min, partie 5 des notes)
 
-Les démos se font en direct dans l'application, et le code est montré dans l'IDE : les slides servent de repères, sans extrait de code. Sur les slides 13 à 19, le titre dit le nom de la slide, et l'en-tête n'affiche que la partie.
+Les démos se font en direct dans l'application, et le code est montré dans l'IDE : les slides servent de repères, sans extrait de code. Sur les slides 13 à 18, le titre dit le nom de la slide, et l'en-tête n'affiche que la partie.
 
 | # | Slide | Contenu à l'écran | Visuel |
 |---|---|---|---|
 | 13 | **Mise en place** | Titre « Mise en place ». Les projets ouverts dans VS Code et les conteneurs lancés, l'unseal du Vault (`unseal_vault.sh`), les serveurs en mode dev dans les conteneurs, puis le navigateur (`localhost:8080`) | 4 cartes numérotées reliées par des flèches, centrées verticalement, sans bandeau |
-| 14 | **Démo 1 : Clients** | Titre « Démo 1 : Clients ». Connexion en administrateur, fiche d'un client, création et modification, puis les données déjà utilisées par un autre client | Format démo : 4 cartes (Affichage, Action, Résultat, Erreur) et bandeau « Démo : connexion à l'application en tant qu'administrateur » (« … et mécanicien » sur les slides 15 et 16, « Passage à l'application » sur la slide 17) |
-| 15 | **Démo 2 : Employés** | Titre « Démo 2 : Employés ». Panneau de profil, remplacement du mot de passe, connexion d'un mécanicien | Format démo |
-| 16 | **Démo 3 : Stock** | Titre « Démo 3 : Stock ». Les panneaux du stock, en administrateur puis en vendeur : le vendeur ajoute et modifie, mais la suppression lui est refusée (bouton désactivé avec la raison en infobulle) | Format démo |
-| 17 | **Démo 4 : API** | Titre « Démo 4 : API », avec une pastille grise « Optionnel » à sa droite : à montrer s'il reste du temps après les 3 démos. Scalar et ses groupes, connexion depuis Scalar, GET avec le Bearer token, 401 sans token | Format démo |
-| 18 | **Code : Backend** | Titre « Code : Backend ». Docker, Clean Architecture, `Program.cs`, cycle d'une requête du stock, stock générique ou par entité (clients, employés), Vault et `IOptions<T>`, seed de l'admin | 7 étapes numérotées en 2 colonnes (sujet et fichiers en Consolas), bandeau « Slides 7, 8 et 9 en appui » |
-| 19 | **Code : Frontend** | Titre « Code : Frontend ». Hiérarchie, guards, interceptors, services (repositories et permissions), formulaires et validateurs, pages et composants, SCSS | Même format que la 18, bandeau « Même logique que le back (slide 8) » |
+| 14 | **Démo 1 : Employés et clients** | Titre « Démo 1 : Employés et clients ». Les deux gestions se ressemblent : les employés sont montrés en entier, les clients rapidement. Fiche employé, création et modification, remplacement du mot de passe, données déjà utilisées par un autre employé, puis connexion d'un mécanicien | Format démo : 4 cartes (Affichage, Action, Résultat, Erreur) et bandeau « Démo : connexion à l'application en tant qu'administrateur et mécanicien » (« Passage à l'application » sur la slide 16) |
+| 15 | **Démo 2 : Stock** | Titre « Démo 2 : Stock ». Affichage seulement (les rôles et les formulaires sont ceux de la démo 1) : les liens entre les éléments du stock. Articles et modèles de vélos partagent marques, catégories et taux de TVA ; une unité de vélo référence son modèle et son emplacement | Schéma dans le style de la slide 7 : cadre « Partagés par les articles et les modèles » (Marque, Catégorie, Taux de TVA), puis Article, Modèle de vélo, Unité de vélo et Emplacement, avec des flèches vers l'élément référencé. Bandeau « Démo : connexion à l'application en tant qu'administrateur » |
+| 16 | **Démo 3 : API** | Titre « Démo 3 : API », avec une pastille grise « Optionnel » à sa droite : à montrer s'il reste du temps après les 2 démos. Scalar et ses groupes, connexion depuis Scalar, GET avec le Bearer token, 401 sans token | Format démo |
+| 17 | **Code : Backend** | Titre « Code : Backend ». Docker, Clean Architecture, `Program.cs`, cycle d'une requête du stock, stock générique ou par entité (clients, employés), Vault et `IOptions<T>`, seed de l'admin | 7 étapes numérotées en 2 colonnes (sujet et fichiers en Consolas), bandeau « Voir slides 7, 8 et 9 » |
+| 18 | **Code : Frontend** | Titre « Code : Frontend ». Hiérarchie, guards, interceptors, services (repositories et permissions), formulaires et validateurs, pages et composants, SCSS | Même format que la 17, bandeau « Voir slides 8 et 12 » |
 
 - **Repère de temps** : mise en place 0,5 min, démo de l'application 4 min, Scalar 1 min, code 4,5 min.
 
@@ -58,8 +57,8 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 
 | # | Slide | Contenu |
 |---|---|---|
-| 20 | **Bilan et suite** | Difficultés rencontrées, puis pistes : module Shop, permissions granulaires, tests d'architecture, `canMatch`, code des débuts à repenser. Le projet n'est pas fini : c'est voulu de le montrer |
-| 21 | **Merci, questions ?** | Toujours en dernier |
+| 19 | **Bilan et suite** | Difficultés rencontrées, puis pistes : module Shop, permissions granulaires, tests d'architecture, `canMatch`, code des débuts à repenser. Le projet n'est pas fini : c'est voulu de le montrer |
+| 20 | **Merci, questions ?** | Toujours en dernier |
 
 ## Annexes (pour les questions)
 
@@ -83,7 +82,7 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 ## Avancement
 
 - ✅ Slides 1 à 12 générées dans [BikeShopManager-test-mise-en-page-v2.pptx](BikeShopManager-test-mise-en-page-v2.pptx), via [build-slides.js](build-slides.js) (`npm run build`).
-- ✅ Slides 13 à 19 (démo et code) générées selon la partie 5 des notes.
+- ✅ Slides 13 à 18 (démo et code) générées selon la partie 5 des notes.
 - 🟡 Conclusion :
-  - **Bilan et suite** (20) : 2 panneaux, « Difficultés » (à compléter) et « Et ensuite »
-  - **Merci** (21) : même composition que le titre, « Merci ! », « Des questions ? », nom et site
+  - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (à compléter) et « Et ensuite »
+  - **Merci** (20) : même composition que le titre, « Merci ! », « Des questions ? », nom et site
