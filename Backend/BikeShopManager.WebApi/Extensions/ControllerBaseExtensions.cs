@@ -32,8 +32,8 @@ public static class ControllerBaseExtensions
         new ObjectResult(error) { StatusCode = error.ToStatusCode() };
 
     /// <summary>
-    /// Status code from the error code "&lt;Catalog&gt;Error.&lt;Kind&gt;" (ex : "StockBrandError.AlreadyExists").
-    /// A new error kind falls back to 500 : add it here (StatusCodeTest checks every catalog).
+    /// Status code from the error code "<Catalog>Error.<Kind>" (ex : "StockBrandError.AlreadyExists").
+    /// A new error kind falls back to 500 : add it here
     /// </summary>
     public static int ToStatusCode(this Error error)
     {
