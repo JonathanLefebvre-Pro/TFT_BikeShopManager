@@ -1234,8 +1234,9 @@ async function roundPhoto(file, size = 600) {
   const s17 = contentSlide(4, "Conclusion"); // no slide name in the kicker : the title already says it
   s17.addText("Bilan et suite", { placeholder: "title" });
   const columns = [
-    { id: "difficulties", icon: FaMountain, title: "Difficultés", items: ["JWT, au-delà du cours", "DevContainers avec Compose", "OpenBao et IOptions<T>"] },
-    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Module Shop", "Permissions granulaires", "Tests d'architecture", "canMatch", "Code des débuts à repenser"] },
+    { id: "difficulties", icon: FaMountain, title: "Difficultés/Challenges", items: ["JWT, au-delà du cours", "DevContainers avec Compose", "OpenBao et IOptions<T>", "Fonctionnalités avancées d'Angular"] },
+    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Réécrire les tests unitaires", "Permissions granulaires", "Repositories via procédures stockées",
+      "Tests d'architecture", "Consolider la base", "…"] },
   ];
   const cw17 = 4.25, cGap = 0.3;
   for (let i = 0; i < columns.length; i++) {
@@ -1246,15 +1247,22 @@ async function roundPhoto(file, size = 600) {
     s17.addText(col.title, { x: x + 0.95, y: 1.75, w: cw17 - 1.2, h: 0.5, fontSize: TYPE.lg, bold: true, color: C.text1,
       valign: "middle", margin: 0, isTextBox: true, objectName: `panel-${col.id}-title` });
     s17.addText(col.items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < col.items.length - 1 } })),
-      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.2, fontSize: TYPE.md, color: C.text1, paraSpaceAfter: 8,
+      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.3, fontSize: TYPE.md, color: C.text1, paraSpaceAfter: 6, // 6 lines on the right
         valign: "top", margin: 0, isTextBox: true, objectName: `panel-${col.id}-items` });
   }
-  s17.addNotes("Bilan. Trois difficultés. D'abord le JWT : j'ai dû me documenter pour mieux comprendre ce que nous avions vu " +
+  s17.addNotes("Bilan. Quatre difficultés. D'abord le JWT : j'ai dû me documenter pour mieux comprendre ce que nous avions vu " +
     "au cours (access token en mémoire, refresh token en cookie, rotation, Security Stamp). Ensuite la mise en place des conteneurs " +
     "et des DevContainers : j'avais déjà utilisé des DevContainers, mais jamais avec un fichier Compose, qu'il faut surcharger " +
     "pour chaque projet. Enfin l'intégration d'OpenBao : comprendre comment le faire fonctionner (init, unseal, AppRole), " +
     "puis ajouter une couche d'abstraction pour que les services accèdent aux secrets par des IOptions<T>, grâce au " +
-    "VaultConfigurationProvider, sans savoir qu'ils viennent du Vault. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes, et reprendre le code écrit au début du projet avec ce que j'ai appris depuis.");
+    "VaultConfigurationProvider, sans savoir qu'ils viennent du Vault. Et Angular : je ne connaissais que très peu ce framework " +
+    "avant la formation. Venant de React, il a fallu apprendre sa structure, puis ses fonctionnalités avancées " +
+    "(signaux, Signal Forms, guards, interceptors avec le rejeu sur 401, lazy loading), et je dois avouer que je le préfère maintenant à React. Ensuite, en priorité : réécrire moi-même les tests unitaires depuis le début (une partie a été rédigée avec Claude Code " +
+    "pour valider ce que j'avais écrit, et je veux comprendre comment chaque test fonctionne), puis des permissions plus " +
+    "granulaires que les rôles, et simplifier les repositories en déplaçant les requêtes SQL dans des procédures stockées " +
+    "côté base de données. Ensuite des tests d'architecture, et reprendre le code " +
+    "écrit au début du projet avec ce que j'ai appris depuis. Et la liste n'est pas finie. Si on me pose la question : canMatch sur les routes, " +
+    "pour ne pas charger le code d'une page que le rôle ne peut pas ouvrir.");
   }
 
   // ---- Slide 20 : merci -------------------------------------------------

@@ -57,7 +57,7 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 
 | # | Slide | Contenu |
 |---|---|---|
-| 19 | **Bilan et suite** | Difficultés rencontrées (JWT, au-delà du cours ; DevContainers avec Compose ; OpenBao et `IOptions<T>`), puis pistes : module Shop, permissions granulaires, tests d'architecture, `canMatch`, code des débuts à repenser. Le projet n'est pas fini : c'est voulu de le montrer |
+| 19 | **Bilan et suite** | Difficultés rencontrées (JWT, au-delà du cours ; DevContainers avec Compose ; OpenBao et `IOptions<T>` ; fonctionnalités avancées d'Angular), puis pistes, dans l'ordre : tests unitaires à réécrire soi-même, permissions granulaires, repositories simplifiés par des procédures stockées, tests d'architecture, consolider la base (reprendre le code des débuts ; `canMatch` seulement si la question est posée), puis « … » : la liste continue. Le projet n'est pas fini : c'est voulu de le montrer |
 | 20 | **Merci, questions ?** | Toujours en dernier |
 
 ## Annexes (pour les questions)
@@ -84,5 +84,5 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 - ✅ Slides 1 à 12 générées dans [BikeShopManager-test-mise-en-page-v2.pptx](BikeShopManager-test-mise-en-page-v2.pptx), via [build-slides.js](build-slides.js) (`npm run build`).
 - ✅ Slides 13 à 18 (démo et code) générées selon la partie 5 des notes.
 - 🟡 Conclusion :
-  - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (JWT, DevContainers avec Compose, OpenBao et `IOptions<T>`) et « Et ensuite »
+  - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (JWT, DevContainers avec Compose, OpenBao et `IOptions<T>` ; fonctionnalités avancées d'Angular) et « Et ensuite »
   - **Merci** (20) : même composition que le titre, « Merci ! », « Des questions ? », nom et site
