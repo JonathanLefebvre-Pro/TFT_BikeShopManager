@@ -5,6 +5,9 @@ namespace BikeShopManager.Domain.Test.Entities.Stock;
 
 public class EqualityCheck_CategoryStockEntity_Test
 {
+    /// <summary>
+    /// Checks that two Category instances with the same values are equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_CategoryStockEntity_ReturnTrue()
     {
@@ -38,6 +41,9 @@ public class EqualityCheck_CategoryStockEntity_Test
         Assert.True(areEqual);
     }
 
+    /// <summary>
+    /// Checks that two Category instances with different values are not equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_CategoryStockEntity_ReturnFalse()
     {

@@ -7,6 +7,10 @@ public class StockBikeModelUpdateDtoValidatorTest
 {
     private readonly StockBikeModelUpdateDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockBikeModelUpdateDto</c> listed in
+    /// <c>StockBikeModelUpdateDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBikeModelUpdateDtoTestData.ValidCases), MemberType = typeof(StockBikeModelUpdateDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockBikeModelUpdateDto dto)
@@ -16,6 +20,10 @@ public class StockBikeModelUpdateDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockBikeModelUpdateDto</c> listed in
+    /// <c>StockBikeModelUpdateDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBikeModelUpdateDtoTestData.InvalidCases), MemberType = typeof(StockBikeModelUpdateDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockBikeModelUpdateDto dto)
@@ -28,6 +36,10 @@ public class StockBikeModelUpdateDtoValidatorTest
 
 public static class StockBikeModelUpdateDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockBikeModelUpdateDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockBikeModelUpdateDto Valid(Action<StockBikeModelUpdateDto>? customize = null)
     {
         var dto = new StockBikeModelUpdateDto
@@ -50,6 +62,10 @@ public static class StockBikeModelUpdateDtoFactory
 
 public static class StockBikeModelUpdateDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockBikeModelUpdateDto</c> cases that the validator must accept, including boundary
+    /// values.
+    /// </summary>
     public static TheoryData<string, StockBikeModelUpdateDto> ValidCases => new()
     {
         { "Modèle complet", StockBikeModelUpdateDtoFactory.Valid() },
@@ -64,6 +80,9 @@ public static class StockBikeModelUpdateDtoTestData
         { "Prix d'achat à 0", StockBikeModelUpdateDtoFactory.Valid(d => d.PurchasePriceExclVat = 0m) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockBikeModelUpdateDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockBikeModelUpdateDto> InvalidCases => new()
     {
         { "Name vide", StockBikeModelUpdateDtoFactory.Valid(d => d.Name = "") },

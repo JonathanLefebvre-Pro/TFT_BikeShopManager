@@ -7,6 +7,10 @@ public class StockArticleUpdateDtoValidatorTest
 {
     private readonly StockArticleUpdateDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockArticleUpdateDto</c> listed in
+    /// <c>StockArticleUpdateDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockArticleUpdateDtoTestData.ValidCases), MemberType = typeof(StockArticleUpdateDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockArticleUpdateDto dto)
@@ -16,6 +20,10 @@ public class StockArticleUpdateDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockArticleUpdateDto</c> listed in
+    /// <c>StockArticleUpdateDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockArticleUpdateDtoTestData.InvalidCases), MemberType = typeof(StockArticleUpdateDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockArticleUpdateDto dto)
@@ -28,6 +36,10 @@ public class StockArticleUpdateDtoValidatorTest
 
 public static class StockArticleUpdateDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockArticleUpdateDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockArticleUpdateDto Valid(Action<StockArticleUpdateDto>? customize = null)
     {
         var dto = new StockArticleUpdateDto
@@ -52,6 +64,9 @@ public static class StockArticleUpdateDtoFactory
 
 public static class StockArticleUpdateDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockArticleUpdateDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, StockArticleUpdateDto> ValidCases => new()
     {
         { "DTO complet", StockArticleUpdateDtoFactory.Valid() },
@@ -68,6 +83,9 @@ public static class StockArticleUpdateDtoTestData
         { "Prix d'achat à 0", StockArticleUpdateDtoFactory.Valid(d => d.PurchasePriceExclVat = 0m) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockArticleUpdateDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockArticleUpdateDto> InvalidCases => new()
     {
         { "Name vide", StockArticleUpdateDtoFactory.Valid(d => d.Name = "") },

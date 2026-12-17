@@ -4,6 +4,9 @@ namespace BikeShopManager.Domain.Test.Entities.Stock;
 
 public class EqualityCheck_BikeModelEntity_Test
 {
+    /// <summary>
+    /// Checks that two BikeModel instances with the same values are equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_BikeModelStockEntity_ReturnTrue()
     {
@@ -49,6 +52,9 @@ public class EqualityCheck_BikeModelEntity_Test
         Assert.True(areEqual);
     }
 
+    /// <summary>
+    /// Checks that two BikeModel instances with different values are not equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_BikeModelStockEntity_ReturnFalse()
     {

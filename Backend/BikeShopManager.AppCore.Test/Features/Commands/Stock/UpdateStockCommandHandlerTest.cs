@@ -11,6 +11,9 @@ namespace BikeShopManager.AppCore.Test;
 /// </summary>
 public class UpdateStockCommandHandlerTest
 {
+    /// <summary>
+    /// Returns the default hierarchy stored in the fake repository.
+    /// </summary>
     // Existing hierarchy (Bike) : 1 Vélos > 2 VTT > 3 VTT électriques
     private static List<Category> ExistingCategories() =>
         [
@@ -19,6 +22,9 @@ public class UpdateStockCommandHandlerTest
             NewCategory(3, "VTT électriques", parentId: 2),
         ];
 
+    /// <summary>
+    /// Builds a Bike category with the given id, name and parent.
+    /// </summary>
     private static Category NewCategory(int id, string name, int? parentId = null) =>
         new()
         {
@@ -28,6 +34,9 @@ public class UpdateStockCommandHandlerTest
             Domain = "Bike",
         };
 
+    /// <summary>
+    /// Creates the handler with the given repository and the real category validator.
+    /// </summary>
     private static UpdateStockCommandHandler<Category> NewHandler(
         FakeStockRepository<Category> repository
     ) =>
@@ -40,10 +49,17 @@ public class UpdateStockCommandHandlerTest
             )
         );
 
+    /// <summary>
+    /// Builds an update command for <paramref name="id"/>, with an entity whose Id is 0 as the DTO mapper
+    /// produces it.
+    /// </summary>
     // The entity comes from StockCategoryUpdateDtoMapper : its Id is never set (0).
     private static UpdateStockCommand<Category> NewCommand(int id, string name, int? parentId) =>
         new(id, NewCategory(0, name, parentId));
 
+    /// <summary>
+    /// Checks that a valid update succeeds and is saved under the command id.
+    /// </summary>
     [Fact]
     public async Task Handle_ValidUpdate_ShouldSucceedAndUpdateWithCommandId()
     {
@@ -58,6 +74,9 @@ public class UpdateStockCommandHandlerTest
         Assert.Equal("VTT à assistance", update.Entity.Name);
     }
 
+    /// <summary>
+    /// Checks that updating an unknown id returns NotFound without saving anything.
+    /// </summary>
     [Fact]
     public async Task Handle_UnknownId_ShouldReturnNotFound()
     {
@@ -71,6 +90,9 @@ public class UpdateStockCommandHandlerTest
         Assert.Empty(repository.Updates);
     }
 
+    /// <summary>
+    /// Checks that unique values already used by another row return AlreadyExists without saving anything.
+    /// </summary>
     [Fact]
     public async Task Handle_UniqueFieldsUsedByAnotherRow_ShouldReturnAlreadyExists()
     {
@@ -87,6 +109,10 @@ public class UpdateStockCommandHandlerTest
         Assert.Empty(repository.Updates);
     }
 
+    /// <summary>
+    /// Checks that the handler passes the command id to the validator, which then rejects a category set as
+    /// its own parent.
+    /// </summary>
     [Fact]
     public async Task Handle_OwnIdAsParent_ShouldFailValidationUsingCommandId()
     {
@@ -107,6 +133,9 @@ public class UpdateStockCommandHandlerTest
         Assert.Empty(repository.Updates);
     }
 
+    /// <summary>
+    /// Checks that a cycle in the hierarchy is detected thanks to the command id passed to the validator.
+    /// </summary>
     [Fact]
     public async Task Handle_ParentIsDescendant_ShouldFailValidationWithCycle()
     {
@@ -126,6 +155,10 @@ public class UpdateStockCommandHandlerTest
         Assert.Empty(repository.Updates);
     }
 
+    /// <summary>
+    /// Checks that a repository exception becomes a generic failure, with the exception kept for the logs and
+    /// hidden from the client.
+    /// </summary>
     [Fact]
     public async Task Handle_RepositoryThrows_ShouldReturnFailureInsteadOfThrowing()
     {

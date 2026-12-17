@@ -10,6 +10,10 @@ public class CustomerDtoMapperTest
     // Fields of Persons.Users : they go to the User entity, VatNumber goes to the Customer entity
     private static readonly string[] CustomerOnlyFields = ["VatNumber"];
 
+    /// <summary>
+    /// Builds a valid <c>CustomerAddDto</c> with every optional field filled, so that no property is left
+    /// unchecked.
+    /// </summary>
     private static CustomerAddDto FullAddDto() =>
         CustomerAddDtoFactory.Valid(d =>
         {
@@ -22,6 +26,10 @@ public class CustomerDtoMapperTest
             d.AllowMarketing = true;
         });
 
+    /// <summary>
+    /// Builds a valid <c>CustomerUpdateDto</c> with every optional field filled, so that no property is left
+    /// unchecked.
+    /// </summary>
     private static CustomerUpdateDto FullUpdateDto() =>
         CustomerUpdateDtoFactory.Valid(d =>
         {
@@ -34,6 +42,9 @@ public class CustomerDtoMapperTest
             d.AllowMarketing = true;
         });
 
+    /// <summary>
+    /// Checks that the add DTO copies every field except VatNumber into the User entity.
+    /// </summary>
     [Fact]
     public void AddDto_ToUserEntity_ShouldCopyEveryUserField()
     {
@@ -42,6 +53,9 @@ public class CustomerDtoMapperTest
         MappingAssert.DtoCopiedToEntity(dto, dto.ToUserEntity(), ignored: CustomerOnlyFields);
     }
 
+    /// <summary>
+    /// Checks that the add DTO copies the VAT number into the Customer entity.
+    /// </summary>
     [Fact]
     public void AddDto_ToCustomerEntity_ShouldCopyVatNumber()
     {
@@ -50,6 +64,9 @@ public class CustomerDtoMapperTest
         Assert.Equal("BE0123456789", dto.ToCustomerEntity().VatNumber);
     }
 
+    /// <summary>
+    /// Checks that the update DTO copies every field except VatNumber into the User entity.
+    /// </summary>
     [Fact]
     public void UpdateDto_ToUserEntity_ShouldCopyEveryUserField()
     {
@@ -58,6 +75,9 @@ public class CustomerDtoMapperTest
         MappingAssert.DtoCopiedToEntity(dto, dto.ToUserEntity(), ignored: CustomerOnlyFields);
     }
 
+    /// <summary>
+    /// Checks that the update DTO copies the VAT number into the Customer entity.
+    /// </summary>
     [Fact]
     public void UpdateDto_ToCustomerEntity_ShouldCopyVatNumber()
     {
@@ -66,6 +86,9 @@ public class CustomerDtoMapperTest
         Assert.Equal("BE0123456789", dto.ToCustomerEntity().VatNumber);
     }
 
+    /// <summary>
+    /// Checks that a missing email stays null in the User entity instead of becoming an empty string.
+    /// </summary>
     [Fact]
     public void AddDto_WithoutEmail_ShouldKeepEmailNull()
     {
@@ -75,6 +98,10 @@ public class CustomerDtoMapperTest
         Assert.Null(dto.ToUserEntity().Email);
     }
 
+    /// <summary>
+    /// Checks that the response DTO takes the customer fields from the Customer and the identity fields from
+    /// its User.
+    /// </summary>
     [Fact]
     public void ToCustomerResponseDto_ShouldCopyCustomerAndUserFields()
     {
@@ -113,6 +140,9 @@ public class CustomerDtoMapperTest
         );
     }
 
+    /// <summary>
+    /// Checks that mapping a list of customers keeps the number of items and their order.
+    /// </summary>
     [Fact]
     public void ToIEnumerableCustomerResponseDtos_ShouldKeepCountAndOrder()
     {

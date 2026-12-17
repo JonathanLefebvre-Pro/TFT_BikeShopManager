@@ -22,6 +22,9 @@ public class LoggingDispatcherDecoratorTest
 
     private readonly RecordingLogger<LoggingDispatcherDecorator> _logger = new();
 
+    /// <summary>
+    /// Creates the decorator around a fake dispatcher that returns the given results.
+    /// </summary>
     private LoggingDispatcherDecorator NewDecorator(Result result, Result<int> resultOfT) =>
         new(new FakeDispatcher(result, resultOfT), _logger);
 
@@ -41,6 +44,10 @@ public class LoggingDispatcherDecoratorTest
             await decorator.SendQueryAsync<TestQuery, int>(new TestQuery(), CancellationToken.None),
         ];
 
+    /// <summary>
+    /// Checks that a failure carrying an exception is logged as an error with the request name, and returned
+    /// unchanged by all six methods.
+    /// </summary>
     [Fact]
     public async Task Send_FailureWithException_ShouldLogErrorAndReturnResultUnchanged()
     {
@@ -79,6 +86,9 @@ public class LoggingDispatcherDecoratorTest
         );
     }
 
+    /// <summary>
+    /// Checks that a failure without an exception (a business error) is returned unchanged and not logged.
+    /// </summary>
     [Fact]
     public async Task Send_FailureWithoutException_ShouldNotLog()
     {
@@ -92,6 +102,9 @@ public class LoggingDispatcherDecoratorTest
         Assert.Empty(_logger.Entries);
     }
 
+    /// <summary>
+    /// Checks that a success is returned unchanged and not logged.
+    /// </summary>
     [Fact]
     public async Task Send_Success_ShouldNotLog()
     {

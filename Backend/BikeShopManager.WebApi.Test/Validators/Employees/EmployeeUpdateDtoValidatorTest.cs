@@ -7,6 +7,10 @@ public class EmployeeUpdateDtoValidatorTest
 {
     private readonly EmployeeUpdateDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>EmployeeUpdateDto</c> listed in
+    /// <c>EmployeeUpdateDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(EmployeeUpdateDtoTestData.ValidCases), MemberType = typeof(EmployeeUpdateDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, EmployeeUpdateDto dto)
@@ -16,6 +20,10 @@ public class EmployeeUpdateDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>EmployeeUpdateDto</c> listed in
+    /// <c>EmployeeUpdateDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(EmployeeUpdateDtoTestData.InvalidCases), MemberType = typeof(EmployeeUpdateDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, EmployeeUpdateDto dto)
@@ -28,6 +36,10 @@ public class EmployeeUpdateDtoValidatorTest
 
 public static class EmployeeUpdateDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>EmployeeUpdateDto</c>, then applies <paramref name="customize"/> to change one field
+    /// for a test case.
+    /// </summary>
     public static EmployeeUpdateDto Valid(Action<EmployeeUpdateDto>? customize = null)
     {
         var dto = new EmployeeUpdateDto
@@ -49,6 +61,9 @@ public static class EmployeeUpdateDtoFactory
 
 public static class EmployeeUpdateDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>EmployeeUpdateDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, EmployeeUpdateDto> ValidCases => new()
     {
         { "Employé en CDI", EmployeeUpdateDtoFactory.Valid() },
@@ -69,6 +84,9 @@ public static class EmployeeUpdateDtoTestData
         { "Employé sans téléphone", EmployeeUpdateDtoFactory.Valid(d => d.PhoneNumber = null) }
     };
 
+    /// <summary>
+    /// Labelled <c>EmployeeUpdateDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, EmployeeUpdateDto> InvalidCases => new()
     {
         { "Fin de contrat avant l'embauche", EmployeeUpdateDtoFactory.Valid(d => d.ContractEndAt = d.HiredAt.AddDays(-1)) },

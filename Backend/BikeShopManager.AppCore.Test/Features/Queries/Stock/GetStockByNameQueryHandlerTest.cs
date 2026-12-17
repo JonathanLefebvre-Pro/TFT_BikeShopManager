@@ -5,6 +5,9 @@ namespace BikeShopManager.AppCore.Test;
 
 public class GetStockByNameQueryHandlerTest
 {
+    /// <summary>
+    /// Builds an image with the given id, name and article.
+    /// </summary>
     private static Image NewImage(int id, string imageName, int articleId) =>
         new()
         {
@@ -14,6 +17,9 @@ public class GetStockByNameQueryHandlerTest
             ImageName = imageName
         };
 
+    /// <summary>
+    /// Checks that a name with no match returns a success with an empty list, not an error.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_NoMatch_ShouldReturnEmptyList()
     {
@@ -27,6 +33,9 @@ public class GetStockByNameQueryHandlerTest
         Assert.Empty(result.Data);
     }
 
+    /// <summary>
+    /// Checks that a name matching one row returns only that row.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_SingleMatch_ShouldReturnOneItem()
     {
@@ -39,6 +48,9 @@ public class GetStockByNameQueryHandlerTest
         Assert.Equal(1, Assert.Single(result.Data).Id);
     }
 
+    /// <summary>
+    /// Checks that every row with the searched name is returned when the name is shared by several rows.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_DuplicateNames_ShouldReturnAllMatches()
     {

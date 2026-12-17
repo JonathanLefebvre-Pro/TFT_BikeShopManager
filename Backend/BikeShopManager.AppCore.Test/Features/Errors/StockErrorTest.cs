@@ -5,6 +5,10 @@ namespace BikeShopManager.AppCore.Test;
 
 public class StockErrorTest
 {
+    /// <summary>
+    /// Checks that an error built from validation results uses the same code as <c>ValidationError</c>, so
+    /// both get the same HTTP status.
+    /// </summary>
     [Fact]
     public void FromValidation_ShouldUseTheValidationErrorCode()
     {
@@ -17,6 +21,10 @@ public class StockErrorTest
         Assert.Equal("StockBrandError.ValidationError", error.Code);
     }
 
+    /// <summary>
+    /// Checks that the InUse error lists each referencing table with its count, both in the message and in
+    /// the error details.
+    /// </summary>
     [Fact]
     public void InUse_WithReferences_ShouldListThemInMessageAndErrors()
     {
@@ -31,6 +39,9 @@ public class StockErrorTest
         Assert.Equal(["1"], error.Errors["BikeModels"]);
     }
 
+    /// <summary>
+    /// Checks that the InUse error still has a readable message when no reference is given.
+    /// </summary>
     [Fact]
     public void InUse_WithoutReferences_ShouldStillHaveAMessage()
     {

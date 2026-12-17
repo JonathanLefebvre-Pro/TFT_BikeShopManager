@@ -23,6 +23,9 @@ public class StockBikeModelEntityValidatorTest
         new FakeStockRepository<VatRate>([TestEntities.VatRate(1)])
     );
 
+    /// <summary>
+    /// Checks that a bike model whose brand, category and VAT rate all exist is valid.
+    /// </summary>
     [Fact]
     public async Task Validate_AllReferencesExist_ShouldPass()
     {
@@ -31,6 +34,9 @@ public class StockBikeModelEntityValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that an unknown brand, category or VAT rate gives exactly the matching error.
+    /// </summary>
     [Theory]
     [InlineData(99, 1, 1, BrandNotFoundMessage)]
     [InlineData(1, 99, 1, CategoryNotFoundMessage)]
@@ -49,6 +55,9 @@ public class StockBikeModelEntityValidatorTest
         ValidationAssert.SingleError(result, expectedMessage);
     }
 
+    /// <summary>
+    /// Checks that when every reference is unknown, all three errors are reported together, in order.
+    /// </summary>
     [Fact]
     public async Task Validate_AllReferencesUnknown_ShouldReportEveryError()
     {
@@ -61,6 +70,9 @@ public class StockBikeModelEntityValidatorTest
         );
     }
 
+    /// <summary>
+    /// Checks that a bike model cannot be placed in a category of the Article domain.
+    /// </summary>
     [Fact]
     public async Task Validate_CategoryOfOtherDomain_ShouldFail()
     {
@@ -69,6 +81,9 @@ public class StockBikeModelEntityValidatorTest
         ValidationAssert.SingleError(result, WrongDomainMessage);
     }
 
+    /// <summary>
+    /// Checks that the domain comparison ignores case ("bike" is accepted as "Bike").
+    /// </summary>
     [Fact]
     public async Task Validate_CategoryDomainInOtherCase_ShouldPass()
     {

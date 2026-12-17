@@ -9,6 +9,9 @@ public class StockResponseDtoMapperTest
     private static readonly DateTime CreatedAt = new(2026, 1, 15, 9, 30, 0, DateTimeKind.Utc);
     private static readonly DateTime UpdatedAt = new(2026, 3, 2, 17, 45, 0, DateTimeKind.Utc);
 
+    /// <summary>
+    /// Checks that the Article response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void Article_ToDto_ShouldCopyEveryProperty()
     {
@@ -34,6 +37,9 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockArticleResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the BikeModel response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void BikeModel_ToDto_ShouldCopyEveryProperty()
     {
@@ -60,6 +66,9 @@ public class StockResponseDtoMapperTest
         );
     }
 
+    /// <summary>
+    /// Checks that the BikeUnit response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void BikeUnit_ToDto_ShouldCopyEveryProperty()
     {
@@ -77,6 +86,9 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockBikeUnitResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the Brand response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void Brand_ToDto_ShouldCopyEveryProperty()
     {
@@ -91,6 +103,9 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockBrandResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the Category response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void Category_ToDto_ShouldCopyEveryProperty()
     {
@@ -108,6 +123,10 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockCategoryResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the Image response mapper copies every property, for an image owned by an article and for
+    /// one owned by a bike model.
+    /// </summary>
     [Theory]
     [InlineData(2, null)]
     [InlineData(null, 3)]
@@ -131,6 +150,9 @@ public class StockResponseDtoMapperTest
         );
     }
 
+    /// <summary>
+    /// Checks that the Location response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void Location_ToDto_ShouldCopyEveryProperty()
     {
@@ -145,6 +167,9 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockLocationResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the VatRate response mapper copies every property of the entity into the DTO.
+    /// </summary>
     [Fact]
     public void VatRate_ToDto_ShouldCopyEveryProperty()
     {
@@ -160,6 +185,9 @@ public class StockResponseDtoMapperTest
         MappingAssert.EntityCopiedToDto(entity, new StockVatRateResponseDtoMapper().ToDto(entity));
     }
 
+    /// <summary>
+    /// Checks that the optional fields of an article (Description, MaxQuantity, EAN) stay null in the DTO.
+    /// </summary>
     [Fact]
     public void Article_ToDto_OptionalFieldsNull_ShouldStayNull()
     {
@@ -184,6 +212,9 @@ public class StockResponseDtoMapperTest
         Assert.Null(dto.EAN);
     }
 
+    /// <summary>
+    /// Checks that mapping a list of entities keeps the number of items and their order.
+    /// </summary>
     [Fact]
     public void ToDtos_ShouldKeepCountAndOrder()
     {
@@ -199,6 +230,9 @@ public class StockResponseDtoMapperTest
         Assert.Equal([3, 1, 2], dtos.Select(dto => dto.Id));
     }
 
+    /// <summary>
+    /// Checks that mapping an empty list returns an empty list.
+    /// </summary>
     [Fact]
     public void ToDtos_Empty_ShouldReturnEmptyList()
     {

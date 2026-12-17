@@ -14,6 +14,9 @@ public class StockBikeUnitEntityValidatorTest
         new FakeStockRepository<Location>([new Location { Id = 1, Name = "Atelier" }])
     );
 
+    /// <summary>
+    /// Builds a bike unit linked to the given bike model and location.
+    /// </summary>
     private static BikeUnit NewBikeUnit(int bikeModelId, int locationId) =>
         new()
         {
@@ -22,6 +25,9 @@ public class StockBikeUnitEntityValidatorTest
             LocationId = locationId,
         };
 
+    /// <summary>
+    /// Checks that a bike unit whose model and location exist is valid.
+    /// </summary>
     [Fact]
     public async Task Validate_ExistingModelAndLocation_ShouldPass()
     {
@@ -30,6 +36,9 @@ public class StockBikeUnitEntityValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that an unknown bike model gives only the BikeModel error.
+    /// </summary>
     [Fact]
     public async Task Validate_UnknownBikeModel_ShouldFail()
     {
@@ -38,6 +47,9 @@ public class StockBikeUnitEntityValidatorTest
         ValidationAssert.SingleError(result, BikeModelNotFoundMessage);
     }
 
+    /// <summary>
+    /// Checks that an unknown location gives only the Location error.
+    /// </summary>
     [Fact]
     public async Task Validate_UnknownLocation_ShouldFail()
     {
@@ -46,6 +58,9 @@ public class StockBikeUnitEntityValidatorTest
         ValidationAssert.SingleError(result, LocationNotFoundMessage);
     }
 
+    /// <summary>
+    /// Checks that when both references are unknown, both errors are reported, in order.
+    /// </summary>
     [Fact]
     public async Task Validate_UnknownModelAndLocation_ShouldReportBothErrors()
     {

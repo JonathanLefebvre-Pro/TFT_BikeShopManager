@@ -4,6 +4,9 @@ namespace BikeShopManager.Domain.Test.Entities.Stock;
 
 public class EqualityCheck_LocationStockEntity_Test
 {
+    /// <summary>
+    /// Checks that two Location instances with the same values are equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_LocationStockEntity_ReturnTrue()
     {
@@ -31,6 +34,9 @@ public class EqualityCheck_LocationStockEntity_Test
         Assert.True(areEqual);
     }
 
+    /// <summary>
+    /// Checks that two Location instances with different values are not equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_LocationStockEntity_ReturnFalse()
     {

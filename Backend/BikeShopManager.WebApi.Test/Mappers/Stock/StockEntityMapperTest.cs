@@ -9,6 +9,10 @@ namespace BikeShopManager.WebApi.Test;
 // Add / Update mappers : DTO -> entity
 public class StockEntityMapperTest
 {
+    /// <summary>
+    /// Checks that each add and update mapper listed in <c>StockEntityMapperTestData.Cases</c> copies every
+    /// DTO property into the entity.
+    /// </summary>
     [Theory]
     [MemberData(
         nameof(StockEntityMapperTestData.Cases),
@@ -22,6 +26,9 @@ public class StockEntityMapperTest
         MappingAssert.DtoCopiedToEntity(dto, entity, allowDefault: mappingCase.AllowDefault);
     }
 
+    /// <summary>
+    /// Checks that no add or update mapper sets the entity Id, which comes from the route or the database.
+    /// </summary>
     [Theory]
     [MemberData(
         nameof(StockEntityMapperTestData.Cases),
@@ -36,6 +43,9 @@ public class StockEntityMapperTest
         Assert.Equal(0, entity.Id);
     }
 
+    /// <summary>
+    /// Checks that optional DTO fields left null stay null in the entity.
+    /// </summary>
     [Theory]
     [MemberData(
         nameof(StockEntityMapperTestData.OptionalNullCases),
@@ -49,6 +59,9 @@ public class StockEntityMapperTest
         MappingAssert.DtoCopiedToEntity(dto, entity, allowDefault: mappingCase.AllowDefault);
     }
 
+    /// <summary>
+    /// Checks that mapping a list of DTOs keeps the number of items and their order.
+    /// </summary>
     [Fact]
     public void ToEntities_ShouldKeepCountAndOrder()
     {
@@ -71,10 +84,19 @@ public sealed class MappingCase(
     string[]? allowDefault = null
 )
 {
+    /// <summary>
+    /// Entity properties allowed to keep their default value, such as the unused owner of an image.
+    /// </summary>
     public string[] AllowDefault { get; } = allowDefault ?? [];
 
+    /// <summary>
+    /// Runs the mapper and returns the source DTO with the entity it produced.
+    /// </summary>
     public (object Dto, EntityBase Entity) Map() => map();
 
+    /// <summary>
+    /// Creates a test case that maps <paramref name="dto"/> with <paramref name="mapper"/>.
+    /// </summary>
     public static MappingCase For<TEntity, TDto>(
         StockEntityMapperBase<TEntity, TDto> mapper,
         TDto dto,
@@ -86,6 +108,9 @@ public sealed class MappingCase(
 
 public static class StockEntityMapperTestData
 {
+    /// <summary>
+    /// One labelled case per stock add and update mapper, built from a valid DTO.
+    /// </summary>
     public static TheoryData<string, MappingCase> Cases =>
         new()
         {
@@ -209,6 +234,9 @@ public static class StockEntityMapperTestData
             },
         };
 
+    /// <summary>
+    /// Labelled cases where the optional fields of the DTO are null.
+    /// </summary>
     public static TheoryData<string, MappingCase> OptionalNullCases =>
         new()
         {

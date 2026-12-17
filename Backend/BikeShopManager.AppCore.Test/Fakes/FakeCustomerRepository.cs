@@ -12,6 +12,9 @@ internal sealed class FakeCustomerRepository : ICustomerRepository
 {
     private readonly List<Customer> _customers;
 
+    /// <summary>
+    /// Creates the fake with the given customers already "in the database".
+    /// </summary>
     public FakeCustomerRepository(IEnumerable<Customer>? customers = null)
     {
         _customers = customers?.ToList() ?? [];
@@ -23,8 +26,14 @@ internal sealed class FakeCustomerRepository : ICustomerRepository
     /// <summary>(CustomerId, VatNumber) pairs updated through UpdateCustomer.</summary>
     public List<(int CustomerId, string? VatNumber)> UpdatedCustomers { get; } = [];
 
+    /// <summary>
+    /// Customers given at creation, followed by those inserted since.
+    /// </summary>
     private IEnumerable<Customer> AllCustomers => _customers.Concat(CreatedCustomers);
 
+    /// <summary>
+    /// Returns the customer linked to the given user id, or null.
+    /// </summary>
     public Task<Customer?> GetCustomerByUserId(int id, CancellationToken cancellationToken) =>
         Task.FromResult(AllCustomers.FirstOrDefault(customer => customer.UserId == id));
 
@@ -32,6 +41,9 @@ internal sealed class FakeCustomerRepository : ICustomerRepository
     public Task<int> GetCustomerUserId(int id, CancellationToken cancellationToken) =>
         Task.FromResult(AllCustomers.FirstOrDefault(customer => customer.Id == id)?.UserId ?? 0);
 
+    /// <summary>
+    /// Records a new active customer with the next free id, and returns that id.
+    /// </summary>
     public Task<int> CreateCustomer(
         int userId,
         string? vatNumber,
@@ -51,6 +63,9 @@ internal sealed class FakeCustomerRepository : ICustomerRepository
         return Task.FromResult(id);
     }
 
+    /// <summary>
+    /// Records the update and always reports it as done.
+    /// </summary>
     public Task<bool> UpdateCustomer(
         int id,
         string? vatNumber,
@@ -61,24 +76,42 @@ internal sealed class FakeCustomerRepository : ICustomerRepository
         return Task.FromResult(true);
     }
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<IEnumerable<Customer>> GetCustomers(
         int offset,
         int limit,
         CancellationToken cancellationToken
     ) => throw new NotImplementedException();
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<Customer?> GetCustomerById(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<int> GetCustomersCount(CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<bool> DisableCustomer(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<bool> EnableCustomer(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 
+    /// <summary>
+    /// Not used by the tests : throws <see cref="NotImplementedException"/>.
+    /// </summary>
     public Task<bool> IsCustomerExist(int id, CancellationToken cancellationToken) =>
         throw new NotImplementedException();
 }

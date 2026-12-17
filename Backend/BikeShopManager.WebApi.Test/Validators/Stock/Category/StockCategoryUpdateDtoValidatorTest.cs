@@ -7,6 +7,10 @@ public class StockCategoryUpdateDtoValidatorTest
 {
     private readonly StockCategoryUpdateDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockCategoryUpdateDto</c> listed in
+    /// <c>StockCategoryUpdateDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockCategoryUpdateDtoTestData.ValidCases), MemberType = typeof(StockCategoryUpdateDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockCategoryUpdateDto dto)
@@ -16,6 +20,10 @@ public class StockCategoryUpdateDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockCategoryUpdateDto</c> listed in
+    /// <c>StockCategoryUpdateDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockCategoryUpdateDtoTestData.InvalidCases), MemberType = typeof(StockCategoryUpdateDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockCategoryUpdateDto dto)
@@ -28,6 +36,10 @@ public class StockCategoryUpdateDtoValidatorTest
 
 public static class StockCategoryUpdateDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockCategoryUpdateDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockCategoryUpdateDto Valid(Action<StockCategoryUpdateDto>? customize = null)
     {
         var dto = new StockCategoryUpdateDto
@@ -45,6 +57,10 @@ public static class StockCategoryUpdateDtoFactory
 
 public static class StockCategoryUpdateDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockCategoryUpdateDto</c> cases that the validator must accept, including boundary
+    /// values.
+    /// </summary>
     public static TheoryData<string, StockCategoryUpdateDto> ValidCases => new()
     {
         { "DTO complet", StockCategoryUpdateDtoFactory.Valid() },
@@ -58,6 +74,9 @@ public static class StockCategoryUpdateDtoTestData
         { "Domain en majuscules", StockCategoryUpdateDtoFactory.Valid(d => d.Domain = "ARTICLE") }
     };
 
+    /// <summary>
+    /// Labelled <c>StockCategoryUpdateDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockCategoryUpdateDto> InvalidCases => new()
     {
         { "Name vide", StockCategoryUpdateDtoFactory.Valid(d => d.Name = "") },

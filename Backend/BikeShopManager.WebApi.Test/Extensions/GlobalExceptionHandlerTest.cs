@@ -12,13 +12,21 @@ public class GlobalExceptionHandlerTest
         NullLogger<GlobalExceptionHandler>.Instance
     );
 
+    /// <summary>
+    /// Creates a <see cref="DefaultHttpContext"/> whose response body is a <see cref="MemoryStream"/>,
+    /// so the content written by the handler can be read back.
+    /// </summary>
     private static DefaultHttpContext NewContext()
     {
-        var context = new DefaultHttpContext();
-        context.Response.Body = new MemoryStream();
-        return context;
+        var context = new DefaultHttpContext();     //1. Empty HTTP context
+        context.Response.Body = new MemoryStream(); //2. Replace response stream
+        return context;                             //3. Return the stream
     }
 
+    /// <summary>
+    /// Rewinds the response stream and deserializes the JSON written to it into an <see cref="Error"/>,
+    /// using the web (camelCase) serializer options.
+    /// </summary>
     private static async Task<Error?> ReadErrorAsync(HttpContext context)
     {
         context.Response.Body.Position = 0;
@@ -28,6 +36,10 @@ public class GlobalExceptionHandlerTest
         );
     }
 
+    /// <summary>
+    /// Checks that an unhandled exception returns a 500 with the generic <see cref="Error.Exception"/> body,
+    /// without leaking the internal message (here a SQL query) to the client.
+    /// </summary>
     [Fact]
     public async Task TryHandleAsync_UnhandledException_ShouldReturn500WithGenericError()
     {
@@ -45,6 +57,10 @@ public class GlobalExceptionHandlerTest
         Assert.Equal(Error.Exception, await ReadErrorAsync(context));
     }
 
+    /// <summary>
+    /// Checks that when the client aborts the request, the <see cref="OperationCanceledException"/> is handled
+    /// but nothing is written to the response.
+    /// </summary>
     [Fact]
     public async Task TryHandleAsync_RequestCancelledByClient_ShouldWriteNothing()
     {

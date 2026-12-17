@@ -7,6 +7,10 @@ public class StockImageAddDtoValidatorTest
 {
     private readonly StockImageAddDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockImageAddDto</c> listed in
+    /// <c>StockImageAddDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockImageAddDtoTestData.ValidCases), MemberType = typeof(StockImageAddDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockImageAddDto dto)
@@ -16,6 +20,10 @@ public class StockImageAddDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockImageAddDto</c> listed in
+    /// <c>StockImageAddDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockImageAddDtoTestData.InvalidCases), MemberType = typeof(StockImageAddDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockImageAddDto dto)
@@ -28,6 +36,10 @@ public class StockImageAddDtoValidatorTest
 
 public static class StockImageAddDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockImageAddDto</c>, then applies <paramref name="customize"/> to change one field
+    /// for a test case.
+    /// </summary>
     public static StockImageAddDto Valid(Action<StockImageAddDto>? customize = null)
     {
         var dto = new StockImageAddDto
@@ -45,6 +57,9 @@ public static class StockImageAddDtoFactory
 
 public static class StockImageAddDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockImageAddDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, StockImageAddDto> ValidCases => new()
     {
         { "Image d'un article", StockImageAddDtoFactory.Valid() },
@@ -54,6 +69,9 @@ public static class StockImageAddDtoTestData
         { "ImageName de longueur maximale (100)", StockImageAddDtoFactory.Valid(d => d.ImageName = new string('a', 100)) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockImageAddDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockImageAddDto> InvalidCases => new()
     {
         // CK_Images_SingleOwner

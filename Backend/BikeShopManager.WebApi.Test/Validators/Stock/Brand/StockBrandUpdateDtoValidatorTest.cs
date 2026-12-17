@@ -7,6 +7,10 @@ public class StockBrandUpdateDtoValidatorTest
 {
     private readonly StockBrandUpdateDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockBrandUpdateDto</c> listed in
+    /// <c>StockBrandUpdateDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBrandUpdateDtoTestData.ValidCases), MemberType = typeof(StockBrandUpdateDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockBrandUpdateDto dto)
@@ -16,6 +20,10 @@ public class StockBrandUpdateDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockBrandUpdateDto</c> listed in
+    /// <c>StockBrandUpdateDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBrandUpdateDtoTestData.InvalidCases), MemberType = typeof(StockBrandUpdateDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockBrandUpdateDto dto)
@@ -28,6 +36,10 @@ public class StockBrandUpdateDtoValidatorTest
 
 public static class StockBrandUpdateDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockBrandUpdateDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockBrandUpdateDto Valid(Action<StockBrandUpdateDto>? customize = null)
     {
         var dto = new StockBrandUpdateDto
@@ -42,6 +54,9 @@ public static class StockBrandUpdateDtoFactory
 
 public static class StockBrandUpdateDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockBrandUpdateDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, StockBrandUpdateDto> ValidCases => new()
     {
         { "Nom valide", StockBrandUpdateDtoFactory.Valid() },
@@ -49,6 +64,9 @@ public static class StockBrandUpdateDtoTestData
         { "Name de longueur maximale (50)", StockBrandUpdateDtoFactory.Valid(d => d.Name = new string('a', 50)) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockBrandUpdateDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockBrandUpdateDto> InvalidCases => new()
     {
         { "Name vide", StockBrandUpdateDtoFactory.Valid(d => d.Name = "") },

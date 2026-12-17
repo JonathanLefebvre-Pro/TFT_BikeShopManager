@@ -35,6 +35,9 @@ public class UpdateEmployeeCommandHandlerTest
     private readonly FakeRoleRepository _roleRepository = new(SellerRoleId);
     private readonly FakeEmployeeRoleRepository _employeeRoleRepository = new();
 
+    /// <summary>
+    /// Checks that an unknown role returns the Role NotFound error before any update.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_UnknownRole_ShouldReturnRoleNotFound()
     {
@@ -47,6 +50,9 @@ public class UpdateEmployeeCommandHandlerTest
         AssertNothingUpdated();
     }
 
+    /// <summary>
+    /// Checks that updating an unknown employee returns NotFound without updating anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_UnknownEmployee_ShouldReturnNotFound()
     {
@@ -58,6 +64,10 @@ public class UpdateEmployeeCommandHandlerTest
         AssertNothingUpdated();
     }
 
+    /// <summary>
+    /// Checks that an email already used by another user returns the User AlreadyExists error without
+    /// updating anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_EmailUsedByAnotherUser_ShouldReturnUserAlreadyExists()
     {
@@ -70,6 +80,10 @@ public class UpdateEmployeeCommandHandlerTest
         AssertNothingUpdated();
     }
 
+    /// <summary>
+    /// Checks that the user, the employee and its role are all updated when the email is free, unchanged or
+    /// missing.
+    /// </summary>
     [Theory]
     [InlineData("jean@bikeshop.test")] // Own email kept
     [InlineData("jean.dupont@bikeshop.test")] // New free email
@@ -89,9 +103,15 @@ public class UpdateEmployeeCommandHandlerTest
         );
     }
 
+    /// <summary>
+    /// Creates the handler with the fake repositories.
+    /// </summary>
     private UpdateEmployeeCommandHandler CreateHandler() =>
         new(_employeeRepository, _userRepository, _employeeRoleRepository, _roleRepository);
 
+    /// <summary>
+    /// Builds an update command for Jean with the given email, employee id and role.
+    /// </summary>
     private static UpdateEmployeeCommand NewCommand(
         string? email,
         int id = EmployeeId,
@@ -109,6 +129,9 @@ public class UpdateEmployeeCommandHandlerTest
             roleId
         );
 
+    /// <summary>
+    /// Checks that neither the user, the employee nor the role was updated.
+    /// </summary>
     private void AssertNothingUpdated()
     {
         Assert.Empty(_userRepository.UpdatedUsers);

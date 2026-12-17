@@ -9,10 +9,16 @@ namespace BikeShopManager.WebApi.Test;
 
 public class ControllerBaseExtensionsTest
 {
+    /// <summary>
+    /// Empty controller used only to call the <c>FromResult</c> extension methods on a real <see cref="ControllerBase"/>.
+    /// </summary>
     private sealed class TestController : ControllerBase;
 
     private readonly TestController _controller = new();
 
+    /// <summary>
+    /// Test cases pairing a label, an error and the HTTP status code it is expected to produce.
+    /// </summary>
     public static TheoryData<string, Error, int> StatusCases =>
         new()
         {
@@ -48,6 +54,9 @@ public class ControllerBaseExtensionsTest
             { "Code inconnu", new Error("SomethingError.Unexpected", "?"), 500 },
         };
 
+    /// <summary>
+    /// Checks that <c>ToStatusCode</c> returns the expected HTTP status for each kind of error listed in <see cref="StatusCases"/>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StatusCases))]
     public void ToStatusCode_ShouldDependOnTheErrorKind(string label, Error error, int expected)
@@ -57,6 +66,10 @@ public class ControllerBaseExtensionsTest
         Assert.Equal(expected, error.ToStatusCode());
     }
 
+    /// <summary>
+    /// Checks by reflection that every error exposed by the error catalogs (except <see cref="AuthError"/>,
+    /// mapped by its full code) has a kind explicitly handled by <c>ToStatusCode</c>.
+    /// </summary>
     [Fact]
     public void ToStatusCode_EveryCatalogError_ShouldHaveAnExplicitMapping()
     {
@@ -102,12 +115,18 @@ public class ControllerBaseExtensionsTest
         );
     }
 
+    /// <summary>
+    /// Checks that a successful <see cref="Result"/> without data is turned into a 204 No Content.
+    /// </summary>
     [Fact]
     public void FromResult_Success_ShouldReturnNoContent()
     {
         Assert.IsType<NoContentResult>(_controller.FromResult(Result.Success()));
     }
 
+    /// <summary>
+    /// Checks that a successful <see cref="Result{T}"/> is turned into a 200 OK carrying its data.
+    /// </summary>
     [Fact]
     public void FromResultOfT_Success_ShouldReturnOkWithData()
     {
@@ -117,6 +136,10 @@ public class ControllerBaseExtensionsTest
         Assert.Equal(42, ok.Value);
     }
 
+    /// <summary>
+    /// Checks that a failed <see cref="Result"/> is turned into an <see cref="ObjectResult"/> with the error as body
+    /// and the status code matching that error (here 409).
+    /// </summary>
     [Fact]
     public void FromResult_Failure_ShouldReturnTheErrorWithItsStatusCode()
     {
@@ -127,6 +150,10 @@ public class ControllerBaseExtensionsTest
         Assert.Equal(StockError<Brand>.AlreadyExists, objectResult.Value);
     }
 
+    /// <summary>
+    /// Checks that a failed <see cref="Result{T}"/> is turned into an <see cref="ObjectResult"/> with the error as body
+    /// and the status code matching that error (here 404).
+    /// </summary>
     [Fact]
     public void FromResultOfT_Failure_ShouldReturnTheErrorWithItsStatusCode()
     {
