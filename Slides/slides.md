@@ -69,7 +69,7 @@
 
     - Fonctionnalités en plus pour le futur :
         - Gestion d'inventaire (Comptage physique)
-        - Gestion des montages (vélos + accessoires) et de leur lieu de stockage et statut
+        - Gestion du leasing de vélos
         - Gestion d'affiches commerciales et/ou de display avec détails techniques
         - Gestion des assurances
         - Gestion des locations

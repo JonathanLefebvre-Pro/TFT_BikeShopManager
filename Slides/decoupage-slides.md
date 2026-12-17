@@ -18,7 +18,7 @@ Le guide prévoit environ : 2 min pour soi, 4 min pour le sujet, 4 min pour la s
 | # | Slide | Contenu à l'écran | Visuel |
 |---|---|---|---|
 | 3 | **Le problème** ✅ | Titre « Un métier sans outil adapté », 3 mots-clés avec 2 ou 3 mots chacun : Inadaptés (retail généraliste), Étrangers (aucun acteur belge), Coûteux (petits budgets) | 3 cartes avec icône dans un cercle orange, bandeau « Constaté sur le terrain » |
-| 4 | **Marché et cible** ✅ | Titre « Aucun outil pensé pour la Belgique ». Concurrents NL et FR, aucun acteur belge (à l'oral : certains sont présents en Belgique, ainsi que Lightspeed). Cible : magasins indépendants, petits et moyens, en Belgique, puis les chaînes | Carte schématique NL / BE / FR (BE en bleu), carte « Cible » avec 3 critères |
+| 4 | **Cible** ✅ | Titre « Cible ». Magasins de vélos : indépendants, de petite à moyenne taille, en Belgique ; ensuite, les chaînes de magasins. Les concurrents passent à l'oral (Cycle Software, Shifter, Lokki ; Lightspeed et Odoo) | Une carte sur toute la largeur : icône de magasin et « Magasins de vélos », 3 critères avec une coche, bandeau « Ensuite : chaînes de magasins » |
 | 5 | **La solution** ✅ | Titre « Un outil pensé pour le cycle ». Objectif : « Adapté à chaque magasin de vélos ». 3 atouts qui répondent aux 3 problèmes de la slide 3 : Métier (conçu sur le terrain), Belge (pensé pour la Belgique), Modulaire (payé à la carte). Le multiplateforme passe à l'oral | Bandeau bleu foncé pour l'objectif, 3 colonnes ouvertes avec icône |
 | 6 | **Les fonctionnalités** ✅ | Titre « Les fondations d'abord ». Aperçu des fonctionnalités : Réalisé / En cours / Prévu / Vision. Le flux devis → commande → livraison → facture passe à l'oral | Feuille de route en 4 colonnes sur toute la hauteur, avec une pastille de statut (vert, bleu, bleu nuit, gris) |
 
@@ -57,7 +57,7 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 
 | # | Slide | Contenu |
 |---|---|---|
-| 19 | **Bilan et suite** | Difficultés rencontrées, puis pistes : module Shop, permissions granulaires, tests d'architecture, `canMatch`, code des débuts à repenser. Le projet n'est pas fini : c'est voulu de le montrer |
+| 19 | **Bilan et suite** | Difficultés rencontrées (JWT, au-delà du cours ; DevContainers avec Compose ; OpenBao et `IOptions<T>`), puis pistes : module Shop, permissions granulaires, tests d'architecture, `canMatch`, code des débuts à repenser. Le projet n'est pas fini : c'est voulu de le montrer |
 | 20 | **Merci, questions ?** | Toujours en dernier |
 
 ## Annexes (pour les questions)
@@ -84,5 +84,5 @@ Les démos se font en direct dans l'application, et le code est montré dans l'I
 - ✅ Slides 1 à 12 générées dans [BikeShopManager-test-mise-en-page-v2.pptx](BikeShopManager-test-mise-en-page-v2.pptx), via [build-slides.js](build-slides.js) (`npm run build`).
 - ✅ Slides 13 à 18 (démo et code) générées selon la partie 5 des notes.
 - 🟡 Conclusion :
-  - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (à compléter) et « Et ensuite »
+  - **Bilan et suite** (19) : 2 panneaux, « Difficultés » (JWT, DevContainers avec Compose, OpenBao et `IOptions<T>`) et « Et ensuite »
   - **Merci** (20) : même composition que le titre, « Merci ! », « Des questions ? », nom et site

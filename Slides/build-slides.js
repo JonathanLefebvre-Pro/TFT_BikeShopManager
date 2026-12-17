@@ -50,7 +50,7 @@ const THEME = {
 };
 // Colors outside the 12 theme slots, named after their role in the frontend
 const COLOR = {
-  textSoft: PALETTE.neutral500,   // discreet text : slide name in the part header, legend numbers, text left to write
+  textSoft: PALETTE.neutral500,   // discreet text : slide name in the part header, legend numbers
   surfaceAlt: PALETTE.neutral100, // alternate rows, Logging frame
   borderStrong: PALETTE.neutral500, // dashed border of the Logging frame
   error: PALETTE.red700,          // expected error (slide 9)
@@ -268,7 +268,7 @@ async function roundPhoto(file, size = 600) {
   await pill(s1, "Technofutur TIC  ·  .NET Cloud Computing", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT - PILL.h / 2,
     fill: C.accent3, color: C.accent1, objectName: "training-pill" });
   // The dates of the training, in the same pill just below
-  await pill(s1, "Juillet 2026 à Décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
+  await pill(s1, "Juillet à décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
     fill: C.accent3, color: C.accent1, objectName: "training-dates-pill" });
   s1.addNotes("Bonjour, je m'appelle Jonathan Lefebvre et je vais vous présenter Bike Shop Manager, un logiciel de gestion commerciale pensé pour les magasins de vélos.");
 
@@ -399,17 +399,16 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slide 4 : marché et cible --------------------------------------
   const s4 = contentSlide(1, "2 · Le sujet");
-  s4.addText("Marché et cible", { placeholder: "title" });
+  s4.addText("Cible", { placeholder: "title" });
 
   // Target card
   const tc = { x: 0.6, y: CONTENT.top, w: 8.8, h: CONTENT.bottom - CONTENT.top }, tp = 0.3;
   s4.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...tc, rectRadius: RADIUS.lg, fill: { color: C.background1 },
     line: { color: C.accent5, width: 1 }, objectName: "target-card" });
   await iconCircle(s4, FaStore, tc.x + tp, tc.y + 0.6 - CIRCLE.sm / 2, CIRCLE.sm, "Magasin", "target");
-  s4.addText([
-    { text: "CIBLE", options: { ...LABEL, color: C.accent2, breakLine: true } },
-    { text: "Magasins de vélos", options: { fontSize: TYPE.lg, bold: true, color: C.text1 } },
-  ], { x: tc.x + tp + CIRCLE.sm + 0.2, y: tc.y + 0.25, w: tc.w - 2 * tp - CIRCLE.sm - 0.2, h: 0.7, valign: "middle", margin: 0,
+  // No "CIBLE" label : the title already says it
+  s4.addText("Magasins de vélos", { x: tc.x + tp + CIRCLE.sm + 0.2, y: tc.y + 0.25, w: tc.w - 2 * tp - CIRCLE.sm - 0.2, h: 0.7,
+    fontSize: TYPE.lg, bold: true, color: C.text1, valign: "middle", margin: 0,
     isTextBox: true, objectName: "target-title" });
   const criteria = ["Indépendants", "De petite à moyenne taille", "En Belgique"];
   const checkIcon = await icon(FaCheckCircle, hex(PALETTE.cobalt700));
@@ -490,8 +489,8 @@ async function roundPhoto(file, size = 600) {
     { label: "Réalisé", color: C.accent6, items: ["Authentification", "Gestion de la clientèle", "Gestion des employés", "Gestion des rôles"] },
     { label: "En cours", color: C.accent1, items: [{ text: "Gestion du stock",
       sub: ["Articles", "Vélos (modèles et unités)", "Marques", "Emplacements", "Taux de TVA", "Catégories"] }] },
-    { label: "Prévu", term: "Moyen terme", color: C.text2, items: ["Devis et commandes", "Acomptes et paiements", "Factures et livraisons", "Vente comptoir"] },
-    { label: "Prévu", term: "Long terme", color: C.accent4, items: ["Inventaire", "Montages", "Affichettes techniques", "Assurances", "Locations"] },
+    { label: "Prévu", term: "MT", color: C.text2, items: ["Devis", "Commandes", "Acomptes", "Paiements", "Factures", "Livraisons", "Vente comptoir"] },
+    { label: "Prévu", term: "LT", color: C.accent4, items: ["Inventaire", "Leasing", "Affichettes techniques", "Assurances", "Locations"] },
   ];
   const rGap = CONTENT.gap, rw = (8.8 - 3 * rGap) / 4, ry = 1.5, rh = 3.4;
   for (let i = 0; i < roadmap.length; i++) {
@@ -502,9 +501,10 @@ async function roundPhoto(file, size = 600) {
     // Status pill, like the "Active" / "Inactive" statuses of the frontend tables
     await pill(s6, col.label, { x: rx + 0.2, y: ry + 0.35 - PILL.h / 2, fill: col.color, color: C.background1,
       objectName: `roadmap-${i + 1}-status` });
-    // The horizon of a planned column, in small gray text below its pill
+    // The horizon of a planned column (MT : medium term, LT : long term), in small gray text on the right of its pill
     if (col.term) {
-      s6.addText(col.term, { x: rx + 0.2, y: ry + 0.56, w: rw - 0.4, h: 0.24, fontSize: TYPE.sm, color: C.accent4,
+      const tx = rx + 0.2 + await pillWidth(col.label) + 0.12;
+      s6.addText(col.term, { x: tx, y: ry + 0.35 - PILL.h / 2, w: rx + rw - 0.2 - tx, h: PILL.h, fontSize: TYPE.sm, color: C.accent4,
         valign: "middle", margin: 0, isTextBox: true, objectName: `roadmap-${i + 1}-term` });
     }
     // An item is a text, or { text, sub } for an item detailed in sub-points (smaller, with a dash)
@@ -522,9 +522,9 @@ async function roundPhoto(file, size = 600) {
   s6.addNotes(
     "Aujourd'hui, les fondations sont en place : l'authentification, la gestion de la clientèle, et la gestion des employés et des rôles. " +
     "La gestion du stock est en cours. " +
-    "Ensuite vient le flux de vente : les devis, les commandes, les bons de livraison et les factures, avec les acomptes et les paiements, " +
+    "Ensuite, à moyen terme (MT), vient le flux de vente : les devis, les commandes, les acomptes et les paiements, puis les factures et les bons de livraison, " +
     "ainsi que la vente comptoir. " +
-    "À plus long terme : l'inventaire par comptage physique, le suivi des montages de vélos et d'accessoires avec leur lieu de stockage et leur statut, " +
+    "À long terme (LT) : l'inventaire par comptage physique, le leasing de vélos, " +
     "un système de création d'affichettes avec les détails techniques des vélos, un vrai plus pour la vente, " +
     "les assurances, les locations, les entrepôts, " +
     "et enfin la gestion des chaînes de magasins."
@@ -1015,8 +1015,6 @@ async function roundPhoto(file, size = 600) {
 
   // ---- Slides 13 to 18 : démo et code ----------------------------------------
   pres.addSection({ title: "4 · Démo et code" });
-  // Generic placeholder text, in a light gray so that what is left to write stands out
-  const TODO = COLOR.textSoft;
 
   // Step card of slides 13 to 17 (4 in a row, too narrow for the icon on the left of the title as on slide 5) :
   // the icon on top, then the title and the detail with the styles of slide 5, at the card size (16 / 12)
@@ -1233,10 +1231,10 @@ async function roundPhoto(file, size = 600) {
   // ---- Slide 19 : bilan et suite ------------------------------------------
   pres.addSection({ title: "Conclusion" });
   {
-  const s17 = contentSlide(4, "Conclusion", "Bilan et suite");
+  const s17 = contentSlide(4, "Conclusion"); // no slide name in the kicker : the title already says it
   s17.addText("Bilan et suite", { placeholder: "title" });
   const columns = [
-    { id: "difficulties", icon: FaMountain, title: "Difficultés", items: ["À compléter", "À compléter", "À compléter"], todo: true },
+    { id: "difficulties", icon: FaMountain, title: "Difficultés", items: ["JWT, au-delà du cours", "DevContainers avec Compose", "OpenBao et IOptions<T>"] },
     { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Module Shop", "Permissions granulaires", "Tests d'architecture", "canMatch", "Code des débuts à repenser"] },
   ];
   const cw17 = 4.25, cGap = 0.3;
@@ -1248,10 +1246,15 @@ async function roundPhoto(file, size = 600) {
     s17.addText(col.title, { x: x + 0.95, y: 1.75, w: cw17 - 1.2, h: 0.5, fontSize: TYPE.lg, bold: true, color: C.text1,
       valign: "middle", margin: 0, isTextBox: true, objectName: `panel-${col.id}-title` });
     s17.addText(col.items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < col.items.length - 1 } })),
-      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.2, fontSize: TYPE.md, color: col.todo ? TODO : C.text1, paraSpaceAfter: 8,
+      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.2, fontSize: TYPE.md, color: C.text1, paraSpaceAfter: 8,
         valign: "top", margin: 0, isTextBox: true, objectName: `panel-${col.id}-items` });
   }
-  s17.addNotes("Bilan : à compléter avec les difficultés rencontrées. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes, et reprendre le code écrit au début du projet avec ce que j'ai appris depuis.");
+  s17.addNotes("Bilan. Trois difficultés. D'abord le JWT : j'ai dû me documenter pour mieux comprendre ce que nous avions vu " +
+    "au cours (access token en mémoire, refresh token en cookie, rotation, Security Stamp). Ensuite la mise en place des conteneurs " +
+    "et des DevContainers : j'avais déjà utilisé des DevContainers, mais jamais avec un fichier Compose, qu'il faut surcharger " +
+    "pour chaque projet. Enfin l'intégration d'OpenBao : comprendre comment le faire fonctionner (init, unseal, AppRole), " +
+    "puis ajouter une couche d'abstraction pour que les services accèdent aux secrets par des IOptions<T>, grâce au " +
+    "VaultConfigurationProvider, sans savoir qu'ils viennent du Vault. Ensuite : le module Shop, des permissions plus granulaires, des tests d'architecture et canMatch sur les routes, et reprendre le code écrit au début du projet avec ce que j'ai appris depuis.");
   }
 
   // ---- Slide 20 : merci -------------------------------------------------
@@ -1273,7 +1276,7 @@ async function roundPhoto(file, size = 600) {
   githubLine(s18);
   await pill(s18, "Technofutur TIC  ·  .NET Cloud Computing", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT - PILL.h / 2,
     fill: C.accent3, color: C.accent1, objectName: "training-pill" });
-  await pill(s18, "Juillet 2026 à Décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
+  await pill(s18, "Juillet à décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
     fill: C.accent3, color: C.accent1, objectName: "training-dates-pill" });
   s18.addNotes("Merci pour votre attention. Je suis disponible pour vos questions.");
   }
