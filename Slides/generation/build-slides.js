@@ -953,7 +953,7 @@ async function roundPhoto(file, size = 600) {
     s12.addText(chipText(t, d), { x: x + CHIP.pad, y, w: fw - 2 * CHIP.pad, h: fh, valign: "middle", margin: 0, isTextBox: true, objectName: `feature-${i + 1}-text` });
   });
 
-  // Right : simplified database schema (from Database/Diagrams/schema.dbml). The schemas follow their relations :
+  // Right : simplified database schema (from Database/Diagrams/schema.drawio). The schemas follow their relations :
   // Shop in the middle, as it references the two others. The status of each schema is told orally (already on slide 6).
   const rp = { x: 4.9, w: 4.5 };
   await panel("data", rp.x, rp.w, FaDatabase, logoColor(BRAND.sqlServer), "SQL Server");
