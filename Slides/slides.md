@@ -288,6 +288,8 @@
     - Analyse fonctionnelle
     - Ajouter la sécurité de la DB
     - Paypol
+    - Kubernetes
+    - Microservices
 
 - Vérifier si possible d'utiliser deux onglets pour montrer la démo en admin et en méca en même temps
 
