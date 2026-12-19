@@ -7,6 +7,10 @@ public class EmployeeAddDtoValidatorTest
 {
     private readonly EmployeeAddDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>EmployeeAddDto</c> listed in
+    /// <c>EmployeeAddDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(EmployeeAddDtoTestData.ValidCases), MemberType = typeof(EmployeeAddDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, EmployeeAddDto dto)
@@ -16,6 +20,10 @@ public class EmployeeAddDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>EmployeeAddDto</c> listed in
+    /// <c>EmployeeAddDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(EmployeeAddDtoTestData.InvalidCases), MemberType = typeof(EmployeeAddDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, EmployeeAddDto dto)
@@ -28,6 +36,10 @@ public class EmployeeAddDtoValidatorTest
 
 public static class EmployeeAddDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>EmployeeAddDto</c>, then applies <paramref name="customize"/> to change one field
+    /// for a test case.
+    /// </summary>
     public static EmployeeAddDto Valid(Action<EmployeeAddDto>? customize = null)
     {
         var dto = new EmployeeAddDto
@@ -49,6 +61,9 @@ public static class EmployeeAddDtoFactory
 
 public static class EmployeeAddDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>EmployeeAddDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, EmployeeAddDto> ValidCases => new()
     {
         { "Employé en CDI", EmployeeAddDtoFactory.Valid() },
@@ -70,6 +85,9 @@ public static class EmployeeAddDtoTestData
         { "Employé sans téléphone", EmployeeAddDtoFactory.Valid(d => d.PhoneNumber = null) }
     };
 
+    /// <summary>
+    /// Labelled <c>EmployeeAddDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, EmployeeAddDto> InvalidCases => new()
     {
         { "Fin de contrat avant l'embauche", EmployeeAddDtoFactory.Valid(d => d.ContractEndAt = d.HiredAt.AddDays(-1)) },

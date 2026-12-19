@@ -7,6 +7,10 @@ public class StockBikeUnitAddDtoValidatorTest
 {
     private readonly StockBikeUnitAddDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockBikeUnitAddDto</c> listed in
+    /// <c>StockBikeUnitAddDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBikeUnitAddDtoTestData.ValidCases), MemberType = typeof(StockBikeUnitAddDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockBikeUnitAddDto dto)
@@ -16,6 +20,10 @@ public class StockBikeUnitAddDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockBikeUnitAddDto</c> listed in
+    /// <c>StockBikeUnitAddDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockBikeUnitAddDtoTestData.InvalidCases), MemberType = typeof(StockBikeUnitAddDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockBikeUnitAddDto dto)
@@ -28,6 +36,10 @@ public class StockBikeUnitAddDtoValidatorTest
 
 public static class StockBikeUnitAddDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockBikeUnitAddDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockBikeUnitAddDto Valid(Action<StockBikeUnitAddDto>? customize = null)
     {
         var dto = new StockBikeUnitAddDto
@@ -45,6 +57,9 @@ public static class StockBikeUnitAddDtoFactory
 
 public static class StockBikeUnitAddDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockBikeUnitAddDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, StockBikeUnitAddDto> ValidCases => new()
     {
         { "Vélo en stock", StockBikeUnitAddDtoFactory.Valid() },
@@ -54,6 +69,9 @@ public static class StockBikeUnitAddDtoTestData
         { "SerialNumber de longueur maximale (100)", StockBikeUnitAddDtoFactory.Valid(d => d.SerialNumber = new string('A', 100)) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockBikeUnitAddDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockBikeUnitAddDto> InvalidCases => new()
     {
         { "BikeModelId à 0", StockBikeUnitAddDtoFactory.Valid(d => d.BikeModelId = 0) },

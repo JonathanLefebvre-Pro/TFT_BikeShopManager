@@ -13,12 +13,18 @@ public class EnableDisableStockCommandHandlerTest
     {
         public List<string> Calls { get; } = [];
 
+        /// <summary>
+        /// Records the call and returns the configured result.
+        /// </summary>
         public Task<bool> Enable(int id, CancellationToken cancellationToken)
         {
             Calls.Add($"Enable {id}");
             return Task.FromResult(result);
         }
 
+        /// <summary>
+        /// Records the call and returns the configured result.
+        /// </summary>
         public Task<bool> Disable(int id, CancellationToken cancellationToken)
         {
             Calls.Add($"Disable {id}");
@@ -26,9 +32,15 @@ public class EnableDisableStockCommandHandlerTest
         }
     }
 
+    /// <summary>
+    /// Returns a repository that holds one article, with id 1.
+    /// </summary>
     private static FakeStockRepository<Article> ExistingArticles() =>
         new([TestEntities.Article(1)]);
 
+    /// <summary>
+    /// Checks that enabling an existing article succeeds and calls Enable once with its id.
+    /// </summary>
     [Fact]
     public async Task Enable_ExistingId_ShouldSucceed()
     {
@@ -44,6 +56,9 @@ public class EnableDisableStockCommandHandlerTest
         Assert.Equal(["Enable 1"], activable.Calls);
     }
 
+    /// <summary>
+    /// Checks that enabling an unknown id returns NotFound without calling the repository.
+    /// </summary>
     [Fact]
     public async Task Enable_UnknownId_ShouldReturnNotFoundWithoutUpdating()
     {
@@ -59,6 +74,9 @@ public class EnableDisableStockCommandHandlerTest
         Assert.Empty(activable.Calls);
     }
 
+    /// <summary>
+    /// Checks that NotEnabled is returned when the repository reports that nothing was updated.
+    /// </summary>
     [Fact]
     public async Task Enable_NothingUpdated_ShouldReturnNotEnabled()
     {
@@ -75,6 +93,9 @@ public class EnableDisableStockCommandHandlerTest
         Assert.Equal(StockError<Article>.NotEnabled, result.Error);
     }
 
+    /// <summary>
+    /// Checks that disabling an existing article succeeds and calls Disable once with its id.
+    /// </summary>
     [Fact]
     public async Task Disable_ExistingId_ShouldSucceed()
     {
@@ -90,6 +111,9 @@ public class EnableDisableStockCommandHandlerTest
         Assert.Equal(["Disable 1"], activable.Calls);
     }
 
+    /// <summary>
+    /// Checks that disabling an unknown id returns NotFound without calling the repository.
+    /// </summary>
     [Fact]
     public async Task Disable_UnknownId_ShouldReturnNotFoundWithoutUpdating()
     {

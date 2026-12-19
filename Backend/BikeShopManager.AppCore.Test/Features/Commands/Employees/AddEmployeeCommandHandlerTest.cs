@@ -15,6 +15,10 @@ public class AddEmployeeCommandHandlerTest
     private readonly FakeRoleRepository _roleRepository = new(AdminRoleId);
     private readonly FakeEmployeeRoleRepository _employeeRoleRepository = new();
 
+    /// <summary>
+    /// Checks that adding an employee for a user who is already an employee returns AlreadyExists without
+    /// writing anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_ExistingEmployeeForSameUser_ShouldReturnAlreadyExists()
     {
@@ -30,6 +34,10 @@ public class AddEmployeeCommandHandlerTest
         Assert.Empty(_employeeRoleRepository.CreatedEmployeeRoles);
     }
 
+    /// <summary>
+    /// Checks that an email already used by another person returns the User AlreadyExists error without
+    /// writing anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_EmailUsedByAnotherPerson_ShouldReturnUserAlreadyExists()
     {
@@ -57,6 +65,10 @@ public class AddEmployeeCommandHandlerTest
         Assert.Empty(_employeeRoleRepository.CreatedEmployeeRoles);
     }
 
+    /// <summary>
+    /// Checks that an existing user who is not yet an employee is reused, and the employee and its role are
+    /// created.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_ExistingUserWithoutEmployee_ShouldCreateEmployee()
     {
@@ -78,6 +90,9 @@ public class AddEmployeeCommandHandlerTest
         );
     }
 
+    /// <summary>
+    /// Checks that a new person creates the user, the employee and its role, linked together.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_NewUser_ShouldCreateUserAndEmployee()
     {
@@ -95,6 +110,9 @@ public class AddEmployeeCommandHandlerTest
         );
     }
 
+    /// <summary>
+    /// Checks that an unknown role returns the Role NotFound error before the employee is created.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_UnknownRole_ShouldReturnRoleNotFound()
     {
@@ -108,15 +126,24 @@ public class AddEmployeeCommandHandlerTest
         Assert.Empty(_employeeRoleRepository.CreatedEmployeeRoles);
     }
 
+    /// <summary>
+    /// Replaces the fake repositories with ones that hold the given users and employees.
+    /// </summary>
     private void Arrange(IEnumerable<ExistingUser> users, IEnumerable<Employee> employees)
     {
         _userRepository = new FakeUserRepository(users);
         _employeeRepository = new FakeEmployeeRepository(employees);
     }
 
+    /// <summary>
+    /// Creates the handler with the current fake repositories.
+    /// </summary>
     private AddEmployeeCommandHandler CreateHandler() =>
         new(_employeeRepository, _userRepository, _employeeRoleRepository, _roleRepository);
 
+    /// <summary>
+    /// Returns the user Admin BikeShop, stored with id 1.
+    /// </summary>
     private static ExistingUser ExistingAdmin() =>
         new()
         {
@@ -126,6 +153,9 @@ public class AddEmployeeCommandHandlerTest
             Email = "admin@bikeshop.test",
         };
 
+    /// <summary>
+    /// Builds an add command for the admin user with the given role.
+    /// </summary>
     private static AddEmployeeCommand NewCommand(int roleId = AdminRoleId) =>
         new(
             new Employee
@@ -143,6 +173,9 @@ public class AddEmployeeCommandHandlerTest
             roleId
         );
 
+    /// <summary>
+    /// Checks that the password was hashed (not stored as is) and that a security stamp was set.
+    /// </summary>
     private static void AssertPasswordHashedAndStampSet(Employee employee)
     {
         Assert.False(string.IsNullOrWhiteSpace(employee.PasswordHash));

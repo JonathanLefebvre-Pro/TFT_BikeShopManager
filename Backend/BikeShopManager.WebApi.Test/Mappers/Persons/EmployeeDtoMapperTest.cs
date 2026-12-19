@@ -16,6 +16,10 @@ public class EmployeeDtoMapperTest
         "RoleId",
     ];
 
+    /// <summary>
+    /// Builds a valid <c>EmployeeAddDto</c> with every optional field filled, so that no property is left
+    /// unchecked.
+    /// </summary>
     private static EmployeeAddDto FullAddDto() =>
         EmployeeAddDtoFactory.Valid(d =>
         {
@@ -27,6 +31,10 @@ public class EmployeeDtoMapperTest
             d.BirthDate = new DateOnly(1990, 3, 8);
         });
 
+    /// <summary>
+    /// Builds a valid <c>EmployeeUpdateDto</c> with every optional field filled, so that no property is left
+    /// unchecked.
+    /// </summary>
     private static EmployeeUpdateDto FullUpdateDto() =>
         EmployeeUpdateDtoFactory.Valid(d =>
         {
@@ -38,6 +46,10 @@ public class EmployeeDtoMapperTest
             d.BirthDate = new DateOnly(1990, 3, 8);
         });
 
+    /// <summary>
+    /// Checks that the add DTO copies every identity field into the User entity, leaving out the employee
+    /// fields and the role.
+    /// </summary>
     [Fact]
     public void AddDto_ToUserEntity_ShouldCopyEveryUserField()
     {
@@ -46,6 +58,9 @@ public class EmployeeDtoMapperTest
         MappingAssert.DtoCopiedToEntity(dto, dto.ToUserEntity(), ignored: NotUserFields);
     }
 
+    /// <summary>
+    /// Checks that the add DTO copies the password and the contract dates into the Employee entity.
+    /// </summary>
     [Fact]
     public void AddDto_ToEmployeeEntity_ShouldCopyPasswordAndContract()
     {
@@ -58,6 +73,10 @@ public class EmployeeDtoMapperTest
         Assert.Equal(dto.ContractEndAt, employee.ContractEndAt);
     }
 
+    /// <summary>
+    /// Checks that the update DTO copies every identity field into the User entity, leaving out the employee
+    /// fields and the role.
+    /// </summary>
     [Fact]
     public void UpdateDto_ToUserEntity_ShouldCopyEveryUserField()
     {
@@ -66,6 +85,9 @@ public class EmployeeDtoMapperTest
         MappingAssert.DtoCopiedToEntity(dto, dto.ToUserEntity(), ignored: NotUserFields);
     }
 
+    /// <summary>
+    /// Checks that the update DTO copies the contract dates into the Employee entity.
+    /// </summary>
     [Fact]
     public void UpdateDto_ToEmployeeEntity_ShouldCopyContract()
     {
@@ -77,6 +99,9 @@ public class EmployeeDtoMapperTest
         Assert.Equal(dto.ContractEndAt, employee.ContractEndAt);
     }
 
+    /// <summary>
+    /// Checks that the User built from an employee DTO never allows marketing, for both add and update.
+    /// </summary>
     [Fact]
     public void ToUserEntity_ShouldNeverAllowMarketing()
     {
@@ -85,6 +110,9 @@ public class EmployeeDtoMapperTest
         Assert.False(FullUpdateDto().ToUserEntity().AllowMarketing);
     }
 
+    /// <summary>
+    /// Checks that a missing contract end date stays null in the Employee entity.
+    /// </summary>
     [Fact]
     public void AddDto_WithoutContractEnd_ShouldKeepContractEndNull()
     {
@@ -93,6 +121,10 @@ public class EmployeeDtoMapperTest
         Assert.Null(dto.ToEmployeeEntity().ContractEndAt);
     }
 
+    /// <summary>
+    /// Checks that the response DTO combines the employee fields, the identity fields of its User and the
+    /// fields of its Role.
+    /// </summary>
     [Fact]
     public void ToEmployeeResponseDto_ShouldCopyEmployeeUserAndRoleFields()
     {
@@ -149,6 +181,10 @@ public class EmployeeDtoMapperTest
         );
     }
 
+    /// <summary>
+    /// Checks that <c>EmployeeResponseDto</c> has no Password or PasswordHash property, so the password can
+    /// never be returned.
+    /// </summary>
     [Fact]
     public void ToEmployeeResponseDto_ShouldNotExposeThePassword()
     {
@@ -156,6 +192,9 @@ public class EmployeeDtoMapperTest
         Assert.Null(typeof(EmployeeResponseDto).GetProperty("PasswordHash"));
     }
 
+    /// <summary>
+    /// Checks that mapping a list of employees keeps the number of items and their order.
+    /// </summary>
     [Fact]
     public void ToIEnumerableEmployeeResponseDtos_ShouldKeepCountAndOrder()
     {

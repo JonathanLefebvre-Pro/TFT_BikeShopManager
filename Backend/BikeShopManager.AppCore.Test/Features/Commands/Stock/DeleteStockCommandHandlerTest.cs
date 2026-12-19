@@ -6,6 +6,9 @@ namespace BikeShopManager.AppCore.Test;
 
 public class DeleteStockCommandHandlerTest
 {
+    /// <summary>
+    /// Checks that deleting an existing row succeeds and removes it.
+    /// </summary>
     [Fact]
     public async Task Handle_ExistingRow_ShouldSucceed()
     {
@@ -21,6 +24,9 @@ public class DeleteStockCommandHandlerTest
         Assert.Equal(0, await repository.GetCount(CancellationToken.None));
     }
 
+    /// <summary>
+    /// Checks that deleting an unknown id returns NotFound.
+    /// </summary>
     [Fact]
     public async Task Handle_UnknownId_ShouldReturnNotFound()
     {
@@ -35,6 +41,9 @@ public class DeleteStockCommandHandlerTest
         Assert.Equal(StockError<Brand>.NotFound.Code, result.Error.Code);
     }
 
+    /// <summary>
+    /// Checks that a row still used by other tables returns InUse with the counts, and is not deleted.
+    /// </summary>
     [Fact]
     public async Task Handle_ReferencedRow_ShouldReturnInUseAndKeepTheRow()
     {
@@ -58,6 +67,10 @@ public class DeleteStockCommandHandlerTest
         Assert.Equal(1, await repository.GetCount(CancellationToken.None));
     }
 
+    /// <summary>
+    /// Checks that a repository exception becomes a generic failure, with the exception kept for the logs and
+    /// hidden from the client.
+    /// </summary>
     [Fact]
     public async Task Handle_RepositoryThrows_ShouldReturnFailureInsteadOfThrowing()
     {

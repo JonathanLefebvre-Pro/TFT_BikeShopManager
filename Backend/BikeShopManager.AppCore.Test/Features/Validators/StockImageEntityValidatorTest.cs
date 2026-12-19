@@ -15,6 +15,9 @@ public class StockImageEntityValidatorTest
         new FakeStockRepository<BikeModel>([TestEntities.BikeModel(1)])
     );
 
+    /// <summary>
+    /// Builds an image owned by the given article and/or bike model.
+    /// </summary>
     private static Image NewImage(int? articleId, int? bikeModelId) =>
         new()
         {
@@ -24,6 +27,9 @@ public class StockImageEntityValidatorTest
             ImageName = "Vue de face",
         };
 
+    /// <summary>
+    /// Checks that an image attached to an existing article is valid.
+    /// </summary>
     [Fact]
     public async Task Validate_ImageOfExistingArticle_ShouldPass()
     {
@@ -32,6 +38,9 @@ public class StockImageEntityValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that an image attached to an existing bike model is valid.
+    /// </summary>
     [Fact]
     public async Task Validate_ImageOfExistingBikeModel_ShouldPass()
     {
@@ -40,6 +49,9 @@ public class StockImageEntityValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that an image attached to an unknown article gives the Article error.
+    /// </summary>
     [Fact]
     public async Task Validate_ImageOfUnknownArticle_ShouldFail()
     {
@@ -48,6 +60,9 @@ public class StockImageEntityValidatorTest
         ValidationAssert.SingleError(result, ArticleNotFoundMessage);
     }
 
+    /// <summary>
+    /// Checks that an image attached to an unknown bike model gives the BikeModel error.
+    /// </summary>
     [Fact]
     public async Task Validate_ImageOfUnknownBikeModel_ShouldFail()
     {
@@ -56,6 +71,10 @@ public class StockImageEntityValidatorTest
         ValidationAssert.SingleError(result, BikeModelNotFoundMessage);
     }
 
+    /// <summary>
+    /// Checks that an image with no owner or with two owners fails only on the single owner rule, without any
+    /// existence check.
+    /// </summary>
     // SQL : CK_Images_SingleOwner. Only the owner rule fails : no existence check is made
     [Theory]
     [InlineData(null, null)]

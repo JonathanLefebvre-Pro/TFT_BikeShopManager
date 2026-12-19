@@ -27,6 +27,10 @@ internal static class MappingAssert
         string[]? ignored = null
     ) => Compare(dto, entity, dtoIsSource: false, allowDefault ?? [], ignored ?? []);
 
+    /// <summary>
+    /// Checks each public property of the DTO against the property of the same name on the other object : it
+    /// must exist, have the same value, and the source value must not be a default one unless allowed.
+    /// </summary>
     private static void Compare(
         object dto,
         object other,
@@ -70,6 +74,9 @@ internal static class MappingAssert
         }
     }
 
+    /// <summary>
+    /// Returns true when the value is null or the default value of its type (0, false, etc.).
+    /// </summary>
     private static bool IsDefault(object? value) =>
         value is null
         || (value.GetType().IsValueType && value.Equals(Activator.CreateInstance(value.GetType())));

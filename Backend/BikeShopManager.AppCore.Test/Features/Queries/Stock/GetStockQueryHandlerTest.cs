@@ -5,6 +5,9 @@ namespace BikeShopManager.AppCore.Test;
 
 public class GetStockQueryHandlerTest
 {
+    /// <summary>
+    /// Checks that an empty table returns a success with an empty list, not an error.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_EmptyTable_ShouldReturnEmptyList()
     {
@@ -17,6 +20,9 @@ public class GetStockQueryHandlerTest
         Assert.Empty(result.Data);
     }
 
+    /// <summary>
+    /// Checks that the handler returns every row of the table.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_FilledTable_ShouldReturnAllRows()
     {

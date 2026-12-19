@@ -7,6 +7,10 @@ public class StockVatRateAddDtoValidatorTest
 {
     private readonly StockVatRateAddDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>StockVatRateAddDto</c> listed in
+    /// <c>StockVatRateAddDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockVatRateAddDtoTestData.ValidCases), MemberType = typeof(StockVatRateAddDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, StockVatRateAddDto dto)
@@ -16,6 +20,10 @@ public class StockVatRateAddDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>StockVatRateAddDto</c> listed in
+    /// <c>StockVatRateAddDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(StockVatRateAddDtoTestData.InvalidCases), MemberType = typeof(StockVatRateAddDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, StockVatRateAddDto dto)
@@ -28,6 +36,10 @@ public class StockVatRateAddDtoValidatorTest
 
 public static class StockVatRateAddDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>StockVatRateAddDto</c>, then applies <paramref name="customize"/> to change one
+    /// field for a test case.
+    /// </summary>
     public static StockVatRateAddDto Valid(Action<StockVatRateAddDto>? customize = null)
     {
         var dto = new StockVatRateAddDto
@@ -43,6 +55,9 @@ public static class StockVatRateAddDtoFactory
 
 public static class StockVatRateAddDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>StockVatRateAddDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, StockVatRateAddDto> ValidCases => new()
     {
         { "Taux normal", StockVatRateAddDtoFactory.Valid() },
@@ -54,6 +69,9 @@ public static class StockVatRateAddDtoTestData
         { "Label de longueur maximale (50)", StockVatRateAddDtoFactory.Valid(d => d.Label = new string('a', 50)) }
     };
 
+    /// <summary>
+    /// Labelled <c>StockVatRateAddDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, StockVatRateAddDto> InvalidCases => new()
     {
         { "Taux négatif", StockVatRateAddDtoFactory.Valid(d => d.Rate = -1m) },

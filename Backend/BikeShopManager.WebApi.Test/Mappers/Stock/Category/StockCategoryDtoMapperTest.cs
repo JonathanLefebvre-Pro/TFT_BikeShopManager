@@ -6,6 +6,10 @@ namespace BikeShopManager.WebApi.Test;
 // The validator accepts the domain in any case : the mappers store the enum name
 public class StockCategoryDtoMapperTest
 {
+    /// <summary>
+    /// Checks that the add mapper stores the domain as the enum name ("Bike" or "Article"), whatever the case
+    /// sent.
+    /// </summary>
     [Theory]
     [InlineData("Bike", "Bike")]
     [InlineData("bike", "Bike")]
@@ -20,6 +24,10 @@ public class StockCategoryDtoMapperTest
         Assert.Equal(expected, entity.Domain);
     }
 
+    /// <summary>
+    /// Checks that the update mapper stores the domain as the enum name ("Bike" or "Article"), whatever the
+    /// case sent.
+    /// </summary>
     [Theory]
     [InlineData("Bike", "Bike")]
     [InlineData("bike", "Bike")]

@@ -12,6 +12,10 @@ public class AddCustomerCommandHandlerTest
     private FakeUserRepository _userRepository = new();
     private FakeCustomerRepository _customerRepository = new();
 
+    /// <summary>
+    /// Checks that adding a customer for a user who is already a customer returns AlreadyExists without
+    /// writing anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_ExistingCustomerForSameUser_ShouldReturnAlreadyExists()
     {
@@ -26,6 +30,9 @@ public class AddCustomerCommandHandlerTest
         Assert.Empty(_customerRepository.CreatedCustomers);
     }
 
+    /// <summary>
+    /// Checks that a disabled customer also blocks a new customer for the same user.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_DisabledCustomerForSameUser_ShouldReturnAlreadyExists()
     {
@@ -41,6 +48,10 @@ public class AddCustomerCommandHandlerTest
         Assert.Empty(_customerRepository.CreatedCustomers);
     }
 
+    /// <summary>
+    /// Checks that an email already used by another person returns the User AlreadyExists error without
+    /// writing anything.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_EmailUsedByAnotherPerson_ShouldReturnUserAlreadyExists()
     {
@@ -56,6 +67,9 @@ public class AddCustomerCommandHandlerTest
         Assert.Empty(_customerRepository.CreatedCustomers);
     }
 
+    /// <summary>
+    /// Checks that an existing user who is not yet a customer is reused, and only the customer is created.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_ExistingUserWithoutCustomer_ShouldReuseUserAndCreateCustomer()
     {
@@ -73,6 +87,9 @@ public class AddCustomerCommandHandlerTest
         Assert.Equal(created.Id, result.Data);
     }
 
+    /// <summary>
+    /// Checks that a new person creates both the user and the customer, linked together.
+    /// </summary>
     [Fact]
     public async Task HandleAsync_NewUser_ShouldCreateUserAndCustomer()
     {
@@ -85,14 +102,23 @@ public class AddCustomerCommandHandlerTest
         Assert.Equal(created.Id, result.Data);
     }
 
+    /// <summary>
+    /// Replaces the fake repositories with ones that hold the given users and customers.
+    /// </summary>
     private void Arrange(IEnumerable<ExistingUser> users, IEnumerable<Customer> customers)
     {
         _userRepository = new FakeUserRepository(users);
         _customerRepository = new FakeCustomerRepository(customers);
     }
 
+    /// <summary>
+    /// Creates the handler with the current fake repositories.
+    /// </summary>
     private AddCustomerCommandHandler CreateHandler() => new(_customerRepository, _userRepository);
 
+    /// <summary>
+    /// Returns the user Jean Dupont, stored with id 1.
+    /// </summary>
     private static ExistingUser ExistingJean() =>
         new()
         {
@@ -102,6 +128,9 @@ public class AddCustomerCommandHandlerTest
             Email = "jean@bikeshop.test",
         };
 
+    /// <summary>
+    /// Builds an add command for Jean's email, with the given first and last name.
+    /// </summary>
     private static AddCustomerCommand NewCommand(
         string firstName = "Jean",
         string lastName = "Dupont"

@@ -7,6 +7,10 @@ public class CustomerAddDtoValidatorTest
 {
     private readonly CustomerAddDtoValidator _validator = new();
 
+    /// <summary>
+    /// Checks that the validator accepts every <c>CustomerAddDto</c> listed in
+    /// <c>CustomerAddDtoTestData.ValidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(CustomerAddDtoTestData.ValidCases), MemberType = typeof(CustomerAddDtoTestData))]
     public void Validate_ValidDto_ShouldPass(string _, CustomerAddDto dto)
@@ -16,6 +20,10 @@ public class CustomerAddDtoValidatorTest
         Assert.True(result.IsValid);
     }
 
+    /// <summary>
+    /// Checks that the validator rejects every <c>CustomerAddDto</c> listed in
+    /// <c>CustomerAddDtoTestData.InvalidCases</c>.
+    /// </summary>
     [Theory]
     [MemberData(nameof(CustomerAddDtoTestData.InvalidCases), MemberType = typeof(CustomerAddDtoTestData))]
     public void Validate_InvalidDto_ShouldFail(string _, CustomerAddDto dto)
@@ -28,6 +36,10 @@ public class CustomerAddDtoValidatorTest
 
 public static class CustomerAddDtoFactory
 {
+    /// <summary>
+    /// Builds a valid <c>CustomerAddDto</c>, then applies <paramref name="customize"/> to change one field
+    /// for a test case.
+    /// </summary>
     public static CustomerAddDto Valid(Action<CustomerAddDto>? customize = null)
     {
         var dto = new CustomerAddDto
@@ -45,6 +57,9 @@ public static class CustomerAddDtoFactory
 
 public static class CustomerAddDtoTestData
 {
+    /// <summary>
+    /// Labelled <c>CustomerAddDto</c> cases that the validator must accept, including boundary values.
+    /// </summary>
     public static TheoryData<string, CustomerAddDto> ValidCases => new()
     {
         { "Client complet", CustomerAddDtoFactory.Valid() },
@@ -64,6 +79,9 @@ public static class CustomerAddDtoTestData
         { "Client minimal", CustomerAddDtoFactory.Valid(d => { d.Email = null; d.PhoneNumber = null; }) }
     };
 
+    /// <summary>
+    /// Labelled <c>CustomerAddDto</c> cases that the validator must reject.
+    /// </summary>
     public static TheoryData<string, CustomerAddDto> InvalidCases => new()
     {
         { "Email vide (envoyer null pour aucun email)", CustomerAddDtoFactory.Valid(d => d.Email = "") },

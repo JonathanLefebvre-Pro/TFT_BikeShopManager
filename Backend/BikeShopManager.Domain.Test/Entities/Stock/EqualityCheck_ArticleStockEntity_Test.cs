@@ -4,6 +4,9 @@ namespace BikeShopManager.Domain.Test.Entities.Stock;
 
 public class EqualityCheck_ArticleStockEntity_Test
 {
+    /// <summary>
+    /// Checks that two Article instances with the same values are equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_ArticleStockEntity_ReturnTrue()
     {
@@ -51,6 +54,9 @@ public class EqualityCheck_ArticleStockEntity_Test
         Assert.True(areEqual);
     }
 
+    /// <summary>
+    /// Checks that two Article instances with different values are not equal.
+    /// </summary>
     [Fact]
     public void EqualityCheck_ArticleStockEntity_ReturnFalse()
     {
