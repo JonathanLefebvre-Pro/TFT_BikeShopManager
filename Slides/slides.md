@@ -237,12 +237,7 @@
         - Présentation de la gestion du stock
             - Présentation des différents panels (avec les rôles administrateur et seller)
     
-    2. Backend :
-        - Présentation de l'API via Scalar
-        - Connexion via Scalar
-        - Démonstration de récupération de données simples (get) avec le Bearer token
-
-    3. Présentation du code
+    2. Présentation du code
         - Présentation de l'architecture Docker (compose, compose.devcontainer, dockerfile)
         - Présentation du code backend
             - Présentation de la hiérarchie des sous projets et dossiers (Clean Archi : Domain -> AppCore -> Infra -> WebAPI)
@@ -273,17 +268,14 @@
 - Répondre à la question, pourquoi le développement ?
 - Rentrer moins dans les détails
 - Ne pas tout lire
-- Pour la démo, lancer les serveurs de dev à l'avance et déja ouvir le site, le vault et scalar
+- Pour la démo, lancer les serveurs de dev à l'avance et déja ouvir le site et le vault
 
 ### Ajout et modifications des slides
 - Clarté des schémas
 
 - Slide 1 et 20 : Code QR pour le lien vers mon site web
 - Slide 2 : Titre et sens de l'historique ?
-- Slide 5 : Terme 'Métier' ?
-- Slide 16 : Supprimer slide demo 3 (API/Scalar)
-- Slide 10 : Corriger 'Sans License' en 'Gratuit'
-- Slide 19 : Et ensuite 
+- Slide 18 : Et ensuite 
     - Utiliser des procédures stockées
     - Analyse fonctionnelle
     - Ajouter la sécurité de la DB
