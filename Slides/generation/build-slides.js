@@ -166,13 +166,13 @@ async function roundPhoto(file, size = 600) {
     sl.addText(text, { shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: RADIUS.pill, x, y, w: w ?? await pillWidth(text), h: PILL.h,
       fill: { color: fill }, color, fontSize: PILL.fontSize, bold: true, align: "center", valign: "middle",
       margin: 0, isTextBox: true, objectName });
-  // Title slides : the GitHub address just below the name (same left edge and size) ;
-  // the pills below it move down by the same height (TITLE_PILL_SHIFT)
+  // Title slides : the GitHub address just below the name (same left edge), smaller and softer than the name line
+  // (light cobalt, the address more transparent) ; the pills below it move down by the same height (TITLE_PILL_SHIFT)
   const TITLE_GITHUB_Y = 3.55, TITLE_PILL_SHIFT = TITLE_GITHUB_Y - 3.25;
   const githubLine = (sl) => sl.addText([
-    { text: "GitHub", options: { fontSize: TYPE.md, bold: true, color: C.background1 } },
-    { text: "  -  ", options: { fontSize: TYPE.md, color: C.accent3 } },
-    { text: "github.com/JonathanLefebvre-Pro/TFT_BikeShopManager", options: { fontSize: TYPE.md, color: C.accent3 } },
+    { text: "GitHub", options: { fontSize: TYPE.sm, bold: true, color: C.accent3 } },
+    { text: "  -  ", options: { fontSize: TYPE.sm, color: C.accent3, transparency: 35 } },
+    { text: "github.com/JonathanLefebvre-Pro/TFT_BikeShopManager", options: { fontSize: TYPE.sm, color: C.accent3, transparency: 35 } },
   ], { x: 0.9, y: TITLE_GITHUB_Y, w: 8.2, h: 0.35, valign: "top", margin: 0, isTextBox: true,
     objectName: "github-link", altText: "Adresse du dépôt GitHub du projet" });
 
@@ -205,7 +205,7 @@ async function roundPhoto(file, size = 600) {
       altText, objectName: `${objectName}-icon` });
   };
 
-  // Three cards in a row (slides 3 and 5) : the icon on the left of the title, the detail below.
+  // Three cards in a row (slides 3 and 4) : the icon on the left of the title, the detail below.
   // Returns the card's box and where its body starts, for extra content (the countries of slide 3).
   const CARD3 = { gap: 0.3, y: CONTENT.top, h: 2.55, pad: 0.25 };
   CARD3.w = (8.8 - 2 * CARD3.gap) / 3;
@@ -216,7 +216,10 @@ async function roundPhoto(file, size = 600) {
       fill: { color: C.background1 }, line: { color: C.accent5, width: 1 }, objectName: name });
     await iconCircle(sl, item.icon, x + pad, headY, CIRCLE.sm, item.title, name);
     const titleX = x + pad + CIRCLE.sm + 0.15;
-    sl.addText(item.title, { x: titleX, y: headY, w: x + w - pad - titleX, h: CIRCLE.sm, fontSize: TYPE.xl, bold: true,
+    // Room for 2 lines (the problems of slide 3), centered on the icon : a 1-line title stays at the same place
+    const titleH = 0.7;
+    // The title goes up to 0.1 from the card edge (not pad) : "génériques" (1.61 in at 20 pt) on 1 line
+    sl.addText(item.title, { x: titleX, y: headY + (CIRCLE.sm - titleH) / 2, w: x + w - 0.1 - titleX, h: titleH, fontSize: TYPE.xl, bold: true,
       color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `${name}-title` });
     if (item.detail) {
       sl.addText(item.detail, { x: x + pad, y: bodyY, w: w - 2 * pad, h: 0.6, fontSize: TYPE.lg,
@@ -276,7 +279,7 @@ async function roundPhoto(file, size = 600) {
   // ---- Slide 2 : parcours ---------------------------------------------
   pres.addSection({ title: "1 · Qui suis-je ?" });
   const s2 = contentSlide(0, "1 · Qui suis-je ?");
-  s2.addText("Histoire d'un aller et retour", { placeholder: "title" });
+  s2.addText("Mon parcours", { placeholder: "title" });
 
   // Profile card (same look as the employee profile summary of the app)
   const card = { x: 0.6, y: 1.5, w: 2.55, h: 3.4 };
@@ -346,14 +349,14 @@ async function roundPhoto(file, size = 600) {
   // ---- Slide 3 : le problème ------------------------------------------
   pres.addSection({ title: "2 · Le sujet" });
   const s3 = contentSlide(1, "2 · Le sujet");
-  s3.addText("Le problème : un métier mal outillé", { placeholder: "title" });
+  s3.addText("Les problèmes", { placeholder: "title" });
 
   const problems = [
-    { icon: FaCashRegister, title: "Inadaptés", detail: "Retail généraliste" },
-    { icon: FaGlobeEurope, title: "Étrangers", countries: true },
-    { icon: FaEuroSign, title: "Coûteux", detail: "Petits budgets" },
+    { icon: FaCashRegister, title: "Outils\ngénériques", detail: "Pas spécialisés" },
+    { icon: FaGlobeEurope, title: "Offre\nétrangère", countries: true },
+    { icon: FaEuroSign, title: "Coûts\nélevés", detail: "Petits budgets" },
   ];
-  // Schematic map in the "Étrangers" card : the tiles are staggered like the countries (NL north-east, FR south-west)
+  // Schematic map in the "Offre étrangère" card : the tiles are staggered like the countries (NL north-east, FR south-west)
   const countries = [
     { code: "NL", detail: "Cycle Software", dx: 0.1 },
     { code: "BE", detail: "Aucun acteur belge", dx: 0.05, target: true },
@@ -398,80 +401,40 @@ async function roundPhoto(file, size = 600) {
     "Enfin, les petits magasins n'ont pas le budget pour une solution sur mesure."
   );
 
-  // ---- Slide 4 : marché et cible --------------------------------------
+  // ---- Slide 4 : la solution -------------------------------------------
   const s4 = contentSlide(1, "2 · Le sujet");
-  s4.addText("Cible", { placeholder: "title" });
-
-  // Target card
-  const tc = { x: 0.6, y: CONTENT.top, w: 8.8, h: CONTENT.bottom - CONTENT.top }, tp = 0.3;
-  s4.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...tc, rectRadius: RADIUS.lg, fill: { color: C.background1 },
-    line: { color: C.accent5, width: 1 }, objectName: "target-card" });
-  await iconCircle(s4, FaStore, tc.x + tp, tc.y + 0.6 - CIRCLE.sm / 2, CIRCLE.sm, "Magasin", "target");
-  // No "CIBLE" label : the title already says it
-  s4.addText("Magasins de vélos", { x: tc.x + tp + CIRCLE.sm + 0.2, y: tc.y + 0.25, w: tc.w - 2 * tp - CIRCLE.sm - 0.2, h: 0.7,
-    fontSize: TYPE.lg, bold: true, color: C.text1, valign: "middle", margin: 0,
-    isTextBox: true, objectName: "target-title" });
-  const criteria = ["Indépendants", "De petite à moyenne taille", "En Belgique"];
-  const checkIcon = await icon(FaCheckCircle, hex(PALETTE.cobalt700));
-  for (let i = 0; i < criteria.length; i++) {
-    const cy = tc.y + 1.2 + i * 0.45;
-    s4.addImage({ data: checkIcon, x: tc.x + tp, y: cy + 0.08, w: 0.24, h: 0.24,
-      altText: "Critère", objectName: `criterion-${i + 1}-icon` });
-    s4.addText(criteria[i], { x: tc.x + tp + 0.4, y: cy, w: tc.w - 2 * tp - 0.4, h: 0.4, fontSize: TYPE.md,
-      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `criterion-${i + 1}` });
-  }
-  const ny = tc.y + 2.6;
-  const nextText = await tintBand(s4, { x: tc.x + tp, y: ny, w: tc.w - 2 * tp, h: 0.5 }, FaArrowRight, "Ensuite",
-    "next-target", RADIUS.md);
-  s4.addText([
-    { text: "Ensuite : ", options: { bold: true } },
-    { text: "chaînes de magasins" },
-  ], { ...nextText, ...TINT_TEXT, valign: "middle", margin: 0, isTextBox: true, objectName: "next-target-text" });
-
-  s4.addNotes(
-    "Les logiciels spécialisés existent, mais chez nos voisins : Cycle Software aux Pays-Bas, Shifter et Lokki en France. " +
-    "Cycle Software et Shifter sont déjà présents en Belgique, tout comme des solutions généralistes adaptées au vélo : " +
-    "Lightspeed, un acteur canadien très présent chez nous, et Odoo. " +
-    "Mais aucun acteur spécialisé n'est belge, ni conçu d'abord pour notre marché : Shifter, par exemple, est construit autour de la certification de caisse française NF525. " +
-    "Quant à Lokki, c'est surtout un logiciel de location, avec la caisse et l'atelier en modules optionnels. " +
-    "Bike Shop Manager vise donc les magasins de vélos indépendants, de petite à moyenne taille, en Belgique. " +
-    "Une évolution est prévue ensuite pour les grandes chaînes de magasins, qui ont besoin de certains services personnalisés."
-  );
-
-  // ---- Slide 5 : la solution -------------------------------------------
-  const s5 = contentSlide(1, "2 · Le sujet");
-  s5.addText("La solution : un outil pensé pour le cycle", { placeholder: "title" });
+  s4.addText("Les solutions", { placeholder: "title" });
 
   // Three strengths, in the same cards as slide 3. Each one answers a problem
-  // of slide 3, in the same order : Inadaptés -> Métier, Étrangers -> Belge, Coûteux -> Modulaire.
+  // of slide 3, in the same order : Outils génériques -> Spécialisé, Offre étrangère -> Belge, Coûts élevés -> Modulaire.
   const assets = [
-    { icon: FaTools, title: "Métier", detail: "Né d'une expérience terrain" },
+    { icon: FaTools, title: "Spécialisé", detail: "Né d'une expérience terrain" },
     { icon: FaMapMarkerAlt, title: "Belge", detail: "Pensé pour la Belgique" },
     { icon: FaPuzzlePiece, title: "Modulaire", detail: "À la carte" },
   ];
   // Reminder of the problems of slide 3 (muted, gray icon) above the solutions, an arrow from each problem to its solution
   const problemReminders = [
-    { icon: FaCashRegister, title: "Inadaptés" }, { icon: FaGlobeEurope, title: "Étrangers" }, { icon: FaEuroSign, title: "Coûteux" },
+    { icon: FaCashRegister, title: "Outils génériques" }, { icon: FaGlobeEurope, title: "Offre étrangère" }, { icon: FaEuroSign, title: "Coûts élevés" },
   ];
   const rmH = 0.55, rmIcon = 0.35, arrowGap = 0.08, cardY = CONTENT.top + rmH + 0.8;
   for (let i = 0; i < assets.length; i++) {
     const rm = problemReminders[i], x = 0.6 + i * (CARD3.w + CARD3.gap), name = `reminder-${i + 1}`;
-    s5.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: CONTENT.top, w: CARD3.w, h: rmH, rectRadius: RADIUS.md,
+    s4.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: CONTENT.top, w: CARD3.w, h: rmH, rectRadius: RADIUS.md,
       fill: { color: C.background2 }, line: { color: C.accent5, width: 1 }, objectName: name });
-    await iconCircle(s5, rm.icon, x + CARD3.pad, CONTENT.top + (rmH - rmIcon) / 2, rmIcon, rm.title, name, C.accent4);
+    await iconCircle(s4, rm.icon, x + CARD3.pad, CONTENT.top + (rmH - rmIcon) / 2, rmIcon, rm.title, name, C.accent4);
     const textX = x + CARD3.pad + rmIcon + 0.15;
-    s5.addText(rm.title, { x: textX, y: CONTENT.top, w: x + CARD3.w - CARD3.pad - textX, h: rmH, fontSize: TYPE.md,
+    s4.addText(rm.title, { x: textX, y: CONTENT.top, w: x + CARD3.w - 0.1 - textX, h: rmH, fontSize: TYPE.md, // 0.1 : "Outils génériques" on 1 line
       bold: true, color: C.accent4, valign: "middle", margin: 0, isTextBox: true, objectName: `${name}-title` });
     const ax = x + CARD3.w / 2, ay = CONTENT.top + rmH + arrowGap;
-    s5.addShape(pres.shapes.LINE, { x: ax, y: ay, w: 0, h: cardY - arrowGap - ay, objectName: `arrow-${i + 1}`,
+    s4.addShape(pres.shapes.LINE, { x: ax, y: ay, w: 0, h: cardY - arrowGap - ay, objectName: `arrow-${i + 1}`,
       line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
-    await titleCard(s5, assets[i], i, "asset", { y: cardY, h: CONTENT.bottom - cardY });
+    await titleCard(s4, assets[i], i, "asset", { y: cardY, h: CONTENT.bottom - cardY });
   }
 
-  s5.addNotes(
+  s4.addNotes(
     "L'objectif est de développer un logiciel métier, modulaire, adapté aux besoins de chaque magasin de vélos. " +
     "Ses trois atouts répondent aux trois problèmes que je viens de présenter. " +
-    "Face aux logiciels inadaptés, le métier : les outils sont conçus par quelqu'un qui a une expérience professionnelle du domaine, " +
+    "Face aux outils génériques, la spécialisation : les outils sont conçus par quelqu'un qui a une expérience professionnelle du domaine, " +
     "et qui connaît ses contraintes métier, financières, organisationnelles et techniques. " +
     "Face aux acteurs étrangers, une solution belge, pensée dès le départ pour les spécificités de notre marché. " +
     "Face au coût, la modularité, et une tarification qui suit cette logique : un nouveau magasin démarre à petit prix, " +
@@ -480,6 +443,45 @@ async function roundPhoto(file, size = 600) {
     "et sur tout système qui dispose d'un navigateur et d'une connexion internet."
   );
 
+  // ---- Slide 5 : marché et cible --------------------------------------
+  const s5 = contentSlide(1, "2 · Le sujet");
+  s5.addText("Cible", { placeholder: "title" });
+
+  // Target card
+  const tc = { x: 0.6, y: CONTENT.top, w: 8.8, h: CONTENT.bottom - CONTENT.top }, tp = 0.3;
+  s5.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...tc, rectRadius: RADIUS.lg, fill: { color: C.background1 },
+    line: { color: C.accent5, width: 1 }, objectName: "target-card" });
+  await iconCircle(s5, FaStore, tc.x + tp, tc.y + 0.6 - CIRCLE.sm / 2, CIRCLE.sm, "Magasin", "target");
+  // No "CIBLE" label : the title already says it
+  s5.addText("Magasins de vélos", { x: tc.x + tp + CIRCLE.sm + 0.2, y: tc.y + 0.25, w: tc.w - 2 * tp - CIRCLE.sm - 0.2, h: 0.7,
+    fontSize: TYPE.lg, bold: true, color: C.text1, valign: "middle", margin: 0,
+    isTextBox: true, objectName: "target-title" });
+  const criteria = ["Indépendants", "De petite à moyenne taille", "En Belgique"];
+  const checkIcon = await icon(FaCheckCircle, hex(PALETTE.cobalt700));
+  for (let i = 0; i < criteria.length; i++) {
+    const cy = tc.y + 1.2 + i * 0.45;
+    s5.addImage({ data: checkIcon, x: tc.x + tp, y: cy + 0.08, w: 0.24, h: 0.24,
+      altText: "Critère", objectName: `criterion-${i + 1}-icon` });
+    s5.addText(criteria[i], { x: tc.x + tp + 0.4, y: cy, w: tc.w - 2 * tp - 0.4, h: 0.4, fontSize: TYPE.md,
+      color: C.text1, valign: "middle", margin: 0, isTextBox: true, objectName: `criterion-${i + 1}` });
+  }
+  const ny = tc.y + 2.6;
+  const nextText = await tintBand(s5, { x: tc.x + tp, y: ny, w: tc.w - 2 * tp, h: 0.5 }, FaArrowRight, "Ensuite",
+    "next-target", RADIUS.md);
+  s5.addText([
+    { text: "Ensuite : ", options: { bold: true } },
+    { text: "chaînes de magasins" },
+  ], { ...nextText, ...TINT_TEXT, valign: "middle", margin: 0, isTextBox: true, objectName: "next-target-text" });
+
+  s5.addNotes(
+    "Les logiciels spécialisés existent, mais chez nos voisins : Cycle Software aux Pays-Bas, Shifter et Lokki en France. " +
+    "Cycle Software et Shifter sont déjà présents en Belgique, tout comme des solutions généralistes adaptées au vélo : " +
+    "Lightspeed, un acteur canadien très présent chez nous, et Odoo. " +
+    "Mais aucun acteur spécialisé n'est belge, ni conçu d'abord pour notre marché : Shifter, par exemple, est construit autour de la certification de caisse française NF525. " +
+    "Quant à Lokki, c'est surtout un logiciel de location, avec la caisse et l'atelier en modules optionnels. " +
+    "Bike Shop Manager vise donc les magasins de vélos indépendants, de petite à moyenne taille, en Belgique. " +
+    "Une évolution est prévue ensuite pour les grandes chaînes de magasins, qui ont besoin de certains services personnalisés."
+  );
 
   // ---- Slide 6 : les fonctionnalités ------------------------------------
   const s6 = contentSlide(1, "2 · Le sujet");
@@ -789,9 +791,9 @@ async function roundPhoto(file, size = 600) {
     { name: "Dapper", instead: "EF Core",
       reason: "SQL maîtrisé · Performance" },
     { name: "Dispatcher maison", instead: "MediatR",
-      reason: "Sans licence · Compris de l'intérieur" },
+      reason: "Gratuit · Compris de l'intérieur" },
     { name: "Mappers manuels", instead: "AutoMapper",
-      reason: "Sans licence · Erreurs à la compilation" },
+      reason: "Gratuit · Erreurs à la compilation" },
     { name: "FluentValidation", instead: "DataAnnotations",
       reason: "Règles séparées · Asynchrone" },
   ];
@@ -1014,11 +1016,11 @@ async function roundPhoto(file, size = 600) {
   );
   }
 
-  // ---- Slides 13 to 18 : démo et code ----------------------------------------
+  // ---- Slides 13 to 17 : démo et code ----------------------------------------
   pres.addSection({ title: "4 · Démo et code" });
 
-  // Step card of slides 13 to 17 (4 in a row, too narrow for the icon on the left of the title as on slide 5) :
-  // the icon on top, then the title and the detail with the styles of slide 5, at the card size (16 / 12)
+  // Step card of slides 13 to 15 (4 in a row, too narrow for the icon on the left of the title as on slide 4) :
+  // the icon on top, then the title and the detail with the styles of slide 4, at the card size (16 / 12)
   const STEP = { w: (8.8 - 3 * CONTENT.gap) / 4, pad: 0.25 };
   const stepCard = async (sl, x, y, h, Icon, title, detail, name) => {
     sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: STEP.w, h, rectRadius: RADIUS.lg, fill: { color: C.background1 },
@@ -1045,7 +1047,7 @@ async function roundPhoto(file, size = 600) {
   for (let i = 0; i < steps.length; i++) {
     const st = steps[i], x = 0.6 + i * (sw + sGap), name = `setup-${i + 1}`;
     await stepCard(s13, x, sy, sh, st.icon, st.title, st.detail, name);
-    // Arrow to the next step, in the gap between the cards (cobalt line, as on slides 5 and 9)
+    // Arrow to the next step, in the gap between the cards (cobalt line, as on slides 4 and 9)
     if (i < steps.length - 1) {
       s13.addShape(pres.shapes.LINE, { x: x + sw + 0.06, y: sy + sh / 2, w: sGap - 0.12, h: 0, objectName: `${name}-arrow`,
         line: { color: C.accent1, width: 1.5, endArrowType: "triangle" } });
@@ -1059,16 +1061,9 @@ async function roundPhoto(file, size = 600) {
   }
 
   // Demo slide : the 4 points of the guide (display, action, result, error), then the app
-  // optional : a gray pill "Optionnel" on the right of the title (shown only if there is time left), as the pill of slide 7
-  const demoSlide = async (slideName, title, steps, notes, band = "Passage à l'application", optional = false) => {
+  const demoSlide = async (slideName, title, steps, notes, band = "Passage à l'application") => {
     const sl = contentSlide(3, "4 · Démo et code", slideName);
     sl.addText(title, { placeholder: "title" });
-    if (optional) {
-      // The title is centered on its placeholder (x 0.6, w 8.8, see CONTENT_LIGHT) : the pill goes after its right end
-      const tw = await textWidth(title, TYPE.title, true);
-      await pill(sl, "Optionnel", { x: 0.6 + (8.8 + tw) / 2 + 0.25, y: 0.97 - PILL.h / 2, fill: C.accent4, color: C.background1,
-        objectName: "optional-pill" });
-    }
     const icons = [FaEye, FaMousePointer, FaCheckCircle, FaExclamationTriangle];
     const titles = ["Affichage", "Action", "Résultat", "Erreur"];
     const bb = { x: 0.6, y: 4.3, w: 8.8, h: 0.6 }; // as the bands of slides 3 and 11
@@ -1189,15 +1184,7 @@ async function roundPhoto(file, size = 600) {
     "car le mécanicien ne voit pas les onglets Brands, Categories, Locations et VAT rates.");
   }
 
-  // ---- Slide 16 : démo 3, l'API -------------------------------------------
-  await demoSlide(null, "Démo 3 : API", // no slide name in the kicker : the title already says it
-    ["Scalar et ses groupes", "Connexion depuis Scalar", "GET avec le Bearer", "401 sans token"],
-    "Démo 3, optionnelle : à montrer s'il reste du temps après les 2 démos de l'application. L'API via Scalar, avec les groupes de tags (x-tagGroups) et la documentation des validations (MicroElements). " +
-    "Je me connecte depuis Scalar, puis je récupère des données simples (GET) avec le Bearer token. " +
-    "Si le temps le permet : la même requête sans token renvoie un 401.",
-    undefined, true); // optional : shown if there is time left after the 2 demos of the application
-
-  // ---- Slide 17 : code, Docker et backend ----------------------------------
+  // ---- Slide 16 : code, Docker et backend ----------------------------------
   await codeTourSlide(null, "Code : Backend", [ // no slide name in the kicker : the title already says it
     ["Docker", "compose · devcontainer · Dockerfile"],
     ["Clean Architecture", "Domain → AppCore → Infra → WebApi"],
@@ -1214,7 +1201,7 @@ async function roundPhoto(file, size = 600) {
     "et le stock, générique des contrôleurs aux repositories. L'intégration du Vault par IOptions<T>, le VaultConfigurationProvider " +
     "et ConnectionExtensions. Enfin, le seed de l'utilisateur admin par un HostedService.");
 
-  // ---- Slide 18 : code, frontend --------------------------------------------
+  // ---- Slide 17 : code, frontend --------------------------------------------
   await codeTourSlide(null, "Code : Frontend", [ // no slide name in the kicker : the title already says it
     ["Clean Architecture", "domain → appCore → infra → presentation"],
     ["Guards sur les routes", "AuthGuard · LoginGuard · RoleGuards"],
@@ -1229,15 +1216,15 @@ async function roundPhoto(file, size = 600) {
     "rejeu sur 401), les services : les repositories qui parlent à l'API et les services de permissions. Puis les formulaires, " +
     "leurs modèles et leurs schémas de validation, les pages et les composants partagés, et le style SCSS (tokens, mobile first).");
 
-  // ---- Slide 19 : bilan et suite ------------------------------------------
+  // ---- Slide 18 : bilan et suite ------------------------------------------
   pres.addSection({ title: "Conclusion" });
   {
   const s17 = contentSlide(4, "Conclusion"); // no slide name in the kicker : the title already says it
   s17.addText("Bilan et suite", { placeholder: "title" });
   const columns = [
     { id: "difficulties", icon: FaMountain, title: "Difficultés/Challenges", items: ["JWT, au-delà du cours", "DevContainers avec Compose", "OpenBao et IOptions<T>", "Fonctionnalités avancées d'Angular"] },
-    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Réécrire les tests unitaires", "Permissions granulaires", "Repositories via procédures stockées",
-      "Tests d'architecture", "Consolider la base", "…"] },
+    { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Tests unitaires", "Permissions granulaires", "Procédures stockées",
+      "Tests d'architecture", "Sécuriser la DB", "Kubernetes", "…"] },
   ];
   const cw17 = 4.25, cGap = 0.3;
   for (let i = 0; i < columns.length; i++) {
@@ -1248,7 +1235,7 @@ async function roundPhoto(file, size = 600) {
     s17.addText(col.title, { x: x + 0.95, y: 1.75, w: cw17 - 1.2, h: 0.5, fontSize: TYPE.lg, bold: true, color: C.text1,
       valign: "middle", margin: 0, isTextBox: true, objectName: `panel-${col.id}-title` });
     s17.addText(col.items.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < col.items.length - 1 } })),
-      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.3, fontSize: TYPE.md, color: C.text1, paraSpaceAfter: 6, // 6 lines on the right
+      { x: x + 0.3, y: 2.5, w: cw17 - 0.6, h: 2.3, fontSize: TYPE.md, color: C.text1, paraSpaceAfter: 6, // 7 lines on the right
         valign: "top", margin: 0, isTextBox: true, objectName: `panel-${col.id}-items` });
   }
   s17.addNotes("Bilan. Quatre difficultés. D'abord le JWT : j'ai dû me documenter pour mieux comprendre ce que nous avions vu " +
@@ -1261,12 +1248,14 @@ async function roundPhoto(file, size = 600) {
     "(signaux, Signal Forms, guards, interceptors avec le rejeu sur 401, lazy loading), et je dois avouer que je le préfère maintenant à React. Ensuite, en priorité : réécrire moi-même les tests unitaires depuis le début (une partie a été rédigée avec Claude Code " +
     "pour valider ce que j'avais écrit, et je veux comprendre comment chaque test fonctionne), puis des permissions plus " +
     "granulaires que les rôles, et simplifier les repositories en déplaçant les requêtes SQL dans des procédures stockées " +
-    "côté base de données. Ensuite des tests d'architecture, et reprendre le code " +
-    "écrit au début du projet avec ce que j'ai appris depuis. Et la liste n'est pas finie. Si on me pose la question : canMatch sur les routes, " +
+    "côté base de données. Ensuite des tests d'architecture, et sécuriser la base de données : aujourd'hui l'API s'y connecte " +
+    "avec le compte sa, l'administrateur de SQL Server. Je veux lui donner un compte dédié, avec seulement les droits dont elle a besoin " +
+    "(avec les procédures stockées, uniquement le droit de les exécuter), et valider le certificat du serveur plutôt que de lui faire " +
+    "confiance d'office. Puis passer de Docker Compose à Kubernetes pour orchestrer les conteneurs. Et la liste n'est pas finie. Si on me pose la question : canMatch sur les routes, " +
     "pour ne pas charger le code d'une page que le rôle ne peut pas ouvrir.");
   }
 
-  // ---- Slide 20 : merci -------------------------------------------------
+  // ---- Slide 19 : merci -------------------------------------------------
   {
   const s18 = pres.addSlide({ masterName: "TITLE_DARK_LEFT", sectionTitle: "Conclusion" });
   // Same composition as the title slide, to close the talk
@@ -1287,6 +1276,12 @@ async function roundPhoto(file, size = 600) {
     fill: C.accent3, color: C.accent1, objectName: "training-pill" });
   await pill(s18, "Juillet à décembre 2026", { x: 0.9, y: 3.88 + TITLE_PILL_SHIFT + PILL.h / 2 + 0.1,
     fill: C.accent3, color: C.accent1, objectName: "training-dates-pill" });
+  // QR code of the website, top right : on a white card (its quiet zone on the dark background), right edge on the author line (9.1)
+  const qr = { x: 7.8, y: 0.4, s: 1.3, pad: 0.06 };
+  s18.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: qr.x, y: qr.y, w: qr.s, h: qr.s, rectRadius: RADIUS.lg,
+    fill: { color: C.background1 }, line: { type: "none" }, objectName: "qr-card" });
+  s18.addImage({ path: path.join(__dirname, "assets", "qr-code-dev-cropped.png"), x: qr.x + qr.pad, y: qr.y + qr.pad,
+    w: qr.s - 2 * qr.pad, h: qr.s - 2 * qr.pad, altText: "QR code vers www.jonathanlefebvre.dev", objectName: "qr-code" });
   s18.addNotes("Merci pour votre attention. Je suis disponible pour vos questions.");
   }
 

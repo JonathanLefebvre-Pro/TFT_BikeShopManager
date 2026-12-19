@@ -237,12 +237,7 @@
         - Présentation de la gestion du stock
             - Présentation des différents panels (avec les rôles administrateur et seller)
     
-    2. Backend :
-        - Présentation de l'API via Scalar
-        - Connexion via Scalar
-        - Démonstration de récupération de données simples (get) avec le Bearer token
-
-    3. Présentation du code
+    2. Présentation du code
         - Présentation de l'architecture Docker (compose, compose.devcontainer, dockerfile)
         - Présentation du code backend
             - Présentation de la hiérarchie des sous projets et dossiers (Clean Archi : Domain -> AppCore -> Infra -> WebAPI)
@@ -259,3 +254,39 @@
             - Présentation des formulaires et des validateurs
             - Présentation des pages et composants
             - Présentation du style (SCSS)
+
+
+
+## Notes
+
+### Pour la présentation
+
+- Présentation puis démo
+- S'assoir lors de la démo (si possible)
+- Ne pas montrer les debugs dans le navigateur
+- Aller plus vite dans la partie 'Qui suis-je ?'
+- Répondre à la question, pourquoi le développement ?
+- Rentrer moins dans les détails
+- Ne pas tout lire
+- Pour la démo, lancer les serveurs de dev à l'avance et déja ouvir le site et le vault
+
+### Ajout et modifications des slides
+- Clarté des schémas
+
+- Slide 1 et 20 : Code QR pour le lien vers mon site web
+- Slide 2 : Titre et sens de l'historique ?
+- Slide 18 : Et ensuite 
+    - Utiliser des procédures stockées
+    - Analyse fonctionnelle
+    - Ajouter la sécurité de la DB
+    - Paypol
+    - Kubernetes
+    - Microservices
+
+- Vérifier si possible d'utiliser deux onglets pour montrer la démo en admin et en méca en même temps
+
+### Questions
+Questions : 
+ 
+- Pourquoi tout en un conteneur ?
+- Pourquoi la Clean Architecture ?
