@@ -270,21 +270,6 @@
 - Ne pas tout lire
 - Pour la démo, lancer les serveurs de dev à l'avance et déja ouvir le site et le vault
 
-### Ajout et modifications des slides
-- Clarté des schémas
-
-- Slide 1 et 20 : Code QR pour le lien vers mon site web
-- Slide 2 : Titre et sens de l'historique ?
-- Slide 18 : Et ensuite 
-    - Utiliser des procédures stockées
-    - Analyse fonctionnelle
-    - Ajouter la sécurité de la DB
-    - Paypol
-    - Kubernetes
-    - Microservices
-
-- Vérifier si possible d'utiliser deux onglets pour montrer la démo en admin et en méca en même temps
-
 ### Questions
 Questions : 
  
