@@ -1217,7 +1217,7 @@ async function roundPhoto(file, size = 600) {
   const s17 = contentSlide(4, "Conclusion"); // no slide name in the kicker : the title already says it
   s17.addText("Bilan et suite", { placeholder: "title" });
   const columns = [
-    { id: "difficulties", icon: FaMountain, title: "Difficultés/Challenges", items: ["JWT, au-delà du cours", "DevContainers avec Compose", "OpenBao et IOptions<T>", "Fonctionnalités avancées d'Angular"] },
+    { id: "difficulties", icon: FaMountain, title: "Difficultés", items: ["Gestion de la sécurité", "Docker en développement", "Abstraction des secrets", "Injection d'objets génériques"] },
     { id: "next", icon: FaRoute, title: "Et ensuite", items: ["Tests unitaires", "Permissions granulaires", "Procédures stockées",
       "Tests d'architecture", "Sécuriser la DB", "Kubernetes", "…"] },
   ];
@@ -1236,11 +1236,12 @@ async function roundPhoto(file, size = 600) {
   s17.addNotes("Bilan. Quatre difficultés. D'abord le JWT : j'ai dû me documenter pour mieux comprendre ce que nous avions vu " +
     "au cours (access token en mémoire, refresh token en cookie, rotation, Security Stamp). Ensuite la mise en place des conteneurs " +
     "et des DevContainers : j'avais déjà utilisé des DevContainers, mais jamais avec un fichier Compose, qu'il faut surcharger " +
-    "pour chaque projet. Enfin l'intégration d'OpenBao : comprendre comment le faire fonctionner (init, unseal, AppRole), " +
+    "pour chaque projet. Puis l'intégration d'OpenBao : comprendre comment le faire fonctionner (init, unseal, AppRole), " +
     "puis ajouter une couche d'abstraction pour que les services accèdent aux secrets par des IOptions<T>, grâce au " +
-    "VaultConfigurationProvider, sans savoir qu'ils viennent du Vault. Et Angular : je ne connaissais que très peu ce framework " +
-    "avant la formation. Venant de React, il a fallu apprendre sa structure, puis ses fonctionnalités avancées " +
-    "(signaux, Signal Forms, guards, interceptors avec le rejeu sur 401, lazy loading), et je dois avouer que je le préfère maintenant à React. Ensuite, en priorité : réécrire moi-même les tests unitaires depuis le début (une partie a été rédigée avec Claude Code " +
+    "VaultConfigurationProvider, sans savoir qu'ils viennent du Vault. Enfin l'injection des objets génériques du stock : " +
+    "un contrôleur, des handlers et un repository génériques, écrits une fois pour toutes les entités du stock. " +
+    "Il a fallu les enregistrer automatiquement : les repositories par un scan de l'assembly, avec Scrutor, " +
+    "et les handlers génériques en les fermant sur chaque entité, par réflexion. Ensuite, en priorité : réécrire moi-même les tests unitaires depuis le début (une partie a été rédigée avec Claude Code " +
     "pour valider ce que j'avais écrit, et je veux comprendre comment chaque test fonctionne), puis des permissions plus " +
     "granulaires que les rôles, et simplifier les repositories en déplaçant les requêtes SQL dans des procédures stockées " +
     "côté base de données. Ensuite des tests d'architecture, et sécuriser la base de données : aujourd'hui l'API s'y connecte " +
