@@ -88,14 +88,16 @@ async function icon(Comp, color = hex(PALETTE.white), size = 512) {
   return "image/png;base64," + buf.toString("base64");
 }
 
-// Width in inches of a text in Sora, rendered by sharp then trimmed (cached : the same texts come back)
+// Width in inches of a text in Sora, rendered by sharp then trimmed (cached : the same texts come back).
+// bold : true / false, or a numeric weight (e.g. 300 for Sora Light)
 const widths = new Map();
 async function textWidth(text, fontSize, bold = false) {
   const key = `${fontSize}|${bold}|${text}`;
+  const weight = typeof bold === "number" ? bold : bold ? "bold" : "normal";
   if (!widths.has(key)) {
     const dpi = 300, esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="4000" height="300"><rect width="4000" height="300" fill="white"/>` +
-      `<text x="20" y="200" font-family="${THEME.bodyFontFace}" font-weight="${bold ? "bold" : "normal"}" font-size="${fontSize / 72 * dpi}" xml:space="preserve">${esc}</text></svg>`;
+      `<text x="20" y="200" font-family="${THEME.bodyFontFace}" font-weight="${weight}" font-size="${fontSize / 72 * dpi}" xml:space="preserve">${esc}</text></svg>`;
     const { info } = await sharp(Buffer.from(svg)).trim().toBuffer({ resolveWithObject: true });
     widths.set(key, info.width / dpi);
   }
@@ -443,9 +445,9 @@ async function roundPhoto(file, size = 600) {
     "et sur tout système qui dispose d'un navigateur et d'une connexion internet."
   );
 
-  // ---- Slide 5 : marché et cible --------------------------------------
+  // ---- Slide 5 : la cible ---------------------------------------------
   const s5 = contentSlide(1, "2 · Le sujet");
-  s5.addText("Cible", { placeholder: "title" });
+  s5.addText("La cible", { placeholder: "title" });
 
   // Target card
   const tc = { x: 0.6, y: CONTENT.top, w: 8.8, h: CONTENT.bottom - CONTENT.top }, tp = 0.3;
@@ -502,14 +504,16 @@ async function roundPhoto(file, size = 600) {
     s6.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: rx, y: ry, w: rw, h: rh, rectRadius: RADIUS.lg,
       fill: { color: C.background1 }, line: { color: C.accent5, width: 1 }, objectName: `roadmap-${i + 1}` });
     // Status pill, like the "Active" / "Inactive" statuses of the frontend tables
-    await pill(s6, col.label, { x: rx + 0.2, y: ry + 0.35 - PILL.h / 2, fill: col.color, color: C.background1,
+    // The horizon of a planned column (MT : medium term, LT : long term) sits inside its pill, after a dot,
+    // set apart from the status : smaller, in Sora Light (installed font), in light cobalt (primary tint).
+    // The width adds the measured horizon.
+    const termText = col.term && ` · ${col.term}`;
+    const pillText = col.term
+      ? [{ text: col.label }, { text: termText, options: { bold: false, fontFace: "Sora Light", fontSize: TYPE.xs, color: C.accent3 } }]
+      : col.label;
+    await pill(s6, pillText, { x: rx + 0.2, y: ry + 0.35 - PILL.h / 2,
+      w: await pillWidth(col.label) + (col.term ? await textWidth(termText, TYPE.xs, 300) : 0), fill: col.color, color: C.background1,
       objectName: `roadmap-${i + 1}-status` });
-    // The horizon of a planned column (MT : medium term, LT : long term), in small gray text on the right of its pill
-    if (col.term) {
-      const tx = rx + 0.2 + await pillWidth(col.label) + 0.12;
-      s6.addText(col.term, { x: tx, y: ry + 0.35 - PILL.h / 2, w: rx + rw - 0.2 - tx, h: PILL.h, fontSize: TYPE.sm, color: C.accent4,
-        valign: "middle", margin: 0, isTextBox: true, objectName: `roadmap-${i + 1}-term` });
-    }
     // An item is a text, or { text, sub } for an item detailed in sub-points (smaller, with a dash)
     const lines = col.items.flatMap((it) => typeof it === "string"
       ? [{ text: it, options: { bullet: { indent: 12 }, paraSpaceAfter: 6 } }]
@@ -1016,7 +1020,7 @@ async function roundPhoto(file, size = 600) {
   );
   }
 
-  // ---- Slides 13 to 17 : démo et code ----------------------------------------
+  // ---- Slides 13 to 16 : démo et code ----------------------------------------
   pres.addSection({ title: "4 · Démo et code" });
 
   // Step card of slides 13 to 15 (4 in a row, too narrow for the icon on the left of the title as on slide 4) :
@@ -1074,36 +1078,6 @@ async function roundPhoto(file, size = 600) {
     // Then, switch to the application
     const bbText = await darkBand(sl, bb, FaPlay, "Lecture", "to-app-band");
     bandText(sl, bbText, "DÉMO", band, "to-app-text");
-    sl.addNotes(notes);
-  };
-
-  // Code tour slide : no code extract (the code is shown in the IDE), the files to open in order, on 2 columns of 4 rows.
-  // The 8th cell is a light banner that points back to the slides of part 3.
-  const codeTourSlide = async (slideName, title, items, reminder, notes) => {
-    const sl = contentSlide(3, "4 · Démo et code", slideName);
-    sl.addText(title, { placeholder: "title" });
-    const rGap = CONTENT.gap, cGap = CONTENT.gap, rows = 4;
-    const cw = (8.8 - cGap) / 2, rh = (CONTENT.bottom - CONTENT.top - (rows - 1) * rGap) / rows;
-    const cell = (k) => ({ x: 0.6 + Math.floor(k / rows) * (cw + cGap), y: CONTENT.top + (k % rows) * (rh + rGap), w: cw, h: rh });
-    for (let k = 0; k < items.length; k++) {
-      const [t, file] = items[k], b = cell(k), name = `tour-${k + 1}`;
-      sl.addShape(pres.shapes.ROUNDED_RECTANGLE, { ...b, rectRadius: RADIUS.lg, fill: { color: C.background1 },
-        line: { color: C.accent5, width: 1 }, objectName: name });
-      const n = 0.4;
-      sl.addText(String(k + 1), { shape: pres.shapes.OVAL, x: b.x + 0.2, y: b.y + (b.h - n) / 2, w: n, h: n,
-        fill: { color: C.accent3 }, color: C.accent1, fontSize: TYPE.base, bold: true, align: "center", valign: "middle",
-        margin: 0, isTextBox: true, objectName: `${name}-number` }); // light cobalt : orange is for icons only
-      const tx = b.x + 0.2 + n + 0.2;
-      sl.addText([
-        { text: t, options: { fontSize: TYPE.md, bold: true, color: C.text1, breakLine: true } },
-        { text: file, options: { fontSize: TYPE.xs, fontFace: "Consolas", color: C.accent4 } },
-      ], { x: tx, y: b.y + 0.05, w: b.x + b.w - 0.2 - tx, h: b.h - 0.1, valign: "middle", margin: 0,
-        isTextBox: true, objectName: `${name}-text` });
-    }
-    const rb = cell(items.length);
-    const rbText = await tintBand(sl, rb, FaSitemap, "Rappel", "reminder-band");
-    sl.addText(reminder, { ...rbText, ...TINT_TEXT, bold: true, valign: "middle", margin: 0, isTextBox: true,
-      objectName: "reminder-text" });
     sl.addNotes(notes);
   };
 
@@ -1184,39 +1158,60 @@ async function roundPhoto(file, size = 600) {
     "car le mécanicien ne voit pas les onglets Brands, Categories, Locations et VAT rates.");
   }
 
-  // ---- Slide 16 : code, Docker et backend ----------------------------------
-  await codeTourSlide(null, "Code : Backend", [ // no slide name in the kicker : the title already says it
-    ["Docker", "compose · devcontainer · Dockerfile"],
-    ["Clean Architecture", "Domain → AppCore → Infra → WebApi"],
-    ["Démarrage et services", "Program.cs"],
-    ["Cycle d'une requête", "StockArticleController → … → Repository"],
-    ["Stock générique", "StockControllerBase · StockRepositoryBase"],
-    ["Vault et IOptions<T>", "VaultConfigurationProvider"],
-    ["Seed de l'admin", "AdminSeederHostedService"],
-  ], "Voir slides 7, 8 et 9",
-    "Parcours du code backend, dans l'IDE. D'abord l'architecture Docker : le compose principal, sa surcharge compose.devcontainer.yml " +
-    "et le Dockerfile. Ensuite la hiérarchie des projets (Clean Architecture : Domain, AppCore, Infrastructure, WebApi), " +
-    "Program.cs et l'enregistrement des services, puis le cycle d'une requête du contrôleur du stock jusqu'au repository " +
-    "(appui sur la slide 9). La différence entre les commandes et queries des clients et des employés, écrites par entité, " +
-    "et le stock, générique des contrôleurs aux repositories. L'intégration du Vault par IOptions<T>, le VaultConfigurationProvider " +
-    "et ConnectionExtensions. Enfin, le seed de l'utilisateur admin par un HostedService.");
+  // ---- Slide 16 : le code ------------------------------------------------
+  // No code extract (the code is shown in the IDE) : the frontend on the left, the backend on the right,
+  // in panels like those of slide 17, each with the 3 points to show in order (number, title, files to open)
+  {
+  const s16 = contentSlide(3, "4 · Démo et code"); // no slide name in the kicker : the title already says it
+  s16.addText("Le code", { placeholder: "title" });
+  const panels = [
+    { id: "frontend", icon: SiAngular, title: "Frontend", items: [
+      ["Guards sur les routes", "AuthGuard · LoginGuard · RoleGuards"],
+      ["Interceptors", "auth-interceptor.ts"],
+      ["Formulaires et validateurs", "forms/models · forms/validations"],
+    ] },
+    { id: "backend", icon: SiDotnet, title: "Backend", items: [
+      ["Docker", "compose · devcontainer · Dockerfile"],
+      // The cycle of a request is shown through the generic stock : both go from the controller to the repository
+      ["Cycle d'une requête", "StockControllerBase → … → StockRepositoryBase"],
+      ["Vault et IOptions<T>", "VaultConfigurationProvider"],
+    ] },
+  ];
+  const pw = 4.25, pGap = 0.3, py = CONTENT.top, ph = CONTENT.bottom - CONTENT.top;
+  const iy = py + 1.0, ih = (ph - 1.0 - 0.2) / 3, n = 0.4; // rows of the points, below the panel title
+  for (let i = 0; i < panels.length; i++) {
+    const p = panels[i], x = 0.6 + i * (pw + pGap), name = `panel-${p.id}`;
+    s16.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: py, w: pw, h: ph, rectRadius: RADIUS.lg, fill: { color: C.background1 },
+      line: { color: C.accent5, width: 1 }, objectName: name });
+    await iconCircle(s16, p.icon, x + 0.25, py + 0.25, CIRCLE.sm, p.title, name);
+    s16.addText(p.title, { x: x + 0.95, y: py + 0.25, w: pw - 1.2, h: CIRCLE.sm, fontSize: TYPE.lg, bold: true, color: C.text1,
+      valign: "middle", margin: 0, isTextBox: true, objectName: `${name}-title` });
+    for (let k = 0; k < p.items.length; k++) {
+      const [t, file] = p.items[k], ry = iy + k * ih, item = `${name}-${k + 1}`;
+      // Thin border-colored line between two points
+      if (k > 0) s16.addShape(pres.shapes.LINE, { x: x + 0.3, y: ry, w: pw - 0.6, h: 0, line: { color: C.accent5, width: 0.75 },
+        objectName: `${item}-separator` });
+      s16.addText(String(k + 1), { shape: pres.shapes.OVAL, x: x + 0.3, y: ry + (ih - n) / 2, w: n, h: n,
+        fill: { color: C.accent3 }, color: C.accent1, fontSize: TYPE.base, bold: true, align: "center", valign: "middle",
+        margin: 0, isTextBox: true, objectName: `${item}-number` }); // light cobalt : orange is for icons only
+      const tx = x + 0.3 + n + 0.2;
+      s16.addText([
+        { text: t, options: { fontSize: TYPE.md, bold: true, color: C.text1, breakLine: true } },
+        { text: file, options: { fontSize: TYPE.xs, fontFace: "Consolas", color: C.accent4 } },
+      ], { x: tx, y: ry + 0.05, w: x + pw - 0.25 - tx, h: ih - 0.1, valign: "middle", margin: 0,
+        isTextBox: true, objectName: `${item}-text` });
+    }
+  }
+  s16.addNotes(
+    "Parcours du code, dans l'IDE. Côté frontend : les guards posés sur les routes, l'intercepteur d'authentification (injection du token, " +
+    "rafraîchissement et rejeu sur 401), et les formulaires, leurs modèles et leurs schémas de validation. " +
+    "Côté backend : d'abord l'architecture Docker, le compose principal, sa surcharge " +
+    "compose.devcontainer.yml et le Dockerfile. Ensuite le cycle d'une requête, montré à travers le stock : générique des " +
+    "contrôleurs aux repositories, du StockControllerBase jusqu'au StockRepositoryBase (appui sur la slide 9). " +
+    "Enfin l'intégration du Vault par IOptions<T> : le VaultConfigurationProvider et ConnectionExtensions.");
+  }
 
-  // ---- Slide 17 : code, frontend --------------------------------------------
-  await codeTourSlide(null, "Code : Frontend", [ // no slide name in the kicker : the title already says it
-    ["Clean Architecture", "domain → appCore → infra → presentation"],
-    ["Guards sur les routes", "AuthGuard · LoginGuard · RoleGuards"],
-    ["Interceptors", "auth-interceptor.ts"],
-    ["Services", "*-service · *-permissions-service"],
-    ["Formulaires et validateurs", "forms/models · forms/validations"],
-    ["Pages et composants", "presentation/pages · components"],
-    ["Style SCSS", "styles/tokens · mobile first"],
-  ], "Voir slides 8 et 12",
-    "Parcours du code frontend. La hiérarchie des dossiers, avec la même logique que le backend (Domain, AppCore, Infrastructure, " +
-    "Presentation). Les guards posés sur les routes, l'intercepteur d'authentification (injection du token, rafraîchissement et " +
-    "rejeu sur 401), les services : les repositories qui parlent à l'API et les services de permissions. Puis les formulaires, " +
-    "leurs modèles et leurs schémas de validation, les pages et les composants partagés, et le style SCSS (tokens, mobile first).");
-
-  // ---- Slide 18 : bilan et suite ------------------------------------------
+  // ---- Slide 17 : bilan et suite ------------------------------------------
   pres.addSection({ title: "Conclusion" });
   {
   const s17 = contentSlide(4, "Conclusion"); // no slide name in the kicker : the title already says it
@@ -1255,7 +1250,7 @@ async function roundPhoto(file, size = 600) {
     "pour ne pas charger le code d'une page que le rôle ne peut pas ouvrir.");
   }
 
-  // ---- Slide 19 : merci -------------------------------------------------
+  // ---- Slide 18 : merci -------------------------------------------------
   {
   const s18 = pres.addSlide({ masterName: "TITLE_DARK_LEFT", sectionTitle: "Conclusion" });
   // Same composition as the title slide, to close the talk

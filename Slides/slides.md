@@ -270,9 +270,6 @@
 - Ne pas tout lire
 - Pour la démo, lancer les serveurs de dev à l'avance et déja ouvir le site et le vault
 
-- Slide 5 : La cible
-- Slide 16 et 17 : Rassembler les deux slides et réduire le nombre de choses (front à gauche et back à droite)
-
 ### Questions
 Questions : 
  
