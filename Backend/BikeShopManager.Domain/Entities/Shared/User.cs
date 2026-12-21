@@ -1,19 +1,39 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects;
 
-namespace BikeShopManager.Domain.Entities;
+namespace BikeShopManager.Domain.Entities.Shared;
 
-public class User : EntityBase, IAudit
+public sealed class User : Entity, IAudit
 {
-    public string FirstName { get; set; } = default!;
-    public string LastName { get; set; } = default!;
-    public string? Email { get; set; }
-    public string? PhoneNumber { get; set; }
-    public string? Address { get; set; }
-    public string? City { get; set; }
-    public string? ZipCode { get; set; }
-    public string? Country { get; set; }
-    public DateOnly? BirthDate { get; set; }
-    public bool AllowMarketing { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    private User(int id, Person person, Contact contact, Address address)
+        : base(id)
+    {
+        Person = person;
+        Contact = contact;
+        Address = address;
+    }
+
+    public Person Person { get; private set; } = default!;
+    public Contact Contact { get; private set; }
+    public Address Address { get; private set; }
+    public bool AllowMarketing { get; private set; }
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+
+    public static User Create(int id, Person person, Contact contact, Address address)
+    {
+        //TODO : Validate inputs
+        User user = new User(id, person, contact, address);
+
+        //TODO : Raise domain event
+
+        return user;
+    }
+
+    public void Update()
+    {
+        throw new NotImplementedException();
+
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

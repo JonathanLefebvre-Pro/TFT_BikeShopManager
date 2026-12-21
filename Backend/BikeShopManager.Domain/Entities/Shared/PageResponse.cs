@@ -2,15 +2,52 @@ using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.Domain.Entities;
 
-public class PageResponse<T> : IAudit
+public sealed class PageResponse<T> : IAudit
 {
-    public IEnumerable<T> Data { get; init; } = default!;
-    public int PageNumber { get; init; }
-    public int PageSize { get; init; }
-    public int TotalPages { get; init; }
-    public int TotalRecords { get; init; }
+    private PageResponse(
+        IEnumerable<T> data,
+        int pageNumber,
+        int pageSize,
+        int totalPages,
+        int totalRecords
+    )
+    {
+        Data = data;
+        PageNumber = pageNumber;
+        PageSize = pageSize;
+        TotalPages = totalPages;
+        TotalRecords = totalRecords;
+    }
+
+    public IEnumerable<T> Data { get; private set; }
+    public int PageNumber { get; private set; }
+    public int PageSize { get; private set; }
+    public int TotalPages { get; private set; }
+    public int TotalRecords { get; private set; }
     public bool HasNextPage => PageNumber < TotalPages;
     public bool HasPreviousPage => PageNumber > 1;
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+
+    public static PageResponse<T> Create(
+        IEnumerable<T> data,
+        int pageNumber,
+        int pageSize,
+        int totalPages,
+        int totalRecords
+    )
+    {
+        //TODO : Validate inputs
+        PageResponse<T> pageResponse = new PageResponse<T>(
+            data,
+            pageNumber,
+            pageSize,
+            totalPages,
+            totalRecords
+        );
+
+        //TODO : Raise domain event
+
+        return pageResponse;
+    }
 }

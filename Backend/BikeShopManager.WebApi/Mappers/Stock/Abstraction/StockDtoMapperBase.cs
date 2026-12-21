@@ -5,7 +5,7 @@ using BikeShopManager.Domain.Entities.Shared;
 namespace BikeShopManager.WebApi.Mappers.Stock.Abstraction;
 
 public abstract class StockDtoMapperBase<TEntity, TDto> : IDtoMapper<TEntity, TDto>
-    where TEntity : EntityBase
+    where TEntity : Entity
     where TDto : IDto<TEntity>
 {
     public abstract TDto ToDto(TEntity entity);

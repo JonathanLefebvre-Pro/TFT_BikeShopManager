@@ -80,7 +80,7 @@ public class StockEntityMapperTest
 
 /// <summary>One mapping to test : runs the mapper and returns the DTO and the entity it produced.</summary>
 public sealed class MappingCase(
-    Func<(object Dto, EntityBase Entity)> map,
+    Func<(object Dto, Entity Entity)> map,
     string[]? allowDefault = null
 )
 {
@@ -92,7 +92,7 @@ public sealed class MappingCase(
     /// <summary>
     /// Runs the mapper and returns the source DTO with the entity it produced.
     /// </summary>
-    public (object Dto, EntityBase Entity) Map() => map();
+    public (object Dto, Entity Entity) Map() => map();
 
     /// <summary>
     /// Creates a test case that maps <paramref name="dto"/> with <paramref name="mapper"/>.
@@ -102,7 +102,7 @@ public sealed class MappingCase(
         TDto dto,
         params string[] allowDefault
     )
-        where TEntity : EntityBase
+        where TEntity : Entity
         where TDto : IDto<TEntity> => new(() => (dto!, mapper.ToEntity(dto)), allowDefault);
 }
 

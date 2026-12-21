@@ -2,21 +2,53 @@ using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.Domain.Entities;
 
-public class Employee : EntityBase, IAudit
+public sealed class Employee : Entity, IAudit
 {
-    public int UserId { get; set; }
-    public string Password { get; set; } = default!;
-    public string PasswordHash { get; set; } = default!;
-    public string SecurityStamp { get; set; } = default!;
-    public int AccessFailedCount { get; set; }
-    public DateTimeOffset? LockoutEnd { get; set; }
-    public DateOnly HiredAt { get; set; }
-    public DateOnly? ContractEndAt { get; set; }
-    public bool IsActive { get; set; } = true;
+    public Employee(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt, bool isActive)
+        : base(id)
+    {
+        UserId = userId;
+        HiredAt = hiredAt;
+        ContractEndAt = contractEndAt;
+        IsActive = isActive;
+    }
 
-    public User User { get; set; } = default!;
-    public Role Role { get; set; } = default!;
+    public int UserId { get; private set; }
+    public string Password { get; private set; } = default!;
+    public string PasswordHash { get; private set; } = default!;
+    public string SecurityStamp { get; private set; } = default!;
+    public int AccessFailedCount { get; private set; }
+    public DateTimeOffset? LockoutEnd { get; private set; }
+    public DateOnly HiredAt { get; private set; }
+    public DateOnly? ContractEndAt { get; private set; }
+    public bool IsActive { get; private set; } = true;
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public User User { get; private set; } = default!;
+    public Role Role { get; private set; } = default!;
+
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+
+    public static Employee Create(
+        int id,
+        int userId,
+        DateOnly hiredAt,
+        DateOnly? contractEndAt,
+        bool isActive
+    )
+    {
+        //TODO : Validate inputs
+        Employee employee = new Employee(id, userId, hiredAt, contractEndAt, isActive);
+
+        //TODO : Raise domain event
+
+        return employee;
+    }
+
+    public void Update()
+    {
+        throw new NotImplementedException();
+
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

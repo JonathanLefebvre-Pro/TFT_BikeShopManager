@@ -4,7 +4,7 @@ using BikeShopManager.Domain.Entities.Shared;
 namespace BikeShopManager.AppCore.Interfaces.Mappers;
 
 public interface IEntityMapper<out TEntity, TDto>
-    where TEntity : EntityBase
+    where TEntity : Entity
     where TDto : IDto<TEntity>
 {
     TEntity ToEntity(TDto dto);

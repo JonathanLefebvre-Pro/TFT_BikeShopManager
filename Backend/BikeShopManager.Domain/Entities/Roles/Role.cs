@@ -2,11 +2,34 @@ using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.Domain.Entities;
 
-public class Role : IAudit
+public sealed class Role : Entity, IAudit
 {
-    public int Id { get; set; }
-    public required string Name { get; set; }
-    public required string NormalizedName { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    private Role(int id, string name, string normalizedName)
+        : base(id)
+    {
+        Name = name;
+        NormalizedName = normalizedName;
+    }
+
+    public string Name { get; private set; }
+    public string NormalizedName { get; private set; }
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+
+    public static Role Create(int id, string name, string normalizedName)
+    {
+        //TODO : Validate inputs
+        Role role = new Role(id, name, normalizedName);
+
+        //TODO : Raise domain event
+
+        return role;
+    }
+
+    public void Update(string name, string normalizedName)
+    {
+        Name = name;
+        NormalizedName = normalizedName;
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

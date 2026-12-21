@@ -1,6 +1,6 @@
 using BikeShopManager.Domain.Entities.Shared;
 
-namespace BikeShopManager.Domain.Entities;
+namespace BikeShopManager.Domain.Entities.Shared;
 
 public class Audit : IAudit
 {

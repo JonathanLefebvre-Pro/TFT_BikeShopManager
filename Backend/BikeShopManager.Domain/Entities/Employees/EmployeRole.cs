@@ -2,10 +2,33 @@ using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.Domain.Entities;
 
-public class EmployeeRole : IAudit
+public sealed class EmployeeRole : IAudit
 {
-    public int EmployeeId { get; set; }
-    public int RoleId { get; set; }
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    private EmployeeRole(int employeeId, int roleId)
+    {
+        EmployeeId = employeeId;
+        RoleId = roleId;
+    }
+
+    public int EmployeeId { get; private set; }
+    public int RoleId { get; private set; }
+    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+
+    public static EmployeeRole Create(int employeeId, int roleId)
+    {
+        //TODO : Validate inputs
+        EmployeeRole employeeRole = new EmployeeRole(employeeId, roleId);
+
+        //TODO : Raise domain event
+
+        return employeeRole;
+    }
+
+    public void Update()
+    {
+        throw new NotImplementedException();
+
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

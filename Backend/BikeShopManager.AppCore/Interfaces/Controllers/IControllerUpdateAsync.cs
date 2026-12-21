@@ -8,7 +8,7 @@ namespace BikeShopManager.AppCore.Interfaces.Controllers;
 
 public interface IControllerUpdateAsync<TUpdateDto, TEntity>
     where TUpdateDto : IUpdateDto<TEntity>
-    where TEntity : EntityBase
+    where TEntity : Entity
 {
     Task<IActionResult> UpdateAsync(
         int id,

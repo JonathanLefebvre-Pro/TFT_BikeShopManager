@@ -8,7 +8,7 @@ namespace BikeShopManager.AppCore.Interfaces.Controllers;
 
 public interface IControllerAddAsync<TAddDto, TEntity>
     where TAddDto : IAddDto<TEntity>
-    where TEntity : EntityBase
+    where TEntity : Entity
 {
     Task<IActionResult> AddAsync(
         [FromBody] TAddDto dto,
