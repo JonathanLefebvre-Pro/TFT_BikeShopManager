@@ -1,4 +1,3 @@
-using BikeShopManager.Domain.Entities.Shared;
 using BikeShopManager.Domain.ValueObjects;
 
 namespace BikeShopManager.Domain.Entities.Shared;
@@ -13,7 +12,7 @@ public sealed class User : Entity, IAudit
         Address = address;
     }
 
-    public Person Person { get; private set; } = default!;
+    public Person Person { get; private set; }
     public Contact Contact { get; private set; }
     public Address Address { get; private set; }
     public bool AllowMarketing { get; private set; }
@@ -30,10 +29,27 @@ public sealed class User : Entity, IAudit
         return user;
     }
 
-    public void Update()
+    public void UpdatePerson(Person person)
     {
-        throw new NotImplementedException();
+        Person = person;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
+    public void UpdateContact(Contact contact)
+    {
+        Contact = contact;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateAddress(Address address)
+    {
+        Address = address;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateAllowMarketing(bool allow)
+    {
+        AllowMarketing = allow;
         UpdatedAt = DateTime.UtcNow;
     }
 }

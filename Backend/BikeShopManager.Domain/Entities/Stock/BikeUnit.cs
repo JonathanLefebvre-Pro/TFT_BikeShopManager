@@ -2,10 +2,41 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class BikeUnit : StockEntityBase, IEquatable<BikeUnit>
 {
-    public required int BikeModelId { get; set; }
-    public required string SerialNumber { get; set; } = string.Empty;
-    public required int LocationId { get; set; }
-    public string Status { get; set; } = "InStock";
+    private BikeUnit(int id, int bikeModelId, string serialNumber, int locationId, string status)
+        : base(id)
+    {
+        BikeModelId = bikeModelId;
+        SerialNumber = serialNumber;
+        LocationId = locationId;
+        Status = status;
+    }
+
+    public int BikeModelId { get; private set; }
+    public string SerialNumber { get; private set; }
+    public int LocationId { get; private set; }
+    public string Status { get; private set; } = "InStock";
+
+    public static BikeUnit Create(
+        int id,
+        int bikeModelId,
+        string serialNumber,
+        int locationId,
+        string status
+    )
+    {
+        BikeUnit bikeUnit = new BikeUnit(id, bikeModelId, serialNumber, locationId, status);
+
+        return bikeUnit;
+    }
+
+    public void Update(int bikeModelId, string serialNumber, int locationId, string status)
+    {
+        BikeModelId = bikeModelId;
+        SerialNumber = serialNumber;
+        LocationId = locationId;
+        Status = status;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     public override bool Equals(object? obj)
     {

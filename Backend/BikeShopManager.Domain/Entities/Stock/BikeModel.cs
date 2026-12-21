@@ -4,16 +4,19 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class BikeModel : StockEntityBase, IActivable, IEquatable<BikeModel>
 {
-    public required string Name { get; set; } = string.Empty;
-    public required int BrandId { get; set; }
-    public required string Model { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public required int CategoryId { get; set; }
-    public required decimal PurchasePriceExclVat { get; set; }
-    public required decimal SalePriceInclVat { get; set; }
-    public required int VatRateId { get; set; }
-    public string? EAN { get; set; }
-    public bool IsActive { get; set; } = true;
+    private BikeModel(int id)
+        : base(id) { }
+
+    public string Name { get; private set; }
+    public int BrandId { get; private set; }
+    public string Model { get; private set; }
+    public string? Description { get; private set; }
+    public int CategoryId { get; private set; }
+    public decimal PurchasePriceExclVat { get; private set; }
+    public decimal SalePriceInclVat { get; private set; }
+    public int VatRateId { get; private set; }
+    public string? EAN { get; private set; }
+    public bool IsActive { get; private set; }
 
     public override bool Equals(object? obj)
     {

@@ -2,7 +2,26 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class Location : StockEntityBase, IEquatable<Location>
 {
-    public required string Name { get; set; } = string.Empty;
+    private Location(int id, string name)
+        : base(id)
+    {
+        Name = name;
+    }
+
+    public string Name { get; private set; }
+
+    public static Location Create(int id, string name)
+    {
+        Location location = new Location(id, name);
+
+        return location;
+    }
+
+    public void Update(string name)
+    {
+        Name = name;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     public override bool Equals(object? obj)
     {

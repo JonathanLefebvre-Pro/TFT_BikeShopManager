@@ -2,7 +2,26 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class Brand : StockEntityBase, IEquatable<Brand>
 {
-    public required string Name { get; set; } = string.Empty;
+    private Brand(int id, string name)
+        : base(id)
+    {
+        Name = name;
+    }
+
+    public string Name { get; private set; }
+
+    public static Brand Create(int id, string name)
+    {
+        Brand brand = new Brand(id, name);
+
+        return brand;
+    }
+
+    public void Update(string name)
+    {
+        Name = name;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     public override bool Equals(object? obj)
     {

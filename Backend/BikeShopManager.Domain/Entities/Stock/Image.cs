@@ -2,10 +2,41 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class Image : StockEntityBase, IEquatable<Image>
 {
-    public int? ArticleId { get; set; }
-    public int? BikeModelId { get; set; }
-    public required string Url { get; set; } = string.Empty;
-    public required string ImageName { get; set; } = string.Empty;
+    private Image(int id, int? articleId, int? bikeModelId, string url, string imageName)
+        : base(id)
+    {
+        ArticleId = articleId;
+        BikeModelId = bikeModelId;
+        Url = url;
+        ImageName = imageName;
+    }
+
+    public int? ArticleId { get; private set; }
+    public int? BikeModelId { get; private set; }
+    public string Url { get; private set; }
+    public string ImageName { get; private set; }
+
+    public static Image Create(
+        int id,
+        int? articleId,
+        int? bikeModelId,
+        string url,
+        string imageName
+    )
+    {
+        Image image = new Image(id, articleId, bikeModelId, url, imageName);
+
+        return image;
+    }
+
+    public void Update(int? articleId, int? bikeModelId, string url, string imageName)
+    {
+        ArticleId = articleId;
+        BikeModelId = bikeModelId;
+        Url = url;
+        ImageName = imageName;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     public override bool Equals(object? obj)
     {

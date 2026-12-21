@@ -2,10 +2,38 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class Category : StockEntityBase, IEquatable<Category>
 {
-    public required string Name { get; set; } = string.Empty;
-    public string? Description { get; set; }
-    public int? ParentCategoryId { get; set; }
-    public required string Domain { get; set; } = string.Empty;
+    private Category(int id, string name, string? description, int? parentCategoryId, string domain)
+        : base(id)
+    {
+        Name = name;
+        Description = description;
+        ParentCategoryId = parentCategoryId;
+        Domain = domain;
+    }
+
+    public string Name { get; private set; }
+    public string? Description { get; private set; }
+    public int? ParentCategoryId { get; private set; }
+    public string Domain { get; private set; }
+
+    public static Category Create(
+        int id,
+        string name,
+        string? description,
+        int? parentCategoryId,
+        string domain
+    )
+    {
+        Category category = new Category(id, name, description, parentCategoryId, domain);
+
+        return category;
+    }
+
+    public void Update(string name)
+    {
+        Name = name;
+        UpdatedAt = DateTime.UtcNow;
+    }
 
     public override bool Equals(object? obj)
     {

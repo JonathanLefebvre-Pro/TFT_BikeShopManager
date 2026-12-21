@@ -2,8 +2,22 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public class VatRate : StockEntityBase, IEquatable<VatRate>
 {
-    public required string Label { get; set; } = string.Empty;
-    public required decimal Rate { get; set; }
+    private VatRate(int id, string label, decimal rate)
+        : base(id)
+    {
+        Label = label;
+        Rate = rate;
+    }
+
+    public string Label { get; private set; }
+    public decimal Rate { get; private set; }
+
+    public static VatRate Create(int id, string label, decimal rate)
+    {
+        VatRate vatRate = new VatRate(id, label, rate);
+
+        return vatRate;
+    }
 
     public override bool Equals(object? obj)
     {

@@ -4,13 +4,9 @@ namespace BikeShopManager.Domain.Entities.Stock;
 
 public abstract class StockEntityBase : Entity, IAudit
 {
-    protected StockEntityBase(int id, DateTime createdAt, DateTime updatedAt)
-        : base(id)
-    {
-        CreatedAt = createdAt;
-        UpdatedAt = updatedAt;
-    }
+    protected StockEntityBase(int id)
+        : base(id) { }
 
-    public virtual DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    public virtual DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; protected set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; protected set; } = DateTime.UtcNow;
 }
