@@ -4,13 +4,12 @@ namespace BikeShopManager.Domain.Entities;
 
 public sealed class Employee : Entity, IAudit
 {
-    public Employee(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt, bool isActive)
+    public Employee(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt)
         : base(id)
     {
         UserId = userId;
         HiredAt = hiredAt;
         ContractEndAt = contractEndAt;
-        IsActive = isActive;
     }
 
     public int UserId { get; private set; }
@@ -29,16 +28,10 @@ public sealed class Employee : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static Employee Create(
-        int id,
-        int userId,
-        DateOnly hiredAt,
-        DateOnly? contractEndAt,
-        bool isActive
-    )
+    public static Employee Create(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt)
     {
         //TODO : Validate inputs
-        Employee employee = new Employee(id, userId, hiredAt, contractEndAt, isActive);
+        Employee employee = new Employee(id, userId, hiredAt, contractEndAt);
 
         //TODO : Raise domain event
 
@@ -73,5 +66,11 @@ public sealed class Employee : Entity, IAudit
     public void UpdateRole(Role role)
     {
         Role = role;
+    }
+
+#warning //TODO : Remove password from entity
+    public void UpdatePassword(string password)
+    {
+        Password = password;
     }
 }

@@ -4,12 +4,11 @@ namespace BikeShopManager.Domain.Entities;
 
 public sealed class Customer : Entity, IAudit
 {
-    public Customer(int id, int userId, string? vatNumber, bool isActive)
+    public Customer(int id, int userId, string? vatNumber)
         : base(id)
     {
         UserId = userId;
         VatNumber = vatNumber;
-        IsActive = isActive;
     }
 
     public int UserId { get; private set; }
@@ -21,10 +20,10 @@ public sealed class Customer : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static Customer Create(int id, int userId, string? vatNumber, bool isActive)
+    public static Customer Create(int id, int userId, string? vatNumber)
     {
         //TODO : Validate inputs
-        Customer customer = new Customer(id, userId, vatNumber, isActive);
+        Customer customer = new Customer(id, userId, vatNumber);
 
         //TODO : Raise domain event
 

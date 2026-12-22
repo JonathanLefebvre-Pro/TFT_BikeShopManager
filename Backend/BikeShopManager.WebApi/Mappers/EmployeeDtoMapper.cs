@@ -1,4 +1,6 @@
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects;
 using BikeShopManager.WebApi.Dtos;
 
 namespace BikeShopManager.WebApi.Mappers;
@@ -17,15 +19,15 @@ public static class EmployeeDtoMapper
             #endregion
 
             #region User
-            FirstName = entity.User.FirstName,
-            LastName = entity.User.LastName,
-            Email = entity.User.Email,
-            PhoneNumber = entity.User.PhoneNumber,
-            Address = entity.User.Address,
-            City = entity.User.City,
-            ZipCode = entity.User.ZipCode,
-            Country = entity.User.Country,
-            BirthDate = entity.User.BirthDate,
+            FirstName = entity.User.Person.FirstName,
+            LastName = entity.User.Person.LastName,
+            Email = entity.User.Contact.Email,
+            PhoneNumber = entity.User.Contact.PhoneNumber,
+            Address = entity.User.Address.Street,
+            City = entity.User.Address.City,
+            ZipCode = entity.User.Address.ZipCode,
+            Country = entity.User.Address.Country,
+            BirthDate = entity.User.Person.BirthDate,
             #endregion
 
             #region Role
@@ -49,50 +51,57 @@ public static class EmployeeDtoMapper
 
     public static Employee ToEmployeeEntity(this EmployeeUpdateDto dto)
     {
-        return new Employee() { HiredAt = dto.HiredAt, ContractEndAt = dto.ContractEndAt };
+        return Employee.Create(0, 0, dto.HiredAt, dto.ContractEndAt);
     }
 
     public static User ToUserEntity(this EmployeeUpdateDto dto)
     {
-        return new User()
-        {
-            FirstName = dto.FirstName,
-            LastName = dto.LastName,
-            Email = dto.Email,
-            PhoneNumber = dto.PhoneNumber,
-            Address = dto.Address,
-            City = dto.City,
-            ZipCode = dto.ZipCode,
-            Country = dto.Country,
-            BirthDate = dto.BirthDate,
-            AllowMarketing = false,
-        };
+        return User.Create(
+            0,
+            new Person()
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                BirthDate = dto.BirthDate,
+            },
+            new Contact() { PhoneNumber = dto.PhoneNumber, Email = dto.Email },
+            new Address()
+            {
+                Street = dto.Address,
+                City = dto.City,
+                ZipCode = dto.ZipCode,
+                Country = dto.Country,
+            },
+            false
+        );
     }
 
     public static Employee ToEmployeeEntity(this EmployeeAddDto dto)
     {
-        return new Employee()
-        {
-            Password = dto.Password,
-            HiredAt = dto.HiredAt,
-            ContractEndAt = dto.ContractEndAt,
-        };
+        Employee employee = Employee.Create(0, 0, dto.HiredAt, dto.ContractEndAt);
+        employee.UpdatePassword(dto.Password);
+        return employee;
     }
 
     public static User ToUserEntity(this EmployeeAddDto dto)
     {
-        return new User()
-        {
-            FirstName = dto.FirstName,
-            LastName = dto.LastName,
-            Email = dto.Email,
-            PhoneNumber = dto.PhoneNumber,
-            Address = dto.Address,
-            City = dto.City,
-            ZipCode = dto.ZipCode,
-            Country = dto.Country,
-            BirthDate = dto.BirthDate,
-            AllowMarketing = false,
-        };
+        return User.Create(
+            0,
+            new Person()
+            {
+                FirstName = dto.FirstName,
+                LastName = dto.LastName,
+                BirthDate = dto.BirthDate,
+            },
+            new Contact() { Email = dto.Email, PhoneNumber = dto.PhoneNumber },
+            new Address()
+            {
+                Street = dto.Address,
+                City = dto.City,
+                ZipCode = dto.ZipCode,
+                Country = dto.Country,
+            },
+            false
+        );
     }
 }

@@ -19,11 +19,17 @@ public sealed class User : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static User Create(int id, Person person, Contact contact, Address address)
+    public static User Create(
+        int id,
+        Person person,
+        Contact contact,
+        Address address,
+        bool allowMarketing
+    )
     {
         //TODO : Validate inputs
         User user = new User(id, person, contact, address);
-
+        user.AllowMarketing = allowMarketing;
         //TODO : Raise domain event
 
         return user;
