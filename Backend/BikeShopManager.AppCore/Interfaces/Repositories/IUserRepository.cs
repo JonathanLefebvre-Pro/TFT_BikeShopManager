@@ -1,11 +1,16 @@
-using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Interfaces.Repositories;
 
 public interface IUserRepository
 {
     Task<ExistingUser?> GetUserByMail(string email, CancellationToken cancellationToken);
-    Task<IEnumerable<User>> GetUsers(int offset, int limit, string[]? keywords = null, CancellationToken cancellationToken = default);
+    Task<IEnumerable<User>> GetUsers(
+        int offset,
+        int limit,
+        string[]? keywords = null,
+        CancellationToken cancellationToken = default
+    );
     Task<int> GetUsersCount(CancellationToken cancellationToken);
     Task<int> GetUsersCount(string[] keywords, CancellationToken cancellationToken);
     Task<User?> GetUserById(int id, CancellationToken cancellationToken);

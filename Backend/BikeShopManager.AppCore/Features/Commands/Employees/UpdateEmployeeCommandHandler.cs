@@ -2,7 +2,7 @@ using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
-using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Commands.Employees;
 
@@ -43,10 +43,10 @@ public class UpdateEmployeeCommandHandler : ICommandHandlerAsync<UpdateEmployeeC
             return Result.Failure(EmployeeError.NotFound);
 
         //Check that the new email is not used by another user
-        if (command.User.Email is not null)
+        if (command.User.Contact.Email is not null)
         {
             ExistingUser? existingUser = await _userRepository.GetUserByMail(
-                command.User.Email,
+                command.User.Contact.Email,
                 cancellationToken
             );
             if (existingUser is not null && existingUser.Id != userId)

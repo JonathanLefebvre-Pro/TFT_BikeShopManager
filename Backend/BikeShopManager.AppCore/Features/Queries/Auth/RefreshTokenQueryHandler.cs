@@ -5,6 +5,7 @@ using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Auth;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Auth;
 
@@ -28,7 +29,8 @@ public class RefreshTokenQueryHandler(
             //  if the token does not exist : return unauthorized
             string refreshTokenHash = JwtProvider.HashRefreshToken(query.RefreshToken);
             RefreshToken? existingRefreshToken = await AuthRepository.GetRefreshTokenAsync(
-                refreshTokenHash, cancellationToken
+                refreshTokenHash,
+                cancellationToken
             );
             if (existingRefreshToken is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
@@ -40,7 +42,8 @@ public class RefreshTokenQueryHandler(
                 //If refresh token revoked date is not null -> Revoke all refresh tokens for that user
                 if (existingRefreshToken.RevokedAt is not null)
                     await AuthRepository.RevokeAllActiveTokensAsync(
-                        existingRefreshToken.EmployeeId, cancellationToken
+                        existingRefreshToken.EmployeeId,
+                        cancellationToken
                     );
 
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
@@ -49,7 +52,8 @@ public class RefreshTokenQueryHandler(
             //Now that we are sur that the token exist and is still active
             //  Get the employee by employeeId
             Employee? employee = await EmployeeRepository.GetEmployeeById(
-                existingRefreshToken.EmployeeId, cancellationToken
+                existingRefreshToken.EmployeeId,
+                cancellationToken
             );
             //If the employee is null -> Reject
             if (employee is null)
@@ -65,16 +69,19 @@ public class RefreshTokenQueryHandler(
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Set employer user data
-            employee.User = user;
+            employee.UpdateUser(user);
 
             //Get role data by employee id
-            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+            int roleId = await EmployeeRoleRepository.GetEmployeeRole(
+                employee.Id,
+                cancellationToken
+            );
             Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
             if (role is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Set employee role data
-            employee.Role = role;
+            employee.UpdateRole(role);
 
             //The user is verified -> generate a new token
             JwtAccessToken jwtAccessToken = await JwtProvider.GenerateAccessToken(employee);
@@ -84,13 +91,13 @@ public class RefreshTokenQueryHandler(
 
             //Create a new refreshToken via the jwtProvider service
             //  set the new expiration time
-            RefreshToken refreshToken = new RefreshToken()
-            {
-                TokenHash = JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
-                EmployeeId = employee.Id,
-                CreatedAt = DateTime.UtcNow,
-                ExpiresAt = jwtRefreshToken.ExpireAt,
-            };
+            RefreshToken refreshToken = RefreshToken.Create(
+                0,
+                employee.Id,
+                JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
+                jwtRefreshToken.ExpireAt,
+                DateTime.UtcNow
+            );
 
             //Replace the old token by the new one
             await AuthRepository.ReplaceTokenHash(
@@ -100,17 +107,19 @@ public class RefreshTokenQueryHandler(
             );
 
             //Store the new refresh token object on DB
-            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken, cancellationToken);
+            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(
+                refreshToken,
+                cancellationToken
+            );
             if (newRefreshTokenId is 0)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
-            AuthUser result = new AuthUser()
-            {
-                Id = employee.Id,
-                Role = employee.Role,
-                AccessToken = jwtAccessToken,
-                RefreshToken = jwtRefreshToken,
-            };
+            AuthUser result = AuthUser.Create(
+                employee.Id,
+                employee.Role,
+                jwtAccessToken,
+                jwtRefreshToken
+            );
 
             return Result<AuthUser>.Success(result);
         }

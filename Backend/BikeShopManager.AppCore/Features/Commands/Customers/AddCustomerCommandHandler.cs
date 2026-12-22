@@ -4,6 +4,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Commands.Customers;
 
@@ -32,7 +33,7 @@ public class AddCustomerCommandHandler : ICommandHandlerAsync<AddCustomerCommand
         //  different identity -> the email belongs to someone else : conflict
         //If not -> create a new user
         ExistingUser? existingUser = await _userRepository.GetUserByMail(
-            command.User.Email!,
+            command.User.Contact.Email!,
             cancellationToken
         );
 

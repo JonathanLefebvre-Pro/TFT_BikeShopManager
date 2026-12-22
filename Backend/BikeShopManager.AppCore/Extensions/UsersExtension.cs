@@ -1,4 +1,4 @@
-using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Extensions;
 
@@ -6,21 +6,25 @@ public static class UsersExtension
 {
     public static bool IsSameIdentity(ExistingUser existingUser, User newUser)
     {
-        return string.Equals(existingUser.Email, newUser.Email, StringComparison.OrdinalIgnoreCase)
-            && string.Equals(
-                existingUser.FirstName,
-                newUser.FirstName,
+        return string.Equals(
+                existingUser.Contact.Email,
+                newUser.Contact.Email,
                 StringComparison.OrdinalIgnoreCase
             )
             && string.Equals(
-                existingUser.LastName,
-                newUser.LastName,
+                existingUser.Person.FirstName,
+                newUser.Person.FirstName,
+                StringComparison.OrdinalIgnoreCase
+            )
+            && string.Equals(
+                existingUser.Person.LastName,
+                newUser.Person.LastName,
                 StringComparison.OrdinalIgnoreCase
             )
             && (
-                existingUser.BirthDate is null
-                || newUser.BirthDate is null
-                || existingUser.BirthDate == newUser.BirthDate
+                existingUser.Person.BirthDate is null
+                || newUser.Person.BirthDate is null
+                || existingUser.Person.BirthDate == newUser.Person.BirthDate
             );
     }
 }

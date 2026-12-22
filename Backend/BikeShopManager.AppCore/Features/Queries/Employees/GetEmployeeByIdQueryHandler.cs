@@ -3,6 +3,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Employees;
 
@@ -41,7 +42,7 @@ public class GetEmployeeByIdQueryHandler : IQueryHandlerAsync<GetEmployeeByIdQue
         if (user is null)
             return Result<Employee>.Failure(UserError.NotFound);
 
-        employee.User = user;
+        employee.UpdateUser(user);
 
         //Get employee role
         int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
@@ -52,7 +53,7 @@ public class GetEmployeeByIdQueryHandler : IQueryHandlerAsync<GetEmployeeByIdQue
         if (role is null)
             return Result<Employee>.Failure(RoleError.NotFound);
 
-        employee.Role = role;
+        employee.UpdateRole(role);
 
         return employee;
     }

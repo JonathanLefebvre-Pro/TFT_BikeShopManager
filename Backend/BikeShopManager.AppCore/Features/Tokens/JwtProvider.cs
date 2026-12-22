@@ -29,10 +29,10 @@ public class JwtProvider(IOptions<JwtOptions> Options) : IJwtProvider
         List<Claim> claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, employee.Id.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, employee.User.Email!),
+            new Claim(JwtRegisteredClaimNames.Email, employee.User.Contact.Email!),
             new Claim(
                 JwtRegisteredClaimNames.Name,
-                $"{employee.User.FirstName}_${employee.User.LastName}"
+                $"{employee.User.Person.FirstName}_${employee.User.Person.LastName}"
             ),
             new Claim(
                 JwtRegisteredClaimNames.Iat,

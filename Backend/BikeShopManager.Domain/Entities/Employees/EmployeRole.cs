@@ -25,9 +25,10 @@ public sealed class EmployeeRole : IAudit
         return employeeRole;
     }
 
-    public void Update()
+    public void Update(int employeeId, int roleId)
     {
-        throw new NotImplementedException();
+        EmployeeId = employeeId;
+        RoleId = roleId;
 
         UpdatedAt = DateTime.UtcNow;
     }

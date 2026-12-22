@@ -1,38 +1,22 @@
-using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects;
 
 namespace BikeShopManager.Domain.Entities.Shared;
 
 public sealed class ExistingUser : Entity
 {
-    private ExistingUser(
-        int id,
-        string firstName,
-        string lastName,
-        string? email,
-        DateOnly? birthDate
-    )
+    private ExistingUser(int id, Person person, Contact contact)
         : base(id)
     {
-        FirstName = firstName;
-        LastName = lastName;
-        Email = email;
-        BirthDate = birthDate;
+        Person = person;
+        Contact = contact;
     }
 
-    public string FirstName { get; private set; } = default!;
-    public string LastName { get; private set; } = default!;
-    public string? Email { get; private set; }
-    public DateOnly? BirthDate { get; private set; }
+    public Person Person { get; private set; }
+    public Contact Contact { get; private set; }
 
-    public static ExistingUser Create(
-        int id,
-        string firstName,
-        string lastName,
-        string? email,
-        DateOnly? birthDate
-    )
+    public static ExistingUser Create(int id, Person person, Contact contact)
     {
-        ExistingUser existingUser = new ExistingUser(id, firstName, lastName, email, birthDate);
+        ExistingUser existingUser = new ExistingUser(id, person, contact);
 
         return existingUser;
     }

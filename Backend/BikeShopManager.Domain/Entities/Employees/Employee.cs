@@ -45,10 +45,33 @@ public sealed class Employee : Entity, IAudit
         return employee;
     }
 
-    public void Update()
+    public void Update(int userId, DateOnly hiredAt, DateOnly? contractEndAt)
     {
-        throw new NotImplementedException();
-
+        UserId = userId;
+        HiredAt = hiredAt;
+        ContractEndAt = contractEndAt;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdatePasswordHash(string passwordHash)
+    {
+        PasswordHash = PasswordHash;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateSecurityStamp(string securityStamp)
+    {
+        SecurityStamp = securityStamp;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateUser(User user)
+    {
+        User = user;
+    }
+
+    public void UpdateRole(Role role)
+    {
+        Role = role;
     }
 }

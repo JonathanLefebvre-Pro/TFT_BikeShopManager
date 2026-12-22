@@ -9,18 +9,14 @@ public sealed class RefreshToken : Entity
         int employeeId,
         string tokenHash,
         DateTime expiresAt,
-        DateTime? revokedAt,
-        DateTime createdAt,
-        string? replacedByTokenHash
+        DateTime createdAt
     )
         : base(id)
     {
         EmployeeId = employeeId;
         TokenHash = tokenHash;
         ExpiresAt = expiresAt;
-        RevokedAt = revokedAt;
         CreatedAt = createdAt;
-        ReplacedByTokenHash = replacedByTokenHash;
     }
 
     public int EmployeeId { get; private set; }
@@ -40,9 +36,7 @@ public sealed class RefreshToken : Entity
         int employeeId,
         string tokenHash,
         DateTime expiresAt,
-        DateTime? revokedAt,
-        DateTime createdAt,
-        string? replacedByTokenHash
+        DateTime createdAt
     )
     {
         //TODO : Validate inputs
@@ -52,9 +46,7 @@ public sealed class RefreshToken : Entity
             employeeId,
             tokenHash,
             expiresAt,
-            revokedAt,
-            createdAt,
-            replacedByTokenHash
+            createdAt
         );
 
         //TODO : Raise domain event

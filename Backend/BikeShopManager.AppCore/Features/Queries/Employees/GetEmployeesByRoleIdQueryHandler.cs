@@ -3,6 +3,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Employees;
 
@@ -24,7 +25,10 @@ public class GetEmployeesByRoleIdQueryHandler(
             return Result<IEnumerable<Employee>>.Failure(RoleError.NotFound);
 
         //Get all the employees from the Persons.EmployeeRoles that match the role id
-        IEnumerable<int> employeeIds = await EmployeeRoleRepository.GetEmployeesByRole(query.Id, cancellationToken);
+        IEnumerable<int> employeeIds = await EmployeeRoleRepository.GetEmployeesByRole(
+            query.Id,
+            cancellationToken
+        );
 
         if (employeeIds is null || employeeIds.Count() <= 0)
             return Result<IEnumerable<Employee>>.Failure(EmployeeError.NotFound);
@@ -41,10 +45,13 @@ public class GetEmployeesByRoleIdQueryHandler(
                 if (user is null)
                     return Result<IEnumerable<Employee>>.Failure(UserError.NotFound);
 
-                emp.User = user;
+                emp.UpdateUser(user);
 
                 //Get employee role
-                int roleId = await EmployeeRoleRepository.GetEmployeeRole(emp.Id, cancellationToken);
+                int roleId = await EmployeeRoleRepository.GetEmployeeRole(
+                    emp.Id,
+                    cancellationToken
+                );
                 if (roleId is 0)
                     return Result<IEnumerable<Employee>>.Failure(EmployeeRoleError.NotFound);
 
@@ -52,7 +59,7 @@ public class GetEmployeesByRoleIdQueryHandler(
                 if (role is null)
                     return Result<IEnumerable<Employee>>.Failure(RoleError.NotFound);
 
-                emp.Role = role;
+                emp.UpdateRole(role);
 
                 employees.Add(emp);
             }

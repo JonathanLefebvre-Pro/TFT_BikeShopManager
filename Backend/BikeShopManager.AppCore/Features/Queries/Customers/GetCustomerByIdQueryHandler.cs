@@ -3,6 +3,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Customers;
 
@@ -35,7 +36,7 @@ public class GetCustomerByIdQueryHandler : IQueryHandlerAsync<GetCustomerByIdQue
         if (user is null)
             return Result<Customer>.Failure(UserError.NotFound);
 
-        customer.User = user;
+        customer.UpdateUser(user);
         return customer;
     }
 }

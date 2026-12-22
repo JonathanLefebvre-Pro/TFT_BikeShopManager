@@ -4,6 +4,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Commands.Employees;
 
@@ -43,7 +44,7 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
         //  different identity -> the email belongs to someone else : conflict
         //If not -> create a new user
         ExistingUser? existingUser = await _userRepository.GetUserByMail(
-            command.User.Email!,
+            command.User.Contact.Email!,
             cancellationToken
         );
 
@@ -81,11 +82,11 @@ public class AddEmployeeCommandHandler : ICommandHandlerAsync<AddEmployeeCommand
 
         //Hash password with Argon2
         string passwordHash = PasswordHashExtension.HashPassword(command.Employee.Password);
-        command.Employee.PasswordHash = passwordHash;
+        command.Employee.UpdatePasswordHash(passwordHash);
 
         //Generate new SecurityStamp (For JWT Claims)
         Guid guid = Guid.NewGuid();
-        command.Employee.SecurityStamp = guid.ToString("N");
+        command.Employee.UpdateSecurityStamp(guid.ToString("N"));
 
         //Insert Employee data in Employee table and recover row id
         int employeeRowId;

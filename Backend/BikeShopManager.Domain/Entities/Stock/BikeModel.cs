@@ -69,6 +69,28 @@ public class BikeModel : StockEntityBase, IActivable, IEquatable<BikeModel>
         return bikeModel;
     }
 
+    public void Update(string name,
+        int brandId,
+        string model,
+        string? description,
+        int categoryId,
+        decimal purchasedPriceExclVat,
+        decimal salePriceInclVat,
+        int vatRateId,
+        string? ean)
+    {
+        Name = name;
+        BrandId = brandId;
+        Model = model;
+        Description = description;
+        CategoryId = categoryId;
+        PurchasePriceExclVat = purchasedPriceExclVat;
+        SalePriceInclVat = salePriceInclVat;
+        VatRateId = vatRateId;
+        EAN = ean;
+        UpdatedAt = DateTime.UtcNow;
+    }
+
     public override bool Equals(object? obj)
     {
         return Equals(obj as BikeModel);

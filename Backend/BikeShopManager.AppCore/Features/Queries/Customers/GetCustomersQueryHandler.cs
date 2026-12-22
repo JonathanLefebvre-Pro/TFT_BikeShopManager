@@ -4,6 +4,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Customers;
 
@@ -36,7 +37,14 @@ public class GetCustomersQueryHandler
         if (query.Keywords == null || query.Keywords.Length is 0)
             return await GetWithoutSearch(offset, limit, pageSize, pageNumber, cancellationToken);
         else
-            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber, cancellationToken);
+            return await GetWithSearch(
+                query.Keywords,
+                offset,
+                limit,
+                pageSize,
+                pageNumber,
+                cancellationToken
+            );
     }
 
     private async Task<Result<PageResponse<Customer>>> GetWithSearch(
@@ -60,10 +68,13 @@ public class GetCustomersQueryHandler
         List<Customer> customers = new List<Customer>();
         foreach (User user in users)
         {
-            Customer? customer = await _customerRepository.GetCustomerByUserId(user.Id, cancellationToken);
+            Customer? customer = await _customerRepository.GetCustomerByUserId(
+                user.Id,
+                cancellationToken
+            );
             if (customer is not null)
             {
-                customer.User = user;
+                customer.UpdateUser(user);
                 customers.Add(customer);
             }
         }
@@ -71,14 +82,13 @@ public class GetCustomersQueryHandler
         if (customers.Count() is 0)
             return Result<PageResponse<Customer>>.Failure(CustomerError.NotFound);
 
-        PageResponse<Customer> response = new PageResponse<Customer>()
-        {
-            Data = customers,
-            PageSize = pageSize,
-            PageNumber = pageNumber,
-            TotalRecords = totalRecords,
-            TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
-        };
+        PageResponse<Customer> response = PageResponse<Customer>.Create(
+            customers,
+            pageNumber,
+            pageSize,
+            (int)Math.Ceiling(totalRecords / (double)pageSize),
+            totalRecords
+        );
 
         return Result<PageResponse<Customer>>.Success(response);
     }
@@ -87,11 +97,16 @@ public class GetCustomersQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber, CancellationToken cancellationToken
+        int pageNumber,
+        CancellationToken cancellationToken
     )
     {
         int totalRecords = await _customerRepository.GetCustomersCount(cancellationToken);
-        IEnumerable<Customer> customers = await _customerRepository.GetCustomers(offset, limit, cancellationToken);
+        IEnumerable<Customer> customers = await _customerRepository.GetCustomers(
+            offset,
+            limit,
+            cancellationToken
+        );
 
         if (customers is null || customers.Count() <= 0)
             return Result<PageResponse<Customer>>.Failure(CustomerError.NotFound);
@@ -103,17 +118,16 @@ public class GetCustomersQueryHandler
             //if (user is null)
             //return Result<IEnumerable<Customer>>.Failure(UserError.NotFound);
             if (user is not null)
-                customer.User = user;
+                customer.UpdateUser(user);
         }
 
-        PageResponse<Customer> response = new PageResponse<Customer>()
-        {
-            Data = customers,
-            PageSize = pageSize,
-            PageNumber = pageNumber,
-            TotalRecords = totalRecords,
-            TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
-        };
+        PageResponse<Customer> response = PageResponse<Customer>.Create(
+            customers,
+            pageNumber,
+            pageSize,
+            (int)Math.Ceiling(totalRecords / (double)pageSize),
+            totalRecords
+        );
 
         return Result<PageResponse<Customer>>.Success(response);
     }

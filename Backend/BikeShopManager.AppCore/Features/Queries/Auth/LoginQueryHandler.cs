@@ -6,6 +6,7 @@ using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Auth;
+using BikeShopManager.Domain.Entities.Shared;
 using Microsoft.Extensions.Logging;
 
 namespace BikeShopManager.AppCore.Features.Queries.Auth;
@@ -30,12 +31,18 @@ public class LoginQueryHandler(
         {
             //Try to authenticate user
             //Check if the user exist by email (login)
-            ExistingUser? existingUser = await UserRepository.GetUserByMail(query.Login, cancellationToken);
+            ExistingUser? existingUser = await UserRepository.GetUserByMail(
+                query.Login,
+                cancellationToken
+            );
             if (existingUser is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Get employee data by user id
-            Employee? employee = await EmployeeRepository.GetEmployeeByUserId(existingUser.Id, cancellationToken);
+            Employee? employee = await EmployeeRepository.GetEmployeeByUserId(
+                existingUser.Id,
+                cancellationToken
+            );
             if (employee is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
@@ -49,16 +56,19 @@ public class LoginQueryHandler(
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Set employer user data
-            employee.User = user;
+            employee.UpdateUser(user);
 
             //Get employee role
-            int roleId = await EmployeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+            int roleId = await EmployeeRoleRepository.GetEmployeeRole(
+                employee.Id,
+                cancellationToken
+            );
             Role? role = await RoleRepository.GetRoleById(roleId, cancellationToken);
             if (role is null)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
             //Set employee role data
-            employee.Role = role;
+            employee.UpdateRole(role);
 
             //Verify password (check given password with stored password hash in DB)
             bool isPasswordVerified = PasswordHashExtension.VerifyPassword(
@@ -77,26 +87,28 @@ public class LoginQueryHandler(
             JwtRefreshToken jwtRefreshToken = await JwtProvider.GenerateRefreshToken();
 
             //Create a new RefreshToken object from the one that is returned on the TokenResponse that also contains the AccessToken
-            RefreshToken refreshToken = new RefreshToken()
-            {
-                TokenHash = JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
-                EmployeeId = employee.Id,
-                CreatedAt = DateTime.UtcNow,
-                ExpiresAt = jwtAccessToken.ExpireAt,
-            };
+            RefreshToken refreshToken = RefreshToken.Create(
+                0,
+                employee.Id,
+                JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
+                jwtAccessToken.ExpireAt,
+                DateTime.UtcNow
+            );
 
             //Store the new RefreshToken object on DB
-            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(refreshToken, cancellationToken);
+            int newRefreshTokenId = await AuthRepository.CreateRefreshToken(
+                refreshToken,
+                cancellationToken
+            );
             if (newRefreshTokenId is 0)
                 return Result<AuthUser>.Failure(AuthError.NotAuthorized);
 
-            AuthUser result = new AuthUser()
-            {
-                Id = employee.Id,
-                Role = employee.Role,
-                AccessToken = jwtAccessToken,
-                RefreshToken = jwtRefreshToken,
-            };
+            AuthUser result = AuthUser.Create(
+                employee.Id,
+                employee.Role,
+                jwtAccessToken,
+                jwtRefreshToken
+            );
 
             //Return the token response object (contains Access/Refresh tokens)
             Logger.LogInformation("Exiting login query");

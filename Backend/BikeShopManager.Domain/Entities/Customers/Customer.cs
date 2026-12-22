@@ -31,10 +31,16 @@ public sealed class Customer : Entity, IAudit
         return customer;
     }
 
-    public void Update()
+    public void Update(int userId, string? vatNumber)
     {
-        throw new NotImplementedException();
+        UserId = userId;
+        VatNumber = vatNumber;
 
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    public void UpdateUser(User user)
+    {
+        User = user;
     }
 }

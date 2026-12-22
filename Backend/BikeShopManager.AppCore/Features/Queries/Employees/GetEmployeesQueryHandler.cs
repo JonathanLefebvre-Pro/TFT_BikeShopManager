@@ -4,6 +4,7 @@ using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Employees;
 
@@ -43,7 +44,14 @@ public class GetEmployeesQueryHandler
         if (query.Keywords == null || query.Keywords.Length is 0)
             return await GetWithoutSearch(offset, limit, pageSize, pageNumber, cancellationToken);
         else
-            return await GetWithSearch(query.Keywords, offset, limit, pageSize, pageNumber, cancellationToken);
+            return await GetWithSearch(
+                query.Keywords,
+                offset,
+                limit,
+                pageSize,
+                pageNumber,
+                cancellationToken
+            );
     }
 
     private async Task<Result<PageResponse<Employee>>> GetWithSearch(
@@ -51,7 +59,8 @@ public class GetEmployeesQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber, CancellationToken cancellationToken
+        int pageNumber,
+        CancellationToken cancellationToken
     )
     {
         string keyword = Regex.Replace(keywordString.Trim(), @"\s+", " ");
@@ -66,13 +75,19 @@ public class GetEmployeesQueryHandler
         List<Employee> employees = new List<Employee>();
         foreach (User user in users)
         {
-            Employee? employee = await _employeeRepository.GetEmployeeByUserId(user.Id, cancellationToken);
+            Employee? employee = await _employeeRepository.GetEmployeeByUserId(
+                user.Id,
+                cancellationToken
+            );
             if (employee is not null)
             {
-                employee.User = user;
+                employee.UpdateUser(user);
 
                 //Get employee role
-                int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+                int roleId = await _employeeRoleRepository.GetEmployeeRole(
+                    employee.Id,
+                    cancellationToken
+                );
                 if (roleId is 0)
                     return Result<PageResponse<Employee>>.Failure(EmployeeRoleError.NotFound);
 
@@ -80,7 +95,7 @@ public class GetEmployeesQueryHandler
                 if (role is null)
                     return Result<PageResponse<Employee>>.Failure(RoleError.NotFound);
 
-                employee.Role = role;
+                employee.UpdateRole(role);
 
                 employees.Add(employee);
             }
@@ -89,14 +104,13 @@ public class GetEmployeesQueryHandler
         if (employees.Count() is 0)
             return Result<PageResponse<Employee>>.Failure(EmployeeError.NotFound);
 
-        PageResponse<Employee> response = new PageResponse<Employee>()
-        {
-            Data = employees,
-            PageSize = pageSize,
-            PageNumber = pageNumber,
-            TotalRecords = totalRecords,
-            TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
-        };
+        PageResponse<Employee> response = PageResponse<Employee>.Create(
+            employees,
+            pageNumber,
+            pageSize,
+            (int)Math.Ceiling(totalRecords / (double)pageSize),
+            totalRecords
+        );
 
         return Result<PageResponse<Employee>>.Success(response);
     }
@@ -105,11 +119,16 @@ public class GetEmployeesQueryHandler
         int offset,
         int limit,
         int pageSize,
-        int pageNumber, CancellationToken cancellationToken
+        int pageNumber,
+        CancellationToken cancellationToken
     )
     {
         int totalRecords = await _employeeRepository.GetEmployeesCount(cancellationToken);
-        IEnumerable<Employee> employees = await _employeeRepository.GetEmployees(offset, limit, cancellationToken);
+        IEnumerable<Employee> employees = await _employeeRepository.GetEmployees(
+            offset,
+            limit,
+            cancellationToken
+        );
 
         if (employees is null || employees.Count() <= 0)
             return Result<PageResponse<Employee>>.Failure(EmployeeError.NotFound);
@@ -121,10 +140,13 @@ public class GetEmployeesQueryHandler
             //if (user is null)
             //return Result<IEnumerable<Employee>>.Failure(UserError.NotFound);
             if (user is not null)
-                employee.User = user;
+                employee.UpdateUser(user);
 
             //Get employee role
-            int roleId = await _employeeRoleRepository.GetEmployeeRole(employee.Id, cancellationToken);
+            int roleId = await _employeeRoleRepository.GetEmployeeRole(
+                employee.Id,
+                cancellationToken
+            );
             if (roleId is 0)
                 return Result<PageResponse<Employee>>.Failure(EmployeeRoleError.NotFound);
 
@@ -132,17 +154,16 @@ public class GetEmployeesQueryHandler
             if (role is null)
                 return Result<PageResponse<Employee>>.Failure(RoleError.NotFound);
 
-            employee.Role = role;
+            employee.UpdateRole(role);
         }
 
-        PageResponse<Employee> response = new PageResponse<Employee>()
-        {
-            Data = employees,
-            PageSize = pageSize,
-            PageNumber = pageNumber,
-            TotalRecords = totalRecords,
-            TotalPages = (int)Math.Ceiling(totalRecords / (double)pageSize),
-        };
+        PageResponse<Employee> response = PageResponse<Employee>.Create(
+            employees,
+            pageNumber,
+            pageSize,
+            (int)Math.Ceiling(totalRecords / (double)pageSize),
+            totalRecords
+        );
 
         return Result<PageResponse<Employee>>.Success(response);
     }
