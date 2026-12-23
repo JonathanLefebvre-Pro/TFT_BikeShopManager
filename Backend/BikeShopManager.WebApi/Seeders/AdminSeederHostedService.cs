@@ -4,6 +4,8 @@ using BikeShopManager.AppCore.Features.Options;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects;
 using Microsoft.Extensions.Options;
 
 namespace BikeShopManager.WebApi.Seeders;
@@ -25,19 +27,15 @@ public sealed class AdminSeederHostedService(
         //Get dispatcher service
         IDispatcher dispatcher = scope.ServiceProvider.GetRequiredService<IDispatcher>();
         //Create a new user with the admin values
-        User user = new User
-        {
-            FirstName = seed.FirstName,
-            LastName = seed.LastName,
-            Email = seed.Login,
-        };
+        User user = User.Create(
+            new Person(seed.FirstName, seed.LastName),
+            new Contact() { Email = seed.Login },
+            new Address(),
+            false
+        );
         //Create a new employee with the admin values
-        Employee employee = new Employee
-        {
-            Password = seed.Password,
-            HiredAt = DateOnly.FromDateTime(DateTime.UtcNow),
-            IsActive = true,
-        };
+        Employee employee = Employee.Create(DateOnly.FromDateTime(DateTime.UtcNow), null);
+        employee.UpdatePassword(seed.Password);
 
         Result<int> result = await dispatcher.SendCommandAsync<AddEmployeeCommand, int>(
             new AddEmployeeCommand(employee, user, seed.RoleId),

@@ -8,15 +8,15 @@ public class StockCategoryAddDtoMapper : StockEntityMapperBase<Category, StockCa
 {
     public override Category ToEntity(StockCategoryAddDto dto)
     {
-        Category entity = new Category()
-        {
-            Name = dto.Name,
-            Description = dto.Description,
-            ParentCategoryId = dto.ParentCategoryId,
+        Category entity = Category.Create(
+            0,
+            dto.Name,
+            dto.Description,
+            dto.ParentCategoryId,
             // Normalized to the enum name ("bike" => "Bike") : the validator ignores case,
             // the stored value must not (CK_Categories_Domain, comparisons in the front-end)
-            Domain = NormalizeDomain(dto.Domain),
-        };
+            NormalizeDomain(dto.Domain)
+        );
         return entity;
     }
 

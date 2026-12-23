@@ -1,4 +1,4 @@
-namespace BikeShopManager.Domain.Entities.Shared;
+namespace BikeShopManager.Domain.Interfaces;
 
 public interface IAudit
 {

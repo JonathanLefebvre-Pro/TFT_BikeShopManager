@@ -2,8 +2,8 @@ using BikeShopManager.AppCore.Features.Errors;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Commands;
 using BikeShopManager.AppCore.Interfaces.Repositories;
-using BikeShopManager.Domain.Entities.Shared;
 using BikeShopManager.Domain.Entities.Stock;
+using BikeShopManager.Domain.Interfaces;
 
 namespace BikeShopManager.AppCore.Features.Commands.Stock;
 

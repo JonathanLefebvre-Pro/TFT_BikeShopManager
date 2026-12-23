@@ -5,6 +5,7 @@ using BikeShopManager.AppCore.Interfaces.Queries;
 using BikeShopManager.AppCore.Interfaces.Repositories;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects.Shared;
 
 namespace BikeShopManager.AppCore.Features.Queries.Employees;
 

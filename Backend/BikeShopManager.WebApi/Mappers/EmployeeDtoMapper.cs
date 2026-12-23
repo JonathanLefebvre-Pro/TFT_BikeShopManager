@@ -51,17 +51,14 @@ public static class EmployeeDtoMapper
 
     public static Employee ToEmployeeEntity(this EmployeeUpdateDto dto)
     {
-        return Employee.Create(0, 0, dto.HiredAt, dto.ContractEndAt);
+        return Employee.Create(dto.HiredAt, dto.ContractEndAt);
     }
 
     public static User ToUserEntity(this EmployeeUpdateDto dto)
     {
         return User.Create(
-            0,
-            new Person()
+            new Person(dto.FirstName, dto.LastName)
             {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
                 BirthDate = dto.BirthDate,
             },
             new Contact() { PhoneNumber = dto.PhoneNumber, Email = dto.Email },
@@ -78,7 +75,7 @@ public static class EmployeeDtoMapper
 
     public static Employee ToEmployeeEntity(this EmployeeAddDto dto)
     {
-        Employee employee = Employee.Create(0, 0, dto.HiredAt, dto.ContractEndAt);
+        Employee employee = Employee.Create(dto.HiredAt, dto.ContractEndAt);
         employee.UpdatePassword(dto.Password);
         return employee;
     }
@@ -86,11 +83,8 @@ public static class EmployeeDtoMapper
     public static User ToUserEntity(this EmployeeAddDto dto)
     {
         return User.Create(
-            0,
-            new Person()
+            new Person(dto.FirstName, dto.LastName)
             {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
                 BirthDate = dto.BirthDate,
             },
             new Contact() { Email = dto.Email, PhoneNumber = dto.PhoneNumber },

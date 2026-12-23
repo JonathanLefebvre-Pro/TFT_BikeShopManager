@@ -1,10 +1,8 @@
 using BikeShopManager.AppCore.Features.Commands.Stock;
 using BikeShopManager.AppCore.Features.Results;
 using BikeShopManager.AppCore.Interfaces.Dispatcher;
-using BikeShopManager.AppCore.Interfaces.Dtos;
-using BikeShopManager.AppCore.Interfaces.Mappers;
-using BikeShopManager.Domain.Entities.Shared;
 using BikeShopManager.Domain.Entities.Stock;
+using BikeShopManager.Domain.Interfaces;
 using BikeShopManager.WebApi.Extensions.Controller;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

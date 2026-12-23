@@ -8,7 +8,7 @@ public class StockBrandUpdateDtoMapper : StockEntityMapperBase<Brand, StockBrand
 {
     public override Brand ToEntity(StockBrandUpdateDto dto)
     {
-        Brand entity = new Brand() { Name = dto.Name };
+        Brand entity = Brand.Create(0, dto.Name);
         return entity;
     }
 }

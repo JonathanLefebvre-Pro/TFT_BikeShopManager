@@ -1,4 +1,5 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.Interfaces;
 
 namespace BikeShopManager.Domain.Entities;
 
@@ -20,10 +21,10 @@ public sealed class Customer : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static Customer Create(int id, int userId, string? vatNumber)
+    public static Customer Create(string? vatNumber)
     {
         //TODO : Validate inputs
-        Customer customer = new Customer(id, userId, vatNumber);
+        Customer customer = new Customer(0, 0, vatNumber);
 
         //TODO : Raise domain event
 

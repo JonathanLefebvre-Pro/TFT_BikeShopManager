@@ -8,13 +8,13 @@ public class StockBikeUnityUpdateDtoMapper : StockEntityMapperBase<BikeUnit, Sto
 {
     public override BikeUnit ToEntity(StockBikeUnitUpdateDto dto)
     {
-        BikeUnit entity = new BikeUnit()
-        {
-            BikeModelId = dto.BikeModelId,
-            SerialNumber = dto.SerialNumber,
-            LocationId = dto.LocationId,
-            Status = dto.Status,
-        };
+        BikeUnit entity = BikeUnit.Create(
+            0,
+            dto.BikeModelId,
+            dto.SerialNumber,
+            dto.LocationId,
+            dto.Status
+        );
 
         return entity;
     }

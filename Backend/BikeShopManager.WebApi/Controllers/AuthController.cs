@@ -47,8 +47,8 @@ namespace BikeShopManager.WebApi.Controllers
 
             LoginResponseDto response = new LoginResponseDto
             {
-                UserId = result.Data.Id,
-                Role = result.Data.Role.Name,
+                UserId = result.Data.EmployeeId,
+                Role = result.Data.EmployeeRole.Name,
                 AccessToken = result.Data.AccessToken.Token,
                 ExpireAt = result.Data.AccessToken.ExpireAt,
             };
@@ -79,8 +79,8 @@ namespace BikeShopManager.WebApi.Controllers
 
             RefreshResponseDto response = new RefreshResponseDto
             {
-                UserId = result.Data.Id,
-                Role = result.Data.Role.Name,
+                UserId = result.Data.EmployeeId,
+                Role = result.Data.EmployeeRole.Name,
                 AccessToken = result.Data.AccessToken.Token,
                 ExpireAt = result.Data.AccessToken.ExpireAt,
             };

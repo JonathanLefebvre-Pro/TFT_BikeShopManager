@@ -40,17 +40,14 @@ public static class CustomerDtoMapper
 
     public static Customer ToCustomerEntity(this CustomerUpdateDto dto)
     {
-        return Customer.Create(0, 0, dto.VatNumber);
+        return Customer.Create(dto.VatNumber);
     }
 
     public static User ToUserEntity(this CustomerUpdateDto dto)
     {
         return User.Create(
-            0,
-            new Person
+            new Person(dto.FirstName, dto.LastName)
             {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
                 BirthDate = dto.BirthDate,
             },
             new Contact() { Email = dto.Email, PhoneNumber = dto.PhoneNumber },
@@ -67,17 +64,14 @@ public static class CustomerDtoMapper
 
     public static Customer ToCustomerEntity(this CustomerAddDto dto)
     {
-        return Customer.Create(0, 0, dto.VatNumber);
+        return Customer.Create(dto.VatNumber);
     }
 
     public static User ToUserEntity(this CustomerAddDto dto)
     {
         return User.Create(
-            0,
-            new Person
+            new Person(dto.FirstName, dto.LastName)
             {
-                FirstName = dto.FirstName,
-                LastName = dto.LastName,
                 BirthDate = dto.BirthDate,
             },
             new Contact() { Email = dto.Email, PhoneNumber = dto.PhoneNumber },

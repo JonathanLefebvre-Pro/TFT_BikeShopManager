@@ -6,6 +6,7 @@ using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Auth;
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects.Auth;
 
 namespace BikeShopManager.AppCore.Features.Queries.Auth;
 
@@ -92,7 +93,6 @@ public class RefreshTokenQueryHandler(
             //Create a new refreshToken via the jwtProvider service
             //  set the new expiration time
             RefreshToken refreshToken = RefreshToken.Create(
-                0,
                 employee.Id,
                 JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
                 jwtRefreshToken.ExpireAt,

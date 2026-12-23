@@ -4,6 +4,7 @@ using System.Text;
 using BikeShopManager.AppCore.Features.Options;
 using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.ValueObjects.Auth;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -57,13 +58,7 @@ public class JwtProvider(IOptions<JwtOptions> Options) : IJwtProvider
             ),
         };
 
-        JwtAccessToken token = new JwtAccessToken()
-        {
-            Token = tokenHandler.CreateToken(tokenDescriptor),
-            ExpireAt = accessExpirationTime,
-        };
-
-        return token;
+        return new JwtAccessToken(tokenHandler.CreateToken(tokenDescriptor), accessExpirationTime);
     }
 
     public async Task<JwtRefreshToken> GenerateRefreshToken()
@@ -73,13 +68,7 @@ public class JwtProvider(IOptions<JwtOptions> Options) : IJwtProvider
         DateTime refreshExpirationTime = DateTime.UtcNow.AddDays(jwtRefreshExpiration);
         byte[] randomBytes = RandomNumberGenerator.GetBytes(64);
 
-        JwtRefreshToken token = new JwtRefreshToken()
-        {
-            Token = Convert.ToBase64String(randomBytes),
-            ExpireAt = refreshExpirationTime,
-        };
-
-        return token;
+        return new JwtRefreshToken(Convert.ToBase64String(randomBytes), refreshExpirationTime);
     }
 
     public string HashRefreshToken(string token)

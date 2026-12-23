@@ -9,18 +9,18 @@ public class StockBikeModelUpdateDtoMapper
 {
     public override BikeModel ToEntity(StockBikeModelUpdateDto dto)
     {
-        BikeModel entity = new BikeModel()
-        {
-            Name = dto.Name,
-            BrandId = dto.BrandId,
-            Model = dto.Model,
-            Description = dto.Description,
-            CategoryId = dto.CategoryId,
-            PurchasePriceExclVat = dto.PurchasePriceExclVat,
-            SalePriceInclVat = dto.SalePriceInclVat,
-            VatRateId = dto.VatRateId,
-            EAN = dto.EAN,
-        };
+        BikeModel entity = BikeModel.Create(
+            0,
+            dto.Name,
+            dto.BrandId,
+            dto.Model,
+            dto.Description,
+            dto.CategoryId,
+            dto.PurchasePriceExclVat,
+            dto.SalePriceInclVat,
+            dto.VatRateId,
+            dto.EAN
+        );
 
         return entity;
     }

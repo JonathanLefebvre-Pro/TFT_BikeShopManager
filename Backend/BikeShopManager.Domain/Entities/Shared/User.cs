@@ -1,3 +1,4 @@
+using BikeShopManager.Domain.Interfaces;
 using BikeShopManager.Domain.ValueObjects;
 
 namespace BikeShopManager.Domain.Entities.Shared;
@@ -20,7 +21,6 @@ public sealed class User : Entity, IAudit
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
     public static User Create(
-        int id,
         Person person,
         Contact contact,
         Address address,
@@ -28,7 +28,7 @@ public sealed class User : Entity, IAudit
     )
     {
         //TODO : Validate inputs
-        User user = new User(id, person, contact, address);
+        User user = new User(0, person, contact, address);
         user.AllowMarketing = allowMarketing;
         //TODO : Raise domain event
 

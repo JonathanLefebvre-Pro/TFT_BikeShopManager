@@ -7,6 +7,7 @@ using BikeShopManager.AppCore.Interfaces.Tokens;
 using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Auth;
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects.Auth;
 using Microsoft.Extensions.Logging;
 
 namespace BikeShopManager.AppCore.Features.Queries.Auth;
@@ -88,7 +89,6 @@ public class LoginQueryHandler(
 
             //Create a new RefreshToken object from the one that is returned on the TokenResponse that also contains the AccessToken
             RefreshToken refreshToken = RefreshToken.Create(
-                0,
                 employee.Id,
                 JwtProvider.HashRefreshToken(jwtRefreshToken.Token),
                 jwtAccessToken.ExpireAt,

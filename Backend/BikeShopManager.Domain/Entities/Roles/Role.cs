@@ -1,4 +1,5 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.Interfaces;
 
 namespace BikeShopManager.Domain.Entities;
 
@@ -16,10 +17,10 @@ public sealed class Role : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static Role Create(int id, string name, string normalizedName)
+    public static Role Create(string name, string normalizedName)
     {
         //TODO : Validate inputs
-        Role role = new Role(id, name, normalizedName);
+        Role role = new Role(0, name, normalizedName);
 
         //TODO : Raise domain event
 

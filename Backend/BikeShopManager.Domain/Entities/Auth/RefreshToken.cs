@@ -32,7 +32,6 @@ public sealed class RefreshToken : Entity
     public bool IsActive => RevokedAt is null && DateTime.UtcNow < ExpiresAt;
 
     public static RefreshToken Create(
-        int id,
         int employeeId,
         string tokenHash,
         DateTime expiresAt,
@@ -42,7 +41,7 @@ public sealed class RefreshToken : Entity
         //TODO : Validate inputs
 
         RefreshToken refreshToken = new RefreshToken(
-            id,
+            0,
             employeeId,
             tokenHash,
             expiresAt,

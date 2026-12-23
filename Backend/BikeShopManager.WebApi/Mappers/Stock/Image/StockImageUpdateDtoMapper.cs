@@ -8,13 +8,13 @@ public class StockImageUpdateDtoMapper : StockEntityMapperBase<Image, StockImage
 {
     public override Image ToEntity(StockImageUpdateDto dto)
     {
-        Image entity = new Image()
-        {
-            ArticleId = dto.ArticleId,
-            BikeModelId = dto.BikeModelId,
-            Url = dto.Url,
-            ImageName = dto.ImageName,
-        };
+        Image entity = Image.Create(
+            0,
+            dto.ArticleId,
+            dto.BikeModelId,
+            dto.Url,
+            dto.ImageName
+        );
         return entity;
     }
 }

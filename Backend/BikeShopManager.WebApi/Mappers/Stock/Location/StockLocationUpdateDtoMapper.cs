@@ -8,7 +8,7 @@ public class StockLocationUpdateDtoMapper : StockEntityMapperBase<Location, Stoc
 {
     public override Location ToEntity(StockLocationUpdateDto dto)
     {
-        Location entity = new Location() { Name = dto.Name };
+        Location entity = Location.Create(0, dto.Name);
         return entity;
     }
 }

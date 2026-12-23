@@ -8,7 +8,7 @@ public class StockVatRateUpdateDtoMapper : StockEntityMapperBase<VatRate, StockV
 {
     public override VatRate ToEntity(StockVatRateUpdateDto dto)
     {
-        VatRate entity = new VatRate() { Label = dto.Label, Rate = dto.Rate };
+        VatRate entity = VatRate.Create(0, dto.Label, dto.Rate);
         return entity;
     }
 }

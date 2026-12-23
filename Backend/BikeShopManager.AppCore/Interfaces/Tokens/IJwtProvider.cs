@@ -1,4 +1,5 @@
 using BikeShopManager.Domain.Entities;
+using BikeShopManager.Domain.ValueObjects.Auth;
 
 namespace BikeShopManager.AppCore.Interfaces.Tokens;
 

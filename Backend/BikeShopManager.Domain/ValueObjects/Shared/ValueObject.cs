@@ -1,4 +1,4 @@
-namespace BikeShopManager.Domain.ValueObjects;
+namespace BikeShopManager.Domain.ValueObjects.Shared;
 
 public abstract class ValueObject : IEquatable<ValueObject>
 {

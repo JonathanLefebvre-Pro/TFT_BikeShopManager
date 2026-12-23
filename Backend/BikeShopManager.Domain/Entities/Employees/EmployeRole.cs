@@ -1,4 +1,5 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.Interfaces;
 
 namespace BikeShopManager.Domain.Entities;
 

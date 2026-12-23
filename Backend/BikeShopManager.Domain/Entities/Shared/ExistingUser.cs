@@ -14,9 +14,9 @@ public sealed class ExistingUser : Entity
     public Person Person { get; private set; }
     public Contact Contact { get; private set; }
 
-    public static ExistingUser Create(int id, Person person, Contact contact)
+    public static ExistingUser Create(Person person, Contact contact)
     {
-        ExistingUser existingUser = new ExistingUser(id, person, contact);
+        ExistingUser existingUser = new ExistingUser(0, person, contact);
 
         return existingUser;
     }

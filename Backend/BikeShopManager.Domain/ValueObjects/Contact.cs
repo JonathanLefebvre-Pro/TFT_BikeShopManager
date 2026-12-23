@@ -1,3 +1,5 @@
+using BikeShopManager.Domain.ValueObjects.Shared;
+
 namespace BikeShopManager.Domain.ValueObjects;
 
 public class Contact : ValueObject

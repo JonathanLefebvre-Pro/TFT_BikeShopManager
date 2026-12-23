@@ -1,4 +1,5 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.Interfaces;
 
 namespace BikeShopManager.Domain.Entities;
 
@@ -28,10 +29,10 @@ public sealed class Employee : Entity, IAudit
     public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    public static Employee Create(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt)
+    public static Employee Create(DateOnly hiredAt, DateOnly? contractEndAt)
     {
         //TODO : Validate inputs
-        Employee employee = new Employee(id, userId, hiredAt, contractEndAt);
+        Employee employee = new Employee(0, 0, hiredAt, contractEndAt);
 
         //TODO : Raise domain event
 

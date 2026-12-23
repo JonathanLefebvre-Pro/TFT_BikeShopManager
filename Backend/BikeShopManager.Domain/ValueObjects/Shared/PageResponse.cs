@@ -1,8 +1,8 @@
-using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.Interfaces;
 
-namespace BikeShopManager.Domain.Entities;
+namespace BikeShopManager.Domain.ValueObjects.Shared;
 
-public sealed class PageResponse<T> : IAudit
+public sealed class PageResponse<T> : ValueObject, IAudit
 {
     private PageResponse(
         IEnumerable<T> data,
@@ -49,5 +49,18 @@ public sealed class PageResponse<T> : IAudit
         //TODO : Raise domain event
 
         return pageResponse;
+    }
+
+    protected override IEnumerable<object> GetAtomicValues()
+    {
+        yield return Data;
+        yield return PageNumber;
+        yield return PageSize;
+        yield return TotalPages;
+        yield return TotalRecords;
+        yield return HasNextPage;
+        yield return HasPreviousPage;
+        yield return CreatedAt;
+        yield return UpdatedAt;
     }
 }

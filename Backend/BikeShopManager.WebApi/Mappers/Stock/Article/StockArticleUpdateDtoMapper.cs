@@ -8,20 +8,20 @@ public class StockArticleUpdateDtoMapper : StockEntityMapperBase<Article, StockA
 {
     public override Article ToEntity(StockArticleUpdateDto dto)
     {
-        Article entity = new Article()
-        {
-            Name = dto.Name,
-            BrandId = dto.BrandId,
-            Description = dto.Description,
-            CategoryId = dto.CategoryId,
-            PurchasePriceExclVat = dto.PurchasePriceExclVat,
-            SalePriceInclVat = dto.SalePriceInclVat,
-            VatRateId = dto.VatRateId,
-            AvailableQuantity = dto.AvailableQuantity,
-            MinQuantity = dto.MinQuantity,
-            MaxQuantity = dto.MaxQuantity,
-            EAN = dto.EAN,
-        };
+        Article entity = Article.Create(
+            0,
+            dto.Name,
+            dto.BrandId,
+            dto.Description,
+            dto.CategoryId,
+            dto.PurchasePriceExclVat,
+            dto.SalePriceInclVat,
+            dto.VatRateId,
+            dto.AvailableQuantity,
+            dto.MinQuantity,
+            dto.MaxQuantity,
+            dto.EAN
+        );
 
         return entity;
     }

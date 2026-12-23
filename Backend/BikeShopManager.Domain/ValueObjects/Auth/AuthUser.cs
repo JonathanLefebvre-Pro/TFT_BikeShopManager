@@ -1,30 +1,33 @@
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects.Auth;
+using BikeShopManager.Domain.ValueObjects.Shared;
 
 namespace BikeShopManager.Domain.Entities;
 
-public sealed class AuthUser : Entity
+public sealed class AuthUser : ValueObject
 {
     private AuthUser(int id, Role role, JwtAccessToken accessToken, JwtRefreshToken refreshToken)
-        : base(id)
     {
-        Role = role;
+        EmployeeId = id;
+        EmployeeRole = role;
         AccessToken = accessToken;
         RefreshToken = refreshToken;
     }
 
-    public Role Role { get; private set; }
+    public int EmployeeId { get; private set; }
+    public Role EmployeeRole { get; private set; }
     public JwtAccessToken AccessToken { get; private set; }
     public JwtRefreshToken RefreshToken { get; private set; }
 
     public static AuthUser Create(
-        int id,
-        Role role,
+        int employeeId,
+        Role employeeRole,
         JwtAccessToken accessToken,
         JwtRefreshToken refreshToken
     )
     {
         //TODO : Validate inputs
-        AuthUser authUser = new AuthUser(id, role, accessToken, refreshToken);
+        AuthUser authUser = new AuthUser(employeeId, employeeRole, accessToken, refreshToken);
 
         //TODO : Raise domain event
 
@@ -35,8 +38,13 @@ public sealed class AuthUser : Entity
     public void Update(Role role, JwtAccessToken accessToken, JwtRefreshToken refreshToken)
     {
         //TODO : Validate inputs
-        Role = role;
+        EmployeeRole = role;
         AccessToken = accessToken;
         RefreshToken = refreshToken;
+    }
+
+    protected override IEnumerable<object> GetAtomicValues()
+    {
+        throw new NotImplementedException();
     }
 }
