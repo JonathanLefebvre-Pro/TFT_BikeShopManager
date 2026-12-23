@@ -19,15 +19,15 @@ public sealed class PageResponse<T> : ValueObject, IAudit
         TotalRecords = totalRecords;
     }
 
-    public IEnumerable<T> Data { get; private set; }
-    public int PageNumber { get; private set; }
-    public int PageSize { get; private set; }
-    public int TotalPages { get; private set; }
-    public int TotalRecords { get; private set; }
+    public IEnumerable<T> Data { get; private init; }
+    public int PageNumber { get; private init; }
+    public int PageSize { get; private init; }
+    public int TotalPages { get; private init; }
+    public int TotalRecords { get; private init; }
     public bool HasNextPage => PageNumber < TotalPages;
     public bool HasPreviousPage => PageNumber > 1;
-    public DateTime CreatedAt { get; private set; } = DateTime.UtcNow;
-    public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
+    public DateTime CreatedAt { get; private init; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; private init; } = DateTime.UtcNow;
 
     public static PageResponse<T> Create(
         IEnumerable<T> data,

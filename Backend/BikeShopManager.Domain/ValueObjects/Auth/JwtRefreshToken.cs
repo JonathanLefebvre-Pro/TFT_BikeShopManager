@@ -10,8 +10,8 @@ public class JwtRefreshToken : ValueObject
         ExpireAt = expireAt;
     }
 
-    public string Token { get; init; }
-    public DateTime ExpireAt { get; init; }
+    public string Token { get; private init; }
+    public DateTime ExpireAt { get; private init; }
 
     protected override IEnumerable<object> GetAtomicValues()
     {

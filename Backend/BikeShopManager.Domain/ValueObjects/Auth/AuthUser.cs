@@ -14,10 +14,10 @@ public sealed class AuthUser : ValueObject
         RefreshToken = refreshToken;
     }
 
-    public int EmployeeId { get; private set; }
-    public Role EmployeeRole { get; private set; }
-    public JwtAccessToken AccessToken { get; private set; }
-    public JwtRefreshToken RefreshToken { get; private set; }
+    public int EmployeeId { get; private init; }
+    public Role EmployeeRole { get; private init; }
+    public JwtAccessToken AccessToken { get; private init; }
+    public JwtRefreshToken RefreshToken { get; private init; }
 
     public static AuthUser Create(
         int employeeId,
@@ -34,17 +34,11 @@ public sealed class AuthUser : ValueObject
         return authUser;
     }
 
-    //TODO : Is Update methods usefull
-    public void Update(Role role, JwtAccessToken accessToken, JwtRefreshToken refreshToken)
-    {
-        //TODO : Validate inputs
-        EmployeeRole = role;
-        AccessToken = accessToken;
-        RefreshToken = refreshToken;
-    }
-
     protected override IEnumerable<object> GetAtomicValues()
     {
-        throw new NotImplementedException();
+        yield return EmployeeId;
+        yield return EmployeeRole;
+        yield return AccessToken;
+        yield return RefreshToken;
     }
 }

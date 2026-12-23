@@ -15,8 +15,8 @@ public class JwtAccessToken : ValueObject
         ExpireAt = expireAt;
     }
 
-    public string Token { get; init; }
-    public DateTime ExpireAt { get; init; }
+    public string Token { get; private init; }
+    public DateTime ExpireAt { get; private init; }
     public TokenType Type { get; init; } = TokenType.Bearer;
 
     protected override IEnumerable<object> GetAtomicValues()

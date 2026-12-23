@@ -10,8 +10,8 @@ public class Person : ValueObject
         LastName = lastname;
     }
 
-    public string FirstName { get; init; }
-    public string LastName { get; init; }
+    public string FirstName { get; private init; }
+    public string LastName { get; private init; }
     public DateOnly? BirthDate { get; init; }
 
     protected override IEnumerable<object> GetAtomicValues()
