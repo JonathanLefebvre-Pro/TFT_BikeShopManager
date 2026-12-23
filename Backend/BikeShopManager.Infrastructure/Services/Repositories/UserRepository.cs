@@ -1,7 +1,7 @@
 using BikeShopManager.AppCore.Interfaces.Connection;
 using BikeShopManager.AppCore.Interfaces.Repositories;
-using BikeShopManager.Domain.Entities;
 using BikeShopManager.Domain.Entities.Shared;
+using BikeShopManager.Domain.ValueObjects;
 using Dapper;
 
 namespace BikeShopManager.Infrastructure.Services.Repositories;
@@ -41,19 +41,35 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
     public async Task<User?> GetUserById(int id, CancellationToken cancellationToken)
     {
         string userSqlQuery =
-            @$"SELECT Id, FirstName, LastName , Email , PhoneNumber , Address , City , ZipCode , Country , BirthDate , AllowMarketing, CreatedAt, UpdatedAt
-                FROM {_tableName} WHERE {_tableName}.Id = @UserId";
+            @$"SELECT 
+                Id, AllowMarketing, CreatedAt, UpdatedAt,
+                FirstName, LastName, BirthDate,
+                Email, PhoneNumber,
+                Address, City, ZipCode, Country
+            FROM {_tableName} WHERE {_tableName}.Id = @UserId";
+
         DynamicParameters userParameters = new DynamicParameters();
         userParameters.Add("@UserId", id);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<User>(
+        IEnumerable<User> users = await DbSession.Connection.QueryAsync<User, Person, Contact, Address, User>(
             new CommandDefinition(
                 userSqlQuery,
                 userParameters,
                 DbSession.Transaction,
                 cancellationToken: cancellationToken
-            )
+            ),
+            (user, person, contact, address) =>
+            {
+                user.UpdatePerson(person);
+                user.UpdateContact(contact);
+                user.UpdateAddress(address);
+
+                return user;
+            },
+            splitOn: "FirstName, Email, Address"
         );
+
+        return users.SingleOrDefault();
     }
 
     public async Task<ExistingUser?> GetUserByMail(
@@ -65,20 +81,31 @@ public class UserRepository(IDbSession DbSession) : IUserRepository
             return null;
 
         string getUserSqlQuery =
-            @$"SELECT Id, FirstName, LastName, Email, BirthDate 
-                    FROM {_tableName}
-                    WHERE Email=@Email";
+            @$"SELECT 
+                Id, 
+                FirstName, LastName, BirthDate
+                Email
+            FROM {_tableName}
+            WHERE Email=@Email";
         DynamicParameters getUserParameters = new DynamicParameters();
         getUserParameters.Add("@Email", email);
 
-        return await DbSession.Connection.QuerySingleOrDefaultAsync<ExistingUser>(
+        IEnumerable<ExistingUser> existingUsers = await DbSession.Connection.QueryAsync<ExistingUser, Person, Contact, ExistingUser>(
             new CommandDefinition(
                 getUserSqlQuery,
                 getUserParameters,
                 DbSession.Transaction,
                 cancellationToken: cancellationToken
-            )
+            ),
+            (user, person, contact) =>
+            {
+                user.UpdatePerson(person);
+                user.UpdateContact(contact);
+                return user;
+            },
+            splitOn: "FirstName, Email"
         );
+        return existingUsers.SingleOrDefault();
     }
 
     public async Task<IEnumerable<User>> GetUsers(

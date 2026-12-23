@@ -5,7 +5,7 @@ namespace BikeShopManager.Domain.Entities;
 
 public sealed class Employee : Entity, IAudit
 {
-    public Employee(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt)
+    private Employee(int id, int userId, DateOnly hiredAt, DateOnly? contractEndAt)
         : base(id)
     {
         UserId = userId;

@@ -20,4 +20,14 @@ public sealed class ExistingUser : Entity
 
         return existingUser;
     }
+
+    public void UpdatePerson(Person person)
+    {
+        Person = person;
+    }
+
+    public void UpdateContact(Contact contact)
+    {
+        Contact = contact;
+    }
 }

@@ -10,6 +10,13 @@ public class Person : ValueObject
         LastName = lastname;
     }
 
+    public Person(Person person)
+    {
+        FirstName = person.FirstName;
+        LastName = person.LastName;
+        BirthDate = person.BirthDate;
+    }
+
     public string FirstName { get; private init; }
     public string LastName { get; private init; }
     public DateOnly? BirthDate { get; init; }

@@ -5,7 +5,7 @@ namespace BikeShopManager.Domain.Entities;
 
 public sealed class Customer : Entity, IAudit
 {
-    public Customer(int id, int userId, string? vatNumber)
+    private Customer(int id, int userId, string? vatNumber)
         : base(id)
     {
         UserId = userId;
